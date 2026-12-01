@@ -1,6 +1,6 @@
 # Overnight report, session A (perception)
 
-Night of 1 to 2 Dec 2026, 00:07 to about 04:10 (UTC+4). Plan: `~/padel-overnight/overnight-A.md`.
+Night of 1 to 2 Dec 2026, 00:07 to 04:00 (UTC+4). Plan: `~/padel-overnight/overnight-A.md`.
 Decisions with reasons: `docs/decisions.md`. Failures and assumptions: `LIMITATIONS.md`.
 
 ## Status
@@ -11,12 +11,12 @@ Decisions with reasons: `docs/decisions.md`. Failures and assumptions: `LIMITATI
 | 1. Shot boundaries | done | `data/derived/shots.json` (91 shots), `shot_sheets/`, `frame_diffs.npy`, `shot_transition_probs.npy` | 20 |
 | 2. Shot features, pre-labels, bake-off stretches | done | `shot_features.npz`, `shot_prelabels.json`, `bakeoff_stretches.json`, `data/qa/bakeoff_stretches.jpg` | 10 |
 | 3a. Ball candidates on the 5 stretch shots | done | `data/derived/ball/{wasb_tennis,tracknetv3}/` | 10 + runs |
-| 3b. Ball candidates on all live shots | WASB done; TrackNetV3 running (started 02:43) | same folders, 50 shots each | WASB 12, TrackNetV3 about 80 (runs) |
+| 3b. Ball candidates on all live shots | done | same folders, 50 shots each | WASB 12, TrackNetV3 74 (runs) |
 | 4. Court homography | done | `data/derived/court/` (50 shots), `summary.csv`, `data/qa/court_montage.jpg`, click frames | 15 + 3 run |
 | 5. Players | done | `data/derived/players/` (50 shots), `summary.json`, QA clips | 20 + 37 + 54 (runs) |
-| 6. Report and finish | in progress | this file | 20 |
+| 6. Report and finish | done | this file | 25 |
 
-Running: TrackNetV3 on live shots (`logs/ball_tracknetv3_live.log`, queue in `logs/queue.log`). Re-running `python scripts/run_perception_queue.py`
+No jobs are running. Every contract file for the 50 candidate live shots was checked against the format (frames inside the shot, rank 1 to 3, score >= 0.05, H 3x3, slots, 17 keypoints): no problems. Re-running `python scripts/run_perception_queue.py`
 only redoes missing work.
 
 ## Numbers
@@ -42,7 +42,7 @@ only redoes missing work.
   batch 1; Apple M4, 16 GB, MPS after a 10-frame check against the CPU):
   - WASB (tennis): 44.4 fps on the stretch shots, 34.5 fps over all 50 live shots.
   - TrackNetV3 (TrackNet only): 5.0 fps on the stretch shots (partly measured
-    while my court tests also used the CPU), (live run still going at about 5.3 fps).
+    while my court tests also used the CPU), 5.6 fps over all 50 live shots (the queue runner hit its 2-hour limit at 34 of 45 shots and was resumed; docs/decisions.md).
 - **Players:** RF-DETR Small + ByteTrack at 11.65 fps (MPS); court filter,
   slots and RTMPose-m at 8.0 fps (CPU, ONNX Runtime). Of the 46 court-ok shots,
   35 keep exactly 4 tracks, 9 keep 5, 1 keeps 6, 1 keeps 9. Frame-weighted, 95.9%
