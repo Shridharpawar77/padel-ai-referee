@@ -49,6 +49,22 @@ def share(count: int, total: int) -> float | None:
     return count / total if total else None
 
 
+def worst_frames(rows: list[dict], count: int) -> list[dict]:
+    """The `count` worst frames from match_frames, for looking at failures.
+
+    Order: first the outright failures, then the largest distance errors.
+    The outright failures are misses (ball visible, none predicted) and false
+    detections (ball not visible, one predicted); they come in frame order.
+    Correct "no ball" frames never appear.
+    """
+    def badness(row: dict) -> float:
+        if row["label_visible"] != row["pred_visible"]:
+            return math.inf
+        return row["error_px"] if row["error_px"] is not None else -1.0
+    failures = [row for row in rows if badness(row) >= 0]
+    return sorted(failures, key=lambda row: (-badness(row), row["frame"]))[:count]
+
+
 def summarise(rows: list[dict]) -> dict:
     """Turn per-frame rows from match_frames into the headline numbers.
 

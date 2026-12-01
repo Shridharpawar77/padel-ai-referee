@@ -2,7 +2,7 @@
 
 import pytest
 
-from padel.ball.scoring import match_frames, summarise
+from padel.ball.scoring import match_frames, summarise, worst_frames
 
 
 def visible(frame, x, y):
@@ -53,6 +53,20 @@ def test_missing_prediction_row_is_a_miss_and_is_flagged():
     assert summary["frames_without_prediction_row"] == 2
     assert summary["visible"]["detected"] == 0
     assert summary["not_visible"]["false_detections"] == 0
+
+
+def test_worst_frames_puts_misses_and_false_detections_first_then_large_errors():
+    labels = [visible(0, 100, 100), visible(1, 100, 100), visible(2, 100, 100), hidden(3), hidden(4)]
+    predictions = {
+        0: predicted(105, 100),   # 5 px
+        1: predicted(160, 100),   # 60 px
+        2: NO_BALL,               # miss
+        3: predicted(500, 500),   # false detection
+        4: NO_BALL,               # correct "no ball": never listed
+    }
+    rows = match_frames(labels, predictions, frame_height=1080)
+    assert [row["frame"] for row in worst_frames(rows, 10)] == [2, 3, 1, 0]
+    assert [row["frame"] for row in worst_frames(rows, 2)] == [2, 3]
 
 
 def test_errors_are_scaled_to_1080p():
