@@ -1,0 +1,21 @@
+# Python 3.10. Each version below is what uv resolved and installed cleanly on
+# 2026-12-01 (macOS arm64). Set up with:
+#   uv venv --python 3.10 .venv
+#   uv pip install --python .venv/bin/python -r requirements.txt
+#
+# Note: rtmlib depends on opencv-contrib-python, so the environment ends up with
+# both opencv-python and opencv-contrib-python. Both provide the cv2 module;
+# keep them on the same version or imports become unpredictable.
+
+torch==2.14.1
+torchvision==0.29.2
+opencv-python==5.1.0.95
+numpy==2.2.6
+pandas==2.3.3
+yt-dlp==2026.10.21
+rfdetr==1.12.1
+supervision==0.32.3
+onnxruntime==1.23.2
+rtmlib==0.0.16
+matplotlib==3.10.9
+tqdm==4.70.1
