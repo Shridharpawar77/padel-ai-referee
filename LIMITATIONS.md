@@ -1,0 +1,111 @@
+# Limitations
+
+Every known failure and every assumption an output depends on, recorded on
+the day it was found. Newest first within each section.
+
+Each entry says what happens, the evidence, what it affects, and its status.
+
+## Known failures
+
+### 2026-12-01: TrackNetV3 with its badminton weights is not usable on padel as is
+
+- **What:** in the smoke test (`scripts/smoke_tracknetv3.sh`, source frames
+  5845 to 6144, untuned), TrackNetV3 reported the ball visible in 266 of 300
+  frames. Some of those detections are false positives on court text, the net
+  band and the crowd, and some sit 10 to 50 px off the ball.
+- **Evidence:** a by-eye check of 24 evenly spaced frames, not a measurement:
+  about 8 on the ball, about 5 near it, about 8 clearly wrong, 3 unclear. The
+  CSV has 4 jumps over 150 px between consecutive frames, up to 815 px between
+  frames 1 and 2, which is physically impossible in 33 ms. Review images are in
+  `data/smoke/review/` (gitignored).
+- **Affects:** every ball-based call, if these weights are used directly.
+- **Status:** expected. The weights were trained on shuttlecocks. Next steps
+  are fine-tuning on PadelTracker100 and comparing against WASB tennis on our
+  labelled dev rallies. Upstream's overlay writer also truncates fps to an
+  integer (29 instead of 29.97); our own overlay writer must not.
+
+### 2026-12-01: iCloud Drive evicts files from the project folder
+
+- **What:** the repo sits under `~/Desktop`, which this machine syncs to iCloud
+  Drive. With the disk 92% full, macOS evicted 12,704 files from `.venv` and 28
+  from `.git`, keeping only cloud copies. Python then blocked for minutes on
+  `read()` while each file was downloaded again.
+- **Affects:** local development speed only, not results.
+- **Status:** the venv now lives at `~/.venvs/padel-cv`, linked as `.venv`.
+  `data/` and `weights/` are not affected yet but could be. Moving the repo out
+  of `~/Desktop` would remove the risk.
+
+### 2026-12-01: TrackNetV3 `predict.py` stalls on macOS with its default batch size
+
+- **What:** with the default `--batch_size 16`, `predict.py` sets
+  `num_workers = 16`. On macOS, PyTorch DataLoader workers are spawned, not
+  forked, so each worker receives a pickled copy of every full-resolution
+  frame. For a 10 s 1080p clip that is about 1.9 GB per worker.
+- **Evidence:** on a 16 GB M4 the first smoke run paged heavily (process state
+  `U`) and had made no progress after 10 minutes.
+- **Affects:** local runs of upstream TrackNetV3 on macOS only. On Linux
+  (Colab, Kaggle) forked workers share memory.
+- **Status:** worked around in `scripts/smoke_tracknetv3.sh` with
+  `--batch_size 1`, which means one worker. Batch size does not change the
+  output, because the temporal ensemble keeps a rolling buffer across batches.
+  Our own wrapper will read frames lazily instead.
+
+### 2026-12-01: yt-dlp cannot solve YouTube's "n challenge" with node
+
+- **What:** yt-dlp 2026.10.21 with yt-dlp-ejs 0.8.0 and node 25.6.1 fails with
+  `TypeError: a.addOnDisposeCallback is not a function` (YouTube player
+  `b485e332`).
+- **Evidence:** warning in the `scripts/download_data.py` log; yt-dlp says
+  "Some formats may be missing".
+- **Affects:** download speed (throttled to about 1.4 MiB/s) and possibly which
+  formats are offered. The format we wanted (1080p H.264, format 270) was
+  still offered and downloaded. 1080p at 29.97 fps is the most YouTube serves
+  for this video.
+- **Status:** accepted. Re-check with a newer yt-dlp if a re-download is ever
+  needed.
+
+## Data caveats
+
+### 2026-12-01: lobs leave the top of the broadcast frame
+
+- **What:** in the smoke clip the ball goes up out of the frame on a lob at
+  about frame 46 and comes back at about frame 80, so it is off-screen for over
+  a second. TrackNetV3 correctly reports it as not visible for that stretch.
+- **Affects:** trajectory clean-up, bounce detection and in/out calls. A gap in
+  the track can mean "out of frame" as well as "missed". A lob's landing is
+  only seen on the way down, and its peak is never seen.
+- **Status:** design constraint. The trajectory stage must treat out-of-frame as
+  its own state, and calls that depend on the unseen part must abstain.
+
+### 2026-12-01: PadelTracker100 v2 pose keypoint order differs between the two matches
+
+- **What:** `2022_BCN_FinalF_1_pose.json` lists the 17 keypoints in standard
+  COCO order (`nose, left_eye, right_eye, ..., left_shoulder, right_shoulder,
+  ...`). `2022_BCN_FinalM_1_pose.json` lists them with left and right swapped
+  for eyes, shoulders, elbows, wrists, hips, knees and ankles, but not for ears.
+- **Affects:** any use of PadelTracker100 poses for training or checking pose
+  models. Either the M file's metadata names are wrong or its data order is.
+- **Status:** not yet resolved. Before using these poses, check on a few frames
+  which order matches the image (for example, which shoulder is nearer the
+  camera for a player facing it).
+
+### 2026-12-01: PadelTracker100 court y-axis appears flipped relative to ours
+
+- **What:** the homography files use the same 10 m x 20 m extent as our court
+  model, but players near the main camera sit at y of about 18 m. In our
+  convention the near baseline is y = 0, so theirs looks like
+  `y_theirs = 20 - y_ours`. Their x already runs left to right, as ours does.
+- **Affects:** any reuse of their homographies or court positions.
+- **Status:** inferred from the first entry only. Verify on several frames
+  before converting.
+
+### 2026-12-01: primary footage is 29.97 fps and about 2 Mb/s H.264
+
+- **What:** the highest quality YouTube offers for this video is 1920x1080 at
+  30000/1001 fps, with the video at about 1.96 Mb/s. In PadelTracker100 the
+  ball is about 8x8 px at 1080p, so it smears into a streak in fast shots and
+  compression blurs it.
+- **Affects:** ball detection recall, bounce timing (one frame is 33 ms), and
+  every ball-based call.
+- **Status:** a property of the source, not fixable. Must be reflected in event
+  confidences.

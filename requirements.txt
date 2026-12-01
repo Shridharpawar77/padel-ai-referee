@@ -26,3 +26,7 @@ yt-dlp-ejs==0.8.0
 
 # Downloads the pretrained weights from Google Drive (scripts/download_weights.sh).
 gdown==6.5.2
+
+# Imported by TrackNetV3's predict.py (via its test.py and dataset.py).
+parse==1.22.4
+pycocotools==2.0.11
