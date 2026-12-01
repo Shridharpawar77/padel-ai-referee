@@ -98,16 +98,16 @@ def lands_in_box_call(frame: int, bounce_px: tuple[float, float], homography: np
     return call
 
 
-def serve_verdict(checks: dict[str, Call], touched_net: bool, mesh_after_bounce: bool,
+def serve_verdict(frame: int, checks: dict[str, Call], touched_net: bool, mesh_after_bounce: bool,
                   mesh_is_fault: bool = True) -> Call:
-    """legal, fault, let or abstain from the four check calls.
+    """legal, fault, let or abstain for the serve hit at `frame`, from the four check calls.
 
     p is P(legal) = product of the four P(yes) (the checks are treated as
     independent). A fault's confidence is that of its most confident failed
     check; a legal serve's is the product of the four confidences.
     """
     failed = [c for c in checks.values() if c.decision == "no"]
-    evidence = {"checks": {name: call.decision for name, call in checks.items()},
+    evidence = {"frame": frame, "checks": {name: call.decision for name, call in checks.items()},
                 "touched_net": touched_net, "mesh_after_bounce": mesh_after_bounce}
     p_legal = float(np.prod([c.p for c in checks.values()]))
     if failed:

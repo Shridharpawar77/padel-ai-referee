@@ -228,19 +228,19 @@ def checks(**decisions):
 
 
 def test_serve_verdicts():
-    assert serve.serve_verdict(checks(), False, False).decision == "legal"
-    fault = serve.serve_verdict(checks(lands_in_box="no"), False, False)
+    assert serve.serve_verdict(1, checks(), False, False).decision == "legal"
+    fault = serve.serve_verdict(1, checks(lands_in_box="no"), False, False)
     assert fault.decision == "fault" and fault.confidence == pytest.approx(0.98)
-    assert serve.serve_verdict(checks(below_waist=ABSTAIN), False, False).decision == ABSTAIN
+    assert serve.serve_verdict(1, checks(below_waist=ABSTAIN), False, False).decision == ABSTAIN
     # A confident fail wins over an abstained check.
-    assert serve.serve_verdict(checks(below_waist=ABSTAIN, lands_in_box="no"), False, False).decision == "fault"
+    assert serve.serve_verdict(1, checks(below_waist=ABSTAIN, lands_in_box="no"), False, False).decision == "fault"
 
 
 def test_net_cord_serve_is_a_let_and_mesh_after_the_bounce_is_a_fault():
-    assert serve.serve_verdict(checks(), touched_net=True, mesh_after_bounce=False).decision == "let"
-    assert serve.serve_verdict(checks(lands_in_box="no"), touched_net=True, mesh_after_bounce=False).decision == "fault"
-    assert serve.serve_verdict(checks(), touched_net=False, mesh_after_bounce=True).decision == "fault"
-    assert serve.serve_verdict(checks(), False, True, mesh_is_fault=False).decision == "legal"
+    assert serve.serve_verdict(1, checks(), touched_net=True, mesh_after_bounce=False).decision == "let"
+    assert serve.serve_verdict(1, checks(lands_in_box="no"), touched_net=True, mesh_after_bounce=False).decision == "fault"
+    assert serve.serve_verdict(1, checks(), touched_net=False, mesh_after_bounce=True).decision == "fault"
+    assert serve.serve_verdict(1, checks(), False, True, mesh_is_fault=False).decision == "legal"
 
 
 # ------------------------------------------------------------------ score
