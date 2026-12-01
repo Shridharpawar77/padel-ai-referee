@@ -1,3 +1,9 @@
+# SUPERSEDED on 2026-12-02 by data/derived/bakeoff_stretches.json, which
+# picks 3 main + 2 backup stretches by a fixed rule
+# (scripts/pick_bakeoff_stretches.py, padel.ball.stretches). Kept only
+# because the older scripts (scripts/bakeoff_make_clips.py, run_wasb.py)
+# still read it. Label the stretches in bakeoff_stretches.json, not these.
+#
 # Zero-shot ball bake-off (CLAUDE.md, pipeline step 4): WASB (tennis weights)
 # against TrackNetV3 (badminton weights) on our own hand labels.
 #

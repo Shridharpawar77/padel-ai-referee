@@ -7,6 +7,40 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-02: the court fit's line error is a self-check, and it can pass a wrong fit
+
+- **What:** `line_err_px` is the median distance from the projected painted
+  lines to the nearest bright, thin, unsaturated pixel. That mask also
+  holds the net tape, white clothing and ad text. During development, a
+  visibly wrong fit on frame 24030 scored 2.0 px, under the 4 px "ok" bar.
+  On the stats graphic (shot 69) and the trophy ceremony (shot 89), 20% and 4%
+  of samples were marked ok although neither shows a court.
+- **Evidence:** `data/qa/court_dev/three.jpg` (development), `data/qa/court_montage.jpg`.
+- **Affects:** any use of `ok` as a guarantee. The true error against
+  clicked landmarks is not measured yet.
+- **Status:** mitigated. Fits are chosen by the mean of capped distances
+  (which punishes misses), views whose centre line is more than 15 degrees
+  from vertical are rejected, and every shot was checked by eye
+  (`configs/court_visual_verdicts.yaml`, applied by
+  `scripts/apply_court_verdicts.py`): 46 of 50 candidate live shots are ok,
+  and the 4 that are not (intro, close-up, graphic, ceremony) are marked not
+  ok in their files. True error needs the eval court clicks (session B's
+  `label_court.py --purpose eval`).
+
+### 2026-12-02: painted lines alone do not fix the court's width
+
+- **What:** the painted lines are two service lines and one centre line.
+  Shrinking the projected court along the service lines keeps every point on
+  paint, so the fit needs the floor's outline (the wall bases) to pin the
+  width. Under this arena's lights only the near half of the floor is bright
+  enough to segment, so the outline term uses the near half.
+- **Evidence:** `tests/test_court_fit.py`; a lines-only refinement ended 37 px
+  off at the corners.
+- **Affects:** frames where the near half is not segmented (another
+  arena or lighting). Those frames are refined only from the previous
+  sample or the reference H, which holds the width but cannot correct it.
+- **Status:** open; fine on all main-camera shots of this clip by eye.
+
 ### 2026-12-02: TransNetV2 misses same-camera jump cuts and some cuts into close-ups
 
 - **What:** at its official threshold (0.5), TransNetV2 (transnetv2-pytorch
@@ -152,6 +186,25 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Data caveats
 
+### 2026-12-02: the shot set is small
+
+- **What:** the clip has 91 shots by our cut rules: 50 in dev blocks, 34 in
+  eval blocks, and 7 that straddle a block edge (used for neither). 50 are
+  candidate live shots.
+- **Affects:** the shot classifier trains on at most 50 shots and is scored
+  on at most 34, so per-class numbers will have wide intervals.
+- **Status:** inherent to one 15-minute highlights package; report counts
+  beside every shot metric.
+
+### 2026-12-02: NumPy prints spurious matmul warnings on this Mac
+
+- **What:** NumPy 2.2 with Apple Accelerate raises "divide by zero / overflow
+  / invalid value encountered in matmul" for finite inputs (k-means, the
+  shot classifier, the ByteTrack Kalman filter). Checked: the results are
+  finite and identical in float64.
+- **Affects:** log noise only.
+- **Status:** ignored; do not take these warnings as evidence of NaN.
+
 ### 2026-12-01: the fast ball shows interlacing comb stripes in the Rotterdam clip
 
 - **What:** the file is flagged progressive, but in fast flight the ball often
@@ -230,18 +283,6 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Assumptions
 
-### 2026-12-01: WASB's 300 px tracking gate is used unchanged at 1080p
-
-- **What:** WASB's online tracker drops ball candidates 300 px or more from
-  the previous frame's ball. Upstream tuned this on 1280x720 tennis, and we
-  keep 300 px at 1920x1080. That makes the gate tighter: 16% of the frame
-  width instead of 23%.
-- **Affects:** WASB in the bake-off. A ball that truly moves more than 300 px
-  between frames, such as a smash seen close to the camera, would be dropped
-  for one frame. A false detection far from the real ball is also blocked.
-- **Status:** kept as upstream for a zero-shot comparison
-  (`MAX_DISP_PX` in `src/padel/ball/wasb.py`). Revisit if the bake-off crops
-  show dropped fast balls.
 
 ### 2026-12-02: ball candidates are raw heatmap peaks, not one ball per frame
 
@@ -266,3 +307,46 @@ Each entry says what happens, the evidence, what it affects, and its status.
   which weakens TrackNetV3's background cue for that shot.
 - **Affects:** TrackNetV3 candidates only.
 - **Status:** by design; not measured against upstream's order.
+
+### 2026-12-02: a player's court position assumes the feet are on the floor
+
+- **What:** `foot_m` maps the foot point (ankle midpoint, or the box's bottom
+  centre when an ankle score is under 0.3) through the floor homography.
+- **Assumes:** the foot point is on the floor. During a jump or a smash the
+  point is above the floor and maps too far from the camera (larger y on
+  the near side, beyond the true spot on the far side).
+- **Affects:** scouting distances, speeds and positions, and the play-area
+  filter for jumping players near the margins.
+- **Status:** by design; the error is not measured.
+
+### 2026-12-02: player slots are fixed per track for the whole shot
+
+- **What:** each track gets the slot (near or far, left or right) it held in
+  most frames of the shot, as the plan asks. Partners who swap sides during a
+  point keep their majority slot. When the tracker loses a player and starts
+  a new id, the new id gets its own majority slot, so one slot can be held by
+  two ids in a shot.
+- **Affects:** per-slot scouting metrics; any rule that needs the hitter's
+  current side.
+- **Status:** by design. QA counts the ids per slot (`scripts/qa_players.py`).
+
+### 2026-12-02: no players on the first frame of each shot
+
+- **What:** ByteTrack (trackers 2.6.1) confirms a track only from its second
+  frame, and a new tracker starts at every cut, so the first frame of every
+  shot has no players.
+- **Affects:** 1 frame per shot (about 0.2% of live frames).
+- **Status:** accepted.
+
+### 2026-12-01: WASB's 300 px tracking gate is used unchanged at 1080p
+
+- **What:** WASB's online tracker drops ball candidates 300 px or more from
+  the previous frame's ball. Upstream tuned this on 1280x720 tennis, and we
+  keep 300 px at 1920x1080. That makes the gate tighter: 16% of the frame
+  width instead of 23%.
+- **Affects:** WASB in the bake-off. A ball that truly moves more than 300 px
+  between frames, such as a smash seen close to the camera, would be dropped
+  for one frame. A false detection far from the real ball is also blocked.
+- **Status:** kept as upstream for a zero-shot comparison
+  (`MAX_DISP_PX` in `src/padel/ball/wasb.py`). Revisit if the bake-off crops
+  show dropped fast balls.
