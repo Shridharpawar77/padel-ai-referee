@@ -1,0 +1,40 @@
+# Data and weights live outside git. See scripts/download_data.py and
+# scripts/download_weights.sh for how to fetch them.
+data/
+weights/
+
+# Raw video, in case one lands outside data/
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.m4v
+*.part
+*.ytdl
+
+# Extracted frames
+frames/
+**/frames/
+
+# Model weights, in case one lands outside weights/
+*.pt
+*.pth
+*.pth.tar
+*.ckpt
+*.onnx
+*.safetensors
+*.bin
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# OS and editor
+.DS_Store
+.vscode/
+.idea/
