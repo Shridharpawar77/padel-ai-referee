@@ -26,7 +26,7 @@ It is a broadcast highlights package, with camera cuts, slow-motion replays, sco
 1. **Shots:** TransNetV2 finds the cuts. Then classify each shot as live play, replay, graphic or crowd. Only live-play shots go further.
 2. **Court:** a homography from the image to the 2D court model, fitted again for every shot. Never reuse one across a cut.
 3. **Players:** RF-DETR (person class) with ByteTrack from `supervision`, plus a 4-player court constraint: side of the net, then a left or right slot. RTMPose gives the keypoints. The foot point is the midpoint of the ankles, or the box's bottom centre if pose fails.
-4. **Ball:** TrackNetV3 + InpaintNet, with the background median computed per shot, fine-tuned on PadelTracker100 plus our own frames. WASB with its tennis weights is the baseline to beat.
+4. **Ball:** TrackNetV3 + InpaintNet or WASB (tennis weights), whichever wins the zero-shot bake-off on our dev labels. For TrackNetV3, compute the background median per shot. Fine-tune only if zero-shot falls short, and then only on our own labelled dev frames.
 5. **Events:** bounce candidates from the trajectory, then in/out, double bounce, serve legality and score. Every call carries a confidence and can abstain.
 6. **Outputs:** a JSON event log per rally (timestamps, event types, court coordinates, confidences and the evidence frame), an overlay video and the scouting metrics.
 
@@ -43,6 +43,20 @@ The model choices and the reasons for them are in `docs/` ("Padel CV: model pick
 - Record every known failure in LIMITATIONS.md on the day it is found.
 - Every line must be explainable in a code review, so prefer simple, readable code over clever code.
 
+## Code style
+
+Reviewers will pick any line and ask why, so readability beats cleverness.
+
+- Write the simplest code that works for this project. Don't add speculative options, plugin systems, abstract base classes or factories.
+- Prefer plain functions. Use a class only when it holds real state, such as a tracker.
+- Keep functions short (about 40 lines at most), each doing one job, with names that say what they do.
+- Give every public function a short docstring: what it does, plus inputs and outputs with units (pixels, metres, seconds, frames).
+- Comment the why, not the what. That matters most for thresholds and padel rules: name the rule a check implements.
+- Don't add try/except unless there is a specific error to recover from. Let other errors surface.
+- Every threshold is a named constant, in `configs/` or at the top of its module. No magic numbers in the logic.
+- Don't add a dependency for something a few lines of NumPy or OpenCV can do.
+- Keep each change small: one module or feature at a time. Explain the plan in plain words before writing code.
+
 ## Court model
 
 - Standard court: 20 m × 10 m, with the net across the middle.
@@ -58,8 +72,30 @@ The model choices and the reasons for them are in `docs/` ("Padel CV: model pick
 - RF-DETR: Apache-2.0, for the code and the Nano to Large weights only (XL and 2XL use a different licence)
 - PadelTracker100: CC BY 4.0
 - RacketVision data: MIT, per its Hugging Face card
+- TransNetV2: MIT
+- supervision: MIT
+- rtmlib: Apache-2.0
+- RTMPose: Apache-2.0 for the code. Check the licence of the specific weights file before use.
 
-Still to check before use: TransNetV2, supervision, RTMPose and rtmlib.
+## Footage rights
+
+The client who set the assignment supplied the Rotterdam clip, so it may be shown on the live page with overlays. Say on the page that it was supplied for this assignment. Any other footage still needs its own entry in SOURCES.md.
+
+## PadelTracker100 notes
+
+- Don't train on it for now. Its frames come from edited videos that the authors never published, and the YouTube sources are private (see docs/data_audit_padeltracker100.md). Most of its ball labels came from a detector, not from people, so it isn't ground truth either.
+- It becomes usable only if the authors send the two edited videos. If they do:
+  - drop the repeated frames left by its 25-to-30 fps conversion;
+  - convert its flipped y-axis (`y_ours = 20 - y_theirs`, check x too) in one loader with a test;
+  - remember that the men's pose file has left and right swapped.
+
+## Dev/eval split
+
+`configs/splits.yaml` cuts source time into 2-minute blocks that alternate between dev and eval, starting with dev at 0 s. So 0–120 s is dev, 120–240 s is eval, and so on. Every label of every kind follows this split.
+
+## Git authorship
+
+- Every commit and push is authored by the repo owner only. Never add "Co-Authored-By", "Generated with Claude Code" or any other AI attribution to commit messages, PR descriptions or code comments.
 
 ## Layout
 
