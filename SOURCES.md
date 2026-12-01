@@ -72,6 +72,9 @@ https://doi.org/10.1016/j.dib.2026.112546.
 | gdown | 6.5.2 | MIT |
 | parse | 1.22.4 | MIT |
 | pycocotools | 2.0.11 | BSD-2-Clause |
+| pyyaml | 6.0.4 | MIT |
+| pytest | 9.2.0 | MIT |
+| setuptools (build backend for the editable install of `src/padel`) | >=64 | MIT |
 
 ## Command-line tools
 

@@ -1,0 +1,19 @@
+# Dev/eval split of the Rotterdam clip (CLAUDE.md, "Dev/eval split").
+#
+# Source time is cut into fixed blocks that take their split from `cycle` in
+# turn: 0-120 s is dev, 120-240 s is eval, 240-360 s is dev, and so on. Every
+# label of every kind (ball, bounces, serves, shots) follows this split, so a
+# rally is dev or eval by where it sits in the source video, not by who
+# labelled it or when.
+#
+# Over the 928.8 s clip this gives 480 s of dev (blocks 0, 2, 4, 6) and 448.8 s
+# of eval (blocks 1, 3, 5, 7). A rally that crosses a block edge belongs to
+# neither split; tools that pick stretches must check both ends.
+
+block_seconds: 120
+cycle: [dev, eval]
+
+# Native frame rate of data/raw/MO6ZyevAtdU.mp4 (ffprobe r_frame_rate), kept
+# as an exact fraction so block edges fall on the right frame.
+fps_numerator: 30000
+fps_denominator: 1001

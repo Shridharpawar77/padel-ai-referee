@@ -30,3 +30,14 @@ gdown==6.5.2
 # Imported by TrackNetV3's predict.py (via its test.py and dataset.py).
 parse==1.22.4
 pycocotools==2.0.11
+
+# Reads the YAML files in configs/ (already pulled in by rfdetr; pinned here
+# because our own code imports it).
+pyyaml==6.0.4
+
+# Runs tests/.
+pytest==9.2.0
+
+# Installs src/padel in editable mode so scripts/ and tests/ can `import padel`
+# (see pyproject.toml).
+-e .
