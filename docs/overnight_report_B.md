@@ -7,10 +7,10 @@ Branch `overnight-b`, worktree `~/Computer_vision_test-B`. Started 2026-12-02 00
 | # | Item | Status | Main outputs |
 | --- | --- | --- | --- |
 | 1 | Label formats and guide | done | `labels/SCHEMA.md`, `labels/GUIDE.md`, `src/padel/io/labels.py`, `tests/test_labels.py` |
-| 2 | Ball scoring and bake-off report | not started | |
-| 3 | `label_ball.py` | not started | |
-| 4 | Shot labelling, boundary scoring, shot classifier | not started | |
-| 5 | `label_rally.py` | not started | |
+| 2 | Ball scoring and bake-off report | done (synthetic data only) | `scripts/eval_ball.py`, `scripts/bakeoff_report.py`, `src/padel/evaluation/` |
+| 3 | `label_ball.py` | done (window loop untested) | `scripts/label_ball.py`, `src/padel/labelling/` |
+| 4 | Shot labelling, boundary scoring, shot classifier | done (classifier on synthetic data; tool smoke-tested on A's real shots.json) | `scripts/label_shots.py`, `scripts/score_shots.py`, `scripts/train_shot_classifier.py` |
+| 5 | `label_rally.py` | done (window loop untested) | `scripts/label_rally.py`, `src/padel/labelling/rally.py` |
 | 6 | `label_court.py` | not started | |
 | 7 | Rules engine | not started | |
 | 8 | Event log and eval scorer | not started | |
