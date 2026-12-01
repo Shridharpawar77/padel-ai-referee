@@ -7,6 +7,22 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-02: players who leave the court through the side doors are dropped
+
+- **What:** padel lets a player run out of the court through the openings
+  beside the net to play the ball. The player filter keeps only people
+  within the court plus 0.5 m at the sides (plan), so a player outside is
+  dropped, while the umpire and ball kids rightly are.
+- **Evidence:** shot 37, frame 10726: a near player's foot point maps to
+  x = -1.13 m, y = 9.15 m (1.1 m outside the left side wall, just short of the
+  net) and is filtered out. Shot 37 has all 4 players in only 59% of frames.
+  When the player comes back, ByteTrack gives a new id (near_left #0, then #14).
+  `data/qa/players_shot_037.mp4`, `players_shot_037_sheet.jpg`.
+- **Affects:** player tracks and scouting during outside play (rare but
+  typical of pro padel), and any rule needing the hitter during such a point.
+- **Status:** open. A fix would allow a wider side margin only near the net
+  doors (about y = 8 to 12 m), where officials do not stand. Not done tonight.
+
 ### 2026-12-02: the court fit's line error is a self-check, and it can pass a wrong fit
 
 - **What:** `line_err_px` is the median distance from the projected painted
