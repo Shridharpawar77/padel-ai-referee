@@ -94,3 +94,8 @@ Newest last. Dates are local (UTC+4).
 - **RTMPose gets RGB frames.** The exported pipeline says `to_rgb: true`, and
   rtmlib does not convert colour itself, so `padel.players.pose` converts BGR
   to RGB before calling it.
+- **6 eval-split frames saved for clicking as well** (`data/qa/court_eval_frames/`),
+  next to the 6 dev frames the plan asked for. The automatic fit worked without
+  clicked references, so the more useful morning clicks are on eval frames, to
+  measure the automatic fit's true error. B's tool only accepts eval-split frames
+  for `--purpose eval`, and the 6 dev frames would be references, not a test.

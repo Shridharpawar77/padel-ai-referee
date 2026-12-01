@@ -147,12 +147,15 @@ def write_montage(shot_ids: list[int]) -> None:
     cv2.imwrite(str(QA_DIR / "court_montage.jpg"), np.vstack(rows))
 
 
-def save_click_frames(video: Path, shots: list[dict]) -> None:
-    """N_CLICK_FRAMES full-size middle frames of dev main-camera shots, spread over time."""
-    dev_main = sorted([s for s in shots if s["main_camera"] and split_for_frame(middle_frame(s)) == "dev"],
+def save_click_frames(video: Path, shots: list[dict], split: str, out: Path) -> None:
+    """N_CLICK_FRAMES full-size middle frames of main-camera shots in one split, spread over time.
+
+    Dev frames are for clicked reference fits (label_court --purpose ref);
+    eval frames are for measuring the automatic fit's error (--purpose eval).
+    """
+    in_split = sorted([s for s in shots if s["main_camera"] and split_for_frame(middle_frame(s)) == split],
                       key=lambda s: s["start_frame"])
-    picks = [dev_main[int(i)] for i in np.linspace(0, len(dev_main) - 1, N_CLICK_FRAMES).round()]
-    out = QA_DIR / "court_ref_frames"
+    picks = [in_split[int(i)] for i in np.linspace(0, len(in_split) - 1, N_CLICK_FRAMES).round()]
     out.mkdir(parents=True, exist_ok=True)
     for shot in picks:
         index = middle_frame(shot)
@@ -199,7 +202,8 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(sorted(rows, key=lambda r: r["shot_id"]))
     write_montage(sorted(s["shot_id"] for s in shots))
-    save_click_frames(video, shots)
+    save_click_frames(video, shots, "dev", QA_DIR / "court_ref_frames")
+    save_click_frames(video, shots, "eval", QA_DIR / "court_eval_frames")
 
 
 if __name__ == "__main__":
