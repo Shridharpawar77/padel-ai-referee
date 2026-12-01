@@ -54,6 +54,14 @@ def test_rallies_pair_by_overlap():
     assert [log.rally_id for _, log in pairs] == ["b", "a"]
 
 
+def test_f1_is_zero_not_missing_when_nothing_matches():
+    assert score.f1_score(0.0, 0.0) == 0.0
+    assert score.f1_score(None, 0.5) is None
+    labelled, predicted = [{"type": "glass"}], [Event("e", "contact", 1, 0.0, 0.9, "mesh")]
+    glass = score.surface_scores([(labelled[0], predicted[0])], ["glass"], ["glass"])["per_surface"]["glass"]
+    assert (glass["precision"], glass["recall"], glass["f1"]) == (0.0, 0.0, 0.0)
+
+
 def test_call_scores_and_calibration():
     calls = [Call("in_out", "in", 0.95, 0.95, {"frame": 1}), Call("in_out", "out", 0.02, 0.98, {"frame": 2}),
              Call("in_out", "abstain", 0.6, 0.6, {}), Call("in_out", "in", 0.92, 0.92, {"frame": 4})]

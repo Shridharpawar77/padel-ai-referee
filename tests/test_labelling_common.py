@@ -77,6 +77,14 @@ def test_frame_view_routes_clicks_by_region():
     assert view.canvas_to_source(1120 + 5, PANEL_WIDTH_PX + 5) is None   # panel text area
 
 
+def test_edge_clicks_are_clamped_into_the_frame():
+    # Magnifier at the top-left corner: its first pixel maps to -0.375 px, outside the frame.
+    view = FrameView(1920, 1080, 1120)
+    view.on_mouse_move(0, 0)
+    assert view.canvas_to_source(1120, 0) == (0.0, 0.0)
+    assert view.canvas_to_source(1119, 629)[0] <= 1919.0
+
+
 def test_compose_has_room_for_frame_panel_and_status():
     view = FrameView(1920, 1080, 1120)
     frame = np.zeros((1080, 1920, 3), np.uint8)

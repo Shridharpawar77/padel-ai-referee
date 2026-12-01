@@ -1,6 +1,7 @@
 """Tests for the rally-labelling tool (padel.labelling.rally), driven by key names as the window would."""
 
 import numpy as np
+import pytest
 
 from conftest import load_script
 from padel.io.labels import load_rallies
@@ -126,8 +127,64 @@ def test_rally_rules_on_start_and_end(tmp_path):
     press(session, "b")                                       # inside the finished rally
     assert "inside a finished rally" in session.message
     go(session, 510)
-    press(session, "b", "w", "w", "w", "e")                   # would run into the rally at 520
-    assert "overlap" in session.message
+    press(session, "b", "w", "w", "w", "e")                   # 540 is inside the finished rally 520-540
+    assert "a later rally is in the way" in session.message and session.mode == "normal"
+
+
+# ---------------------------------------------- regressions from the code review
+
+def test_playback_stops_while_an_action_is_half_entered(tmp_path):
+    session, store = new_session(tmp_path)
+    go(session, 600)
+    press(session, *["b"] + ["d"] * 10, "e", "n", "1")         # finished rally 600-610
+    go(session, 609)
+    session.playing = True
+    press(session, "1")                                        # floor contact: waits for in/out
+    assert session.mode == "in_out" and not session.playing
+    session.frame = 612                                        # even if the frame moved on...
+    press(session, "i")                                        # ...the contact goes to its own rally
+    rally = load_rallies(store.path("dev"))["rallies"][0]
+    assert [c["frame"] for c in rally["contacts"]] == [609]
+
+
+def test_open_rally_does_not_reach_across_a_cut(tmp_path):
+    session, _ = new_session(tmp_path)
+    go(session, 600)
+    press(session, "b", "]", "2")                              # next live shot: a different shot
+    assert "no rally here" in session.message
+    press(session, "E")
+    assert "no open rally here" in session.message and session.mode == "normal"
+
+
+def test_open_rally_does_not_reach_past_a_later_rally(tmp_path):
+    session, _ = new_session(tmp_path)
+    go(session, 650)
+    press(session, "b", *["d"] * 10, "e", "n", "1")            # finished rally 650-660
+    go(session, 600)
+    press(session, "b")                                        # open rally at 600
+    go(session, 700)
+    press(session, "2")
+    assert "no rally here" in session.message
+    assert session.open_rally()["contacts"] == []
+
+
+def test_side_flip_refused_when_a_player_slot_fixes_it(tmp_path):
+    session, _ = new_session(tmp_path)
+    go(session, 520)
+    press(session, "b", "5", "q", "t")
+    assert "follows its player slot" in session.message
+    assert session.target_rally()["contacts"][0]["side"] == "near"
+
+
+def test_refused_save_changes_no_file(tmp_path):
+    session, store = new_session(tmp_path)
+    go(session, 520)
+    press(session, "b", "w", "e", "n", "1")                    # dev rally 520-530 saved
+    before = store.path("dev").read_text()
+    session.rallies[0]["contacts"].append({"frame": 9999, "type": "glass", "x": 1.0, "y": 1.0, "side": "far"})
+    with pytest.raises(ValueError):
+        store.save(session.rallies)
+    assert store.path("dev").read_text() == before
 
 
 def test_navigation_stays_in_the_shot_and_moves_between_live_shots(tmp_path):
@@ -177,6 +234,7 @@ def test_nearest_player_only_on_dev_frames(tmp_path):
     session.click = (10.0, 10.0)
     press(session, "b", "6", "enter")
     assert session.target_rally()["contacts"][0]["player_slot"] == "far_right"
+    press(session, "e", "n", "6")                              # close it before moving to another shot
     go(session, 4010)
     session.click = (10.0, 10.0)
     press(session, "b", "5", "enter")

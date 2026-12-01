@@ -150,13 +150,26 @@ class RallyLabelSession:
         return next((r for r in self.rallies if r["end_frame"] is not None
                      and r["start_frame"] <= frame < r["end_frame"]), None)
 
-    def target_rally(self) -> dict | None:
-        """The rally that contact, serve and delete keys act on: a finished rally holding this
-        frame, else the open rally if it started at or before this frame."""
+    def next_rally_start(self, rally: dict) -> float:
+        """Start frame of the first rally after this one (infinity if none)."""
+        later = [r["start_frame"] for r in self.rallies if r["start_frame"] > rally["start_frame"]]
+        return min(later) if later else float("inf")
+
+    def target_rally(self, frame: int | None = None) -> dict | None:
+        """The rally that contact, serve, end and delete keys act on at a frame (default: the current one).
+
+        A finished rally holding the frame; else the open rally, but only in its
+        own shot (rallies never cross a cut) and before the next rally starts.
+        """
+        frame = self.frame if frame is None else frame
+        finished = self.rally_at(frame)
+        if finished:
+            return finished
         open_rally = self.open_rally()
-        if open_rally and open_rally["start_frame"] > self.frame:
-            open_rally = None
-        return self.rally_at(self.frame) or open_rally
+        if (open_rally and open_rally["shot_id"] == self.shot()["shot_id"]
+                and open_rally["start_frame"] <= frame < self.next_rally_start(open_rally)):
+            return open_rally
+        return None
 
     def new_rally(self, start: int, mid_rally: bool) -> dict:
         """An open rally starting at a frame of the current shot."""
@@ -186,7 +199,11 @@ class RallyLabelSession:
                     "contact_slot": self.handle_slot, "serve_slot": self.handle_slot,
                     "serve_checks": self.handle_serve_check, "winner": self.handle_winner,
                     "end_reason": self.handle_end_reason}
-        return handlers[self.mode](key) is not False
+        keep_going = handlers[self.mode](key) is not False
+        if self.mode != "normal":
+            # A half-entered action belongs to the frame it started on: playback must not move on.
+            self.playing = False
+        return keep_going
 
     def handle_normal(self, key: str) -> bool:
         """Navigation, rally start and end, contacts, serve, edits and view toggles."""
@@ -287,15 +304,13 @@ class RallyLabelSession:
     def begin_end(self, cut: bool) -> None:
         """e at the point-ending contact (E when the shot cuts away first); then winner and reason."""
         rally = self.open_rally()
-        if rally is None or rally["start_frame"] > self.frame:
-            self.message = "no open rally before this frame"
+        if rally is None or self.target_rally() is not rally:
+            # target_rally keeps the open rally to its own shot and before the next rally,
+            # so an end accepted here never crosses a cut or overlaps another rally.
+            self.message = "no open rally here (it starts later, is in another shot, or a later rally is in the way)"
             return
         if any(c["frame"] > self.frame for c in rally["contacts"]):
             self.message = "this rally has contacts after this frame"
-            return
-        later = [r["start_frame"] for r in self.rallies if r["start_frame"] > rally["start_frame"]]
-        if later and self.frame + 1 > min(later):
-            self.message = "the rally would overlap the next one"
             return
         self.pending, self.mode = {"end_frame": self.frame + 1, "cut_before_end": cut}, "winner"
 
@@ -326,9 +341,9 @@ class RallyLabelSession:
             self.add_contact(self.pending)
 
     def add_contact(self, contact: dict) -> None:
-        """Store a finished contact in the target rally, in frame order, and save."""
+        """Store a finished contact in the rally holding its frame, in frame order, and save."""
         self.remember()
-        rally = self.target_rally()
+        rally = self.target_rally(contact["frame"])
         rally["contacts"] = sorted(rally["contacts"] + [contact], key=lambda c: c["frame"])
         self.mode, self.pending, self.click = "normal", {}, None
         where = "no position (hidden)" if contact["x"] is None else f"({contact['x']:.0f}, {contact['y']:.0f})"
@@ -353,13 +368,14 @@ class RallyLabelSession:
         """Save the serve and its racket contact, on the rally starting here (opened if needed)."""
         self.remember()
         frame, slot = self.pending["frame"], self.pending["server_slot"]
-        rally = self.target_rally()
+        rally = self.target_rally(frame)
         if rally is None:
             rally = self.new_rally(frame, mid_rally=False)
             self.rallies.append(rally)
         rally["starts_mid_rally"] = False
         rally["serve"] = {"hit_frame": frame, "x": round(self.pending["x"], 1), "y": round(self.pending["y"], 1),
                           "server_slot": slot, "checks": dict(self.pending["checks"])}
+        # With the server unclear, the side is unknown too: "near" is a placeholder that t can flip.
         hit = {"frame": frame, "type": "racket", "x": rally["serve"]["x"], "y": rally["serve"]["y"],
                "side": slot_side(slot) or "near", "player_slot": slot}
         rally["contacts"] = [c for c in rally["contacts"] if not (c["frame"] == frame and c["type"] == "racket")]
@@ -397,10 +413,17 @@ class RallyLabelSession:
         self.save(f"deleted rally {rally['rally_id']}")
 
     def toggle_side(self) -> None:
-        """t: flip near/far on the contact nearest the current frame (not for net contacts)."""
+        """t: flip near/far on the contact nearest the current frame.
+
+        Not for net contacts (no side), nor for contacts with a known player
+        slot, whose side is the slot's: re-enter those with the right slot.
+        """
         rally, contact = self.nearest_contact()
         if contact is None or contact["type"] == "net":
             self.message = "no contact with a side here"
+            return
+        if slot_side(contact.get("player_slot", "")):
+            self.message = "this contact's side follows its player slot: delete it (x) and re-enter it"
             return
         self.remember()
         contact["side"] = opposite(contact["side"])

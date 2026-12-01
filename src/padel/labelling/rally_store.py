@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from padel.io.labels import SPLITS, load_rallies, rally_split, save_rallies
+from padel.io.labels import SPLITS, load_rallies, raise_if_problems, rally_split, save_rallies, validate_rallies
 
 RALLIES_FILE = "rallies.json"
 
@@ -33,12 +33,22 @@ class RallyStore:
         return sorted(rallies, key=lambda rally: rally["start_frame"])
 
     def save(self, rallies: list[dict]) -> None:
-        """Write each split's rallies to its file (atomically); files that would be empty are
-        written only if they already exist, so deleting the last rally empties its file."""
+        """Write each split's rallies to its file; files that would be empty are written only if
+        they already exist, so deleting the last rally empties its file.
+
+        Every file is validated before any is written, so a refused save
+        changes nothing on disk (a rally moving from dev to straddle is never
+        dropped from one file without reaching the other). Each write is atomic;
+        only a crash between two writes could leave them out of step.
+        """
         for rally in rallies:
             rally["split"] = rally_split(rally)
+        files = {}
         for split in SPLITS:
-            mine = [rally for rally in rallies if rally["split"] == split]
+            mine = sorted((r for r in rallies if r["split"] == split), key=lambda r: r["start_frame"])
             if mine or self.path(split).exists():
-                meta = {"video": self.video, "tool": "scripts/label_rally.py"}
-                save_rallies(self.path(split), {"meta": meta, "rallies": mine})
+                files[split] = {"meta": {"video": self.video, "tool": "scripts/label_rally.py"}, "rallies": mine}
+        for split, data in files.items():
+            raise_if_problems(self.path(split), validate_rallies(data, split))
+        for split, data in files.items():
+            save_rallies(self.path(split), data)

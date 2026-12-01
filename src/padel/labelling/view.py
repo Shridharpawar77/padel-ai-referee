@@ -96,13 +96,23 @@ class FrameView:
         return self.view_origin[0] + x, self.view_origin[1] + y
 
     def canvas_to_source(self, u: int, v: int) -> tuple[float, float] | None:
-        """Source position under canvas pixel (u, v): in the frame, in the magnifier, or None."""
+        """Source position under canvas pixel (u, v): in the frame, in the magnifier, or None.
+
+        Edge pixels map up to half a source pixel outside [0, width - 1]
+        (pixel centres are at whole numbers), so positions are clamped into
+        the frame: the label files only accept positions inside it.
+        """
         width, height = self.display_size
         if 0 <= u < width and 0 <= v < height:
-            return self.display_point_to_source(u, v)
+            return self.clamp_to_frame(self.display_point_to_source(u, v))
         if width <= u < width + PANEL_WIDTH_PX and 0 <= v < PANEL_WIDTH_PX:
-            return magnifier_to_source(u - width, v, self.origin())
+            return self.clamp_to_frame(magnifier_to_source(u - width, v, self.origin()))
         return None
+
+    def clamp_to_frame(self, xy: tuple[float, float]) -> tuple[float, float]:
+        """Keep a source position inside [0, width - 1] x [0, height - 1]."""
+        height, width = self.frame_shape
+        return min(max(xy[0], 0.0), width - 1.0), min(max(xy[1], 0.0), height - 1.0)
 
     def on_mouse_move(self, u: int, v: int) -> None:
         """Move the magnifier to the mouse while the mouse is over the frame."""

@@ -380,7 +380,7 @@ async function init() {
     option.textContent = clip.title;
     picker.append(option);
   });
-  picker.addEventListener("change", () => loadClip(clips[Number(picker.value)]));
+  picker.addEventListener("change", () => loadClip(clips[Number(picker.value)]).catch(showLoadError));
   for (const id of ["show-ball", "show-players"]) {
     byId(id).addEventListener("change", () => drawOverlay(state.currentFrame));
   }
@@ -390,8 +390,13 @@ async function init() {
   startFrameLoop();
 }
 
-init().catch((error) => {
-  document.body.insertAdjacentHTML("afterbegin", '<p class="banner">Could not load the demo data. Serve this folder ' +
-    "with <code>python -m http.server</code> (opening the file directly blocks fetch).</p>");
+function showLoadError(error) {
+  const banner = document.createElement("p");
+  banner.className = "banner";
+  banner.textContent = `Could not load the demo data (${error.message}). Serve this folder with ` +
+    "python -m http.server: opening the file directly blocks fetch.";
+  document.body.prepend(banner);
   console.error(error);
-});
+}
+
+init().catch(showLoadError);

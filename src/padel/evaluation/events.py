@@ -99,6 +99,13 @@ def contact_pairs(labelled: list[dict], predicted: list[RallyLog]) -> tuple[list
     return pairs, label_count, considered
 
 
+def f1_score(precision: float | None, recall: float | None) -> float | None:
+    """Harmonic mean; None if either is undefined, 0.0 if both are 0 (a total miss must show as 0, not n/a)."""
+    if precision is None or recall is None:
+        return None
+    return 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+
+
 def surface_scores(pairs: list[tuple[dict, object]], labelled_types: list[str], predicted_types: list[str]) -> dict:
     """Per surface: labelled and predicted counts, true positives, precision, recall, F1; plus the confusion."""
     per_surface = {}
@@ -107,9 +114,8 @@ def surface_scores(pairs: list[tuple[dict, object]], labelled_types: list[str], 
         n_label, n_pred = labelled_types.count(surface), predicted_types.count(surface)
         precision = hits / n_pred if n_pred else None
         recall = hits / n_label if n_label else None
-        f1 = 2 * precision * recall / (precision + recall) if precision and recall else None
         per_surface[surface] = {"labelled": n_label, "predicted": n_pred, "true_positives": hits,
-                                "precision": precision, "recall": recall, "f1": f1}
+                                "precision": precision, "recall": recall, "f1": f1_score(precision, recall)}
     confusion = [[sum(label["type"] == t and event.surface == p for label, event in pairs) for p in SURFACES]
                  for t in SURFACES]
     return {"per_surface": per_surface, "confusion": {"rows_labelled": list(SURFACES),
@@ -120,9 +126,8 @@ def detection_scores(pairs: list, label_count: int, predicted_count: int) -> dic
     """Contact detection whatever the surface: precision, recall, F1."""
     precision = len(pairs) / predicted_count if predicted_count else None
     recall = len(pairs) / label_count if label_count else None
-    f1 = 2 * precision * recall / (precision + recall) if precision and recall else None
     return {"labelled": label_count, "predicted": predicted_count, "matched": len(pairs),
-            "precision": precision, "recall": recall, "f1": f1}
+            "precision": precision, "recall": recall, "f1": f1_score(precision, recall)}
 
 
 # -------------------------------------------------------------------- calls

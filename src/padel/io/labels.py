@@ -254,7 +254,10 @@ def contact_problems(where: str, contact: dict) -> list[str]:
     elif "in_out" in contact:
         problems.append(f"{where}: in_out is only for floor contacts")
     if kind in ("racket", "player"):
-        problems += choice_problems(f"{where}.player_slot", contact.get("player_slot"), SLOTS + ("unclear",))
+        slot = contact.get("player_slot")
+        problems += choice_problems(f"{where}.player_slot", slot, SLOTS + ("unclear",))
+        if slot in SLOTS and contact.get("side") != slot.split("_")[0]:
+            problems.append(f"{where}: side {contact.get('side')!r} contradicts player_slot {slot}")
     elif "player_slot" in contact:
         problems.append(f"{where}: player_slot is only for racket and player contacts")
     return problems

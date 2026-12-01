@@ -154,6 +154,13 @@ def test_contact_rules():
     assert len(problems) == 4
 
 
+def test_side_must_match_a_known_player_slot():
+    bad = rally()
+    bad["contacts"][0]["side"] = "far"                     # near_right hitting from the far side
+    problems = labels.validate_rallies({"meta": META, "rallies": [bad]}, "eval")
+    assert problems == ["rallies[0].contacts[0]: side 'far' contradicts player_slot near_right"]
+
+
 def test_hidden_contact_may_have_no_position():
     hidden = rally()
     hidden["contacts"][1].update(x=None, y=None)
