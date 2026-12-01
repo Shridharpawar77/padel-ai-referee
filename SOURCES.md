@@ -3,7 +3,7 @@
 Every video, dataset, repository, weight file and package this project uses,
 with its link and licence. Add an entry before using anything new.
 
-Last updated 2026-12-01. Licences were checked against each project's own
+Last updated 2026-12-02. Licences were checked against each project's own
 LICENSE file or package metadata on that date.
 
 ## Footage
@@ -49,6 +49,7 @@ https://doi.org/10.1016/j.dib.2026.112546.
 |---|---|---|---|---|
 | `tracknetv3/TrackNet_best.pt` | `TrackNetV3_ckpts.zip`, Google Drive id `1CfzE87a0f6LhBp0kniSl1-89zaLCZ8cA` (TrackNetV3 README) | Shuttlecock Trajectory Dataset (badminton) | MIT (TrackNetV3 README) | `df867641a02712b021f04548ff4b1208ddfdb47f629ab2094ceb978667e83b1a` |
 | `tracknetv3/InpaintNet_best.pt` | same zip | same | MIT | `5749b66b8002f3ad9e0af841604004706fc796df30599e6bf01952696009688c` |
+| `transnetv2-pytorch-weights.pth` (inside the transnetv2-pytorch 1.0.5 wheel, not in `weights/`) | PyPI `transnetv2-pytorch==1.0.5`; converted from the official TransNetV2 TensorFlow SavedModel (https://github.com/soCzech/TransNetV2, `inference/transnetv2-weights`) | TransNetV2 training set (ClipShots + TRECVID IACC.3 synthetic transitions) | MIT | `a313d0b3bebfa9a71914b375bfdf918a30b5c3b1e6be51972d35dd8078b442de` |
 | `wasb/wasb_tennis_best.pth.tar` | Google Drive id `14AeyIOCQ2UaQmbZLNQJa1H_eSwxUXk7z` (WASB-SBDT MODEL_ZOO.md) | TrackNet tennis dataset (Huang et al., 2019) | MIT (repo licence; MODEL_ZOO.md states no separate licence for the weights) | `9d391239ab10c733f8e5bfadf16ab72838e7a8ebc88e8ae2038501c03d42b4bb` |
 
 ## Python packages (`requirements.txt`)
@@ -74,6 +75,14 @@ https://doi.org/10.1016/j.dib.2026.112546.
 | pycocotools | 2.0.11 | BSD-2-Clause |
 | pyyaml | 6.0.4 | MIT |
 | pytest | 9.2.0 | MIT |
+| transnetv2-pytorch (PyTorch port of TransNetV2, with weights converted from the official TensorFlow checkpoint) | 1.0.5 | MIT (Copyright (c) 2020 Tomáš Souček, the original TransNetV2 author; package by allenday, https://github.com/allenday/transnetv2_pytorch) |
+| ffmpeg-python (required by transnetv2-pytorch) | 0.2.0 | Apache-2.0 |
+| open_clip_torch | 4.2.2 | MIT |
+| timm (pulled in by open_clip_torch) | 1.0.31 | Apache-2.0 |
+| scikit-learn | 1.7.2 | BSD-3-Clause |
+| scipy | 1.15.3 | BSD-3-Clause |
+| scenedetect (PySceneDetect; fallback shot detector, not used unless TransNetV2 fails) | 0.7.3 | BSD-3-Clause |
+| av (PyAV; fallback decoder, not used by default) | 17.1.0 | BSD-3-Clause |
 | setuptools (build backend for the editable install of `src/padel`) | >=64 | MIT |
 
 ## Command-line tools
@@ -87,5 +96,4 @@ https://doi.org/10.1016/j.dib.2026.112546.
 
 | What | Link | Licence | Note |
 |---|---|---|---|
-| TransNetV2 | https://github.com/soCzech/TransNetV2 | MIT | Planned for shot boundaries. |
 | RTMPose (MMPose) | https://github.com/open-mmlab/mmpose | Apache-2.0 (code) | Planned through rtmlib. Before use, check the licence of the specific weights rtmlib downloads and of the datasets they were trained on. |
