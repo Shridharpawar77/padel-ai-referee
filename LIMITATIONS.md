@@ -7,6 +7,22 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-01: PadelTracker100 frames cannot be rebuilt from public video
+
+- **What:** PadelTracker100 labels index frames of two edited 30 fps exports
+  that the authors did not publish. Each export is spliced from about 3 hours of
+  broadcast: 77 segments for the women's final and 95 for the men's. The
+  segment start times are not published. Both source broadcasts on YouTube
+  (`tCuZ6i-aVbY` women's, `Mdq42o4jdg0` men's) are private.
+- **Evidence:** `docs/data_audit_padeltracker100.md`, section 1; numbers from
+  `scripts/audit_padeltracker_frames.py`. yt-dlp reports "Private video" for
+  both IDs.
+- **Affects:** fine-tuning the ball model on PadelTracker100 (Step 4a). Its
+  labels cannot be paired with images.
+- **Status:** blocked. Waiting on a decision: ask the authors for the exports,
+  rebuild the segment offsets from another copy of the broadcasts, or train on
+  our own labels.
+
 ### 2026-12-01: TrackNetV3 with its badminton weights is not usable on padel as is
 
 - **What:** in the smoke test (`scripts/smoke_tracknetv3.sh`, source frames
@@ -65,6 +81,24 @@ Each entry says what happens, the evidence, what it affects, and its status.
   needed.
 
 ## Data caveats
+
+### 2026-12-01: PadelTracker100 is 25 fps footage shown at 30 fps, with mostly model-made ball labels
+
+- **What:** in both matches, one frame in every six repeats the one before it.
+  The ball box does not move, and these repeats are spaced exactly 6 frames
+  apart. The paper also says that only 3,000 frames were annotated by hand.
+  A YOLOv8 detector labelled the rest; whether anyone reviewed them is not
+  stated.
+- **Evidence:** `docs/data_audit_padeltracker100.md`, section 1. In the
+  women's labels, 4,302 of the gaps between still-ball frames are exactly 6
+  frames. Data in Brief 65 (2026) 112546, Section 4.3.1.
+- **Affects:** a multi-frame ball model trained on these frames sees a frozen
+  ball every sixth frame, which never happens in our native 29.97 fps footage.
+  Accuracy measured against these labels is agreement with another detector,
+  not with ground truth.
+- **Status:** design constraint. Only our hand-labelled Rotterdam rallies give
+  a true score. Decide whether to drop the repeated frames when preparing
+  training data.
 
 ### 2026-12-01: lobs leave the top of the broadcast frame
 

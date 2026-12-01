@@ -21,7 +21,7 @@ overlays synced to it).
 
 | What | Link | Licence | How we use it |
 |---|---|---|---|
-| PadelTracker100 v2 (Zenodo record 17020011) | https://zenodo.org/records/17020011 (concept: https://zenodo.org/records/14653706) | CC BY 4.0 | Labels, scripts and notebook downloaded to `data/external/padeltracker100/` (gitignored). Planned for fine-tuning the ball tracker. Its two source videos are on YouTube (https://www.youtube.com/watch?v=Mdq42o4jdg0, https://www.youtube.com/watch?v=tCuZ6i-aVbY) and are not downloaded yet. Its `scripts.zip` contains YOLO training scripts, which we do not run (project rule: no Ultralytics or YOLO). |
+| PadelTracker100 v2 (Zenodo record 17020011) | https://zenodo.org/records/17020011 (concept: https://zenodo.org/records/14653706) | CC BY 4.0 | Labels, scripts and notebook downloaded to `data/external/padeltracker100/` (gitignored). Planned for fine-tuning the ball tracker. Its labels index the authors' own edited 30 fps exports, which were not published. Those exports were cut from two World Padel Tour broadcasts on YouTube, both private as of 2026-12-01: women's final https://www.youtube.com/watch?v=tCuZ6i-aVbY ("Final 🚺 Estrella Damm Barcelona Master Final 2022", identified from a Wayback Machine snapshot of 2024-02-04) and men's final https://www.youtube.com/watch?v=Mdq42o4jdg0 (by elimination). See `docs/data_audit_padeltracker100.md`. Its `scripts.zip` contains YOLO training scripts, which we do not run (project rule: no Ultralytics or YOLO). |
 
 CC BY 4.0 requires attribution:
 
@@ -30,6 +30,11 @@ CC BY 4.0 requires attribution:
 > Rodríguez Trillo, S., Lozano García, N., & Mosquera Bonasorte, F. (2025).
 > PadelTracker100: A Dataset for Intelligent Player and Ball Tracking in Padel
 > Sports (v2) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.17020011
+
+The dataset paper, read for how the frames were made: Bada-Nerín et al.,
+"PadelTracker100: A dataset for intelligent player and ball tracking in padel
+sports", Data in Brief 65 (2026) 112546,
+https://doi.org/10.1016/j.dib.2026.112546.
 
 ## Code repositories (git submodules in `third_party/`)
 
