@@ -76,10 +76,11 @@ Each entry says what happens, the evidence, what it affects, and its status.
   15170): the largest frame difference is 1.1 grey levels (under the
   3.0 spike floor) and TransNetV2 scores 0. Every player track restarts there
   (`data/qa/cut_15171.jpg`, `data/qa/players_shot_050.mp4`). Found from the
-  player QA, after the shot ids were fixed; not fixed tonight, because
-  changing the cut rules now would renumber the shots B's tools are about to
-  label. A track-restart signal (all tracks lost in one frame) could flag
-  such cuts later.
+  player QA; not fixed tonight, because changing the cut rules renumbers
+  the shots and invalidates every per-shot output computed tonight (ball,
+  court, players: hours of compute). Decide before the shot labels are
+  made. A track-restart signal (all tracks lost in one frame) could flag
+  such cuts.
 - **Status:** worked around. A second rule cuts where one frame's grey
   difference to the frame before is a local peak, at least 3 grey levels,
   and well above the motion on both sides (`padel.shots.boundaries`). With
