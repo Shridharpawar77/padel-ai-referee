@@ -53,6 +53,12 @@ inside a frame. Seeks aim at the middle of the frame.
 - Not yet checked in a browser (written overnight without one). Check in
   Chrome and Safari: the overlay lines up with the video, row clicks seek,
   and the frame readout matches the frame shown.
-- Still to do: a script that builds `data/<clip>/` from the pipeline outputs
-  and cuts a browser-friendly clip (H.264, yuv420p, `-movflags +faststart`,
-  under 25 MiB per file for Cloudflare Pages).
+- `demo/tools/export_clip.py` cuts a real clip (H.264, yuv420p, faststart,
+  1280 px wide: a minute is about 9 MB, under Cloudflare Pages' 25 MiB file
+  limit) and writes its overlay from session A's ball candidates and player
+  tracks. Checked: the clip's first and last frames are the requested source
+  frames. Run from the main folder, for example:
+  `python demo/tools/export_clip.py --id shot012 --shot-id 12 --start 2365 --end 2485 --threshold 0.5`
+  (use the threshold the bake-off picks).
+- Still to do: fill each clip's `events.json` and `scouting.json` from the
+  pipeline's rally logs once they exist (the exporter writes empty ones).

@@ -46,6 +46,9 @@ each change and resumes where it stopped, so it is safe to quit (`q`) at any tim
    ```
 4. **Run the bake-off report** and read the verdict at the bottom of
    `docs/results/ball_bakeoff.md`; the worst-frame crops are in `data/bakeoff/`.
+   This overwrites the old, untracked `docs/results/ball_bakeoff.md` that an
+   earlier session left in the main folder (A's decisions log describes it);
+   move it aside first if you want to keep it.
    ```
    ~/.venvs/padel-cv/bin/python scripts/bakeoff_report.py --threshold 0.5
    ```
@@ -60,6 +63,14 @@ each change and resumes where it stopped, so it is safe to quit (`q`) at any tim
    ```
    ~/.venvs/padel-cv/bin/python scripts/label_rally.py
    ```
+
+Optional, to see real ball candidates on the demo page (not needed for labelling):
+```
+~/.venvs/padel-cv/bin/python demo/tools/export_clip.py --id shot012 --shot-id 12 --start 2365 --end 2485 --threshold 0.5
+~/.venvs/padel-cv/bin/python -m http.server 8000 --directory demo     # then open http://localhost:8000
+```
+Tonight's export of that stretch had a WASB ball (score ≥ 0.5) on 61 of 120
+frames; whether those are on the ball is what the bake-off labels will say.
 
 If a window looks wrong on the Retina screen (too big, or clicks landing in
 the wrong place), add `--display-width 960` (ball, rally and court tools). The
