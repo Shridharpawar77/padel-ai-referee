@@ -99,3 +99,9 @@ Newest last. Dates are local (UTC+4).
   clicked references, so the more useful morning clicks are on eval frames, to
   measure the automatic fit's true error. B's tool only accepts eval-split frames
   for `--purpose eval`, and the 6 dev frames would be references, not a test.
+- **Mistake, fixed: item 0 overwrote `src/padel/io/video.py`.** The file already
+  held the previous session's `cut_clip_lossless`, `frame_md5s` and `read_frames`,
+  used by `scripts/bakeoff_make_clips.py` and the committed `scripts/label_ball.py`.
+  The rewrite dropped them (commit 2f6925c). Found at 01:06 by checking what
+  session B imports; restored next to the new functions, and every other file I
+  changed was checked for removed code (only additions elsewhere).
