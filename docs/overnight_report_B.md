@@ -108,7 +108,8 @@ buffer of 90 decoded frames.
 - Rally: `b` start at the serve hit, `B` start of a rally already under way, `e` end at the point-ending contact, `E` end because the shot cuts away; then the winner (`n`, `f`, `u`) and the reason (`1` double bounce, `2` wall first, `3` net, `4` mesh dead, `5` out of court, `6` player hit, `7` double fault, `8` other, `u` unclear).
 - Contacts: click the ball, then `1` floor (then `i`, `o`, `u`), `2` glass, `3` mesh, `4` net, `5` racket, `6` player (then the slot `q`, `w`, `e`, `r`, `u`, or `enter` for the nearest tracked player), `7` other. A contact key with no click stores a hidden contact with no position.
 - Serve: click the ball, `v`, then the server's slot, then `y`/`n`/`u` for the four checks in GUIDE order.
-- Editing: `x` deletes the contact nearest the current frame, `X` the rally here, `t` flips near/far on the nearest contact, `backspace` undoes, `esc` cancels a half-entered action.
+- Editing: `x` deletes the contact nearest the current frame, `X` the rally here, `t` flips near/far on the nearest contact (not on racket or player contacts with a known slot: their side is the slot's), `backspace` undoes, `esc` cancels a half-entered action. Playback stops as soon as an action is half entered.
+- An open rally only takes contacts (and its end) inside its own shot and before the next rally starts, so a rally can never cross a cut.
 - View: `z` 2x zoom, `tab` cycles overlays (ball candidates, players, court lines), `h` help, `q` quit.
 - Key clashes (`w`, `e`, `q`, `u`, `n`) are resolved by mode; the mode and its prompt are on screen.
 
@@ -125,23 +126,51 @@ exactly 4 inliers it says the fit is exact (errors are 0 by construction).
 
 ## Tests
 
-162 tests in session B's 11 test files, all passing; 201 with session A's
+174 tests in session B's 12 test files, all passing; 213 with session A's
 (`--ignore=tests/test_wasb_windows.py` in this worktree only, because the WASB
 submodule is not checked out here; it runs in the main folder).
 
 | File | Tests | Covers |
 | --- | --- | --- |
-| `test_labels.py` | 21 | every label file: validation, split checks, atomic save |
+| `test_labels.py` | 22 | every label file: validation, split checks, side vs slot, atomic save |
 | `test_eval_ball.py` | 15 | candidate CSVs, thresholds, sweep, best-threshold rule, Wilson CI, crops, both scripts |
-| `test_labelling_common.py` | 29 | key codes (macOS/Linux/Windows), click mapping incl. a `cv2.resize` check, magnifier, zoom, frame cache |
+| `test_labelling_common.py` | 30 | key codes (macOS/Linux/Windows), click mapping incl. a `cv2.resize` check, edge clamping, magnifier, zoom, frame cache |
 | `test_label_ball_tool.py` | 11 | ball tool state: resume, undo, reject + backup, context frames, drawing |
 | `test_shot_tools.py` | 13 | shot tool state, cut precision/recall, classifier on synthetic features |
-| `test_label_rally_tool.py` | 14 | a whole rally by key presses, mode clashes, esc, straddle warning, resume, eval-overlay rule |
+| `test_label_rally_tool.py` | 20 | a whole rally by key presses, mode clashes, esc, straddle warning, resume, eval-overlay rule, the review's regressions |
 | `test_overlays.py` | 2 | A-format files (padded names), nearest player, court lines from H |
 | `test_label_court_tool.py` | 6 | H recovery, outlier flagging, session, frame names, drawing |
 | `test_events.py` | 32 | in/out maths, calibration fits with known answers, rally rules incl. the brief's edge cases, serve, score |
-| `test_event_log_and_eval.py` | 8 | log round trip and validation, Hungarian matching, calls, ECE, end-to-end scorer |
+| `test_event_log_and_eval.py` | 9 | log round trip and validation, Hungarian matching, F1 at zero, calls, ECE, end-to-end scorer |
 | `test_scouting.py` | 11 | tracks, heatmap, zones, partner distance, movement, outcomes, trust |
+| `test_demo_tools.py` | 3 | demo clip export (overlay, clip list) and the sample log's validity |
+
+### Independent review
+
+After the items were done, a separate reviewer read the code cold and
+reproduced six bugs with throwaway tests. All six are fixed, each with a
+regression test (commit `5a32539`):
+1. **Rally tool, playback during a half-entered action:** playing on while
+   the tool waited for in/out or a slot moved the frame, so the contact could
+   land in another rally or crash the save. Playback now stops, and the
+   contact goes to the rally of its own frame.
+2. **Rally tool, open rally reaching too far:** an open rally took contacts
+   from a later shot (across a cut) or past a later rally, and could be ended
+   across a cut. It is now limited to its own shot and to before the next rally.
+3. **Edge clicks:** a click on the magnifier's first pixel at the frame edge
+   mapped to −0.4 px, which the validator refuses, so the save crashed. Clicks
+   are clamped into the frame.
+4. **Eval F1:** a surface with zero precision and recall showed F1 "n/a"
+   instead of 0, hiding a total failure.
+5. **`t` could contradict a player slot;** now refused, and the validator
+   cross-checks side against slot.
+6. **Split files:** a refused save could rewrite one split file and not the
+   next. All three are now validated before any is written.
+
+The reviewer found nothing wrong in the rules engine (Jacobian, service-box
+diagonal, rally rules, serve directions, star point), the calibration maths,
+the scorer's matching and ECE, or the scouting metrics, and no syntax or
+runtime errors in `demo/app.js`.
 
 The brief's edge cases each have a test: net-cord serve (let), ball off the
 glass after the bounce (live, returned), ball into the mesh (dead under the
