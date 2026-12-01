@@ -52,12 +52,13 @@ each change and resumes where it stopped, so it is safe to quit (`q`) at any tim
    ```
    ~/.venvs/padel-cv/bin/python scripts/bakeoff_report.py --threshold 0.5
    ```
-5. **Click court landmarks**, only if A's report says the automatic fit failed
-   somewhere. Reference clicks (dev frames, for A's fallback) and, separately,
-   eval clicks (to measure homography error):
+5. **Click court landmarks.** Reference clicks on A's 6 dev frames (A's
+   fallback if its automatic fit failed somewhere), and eval clicks on A's 6
+   eval frames (only to measure homography error). Both folders' file names
+   were checked tonight: every frame parses and sits in the right split.
    ```
-   ~/.venvs/padel-cv/bin/python scripts/label_court.py --purpose ref
-   ~/.venvs/padel-cv/bin/python scripts/label_court.py --purpose eval --frame <eval frame numbers>
+   ~/.venvs/padel-cv/bin/python scripts/label_court.py --purpose ref --ref-dir data/qa/court_ref_frames
+   ~/.venvs/padel-cv/bin/python scripts/label_court.py --purpose eval --ref-dir data/qa/court_eval_frames
    ```
 6. **Label rallies:** 20 eval and 10 dev.
    ```
