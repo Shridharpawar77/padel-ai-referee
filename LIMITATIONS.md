@@ -7,6 +7,25 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-01: TrackNetV3 `predict.py --large_video` spends most of its time building the median
+
+- **What:** in `--large_video` mode, upstream builds the background median by
+  seeking to every frame with OpenCV (`cap.set(CAP_PROP_POS_FRAMES, i)`).
+  Each seek decodes about 16 frames before the target. On our lossless
+  bake-off clips that is about 0.2 s per frame, so about 2 minutes for a
+  20 s shot before any inference. Making every frame a keyframe (`-g 1`) did
+  not help (0.29 s per seek, because lossless intra frames decode slowly).
+  The seeks are exact.
+- **Evidence:** 30 consecutive seeks on `data/bakeoff/clips/a_block0.mp4`,
+  timed and compared pixel for pixel with sequential decoding.
+- **Affects:** TrackNetV3's end-to-end speed on this Mac, and so the bake-off
+  FPS. The in-memory mode avoids the seeks but holds every 1080p frame twice
+  and copies them to a worker. That is too much memory for a 16 GB Mac
+  (see the `predict.py` stall entry below).
+- **Status:** the bake-off reports TrackNetV3's FPS both end to end and with
+  the median build timed separately and subtracted. Our own pipeline wrapper
+  should compute the median from frames it has already decoded.
+
 ### 2026-12-01: TrackNetV3 `train.py` cannot fine-tune or resume as released
 
 - **What:** `train.py` has no option to start from pretrained weights. Its
