@@ -186,6 +186,25 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Data caveats
 
+### 2026-12-02: the shot set is small
+
+- **What:** the clip has 91 shots by our cut rules: 50 in dev blocks, 34 in
+  eval blocks, and 7 that straddle a block edge (used for neither). 50 are
+  candidate live shots.
+- **Affects:** the shot classifier trains on at most 50 shots and is scored
+  on at most 34, so per-class numbers will have wide intervals.
+- **Status:** inherent to one 15-minute highlights package; report counts
+  beside every shot metric.
+
+### 2026-12-02: NumPy prints spurious matmul warnings on this Mac
+
+- **What:** NumPy 2.2 with Apple Accelerate raises "divide by zero / overflow
+  / invalid value encountered in matmul" for finite inputs (k-means, the
+  shot classifier, the ByteTrack Kalman filter). Checked: the results are
+  finite and identical in float64.
+- **Affects:** log noise only.
+- **Status:** ignored; do not take these warnings as evidence of NaN.
+
 ### 2026-12-01: the fast ball shows interlacing comb stripes in the Rotterdam clip
 
 - **What:** the file is flagged progressive, but in fast flight the ball often

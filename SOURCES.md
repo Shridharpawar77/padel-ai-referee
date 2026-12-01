@@ -90,11 +90,17 @@ https://doi.org/10.1016/j.dib.2026.112546.
 | av (PyAV; fallback decoder, not used by default) | 17.1.0 | BSD-3-Clause |
 | setuptools (build backend for the editable install of `src/padel`) | >=64 | MIT |
 
+## Reference documents
+
+| What | Link | Licence | How we use it |
+|---|---|---|---|
+| FIP Rules of Padel | https://www.padelfip.com/wp-content/uploads/2025/12/FIP_Rules-of-Padel.pdf | All rights reserved (FIP) | Read only, as the reference for serve rules, lets and the mesh rule where the brief is silent (session B's rules engine). Not redistributed. |
+
 ## Command-line tools
 
 | Tool | Licence | Used for |
 |---|---|---|
-| ffmpeg / ffprobe (Homebrew build) | GPL-3.0+ for this build (built with --enable-gpl --enable-version3) | Merging the download, probing it, cutting the smoke clip |
+| ffmpeg / ffprobe (Homebrew build) | GPL-3.0+ for this build (built with --enable-gpl --enable-version3) | Merging the download, probing it, cutting the smoke clip; scaling frames for TransNetV2; generating the demo page's placeholder test video (`-f lavfi -i testsrc`, not committed) |
 | Node.js | MIT | JavaScript runtime that yt-dlp needs for YouTube |
 
 ## Checked but not used yet
