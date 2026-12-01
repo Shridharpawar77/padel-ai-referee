@@ -96,7 +96,9 @@ from non-ball better than TrackNetV3's, but that is an impression from about
   blocks before any labels existed, so eval cut scores are not fully blind.
 - **A same-camera dissolve is still missed** (shot 50, frame 15171); found from
   the player QA. Not fixed: re-cutting renumbers shots and invalidates tonight's
-  per-shot outputs. Decide before labelling shots (Morning step 2).
+  per-shot outputs. Decide before labelling shots (Morning step 2). A
+  track-restart check over all 50 candidate shots (`scripts/qa_track_restarts.py`)
+  flags only this one frame, so it looks isolated (not exhaustive).
 - **TensorFlow for TransNetV2:** a dry-run install was still resolving after 12
   minutes; used the PyTorch port with converted official weights instead (one try).
 - **First court-fit design failed:** the convex hull of all bright-blue pixels

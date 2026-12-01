@@ -79,8 +79,11 @@ Each entry says what happens, the evidence, what it affects, and its status.
   player QA; not fixed tonight, because changing the cut rules renumbers
   the shots and invalidates every per-shot output computed tonight (ball,
   court, players: hours of compute). Decide before the shot labels are
-  made. A track-restart signal (all tracks lost in one frame) could flag
-  such cuts.
+  made. A track-restart check (`scripts/qa_track_restarts.py`: every kept
+  player id replaced by new ids within 3 frames) over all 50 candidate shots
+  flags only this one frame, so the miss looks isolated. That check is not
+  exhaustive: across a jump cut with players in similar places, ByteTrack
+  can keep the same ids.
 - **Status:** worked around. A second rule cuts where one frame's grey
   difference to the frame before is a local peak, at least 3 grey levels,
   and well above the motion on both sides (`padel.shots.boundaries`). With
