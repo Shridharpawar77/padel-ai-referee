@@ -1,64 +1,64 @@
-"""Score one model's ball predictions against hand labels and write a JSON report.
+"""Score one model's ball candidates against hand ball labels and write a JSON report.
 
-Works for any model, as long as its predictions are a CSV with the columns
-Frame (0-based source frame index), Visibility, X, Y; see
-padel.io.ball_predictions. TrackNetV3's predict.py writes these columns but
-counts Frame from the start of the clip it was given, so add the clip's first
-source frame before scoring (scripts/run_ball_bakeoff.py does).
-
-If a file `<predictions stem>.meta.json` sits next to the CSV (model name,
-weights hash, device...), it is copied into the report under "model".
+PRED is one candidate CSV in the shared format (frame,rank,x,y,score) or a
+model folder of shot_<id>.csv files, such as data/derived/ball/wasb_tennis.
+A detection is the rank-1 peak with score >= --threshold. Frames labelled
+`unsure` are skipped. The report has the numbers at --threshold, a sweep over
+0.1 to 0.9, the best sweep threshold (rule in padel.evaluation.ball), and
+one row per labelled frame. If the folder holds a run.json, its contents
+(model, weights hash, device, FPS) are copied into the report.
 
 Usage:
-    python scripts/eval_ball.py --pred data/bakeoff/preds/wasb.csv \
-        --labels labels/dev/ball_bakeoff.json --out data/bakeoff/results/wasb.json
+    python scripts/eval_ball.py labels/dev/ball_bakeoff.json data/derived/ball/wasb_tennis \
+        --threshold 0.5 --out data/derived/ball/wasb_tennis/eval_ball_bakeoff.json
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
-from collections import Counter
 from pathlib import Path
 
-from padel.ball.scoring import match_frames, summarise
-from padel.io.ball_labels import load_ball_labels
-from padel.io.ball_predictions import read_ball_predictions
-from padel.splits import split_for_frame
+from padel.evaluation.ball import DEFAULT_THRESHOLD, candidate_files, evaluate
+from padel.evaluation.meta import output_meta, sha256_of
+from padel.io.labels import load_ball_labels, load_json
 
 
-def sha256_of(path: Path) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def run_info(pred_path: Path) -> dict | None:
+    """The model folder's run.json (model, weights, device, FPS), if there is one."""
+    folder = pred_path if pred_path.is_dir() else pred_path.parent
+    run_path = folder / "run.json"
+    return load_json(run_path) if run_path.exists() else None
 
 
-def read_model_info(pred_path: Path) -> dict | None:
-    """Return the sidecar <stem>.meta.json next to the predictions, if any."""
-    meta_path = Path(pred_path).with_suffix(".meta.json")
-    return json.loads(meta_path.read_text()) if meta_path.exists() else None
+def build_report(labels_path: Path, pred_path: Path, threshold: float) -> dict:
+    """Evaluate and wrap the result with meta: inputs, their hashes, and the model's run.json."""
+    files = candidate_files(pred_path)
+    if not files:
+        raise FileNotFoundError(f"no candidate CSVs at {pred_path}")
+    result = evaluate(load_ball_labels(labels_path), files, threshold)
+    meta = output_meta(labels={"path": str(labels_path), "sha256": sha256_of(labels_path)},
+                       predictions=[{"path": str(path), "sha256": sha256_of(path)} for path in files],
+                       run=run_info(pred_path))
+    return {"meta": meta, **result}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--pred", type=Path, required=True, help="prediction CSV")
-    parser.add_argument("--labels", type=Path, required=True, help="ball-label JSON")
-    parser.add_argument("--out", type=Path, required=True, help="report JSON to write")
+    parser.add_argument("labels", type=Path, help="ball-label JSON, e.g. labels/dev/ball_bakeoff.json")
+    parser.add_argument("pred", type=Path, help="candidate CSV or model folder of shot_<id>.csv")
+    parser.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD)
+    parser.add_argument("--out", type=Path, help="report JSON to write (default: print only)")
     args = parser.parse_args()
 
-    labels = load_ball_labels(args.labels)
-    frame_height = labels["frame_size"][1]
-    rows = match_frames(labels["labels"], read_ball_predictions(args.pred), frame_height)
-    report = {
-        "predictions": {"path": str(args.pred), "sha256": sha256_of(args.pred)},
-        "labels": {"path": str(args.labels), "sha256": sha256_of(args.labels)},
-        "model": read_model_info(args.pred),
-        "splits_scored": dict(Counter(split_for_frame(row["frame"]) for row in rows)),
-        "summary": summarise(rows),
-        "per_frame": rows,
-    }
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(report, indent=1) + "\n")
-    print(json.dumps(report["summary"], indent=1))
+    report = build_report(args.labels, args.pred, args.threshold)
+    if report["shots_without_predictions"]:
+        print(f"WARNING: labelled shots with no prediction file: {report['shots_without_predictions']}")
+    print(json.dumps({"at_threshold": report["headline"], "best_in_sweep": report["best"]}, indent=1))
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(report, indent=1) + "\n")
+        print(f"wrote {args.out}")
 
 
 if __name__ == "__main__":
