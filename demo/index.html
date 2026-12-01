@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Padel AI referee and scouting</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Padel AI referee and scouting</h1>
+    <label>Clip
+      <select id="clip-picker"></select>
+    </label>
+  </header>
+
+  <p id="synthetic-banner" class="banner" hidden>
+    Synthetic sample: a test pattern with a made-up rally pushed through the real rules engine.
+    Nothing on this clip is model output.
+  </p>
+
+  <main>
+    <section class="player">
+      <div class="video-wrap">
+        <video id="video" controls muted playsinline preload="auto"></video>
+        <canvas id="overlay"></canvas>
+      </div>
+      <div class="controls">
+        <span id="frame-readout">frame –</span>
+        <label><input type="checkbox" id="show-ball" checked> ball trail</label>
+        <label><input type="checkbox" id="show-players" checked> players</label>
+        <button id="step-back" title="one frame back">◀ frame</button>
+        <button id="step-forward" title="one frame forward">frame ▶</button>
+      </div>
+    </section>
+
+    <aside class="minimap-panel">
+      <h2>Court</h2>
+      <canvas id="minimap" width="160" height="300"></canvas>
+      <p class="hint">Players now; bounces of the selected rally (green in, red out, grey abstained).</p>
+    </aside>
+  </main>
+
+  <section>
+    <h2>Calls and events</h2>
+    <p class="hint">Click a row to jump to its evidence frame. A call below the confidence bar says
+      <em>abstained</em> and shows which way it leaned.</p>
+    <table id="events">
+      <thead><tr><th>Time</th><th>Frame</th><th>Event</th><th>Call</th><th>Decision</th><th>Confidence</th><th>Why</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <details>
+      <summary>JSON event log</summary>
+      <pre id="event-json"></pre>
+    </details>
+  </section>
+
+  <section>
+    <h2>Scouting</h2>
+    <p class="hint">Every number carries a trust flag: <span class="trust reliable">reliable</span>
+      <span class="trust indicative">indicative</span> <span class="trust unreliable">unreliable</span>, with the reason.</p>
+    <div id="scouting"></div>
+  </section>
+
+  <footer>Results are precomputed. Footage supplied by the client for this assignment.</footer>
+  <script src="app.js"></script>
+</body>
+</html>

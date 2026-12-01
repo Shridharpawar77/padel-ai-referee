@@ -1,0 +1,14 @@
+{
+ "clips": [
+  {
+   "id": "sample",
+   "title": "Synthetic sample (test pattern, made-up rally)",
+   "video": "media/sample.mp4",
+   "fps": 29.97002997002997,
+   "width": 1920,
+   "height": 1080,
+   "first_source_frame": 0,
+   "synthetic": true
+  }
+ ]
+}
