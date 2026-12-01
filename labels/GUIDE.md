@@ -45,12 +45,16 @@ formats are in `SCHEMA.md`. When a rule does not settle a case, choose
 
 ## Rallies (`scripts/label_rally.py`)
 
-- **Rally start** is the serve hit. If the shot begins after the serve, start
-  at the first live frame and the tool sets `starts_mid_rally`.
+- **Rally start** is the serve hit (`b`, or `v` to mark the serve and start
+  in one go). If the shot begins after the serve, press `B` on the first live
+  frame instead: that sets `starts_mid_rally`.
 - **Rally end** is the contact that ends the point (the second bounce, the
-  ball into the net, the first wall contact that loses the point...). If
-  the shot cuts away first, end on the last frame before the cut and the
-  tool sets `cut_before_end`.
+  ball into the net, the first wall contact that loses the point...): label
+  that contact, then press `e` on its frame. If the shot cuts away first,
+  press `E` on the last frame before the cut: that sets `cut_before_end`.
+- **Model overlays** (`tab`: ball candidates, players, court lines) and the
+  nearest-player shortcut work on dev frames only. On eval frames they are
+  off, because the eval labels will score those same models.
 - Label **every** contact between start and end, including ones you only
   hear or infer: if a contact certainly happened but the ball is hidden,
   add it without a click and its position stays empty.

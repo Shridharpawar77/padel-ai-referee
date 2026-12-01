@@ -73,19 +73,33 @@ class FrameView:
 
     def __init__(self, frame_width: int, frame_height: int, display_width: int = DEFAULT_DISPLAY_WIDTH_PX):
         self.frame_shape = (frame_height, frame_width)
-        self.scale = display_width / frame_width
-        self.display_size = (display_width, round(frame_height * self.scale))
+        self.display_size = (display_width, round(frame_height * display_width / frame_width))
         self.magnifier_centre = (frame_width / 2, frame_height / 2)
+        self.set_zoom(1, self.magnifier_centre)
+
+    def set_zoom(self, zoom: int, centre: tuple[float, float]) -> None:
+        """Show the whole frame (zoom 1) or a 1/zoom-size region around `centre` (source px)."""
+        height, width = self.frame_shape
+        view_width, view_height = width // zoom, height // zoom
+        x0 = min(max(round(centre[0] - view_width / 2), 0), width - view_width)
+        y0 = min(max(round(centre[1] - view_height / 2), 0), height - view_height)
+        self.zoom, self.view_origin, self.view_size = zoom, (x0, y0), (view_width, view_height)
+        self.scale = self.display_size[0] / view_width
 
     def origin(self) -> tuple[int, int]:
         """Top-left source pixel of the magnifier."""
         return magnifier_origin(self.magnifier_centre, self.frame_shape)
 
+    def display_point_to_source(self, u: float, v: float) -> tuple[float, float]:
+        """Display pixel -> source position, through the zoomed view's origin."""
+        x, y = display_to_source(u, v, self.scale)
+        return self.view_origin[0] + x, self.view_origin[1] + y
+
     def canvas_to_source(self, u: int, v: int) -> tuple[float, float] | None:
         """Source position under canvas pixel (u, v): in the frame, in the magnifier, or None."""
         width, height = self.display_size
         if 0 <= u < width and 0 <= v < height:
-            return display_to_source(u, v, self.scale)
+            return self.display_point_to_source(u, v)
         if width <= u < width + PANEL_WIDTH_PX and 0 <= v < PANEL_WIDTH_PX:
             return magnifier_to_source(u - width, v, self.origin())
         return None
@@ -94,11 +108,11 @@ class FrameView:
         """Move the magnifier to the mouse while the mouse is over the frame."""
         width, height = self.display_size
         if 0 <= u < width and 0 <= v < height:
-            self.magnifier_centre = display_to_source(u, v, self.scale)
+            self.magnifier_centre = self.display_point_to_source(u, v)
 
     def to_display(self, x: float, y: float) -> tuple[int, int]:
         """Source position -> integer display pixel, for drawing."""
-        u, v = source_to_display(x, y, self.scale)
+        u, v = source_to_display(x - self.view_origin[0], y - self.view_origin[1], self.scale)
         return round(u), round(v)
 
     def to_magnifier(self, x: float, y: float) -> tuple[int, int]:
@@ -107,8 +121,10 @@ class FrameView:
         return round(u), round(v)
 
     def scaled_frame(self, frame: np.ndarray) -> np.ndarray:
-        """The frame resized to the display size."""
-        return cv2.resize(frame, self.display_size, interpolation=cv2.INTER_AREA)
+        """The visible region of the frame (all of it at zoom 1) resized to the display size."""
+        (x0, y0), (width, height) = self.view_origin, self.view_size
+        interpolation = cv2.INTER_AREA if self.scale < 1 else cv2.INTER_LINEAR
+        return cv2.resize(frame[y0:y0 + height, x0:x0 + width], self.display_size, interpolation=interpolation)
 
     def magnifier(self, frame: np.ndarray) -> np.ndarray:
         """The magnified square with a crosshair at the magnifier centre."""
