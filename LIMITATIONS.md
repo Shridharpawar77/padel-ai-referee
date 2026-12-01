@@ -242,3 +242,27 @@ Each entry says what happens, the evidence, what it affects, and its status.
 - **Status:** kept as upstream for a zero-shot comparison
   (`MAX_DISP_PX` in `src/padel/ball/wasb.py`). Revisit if the bake-off crops
   show dropped fast balls.
+
+### 2026-12-02: ball candidates are raw heatmap peaks, not one ball per frame
+
+- **What:** the pipeline ball runs (`scripts/run_ball.py`) keep up to 3 local
+  maxima of each model's heatmap with value 0.05 or more, instead of each
+  model's own single-ball rule (WASB: blob above 0.5 plus its 300 px tracker;
+  TrackNetV3: largest blob above 0.5). The 300 px gate entry above applies
+  only to `scripts/run_wasb.py`, not to these runs.
+- **Affects:** the bake-off scores depend on the score threshold applied to
+  rank 1 (session B's `eval_ball.py` sweeps it). A trajectory step must
+  still pick one candidate per frame.
+- **Status:** by design (shared data contract).
+
+### 2026-12-02: TrackNetV3's background median is per shot, from resized frames
+
+- **What:** upstream takes the median of full-resolution frames over the
+  whole video, then resizes it. We take it per shot (never across a cut), from
+  up to 200 evenly spaced frames, each resized to 512x288 first, to keep
+  memory at about 90 MB instead of about 1.2 GB. The result is close to
+  upstream's but not bit-identical.
+- **Assumes:** the camera barely moves within a shot. A pan smears the median,
+  which weakens TrackNetV3's background cue for that shot.
+- **Affects:** TrackNetV3 candidates only.
+- **Status:** by design; not measured against upstream's order.
