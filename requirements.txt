@@ -19,3 +19,7 @@ onnxruntime==1.23.2
 rtmlib==0.0.16
 matplotlib==3.10.9
 tqdm==4.70.1
+
+# yt-dlp's YouTube challenge-solver scripts. Without this package yt-dlp must
+# fetch them from GitHub at run time. A JavaScript runtime (node) is also needed.
+yt-dlp-ejs==0.8.0
