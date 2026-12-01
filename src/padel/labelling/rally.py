@@ -93,16 +93,23 @@ class RallyLabelSession:
     # ------------------------------------------------------------ position
 
     def resume_position(self) -> tuple[int, int]:
-        """Where to start: in the open rally, else just after the last rally, else the first live shot."""
+        """Where to start: in the open rally, else just after the last rally, else the first live shot.
+
+        The frame is kept inside the shot it maps to, in case that rally's shot
+        is no longer in the live list (its shot label changed).
+        """
         open_rally = self.open_rally()
         if open_rally:
-            frames = [open_rally["start_frame"]] + [c["frame"] for c in open_rally["contacts"]]
-            return self.shot_index_of(max(frames)), max(frames)
-        if self.rallies:
-            last = max(self.rallies, key=lambda rally: rally["end_frame"])
-            index = self.shot_index_of(last["end_frame"] - 1)
-            return index, min(last["end_frame"], self.shots[index]["end_frame"] - 1)
-        return 0, self.shots[0]["start_frame"]
+            last_labelled = max([open_rally["start_frame"]] + [c["frame"] for c in open_rally["contacts"]])
+            resume = last_labelled
+        elif self.rallies:
+            last_labelled = max(rally["end_frame"] for rally in self.rallies) - 1   # the last rally's last frame
+            resume = last_labelled + 1
+        else:
+            return 0, self.shots[0]["start_frame"]
+        index = self.shot_index_of(last_labelled)
+        shot = self.shots[index]
+        return index, min(max(resume, shot["start_frame"]), shot["end_frame"] - 1)
 
     def shot_index_of(self, frame: int) -> int:
         """Index of the live shot holding a frame (the first shot if none does)."""

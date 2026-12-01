@@ -151,6 +151,18 @@ def test_resume_after_the_last_rally(tmp_path):
     assert resumed.frame == 4021 and resumed.shot()["shot_id"] == 31
 
 
+def test_resume_stays_inside_a_shot(tmp_path):
+    session, _ = new_session(tmp_path)
+    go(session, 790)
+    press(session, "b", *["d"] * 9, "e", "n", "1")            # ends on the shot's last frame, 799
+    resumed, _ = new_session(tmp_path)
+    assert resumed.shot()["shot_id"] == 5 and resumed.frame == 799
+    # The rally's shot is no longer live: resume at a valid frame of the first live shot.
+    store = RallyStore(tmp_path / "labels", "video.mp4")
+    elsewhere = RallyLabelSession([STRADDLE_SHOT, EVAL_SHOT], store)
+    assert elsewhere.shot()["shot_id"] == 20 and 3550 <= elsewhere.frame < 3650
+
+
 def test_resume_inside_an_open_rally(tmp_path):
     session, _ = new_session(tmp_path)
     go(session, 600)
