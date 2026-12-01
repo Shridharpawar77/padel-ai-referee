@@ -105,3 +105,8 @@ Newest last. Dates are local (UTC+4).
   The rewrite dropped them (commit 2f6925c). Found at 01:06 by checking what
   session B imports; restored next to the new functions, and every other file I
   changed was checked for removed code (only additions elsewhere).
+- **The queue runner was stopped at its 2-hour background limit** (03:43), with
+  TrackNetV3 at 34 of 45 live shots. No process was left running and no partial
+  file existed (writes are atomic), so it was resumed with
+  `run_perception_queue.py --from ball_tracknetv3_live`; finished shots were
+  skipped. TrackNetV3's run.json FPS adds up the per-shot timings of both runs.
