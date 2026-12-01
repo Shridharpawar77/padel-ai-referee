@@ -2,6 +2,8 @@
 # scripts/download_weights.sh for how to fetch them.
 data/
 weights/
+# Logs of long background jobs (scripts write to logs/<name>.log).
+logs/
 
 # Raw video, in case one lands outside data/
 *.mp4

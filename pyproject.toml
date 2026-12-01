@@ -16,3 +16,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Import padel from this checkout's src/, not from wherever the editable
+# install points. Each git worktree then tests its own code.
+pythonpath = ["src"]

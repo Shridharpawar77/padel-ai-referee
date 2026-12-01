@@ -1,0 +1,54 @@
+# Padel court model (CLAUDE.md, "Court model"). All values in metres.
+#
+# Court frame: x runs across the width (0 to 10), y along the length (0 to
+# 20). The origin is the near-left corner as seen from the main broadcast
+# camera, so y = 0 is the near back wall and y = 20 the far one. The net is
+# at y = 10.
+#
+# Landmark names are shared with session B's label_court tool, which writes
+# clicked pixel positions under these names to labels/{dev,eval}/court_points.json.
+# Rename one here and the clicks stop matching.
+
+length_m: 20.0
+width_m: 10.0
+net_y_m: 10.0
+# FIP rules: the service lines are 6.95 m from the net on each side.
+service_line_from_net_m: 6.95
+# FIP rules: the centre service line runs 0.20 m past each service line,
+# towards the back wall.
+centre_line_overhang_m: 0.20
+
+landmarks:
+  # The 4 back corners, where the back wall meets the side walls at floor level.
+  near_left_corner: [0.0, 0.0]
+  near_right_corner: [10.0, 0.0]
+  far_left_corner: [0.0, 20.0]
+  far_right_corner: [10.0, 20.0]
+  # Where each service line meets a side wall.
+  near_service_left: [0.0, 3.05]
+  near_service_right: [10.0, 3.05]
+  far_service_left: [0.0, 16.95]
+  far_service_right: [10.0, 16.95]
+  # T-junctions: the centre service line meets the service line.
+  near_t: [5.0, 3.05]
+  far_t: [5.0, 16.95]
+  # Net-post bases. The posts stand at the side walls, so these are taken
+  # at x = 0 and x = 10 on the floor under the net.
+  net_post_left: [0.0, 10.0]
+  net_post_right: [10.0, 10.0]
+  # Ends of the centre service line, 0.20 m beyond each service line.
+  near_centre_end: [5.0, 2.85]
+  far_centre_end: [5.0, 17.15]
+
+# Model lines, as pairs of landmark names. `painted` lines are white paint on
+# the floor; the others are edges where a wall or the net meets the floor,
+# which show up as colour edges rather than white lines.
+lines:
+  near_service_line: {from: near_service_left, to: near_service_right, painted: true}
+  far_service_line: {from: far_service_left, to: far_service_right, painted: true}
+  centre_line: {from: near_centre_end, to: far_centre_end, painted: true}
+  net: {from: net_post_left, to: net_post_right, painted: false}
+  near_back_wall: {from: near_left_corner, to: near_right_corner, painted: false}
+  far_back_wall: {from: far_left_corner, to: far_right_corner, painted: false}
+  left_side_wall: {from: near_left_corner, to: far_left_corner, painted: false}
+  right_side_wall: {from: near_right_corner, to: far_right_corner, painted: false}
