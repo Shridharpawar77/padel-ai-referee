@@ -55,9 +55,10 @@ class Call:
 class Event:
     """Something that happened at one frame, with the calls made about it.
 
-    surface: for contacts, what the ball touched (SURFACES); None otherwise.
-    p:       calibrated probability that the event itself was detected correctly.
-    calls:   in_out for floor contacts; the four checks and the verdict for the serve.
+    surface:     for contacts, what the ball touched (SURFACES); None otherwise.
+    p:           calibrated probability that the event itself was detected correctly.
+    calls:       in_out for floor contacts; the four checks and the verdict for the serve.
+    player_slot: for racket and player contacts (and the serve), who touched the ball.
     """
 
     event_id: str
@@ -70,6 +71,7 @@ class Event:
     position_px: list[float] | None = None
     court_m: list[float] | None = None
     calls: list[Call] = field(default_factory=list)
+    player_slot: str | None = None
 
     def call(self, kind: str) -> Call | None:
         """The call of one kind on this event, if any."""
