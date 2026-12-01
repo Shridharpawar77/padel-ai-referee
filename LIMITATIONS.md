@@ -264,18 +264,6 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Assumptions
 
-### 2026-12-01: WASB's 300 px tracking gate is used unchanged at 1080p
-
-- **What:** WASB's online tracker drops ball candidates 300 px or more from
-  the previous frame's ball. Upstream tuned this on 1280x720 tennis, and we
-  keep 300 px at 1920x1080. That makes the gate tighter: 16% of the frame
-  width instead of 23%.
-- **Affects:** WASB in the bake-off. A ball that truly moves more than 300 px
-  between frames, such as a smash seen close to the camera, would be dropped
-  for one frame. A false detection far from the real ball is also blocked.
-- **Status:** kept as upstream for a zero-shot comparison
-  (`MAX_DISP_PX` in `src/padel/ball/wasb.py`). Revisit if the bake-off crops
-  show dropped fast balls.
 
 ### 2026-12-02: ball candidates are raw heatmap peaks, not one ball per frame
 
@@ -300,3 +288,46 @@ Each entry says what happens, the evidence, what it affects, and its status.
   which weakens TrackNetV3's background cue for that shot.
 - **Affects:** TrackNetV3 candidates only.
 - **Status:** by design; not measured against upstream's order.
+
+### 2026-12-02: a player's court position assumes the feet are on the floor
+
+- **What:** `foot_m` maps the foot point (ankle midpoint, or the box's bottom
+  centre when an ankle score is under 0.3) through the floor homography.
+- **Assumes:** the foot point is on the floor. During a jump or a smash the
+  point is above the floor and maps too far from the camera (larger y on
+  the near side, beyond the true spot on the far side).
+- **Affects:** scouting distances, speeds and positions, and the play-area
+  filter for jumping players near the margins.
+- **Status:** by design; the error is not measured.
+
+### 2026-12-02: player slots are fixed per track for the whole shot
+
+- **What:** each track gets the slot (near or far, left or right) it held in
+  most frames of the shot, as the plan asks. Partners who swap sides during a
+  point keep their majority slot. When the tracker loses a player and starts
+  a new id, the new id gets its own majority slot, so one slot can be held by
+  two ids in a shot.
+- **Affects:** per-slot scouting metrics; any rule that needs the hitter's
+  current side.
+- **Status:** by design. QA counts the ids per slot (`scripts/qa_players.py`).
+
+### 2026-12-02: no players on the first frame of each shot
+
+- **What:** ByteTrack (trackers 2.6.1) confirms a track only from its second
+  frame, and a new tracker starts at every cut, so the first frame of every
+  shot has no players.
+- **Affects:** 1 frame per shot (about 0.2% of live frames).
+- **Status:** accepted.
+
+### 2026-12-01: WASB's 300 px tracking gate is used unchanged at 1080p
+
+- **What:** WASB's online tracker drops ball candidates 300 px or more from
+  the previous frame's ball. Upstream tuned this on 1280x720 tennis, and we
+  keep 300 px at 1920x1080. That makes the gate tighter: 16% of the frame
+  width instead of 23%.
+- **Affects:** WASB in the bake-off. A ball that truly moves more than 300 px
+  between frames, such as a smash seen close to the camera, would be dropped
+  for one frame. A false detection far from the real ball is also blocked.
+- **Status:** kept as upstream for a zero-shot comparison
+  (`MAX_DISP_PX` in `src/padel/ball/wasb.py`). Revisit if the bake-off crops
+  show dropped fast balls.
