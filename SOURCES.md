@@ -51,6 +51,8 @@ https://doi.org/10.1016/j.dib.2026.112546.
 | `tracknetv3/InpaintNet_best.pt` | same zip | same | MIT | `5749b66b8002f3ad9e0af841604004706fc796df30599e6bf01952696009688c` |
 | `transnetv2-pytorch-weights.pth` (inside the transnetv2-pytorch 1.0.5 wheel, not in `weights/`) | PyPI `transnetv2-pytorch==1.0.5`; converted from the official TransNetV2 TensorFlow SavedModel (https://github.com/soCzech/TransNetV2, `inference/transnetv2-weights`) | TransNetV2 training set (ClipShots + TRECVID IACC.3 synthetic transitions) | MIT | `a313d0b3bebfa9a71914b375bfdf918a30b5c3b1e6be51972d35dd8078b442de` |
 | `open_clip/.../open_clip_model.safetensors` (Hugging Face cache under `weights/open_clip/`, downloaded by open_clip on first use) | https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K (open_clip tag `ViT-B-32` / `laion2b_s34b_b79k`) | LAION-2B (English subset) | MIT (Hugging Face model card) | `ac4f8c4b88af6d963118cbf40ad93176d092abbedfcb752601ae1866352656e6` |
+| `rfdetr/rf-detr-small.pth` | https://repo.roboflow.com/rfdetr/small_coco/checkpoint_best_regular.pth (rfdetr 1.12.1 `RF_DETR_SMALL` asset, MD5 `fb37061c1af7bace359c91b723a8d5c1`), downloaded by rfdetr on first use | COCO 2017 | Apache-2.0 (RF-DETR Nano to Large) | `d81979a9213a2109345158ce9232668df4c1ae52e9b8db3f2ec0a8cbad959b33` |
+| `rtmpose/.../rtmpose-m_simcc-body7_pt-body7_420e-256x192-e48f03d0_20230504/end2end.onnx` | https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk/rtmpose-m_simcc-body7_pt-body7_420e-256x192-e48f03d0_20230504.zip (the file rtmlib 0.0.16 uses for RTMPose-m body) | Body7: AI Challenger, MS COCO, CrowdPose, MPII, sub-JHMDB, Halpe, PoseTrack18 (RTMPose README) | No licence is stated for the weights; MMPose's repository licence is Apache-2.0 (checked 2026-12-02). Several Body7 datasets (AI Challenger, MPII, PoseTrack18, sub-JHMDB) have research-only terms, so we treat the weights as fit for this non-commercial case study only. | `5c0a4bf67953e6d2ac43ce15e77dc9d5d354ae18430a47d2c5963a7bc5683e3c` |
 | `wasb/wasb_tennis_best.pth.tar` | Google Drive id `14AeyIOCQ2UaQmbZLNQJa1H_eSwxUXk7z` (WASB-SBDT MODEL_ZOO.md) | TrackNet tennis dataset (Huang et al., 2019) | MIT (repo licence; MODEL_ZOO.md states no separate licence for the weights) | `9d391239ab10c733f8e5bfadf16ab72838e7a8ebc88e8ae2038501c03d42b4bb` |
 
 ## Python packages (`requirements.txt`)
@@ -76,6 +78,8 @@ https://doi.org/10.1016/j.dib.2026.112546.
 | pycocotools | 2.0.11 | BSD-2-Clause |
 | pyyaml | 6.0.4 | MIT |
 | pytest | 9.2.0 | MIT |
+| trackers (Roboflow; ByteTrack moved here from supervision) | 2.6.1 | Apache-2.0 |
+| pyDeprecate (pulled in by rfdetr and trackers; rfdetr needs <0.10) | 0.9.0 | MIT |
 | transnetv2-pytorch (PyTorch port of TransNetV2, with weights converted from the official TensorFlow checkpoint) | 1.0.5 | MIT (Copyright (c) 2020 Tomáš Souček, the original TransNetV2 author; package by allenday, https://github.com/allenday/transnetv2_pytorch) |
 | ffmpeg-python (required by transnetv2-pytorch) | 0.2.0 | Apache-2.0 |
 | open_clip_torch | 4.2.2 | MIT |
@@ -97,4 +101,3 @@ https://doi.org/10.1016/j.dib.2026.112546.
 
 | What | Link | Licence | Note |
 |---|---|---|---|
-| RTMPose (MMPose) | https://github.com/open-mmlab/mmpose | Apache-2.0 (code) | Planned through rtmlib. Before use, check the licence of the specific weights rtmlib downloads and of the datasets they were trained on. |

@@ -15,6 +15,11 @@ pandas==2.3.3
 yt-dlp==2026.10.21
 rfdetr==1.12.1
 supervision==0.32.3
+# ByteTrack moved out of supervision into Roboflow's trackers package.
+# trackers 2.7 needs pyDeprecate>=0.12, which rfdetr 1.12.1 forbids (<0.10);
+# 2.6.1 resolves cleanly with pyDeprecate 0.9.0.
+trackers==2.6.1
+pyDeprecate==0.9.0
 onnxruntime==1.23.2
 rtmlib==0.0.16
 matplotlib==3.10.9

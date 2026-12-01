@@ -87,8 +87,10 @@ Newest last. Dates are local (UTC+4).
   has `sv.ByteTrack`; `trackers` (Apache-2.0, same authors) is where it moved.
   Its activation and high-confidence thresholds are lowered from 0.7 and 0.6 to
   0.5, because far players scored 0.74 to 0.80 on 4 checked frames.
-  `trackers` wants pyDeprecate>=0.12 and rfdetr wants <0.10. We keep 0.9.0 for
-  rfdetr; trackers' ByteTrack was checked to import and track correctly with it.
+  trackers 2.7.1 wants pyDeprecate>=0.12 and rfdetr wants <0.10, so a fresh
+  install from requirements.txt would not resolve. trackers 2.6.1 has the same
+  ByteTrackTracker API and resolves with pyDeprecate 0.9.0 (`pip check` clean).
+  The detection run was restarted on 2.6.1 after 2 shots, so every shot uses it.
 - **RTMPose gets RGB frames.** The exported pipeline says `to_rgb: true`, and
   rtmlib does not convert colour itself, so `padel.players.pose` converts BGR
   to RGB before calling it.
