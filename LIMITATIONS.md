@@ -98,6 +98,20 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Data caveats
 
+### 2026-12-01: the fast ball shows interlacing comb stripes in the Rotterdam clip
+
+- **What:** the file is flagged progressive, but in fast flight the ball often
+  appears as alternate-line stripes, sometimes with a faint second copy about
+  20 px away. A frame or two later it can be a solid blob again. This looks
+  like an interlaced broadcast that was not fully deinterlaced before upload.
+- **Evidence:** source frame 612 (clip `a_block0`, index 159) at 8x zoom.
+  ffprobe reports `field_order=progressive`.
+- **Affects:** ball detectors (a striped, split ball looks unlike the
+  training data) and labelling (which copy is "the ball"). The two copies
+  are about 1/60 s apart, so the timing ambiguity is under one frame.
+- **Status:** labelling rule added to `scripts/label_ball.py`: click the
+  brightest striped body, ignore faint copies. Not corrected in the video.
+
 ### 2026-12-01: PadelTracker100 is 25 fps footage shown at 30 fps, with mostly model-made ball labels
 
 - **What:** in both matches, one frame in every six repeats the one before it.
@@ -159,3 +173,18 @@ Each entry says what happens, the evidence, what it affects, and its status.
   every ball-based call.
 - **Status:** a property of the source, not fixable. Must be reflected in event
   confidences.
+
+## Assumptions
+
+### 2026-12-01: WASB's 300 px tracking gate is used unchanged at 1080p
+
+- **What:** WASB's online tracker drops ball candidates 300 px or more from
+  the previous frame's ball. Upstream tuned this on 1280x720 tennis, and we
+  keep 300 px at 1920x1080. That makes the gate tighter: 16% of the frame
+  width instead of 23%.
+- **Affects:** WASB in the bake-off. A ball that truly moves more than 300 px
+  between frames, such as a smash seen close to the camera, would be dropped
+  for one frame. A false detection far from the real ball is also blocked.
+- **Status:** kept as upstream for a zero-shot comparison
+  (`MAX_DISP_PX` in `src/padel/ball/wasb.py`). Revisit if the bake-off crops
+  show dropped fast balls.

@@ -15,7 +15,9 @@ Keys:
 Labelling rules (also written into the JSON):
     - Visible means some part of the ball can be seen in this frame.
     - Click the centre of the ball. If motion blur smears it into a streak,
-      click the centre of the streak.
+      click the centre of the streak. If it shows comb stripes (alternate
+      lines, from the interlaced broadcast) with a faint copy nearby, click
+      the centre of the brightest striped body and ignore the faint copy.
     - Not visible: hidden behind a player, the net or a post, outside the
       frame, or impossible to tell apart from the background.
 
@@ -51,7 +53,8 @@ KEY_WAIT_MS = 20
 GREEN, CYAN, YELLOW = (0, 255, 0), (255, 255, 0), (0, 255, 255)
 
 RULES = ("Visible = some part of the ball can be seen. Click the ball centre, or the centre "
-         "of its blur streak. Not visible = hidden, outside the frame, or indistinguishable.")
+         "of its blur streak; with comb stripes, the centre of the brightest striped body, "
+         "ignoring faint copies. Not visible = hidden, outside the frame, or indistinguishable.")
 
 
 def label_plan(config: dict) -> list[dict]:
