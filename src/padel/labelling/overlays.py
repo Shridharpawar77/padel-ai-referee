@@ -39,11 +39,11 @@ class ShotOverlays:
         """The parsed file of one kind for one shot, or None if it does not exist."""
         key = (kind, shot_id)
         if key not in self.cache:
-            paths = {"ball": self.derived_dir / "ball" / self.ball_model / f"shot_{shot_id}.csv",
-                     "players": self.derived_dir / "players" / f"shot_{shot_id}.jsonl",
-                     "court": self.derived_dir / "court" / f"shot_{shot_id}.json"}
-            path = paths[kind]
-            self.cache[key] = None if not path.exists() else parse(kind, path)
+            folders = {"ball": (self.derived_dir / "ball" / self.ball_model, ".csv"),
+                       "players": (self.derived_dir / "players", ".jsonl"),
+                       "court": (self.derived_dir / "court", ".json")}
+            path = shot_file(*folders[kind], shot_id)
+            self.cache[key] = None if path is None else parse(kind, path)
         return self.cache[key]
 
     def ball_peaks(self, shot_id: int, frame: int) -> list[dict]:
@@ -71,6 +71,14 @@ class ShotOverlays:
             return float(np.hypot(max(x1 - x, 0, x - x2), max(y1 - y, 0, y - y2)))
         slotted = [p for p in self.players(shot_id, frame) if p.get("slot")]
         return min(slotted, key=distance)["slot"] if slotted else None
+
+
+def shot_file(folder: Path, suffix: str, shot_id: int) -> Path | None:
+    """A per-shot file: shot_002.csv (session A pads ids to 3 digits) or shot_2.csv; None if neither exists."""
+    for name in (f"shot_{shot_id:03d}{suffix}", f"shot_{shot_id}{suffix}"):
+        if (folder / name).exists():
+            return folder / name
+    return None
 
 
 def parse(kind: str, path: Path):

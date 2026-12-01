@@ -26,8 +26,9 @@ def write_shot_files(derived: Path) -> None:
     (derived / "court").mkdir()
     samples = [{"frame": 0, "H": H_TOP_DOWN, "line_err_px": 9.0, "ok": False},
                {"frame": 10, "H": H_TOP_DOWN, "line_err_px": 2.0, "ok": True}]
-    (derived / "court" / "shot_3.json").write_text(json.dumps({"meta": {}, "shot_id": 3, "method": "auto",
-                                                                "samples": samples}))
+    # Session A pads shot ids to 3 digits (shot_003.json); the ball and player files above are unpadded.
+    (derived / "court" / "shot_003.json").write_text(json.dumps({"meta": {}, "shot_id": 3, "method": "auto",
+                                                                  "samples": samples}))
 
 
 def test_overlays_load_and_find_the_nearest_slotted_player(tmp_path):

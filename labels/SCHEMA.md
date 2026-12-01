@@ -62,7 +62,7 @@ never shows a model's guess). Stretches come from
 | `stretches[]` | list | the stretches in use: `stretch_id`, `shot_id`, `start_frame`, `end_frame`, `label_frames` |
 | `rejected_stretches[]` | list | `stretch_id`, `reason`: stretches thrown out as not live play |
 | `frames[].frame` | int | source frame |
-| `frames[].stretch_id` | int | which stretch it belongs to |
+| `frames[].stretch_id` | string | which stretch it belongs to (ids from `bakeoff_stretches.json`, e.g. `s1`) |
 | `frames[].status` | `visible`, `not_visible`, `unsure` | see GUIDE.md |
 | `frames[].x`, `frames[].y` | float | ball centre in px; only when `visible` |
 
@@ -71,14 +71,14 @@ never shows a model's guess). Stretches come from
   "meta": {"video": "data/raw/MO6ZyevAtdU.mp4", "stretches_file": "data/derived/bakeoff_stretches.json",
            "tool": "scripts/label_ball.py", "updated_utc": "2026-12-02T08:40:00Z"},
   "stretches": [
-    {"stretch_id": 0, "shot_id": 7, "start_frame": 483, "end_frame": 603,
+    {"stretch_id": "s1", "shot_id": 7, "start_frame": 483, "end_frame": 603,
      "label_frames": [483, 486, 489]}
   ],
-  "rejected_stretches": [{"stretch_id": 2, "reason": "not live play"}],
+  "rejected_stretches": [{"stretch_id": "s3", "reason": "not live play"}],
   "frames": [
-    {"frame": 483, "stretch_id": 0, "status": "visible", "x": 812.5, "y": 403.0},
-    {"frame": 486, "stretch_id": 0, "status": "not_visible"},
-    {"frame": 489, "stretch_id": 0, "status": "unsure"}
+    {"frame": 483, "stretch_id": "s1", "status": "visible", "x": 812.5, "y": 403.0},
+    {"frame": 486, "stretch_id": "s1", "status": "not_visible"},
+    {"frame": 489, "stretch_id": "s1", "status": "unsure"}
   ]
 }
 ```
