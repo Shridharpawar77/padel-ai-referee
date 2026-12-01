@@ -71,6 +71,15 @@ Each entry says what happens, the evidence, what it affects, and its status.
   18511, 21781.
 - **Affects:** every stage that runs per shot. A missed jump cut puts two
   points in one shot, so tracks and the background median span both.
+- **Still missed:** short same-camera dissolves. Shot 50 holds two points
+  joined by a dissolve at about frame 15168-15171 (players ghosted in frame
+  15170): the largest frame difference is 1.1 grey levels (under the
+  3.0 spike floor) and TransNetV2 scores 0. Every player track restarts there
+  (`data/qa/cut_15171.jpg`, `data/qa/players_shot_050.mp4`). Found from the
+  player QA, after the shot ids were fixed; not fixed tonight, because
+  changing the cut rules now would renumber the shots B's tools are about to
+  label. A track-restart signal (all tracks lost in one frame) could flag
+  such cuts later.
 - **Status:** worked around. A second rule cuts where one frame's grey
   difference to the frame before is a local peak, at least 3 grey levels,
   and well above the motion on both sides (`padel.shots.boundaries`). With
