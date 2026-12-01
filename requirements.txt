@@ -37,6 +37,11 @@ open_clip_torch==4.2.2
 scikit-learn==1.7.2
 scipy==1.15.3
 
+# Shot boundaries: TransNetV2 as a PyTorch port with the official weights
+# converted (SOURCES.md); the port needs ffmpeg-python.
+transnetv2-pytorch==1.0.5
+ffmpeg-python==0.2.0
+
 # Fallback shot-boundary detector (PySceneDetect AdaptiveDetector) and a
 # second video decoder for timestamp-based seeking if OpenCV ever fails.
 scenedetect==0.7.3

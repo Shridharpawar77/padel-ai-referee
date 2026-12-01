@@ -7,6 +7,41 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-02: TransNetV2 misses same-camera jump cuts and some cuts into close-ups
+
+- **What:** at its official threshold (0.5), TransNetV2 (transnetv2-pytorch
+  port) found 70 shots in the clip, and the longest "shot" ran 95.6 s. The
+  highlights editor joins consecutive points shot from the main camera with
+  plain hard cuts: the view stays the same but the players and the score
+  jump. TransNetV2 scores those at about 0. It also scored four hard cuts
+  from the main camera to a close-up at 0.18 to 0.50, and one dissolve at 0.45.
+- **Evidence:** frame pairs checked by eye (`scripts/qa_frame_pairs.py`):
+  11 jump cuts (frames 2335, 5030, 5677, 14247, 15675, 16926, 17378, 18008,
+  18988, 22312, 24402), and hard cuts or dissolves at 3956, 8442, 10421,
+  18511, 21781.
+- **Affects:** every stage that runs per shot. A missed jump cut puts two
+  points in one shot, so tracks and the background median span both.
+- **Status:** worked around. A second rule cuts where one frame's grey
+  difference to the frame before is a local peak, at least 3 grey levels,
+  and well above the motion on both sides (`padel.shots.boundaries`). With
+  both rules: 91 shots, longest 37.3 s. Of the 21 cuts only the new rule
+  found, 16 were checked by eye: 15 are real cuts and 6795 is probably a
+  false one (an ad-board change). 75, 1210, 10427 and 21781's neighbours
+  were not checked. Each shot records which rule cut it (`cut_rule`), so
+  the morning's shot labels measure both rules. **Not blind:** the rule's
+  thresholds were set by looking at frames from both dev and eval blocks,
+  before any labels existed. No labels were used, but eval boundary scores
+  for this rule are not fully independent of eval footage.
+
+### 2026-12-02: TransNetV2 runs through a PyTorch port whose parity was not re-checked
+
+- **What:** TensorFlow was not installed (docs/decisions.md), so the
+  official model runs through the transnetv2-pytorch port with converted
+  weights. The port claims identical output to TensorFlow; we did not
+  verify that.
+- **Affects:** shot boundaries, if the port differs.
+- **Status:** open. The shot-label scores measure the end result either way.
+
 ### 2026-12-01: TrackNetV3 `predict.py --large_video` spends most of its time building the median
 
 - **What:** in `--large_video` mode, upstream builds the background median by
@@ -207,3 +242,27 @@ Each entry says what happens, the evidence, what it affects, and its status.
 - **Status:** kept as upstream for a zero-shot comparison
   (`MAX_DISP_PX` in `src/padel/ball/wasb.py`). Revisit if the bake-off crops
   show dropped fast balls.
+
+### 2026-12-02: ball candidates are raw heatmap peaks, not one ball per frame
+
+- **What:** the pipeline ball runs (`scripts/run_ball.py`) keep up to 3 local
+  maxima of each model's heatmap with value 0.05 or more, instead of each
+  model's own single-ball rule (WASB: blob above 0.5 plus its 300 px tracker;
+  TrackNetV3: largest blob above 0.5). The 300 px gate entry above applies
+  only to `scripts/run_wasb.py`, not to these runs.
+- **Affects:** the bake-off scores depend on the score threshold applied to
+  rank 1 (session B's `eval_ball.py` sweeps it). A trajectory step must
+  still pick one candidate per frame.
+- **Status:** by design (shared data contract).
+
+### 2026-12-02: TrackNetV3's background median is per shot, from resized frames
+
+- **What:** upstream takes the median of full-resolution frames over the
+  whole video, then resizes it. We take it per shot (never across a cut), from
+  up to 200 evenly spaced frames, each resized to 512x288 first, to keep
+  memory at about 90 MB instead of about 1.2 GB. The result is close to
+  upstream's but not bit-identical.
+- **Assumes:** the camera barely moves within a shot. A pan smears the median,
+  which weakens TrackNetV3's background cue for that shot.
+- **Affects:** TrackNetV3 candidates only.
+- **Status:** by design; not measured against upstream's order.

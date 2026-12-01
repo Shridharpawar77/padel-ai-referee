@@ -41,6 +41,9 @@ sys.path.insert(0, str(WASB_SRC))  # WASB's modules import each other as top-lev
 from models.hrnet import HRNet  # noqa: E402
 from utils.image import get_affine_transform  # noqa: E402
 
+from padel.ball.peaks import heatmap_peaks  # noqa: E402
+from padel.io.video import iter_frames, video_info  # noqa: E402
+
 MODEL_CONFIG = WASB_SRC / "configs" / "model" / "wasb.yaml"
 FRAMES_IN = 3                 # wasb.yaml frames_in and frames_out
 INPUT_WH = (512, 288)         # wasb.yaml inp_width, inp_height (also the output size)
@@ -188,3 +191,60 @@ def run_wasb(video: Path, weights_path: Path, device: torch.device) -> list[dict
     _, to_source = affine_matrices(width, height)
     candidates = detect_candidates(model, load_postprocessor(), frames, to_source, device)
     return track(candidates)
+
+
+# --- Raw candidates for the pipeline (contract: up to 3 peaks per frame) ---
+# The functions above reproduce WASB's own single-ball output. The pipeline
+# instead keeps the top heatmap peaks (padel.ball.peaks) and streams one
+# shot of the source video, so no clip has to be cut and memory stays flat.
+
+
+def warp_frame(frame_bgr: np.ndarray, to_input: np.ndarray) -> np.ndarray:
+    """One source frame as RGB uint8 at 512x288, with WASB's affine warp."""
+    rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
+    return cv2.warpAffine(rgb, to_input, INPUT_WH, flags=cv2.INTER_LINEAR)
+
+
+@torch.no_grad()
+def window_heatmaps(model, warped: list[np.ndarray], device: torch.device) -> np.ndarray:
+    """Sigmoid heatmaps (3, 288, 512) for one window of 3 warped frames.
+
+    HRNet returns logits; WASB's postprocessor applies the sigmoid, so we do too.
+    """
+    output = model(to_model_input(warped, [0]).to(device))[0]
+    return output.sigmoid()[0].float().cpu().numpy()
+
+
+def to_source_px(x: float, y: float, to_source: np.ndarray) -> tuple[float, float]:
+    """Map a heatmap point to source pixels with WASB's inverse affine."""
+    sx, sy = to_source @ np.array([x, y, 1.0])
+    return float(sx), float(sy)
+
+
+def shot_candidates(model, video: Path, start: int, end: int,
+                    device: torch.device) -> list[tuple[int, list[tuple[float, float, float]]]]:
+    """(frame, peaks in source px) for every frame start <= frame < end of one shot.
+
+    Windows of 3 frames do not overlap (WASB's step 3). If the shot length
+    is not a multiple of 3, one last window ends on the last frame and only
+    its unseen frames are used. Shots shorter than 3 frames give no output.
+    """
+    info = video_info(video)
+    to_input, to_source = affine_matrices(info.width, info.height)
+    results, recent, pending = [], [], []
+    for index, frame in iter_frames(video, start, end):
+        recent = (recent + [warp_frame(frame, to_input)])[-FRAMES_IN:]
+        pending.append(index)
+        if len(pending) == FRAMES_IN:
+            results += _peaks_for(model, recent, pending, device, to_source)
+            pending = []
+    if pending and len(recent) == FRAMES_IN:   # end-aligned last window
+        results += _peaks_for(model, recent, pending, device, to_source)
+    return results
+
+
+def _peaks_for(model, window, wanted_frames, device, to_source):
+    """Peaks (source px) for the last len(wanted_frames) frames of a 3-frame window."""
+    heatmaps = window_heatmaps(model, window, device)[FRAMES_IN - len(wanted_frames):]
+    return [(frame, [(*to_source_px(x, y, to_source), s) for x, y, s in heatmap_peaks(hm)])
+            for frame, hm in zip(wanted_frames, heatmaps)]
