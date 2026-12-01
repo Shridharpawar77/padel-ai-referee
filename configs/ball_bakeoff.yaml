@@ -1,0 +1,30 @@
+# Zero-shot ball bake-off (CLAUDE.md, pipeline step 4): WASB (tennis weights)
+# against TrackNetV3 (badminton weights) on our own hand labels.
+#
+# Three live-play stretches of 120 frames (4.0 s at 29.97 fps), each in a
+# different dev block (configs/splits.yaml) and inside one main-camera shot.
+# Picked by eye on 2026-12-01, because the shot classifier does not exist
+# yet. Shot edges come from ffmpeg's scene score: a peak of 0.29 or more at
+# each edge, and nothing above 0.08 inside the shot.
+#   a_block0: rally at 0-0 in the first game; early in its shot.
+#   b_block2: rally at 2-2, 30-40; the middle of its shot.
+#   c_block6: break point at 4-4; late in its shot, with the camera panning.
+# All frame numbers are 0-based source frames of `video`, both ends inclusive.
+
+video: data/raw/MO6ZyevAtdU.mp4
+
+# Label every 3rd frame: 40 labels per stretch, 120 in total. Consecutive
+# frames are 33 ms apart and nearly identical, so every frame would cost three
+# times the clicking for little new information.
+label_step: 3
+
+stretches:
+  - name: a_block0
+    shot: [453, 1036]
+    frames: [600, 719]
+  - name: b_block2
+    shot: [7469, 7971]
+    frames: [7680, 7799]
+  - name: c_block6
+    shot: [22840, 23416]
+    frames: [23250, 23369]
