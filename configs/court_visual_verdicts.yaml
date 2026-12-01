@@ -1,0 +1,20 @@
+# Visual verdicts on the automatic court fit, by shot id (data/qa/court_montage.jpg
+# and data/qa/court/shot_<id>.jpg), checked by eye on 2026-12-02.
+#
+# The plan says: where the computed verdict and the eye disagree, trust the
+# eye and mark the shot not ok. scripts/apply_court_verdicts.py writes these
+# into data/derived/court/summary.csv and, for "not ok" shots, sets every
+# sample's ok to false so later stages ignore those fits.
+#
+# Shots not listed here: main-camera shots whose montage tile shows the
+# projected lines on the painted lines and wall bases ("ok (montage)").
+
+checked_single_image:      # looked at the full 720p QA image, all lines on the paint and wall bases
+  - 14
+  - 53
+  - 86
+not_ok:
+  0: "intro shot of the arena, no court view; correctly not fitted"
+  6: "player close-up; correctly not ok"
+  69: "stats graphic with a small court inset; 20% of samples were wrongly marked ok"
+  89: "trophy ceremony; one sample was wrongly marked ok"

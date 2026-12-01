@@ -7,6 +7,40 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-02: the court fit's line error is a self-check, and it can pass a wrong fit
+
+- **What:** `line_err_px` is the median distance from the projected painted
+  lines to the nearest bright, thin, unsaturated pixel. That mask also
+  holds the net tape, white clothing and ad text. During development, a
+  visibly wrong fit on frame 24030 scored 2.0 px, under the 4 px "ok" bar.
+  On the stats graphic (shot 69) and the trophy ceremony (shot 89), 20% and 4%
+  of samples were marked ok although neither shows a court.
+- **Evidence:** `data/qa/court_dev/three.jpg` (development), `data/qa/court_montage.jpg`.
+- **Affects:** any use of `ok` as a guarantee. The true error against
+  clicked landmarks is not measured yet.
+- **Status:** mitigated. Fits are chosen by the mean of capped distances
+  (which punishes misses), views whose centre line is more than 15 degrees
+  from vertical are rejected, and every shot was checked by eye
+  (`configs/court_visual_verdicts.yaml`, applied by
+  `scripts/apply_court_verdicts.py`): 46 of 50 candidate live shots are ok,
+  and the 4 that are not (intro, close-up, graphic, ceremony) are marked not
+  ok in their files. True error needs the eval court clicks (session B's
+  `label_court.py --purpose eval`).
+
+### 2026-12-02: painted lines alone do not fix the court's width
+
+- **What:** the painted lines are two service lines and one centre line.
+  Shrinking the projected court along the service lines keeps every point on
+  paint, so the fit needs the floor's outline (the wall bases) to pin the
+  width. Under this arena's lights only the near half of the floor is bright
+  enough to segment, so the outline term uses the near half.
+- **Evidence:** `tests/test_court_fit.py`; a lines-only refinement ended 37 px
+  off at the corners.
+- **Affects:** frames where the near half is not segmented (another
+  arena or lighting). Those frames are refined only from the previous
+  sample or the reference H, which holds the width but cannot correct it.
+- **Status:** open; fine on all main-camera shots of this clip by eye.
+
 ### 2026-12-02: TransNetV2 misses same-camera jump cuts and some cuts into close-ups
 
 - **What:** at its official threshold (0.5), TransNetV2 (transnetv2-pytorch

@@ -64,3 +64,31 @@ Newest last. Dates are local (UTC+4).
 - **The h264 "mmco: unref short failure" messages after seeks are harmless.**
   42 seeks to shot starts (and 5 frames after) matched a sequential decode
   pixel for pixel. The messages come from pre-roll frames that are discarded.
+- **Court fit: near-half quad plus reference, not a Hough line-assignment
+  search.** The plan describes HoughLinesP and trying assignments of detected
+  lines to model lines. On this clip the lit near half of the floor is one clean
+  bright-blue region whose 4 corners are known court points, and the main camera
+  barely moves between shots, so a reference H refined by distance transform
+  (the plan's steps 4 and 5) converged on every main-camera shot. The
+  assignment search would add a lot of code for no gain here. If another arena
+  breaks the near-half guess, the clicked references are the fallback (already
+  wired: `labels/dev/court_points.json`).
+- **Court fit selection uses the mean of capped distances; the report uses the
+  median.** The plan defines the line error as a median. The median let a wrong
+  fit through on a development frame, so the choice between candidate fits uses
+  the mean of distances capped at 30 px. The reported `line_err_px` stays the
+  plan's median.
+- **The automatic reference H comes from dev frames only** (middle frames of the
+  top 8 dev main-camera shots, lowest line error). No labels are involved,
+  but this keeps eval footage out of any choice.
+- **Visual verdicts override the computed ok flag** (plan rule), stored in
+  `configs/court_visual_verdicts.yaml` so they are reproducible.
+- **ByteTrack from Roboflow's `trackers` package.** supervision 0.32.3 no longer
+  has `sv.ByteTrack`; `trackers` (Apache-2.0, same authors) is where it moved.
+  Its activation and high-confidence thresholds are lowered from 0.7 and 0.6 to
+  0.5, because far players scored 0.74 to 0.80 on 4 checked frames.
+  `trackers` wants pyDeprecate>=0.12 and rfdetr wants <0.10. We keep 0.9.0 for
+  rfdetr; trackers' ByteTrack was checked to import and track correctly with it.
+- **RTMPose gets RGB frames.** The exported pipeline says `to_rgb: true`, and
+  rtmlib does not convert colour itself, so `padel.players.pose` converts BGR
+  to RGB before calling it.
