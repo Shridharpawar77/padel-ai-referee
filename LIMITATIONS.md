@@ -7,6 +7,22 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-01: TrackNetV3 `train.py` cannot fine-tune or resume as released
+
+- **What:** `train.py` has no option to start from pretrained weights. Its
+  `--resume_training` raises `KeyError: 'max_val_acc'` on the released
+  checkpoint. With torch 2.14 it also cannot reload its own checkpoints:
+  `torch.load` raises `UnpicklingError`, because `max_val_acc` is saved as a
+  NumPy float and torch ≥ 2.6 loads with `weights_only=True` by default.
+- **Evidence:** the released `TrackNet_best.pt` has keys `epoch`, `model`,
+  `optimizer` and `param_dict` only. A checkpoint built the way `train.py`
+  builds one fails `torch.load` with default arguments.
+- **Affects:** any fine-tuning run, and resuming after a Colab disconnect.
+- **Status:** fixed by `third_party/patches/tracknetv3_init_weights.patch`
+  (adds `--init_weights`, loads our own resume checkpoint with
+  `weights_only=False`). Applied in the working copy, so the submodule commit
+  is unchanged. See `docs/finetune_tracknetv3.md`.
+
 ### 2026-12-01: PadelTracker100 frames cannot be rebuilt from public video
 
 - **What:** PadelTracker100 labels index frames of two edited 30 fps exports

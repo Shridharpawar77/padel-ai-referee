@@ -1,0 +1,33 @@
+--- a/train.py
++++ b/train.py
+@@ -192,6 +192,7 @@
+     parser.add_argument('--mask_ratio', type=float, default=0.3, help='ratio of random mask during training InpaintNet')
+     parser.add_argument('--tolerance', type=float, default=4, help='difference tolerance of center distance between prediction and ground truth in input size')
+     parser.add_argument('--resume_training', action='store_true', default=False, help='resume training from experiment directory')
++    parser.add_argument('--init_weights', type=str, default='', help='checkpoint whose model weights initialise a new run (fine-tuning)')
+     parser.add_argument('--seed', type=int, default=13, help='random seed')
+     parser.add_argument('--save_dir', type=str, default='exp', help='directory to save the checkpoints and prediction result')
+     parser.add_argument('--debug', action='store_true', default=False)
+@@ -217,7 +218,9 @@
+     if args.resume_training:
+         print(f'Load checkpoint from {args.model_name}_cur.pt...')
+         assert os.path.exists(os.path.join(args.save_dir, f'{args.model_name}_cur.pt')), f'No checkpoint found in {args.save_dir}'
+-        ckpt = torch.load(os.path.join(args.save_dir, f'{args.model_name}_cur.pt'))
++        # weights_only=False: our own checkpoint stores max_val_acc as a numpy float,
++        # which torch>=2.6 refuses to unpickle by default.
++        ckpt = torch.load(os.path.join(args.save_dir, f'{args.model_name}_cur.pt'), weights_only=False)
+         param_dict = ckpt['param_dict']
+         ckpt['param_dict']['resume_training'] = args.resume_training
+         ckpt['param_dict']['epochs'] = args.epochs
+@@ -263,6 +266,11 @@
+         max_val_acc = ckpt['max_val_acc']
+         print(f'Resume training from epoch {start_epoch}...')
+     else:
++        if args.init_weights:
++            # Fine-tuning: start from pretrained weights, with a fresh optimizer,
++            # epoch counter and best-accuracy record.
++            print(f'Initialise model from {args.init_weights}...')
++            model.load_state_dict(torch.load(args.init_weights, map_location='cpu')['model'])
+         max_val_acc = 0.
+         start_epoch = 0
+         
