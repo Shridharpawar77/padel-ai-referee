@@ -33,13 +33,14 @@ import numpy as np
 from padel.io.meta import make_meta, model_entry
 from padel.io.video import iter_frames
 from padel.players import court_filter as cf
+from padel.players.assign import (MAX_H_GAP_FRAMES, homography_at, select_players,
+                                  select_without_court)
 from padel.players.pose import RTMPOSE_ONNX, estimate_pose, load_pose
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DERIVED = REPO_ROOT / "data" / "derived"
 RAW_DIR = DERIVED / "players" / "raw"
 OUT_DIR = DERIVED / "players"
-MAX_H_GAP_FRAMES = 30     # use a court sample up to 1 s away; the main camera moves little in that time
 
 
 def court_samples(shot_id: int) -> tuple[np.ndarray, list[np.ndarray]]:
@@ -48,53 +49,6 @@ def court_samples(shot_id: int) -> tuple[np.ndarray, list[np.ndarray]]:
     samples = json.loads(path.read_text())["samples"] if path.exists() else []
     good = [s for s in samples if s["ok"]]
     return np.array([s["frame"] for s in good]), [np.array(s["H"]) for s in good]
-
-
-def homography_at(frame: int, frames: np.ndarray, homographies: list[np.ndarray]) -> np.ndarray | None:
-    """H of the nearest good sample within MAX_H_GAP_FRAMES of the frame, or None."""
-    if len(frames) == 0:
-        return None
-    nearest = int(np.argmin(np.abs(frames - frame)))
-    return homographies[nearest] if abs(frames[nearest] - frame) <= MAX_H_GAP_FRAMES else None
-
-
-def keep_with_court(people: list[dict], H: np.ndarray) -> list[dict]:
-    """People with box-bottom foot points in court metres, filtered to the 4 players."""
-    located = [dict(p, foot_m=cf.to_court(H, cf.box_bottom_centre(p["box"]))) for p in people]
-    return cf.keep_players(located)
-
-
-def select_players(rows: list[dict], frames: np.ndarray, homographies: list) -> tuple[dict, dict, int]:
-    """Kept people and slot per frame, and the number of frames with a slot conflict.
-
-    Returns ({frame: [person, ...]}, {frame: {track_id: slot}}, conflicts).
-    Frames without a nearby homography keep the people whose track got a slot
-    elsewhere in the shot, with no foot_m.
-    """
-    kept, per_frame_slots = {}, {}
-    for row in rows:
-        H = homography_at(row["frame"], frames, homographies)
-        if H is not None:
-            kept[row["frame"]] = keep_with_court(row["people"], H)
-            per_frame_slots[row["frame"]] = cf.frame_slots(kept[row["frame"]])
-    track_slots = cf.shot_slots(list(per_frame_slots.values()))
-    slots, conflicts = {}, 0
-    for row in rows:
-        if row["frame"] not in kept:   # no homography near this frame
-            kept[row["frame"]] = [p for p in row["people"] if p["track_id"] in track_slots][:2 * cf.MAX_PER_SIDE]
-        claimed = {p["track_id"]: track_slots.get(p["track_id"]) for p in kept[row["frame"]]}
-        taken = [s for s in claimed.values() if s is not None]
-        if len(taken) != len(set(taken)):   # two tracks claim one slot: use this frame's own slots
-            conflicts += 1
-            claimed = {t: per_frame_slots.get(row["frame"], {}).get(t) for t in claimed}
-        slots[row["frame"]] = claimed
-    return kept, slots, conflicts
-
-
-def select_without_court(rows: list[dict]) -> tuple[dict, dict]:
-    """The plan's fallback for a shot with no homography: the 4 largest boxes, slot null."""
-    kept = {row["frame"]: cf.largest_boxes(row["people"]) for row in rows}
-    return kept, {frame: {p["track_id"]: None for p in people} for frame, people in kept.items()}
 
 
 def assign_shot(video: Path, shot_id: int, pose) -> tuple[list[dict], dict]:
