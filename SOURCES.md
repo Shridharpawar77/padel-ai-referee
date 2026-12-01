@@ -1,0 +1,83 @@
+# Sources
+
+Every video, dataset, repository, weight file and package this project uses,
+with its link and licence. Add an entry before using anything new.
+
+Last updated 2026-12-01. Licences were checked against each project's own
+LICENSE file or package metadata on that date.
+
+## Footage
+
+| What | Link | Licence | How we use it |
+|---|---|---|---|
+| Premier Padel Rotterdam 2026, women's final highlights (beIN SPORTS USA, 15:29) | https://www.youtube.com/watch?v=MO6ZyevAtdU | Standard YouTube licence. All rights reserved by the rights holders (beIN SPORTS, Premier Padel). | Downloaded by `scripts/download_data.py` to `data/raw/` (gitignored) for non-commercial research and evaluation in this case study. Never committed or redistributed. Format 270 + 140-7: 1920x1080 H.264 at 29.97 fps, original English AAC audio. |
+
+Open question: the public live page will show this footage, or overlays on it.
+That is redistribution and needs a decision before the page goes live (for
+example short clips under fair-use-style terms, or a link to YouTube with
+overlays synced to it).
+
+## Datasets
+
+| What | Link | Licence | How we use it |
+|---|---|---|---|
+| PadelTracker100 v2 (Zenodo record 17020011) | https://zenodo.org/records/17020011 (concept: https://zenodo.org/records/14653706) | CC BY 4.0 | Labels, scripts and notebook downloaded to `data/external/padeltracker100/` (gitignored). Planned for fine-tuning the ball tracker. Its two source videos are on YouTube (https://www.youtube.com/watch?v=Mdq42o4jdg0, https://www.youtube.com/watch?v=tCuZ6i-aVbY) and are not downloaded yet. Its `scripts.zip` contains YOLO training scripts, which we do not run (project rule: no Ultralytics or YOLO). |
+
+CC BY 4.0 requires attribution:
+
+> Bada-Nerín, R., Rodríguez, P., Kreibel, D., Teodoro Rodríguez, J. V.,
+> Pedrayes, O. D., Usamentiaga, R., Fontenla-Seco, Y., Ben Lestón, P.,
+> Rodríguez Trillo, S., Lozano García, N., & Mosquera Bonasorte, F. (2025).
+> PadelTracker100: A Dataset for Intelligent Player and Ball Tracking in Padel
+> Sports (v2) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.17020011
+
+## Code repositories (git submodules in `third_party/`)
+
+| What | Link | Pinned commit | Licence |
+|---|---|---|---|
+| TrackNetV3 | https://github.com/qaz812345/TrackNetV3 | `6eda442` (2026-09-03) | MIT. GitHub's licence detector shows "NOASSERTION", but the LICENSE file is the MIT text, and the README says the MIT licence covers both the code and the pretrained checkpoints. |
+| WASB-SBDT | https://github.com/nttcom/WASB-SBDT | `923462c` (2023-11-23) | MIT |
+
+## Pretrained weights (in `weights/`, gitignored; fetched by `scripts/download_weights.sh`)
+
+| File | Source | Trained on | Licence | SHA-256 |
+|---|---|---|---|---|
+| `tracknetv3/TrackNet_best.pt` | `TrackNetV3_ckpts.zip`, Google Drive id `1CfzE87a0f6LhBp0kniSl1-89zaLCZ8cA` (TrackNetV3 README) | Shuttlecock Trajectory Dataset (badminton) | MIT (TrackNetV3 README) | `df867641a02712b021f04548ff4b1208ddfdb47f629ab2094ceb978667e83b1a` |
+| `tracknetv3/InpaintNet_best.pt` | same zip | same | MIT | `5749b66b8002f3ad9e0af841604004706fc796df30599e6bf01952696009688c` |
+| `wasb/wasb_tennis_best.pth.tar` | Google Drive id `14AeyIOCQ2UaQmbZLNQJa1H_eSwxUXk7z` (WASB-SBDT MODEL_ZOO.md) | TrackNet tennis dataset (Huang et al., 2019) | MIT (repo licence; MODEL_ZOO.md states no separate licence for the weights) | `9d391239ab10c733f8e5bfadf16ab72838e7a8ebc88e8ae2038501c03d42b4bb` |
+
+## Python packages (`requirements.txt`)
+
+| Package | Version | Licence |
+|---|---|---|
+| torch | 2.14.1 | BSD-3-Clause for PyTorch itself; bundled parts add Apache-2.0 (some WITH LLVM-exception), BSD-2-Clause, BSL-1.0 and MIT |
+| torchvision | 0.29.2 | BSD-3-Clause |
+| opencv-python | 5.1.0.95 | Apache-2.0 |
+| opencv-contrib-python (pulled in by rtmlib) | 5.1.0.95 | Apache-2.0 |
+| numpy | 2.2.6 | BSD-3-Clause |
+| pandas | 2.3.3 | BSD-3-Clause |
+| yt-dlp | 2026.10.21 | Unlicense |
+| yt-dlp-ejs | 0.8.0 | Unlicense AND MIT AND ISC |
+| rfdetr | 1.12.1 | Apache-2.0 (code, and the Nano to Large weights only; XL and 2XL weights use a different licence and must not be used) |
+| supervision | 0.32.3 | MIT |
+| onnxruntime | 1.23.2 | MIT |
+| rtmlib | 0.0.16 | Apache-2.0 |
+| matplotlib | 3.10.9 | Matplotlib licence (PSF-based, BSD-compatible) |
+| tqdm | 4.70.1 | MPL-2.0 AND MIT |
+| gdown | 6.5.2 | MIT |
+| parse | 1.22.4 | MIT |
+| pycocotools | 2.0.11 | BSD-2-Clause |
+
+## Command-line tools
+
+| Tool | Licence | Used for |
+|---|---|---|
+| ffmpeg / ffprobe (Homebrew build) | GPL-3.0+ for this build (built with --enable-gpl --enable-version3) | Merging the download, probing it, cutting the smoke clip |
+| Node.js | MIT | JavaScript runtime that yt-dlp needs for YouTube |
+
+## Checked but not used yet
+
+| What | Link | Licence | Note |
+|---|---|---|---|
+| TransNetV2 | https://github.com/soCzech/TransNetV2 | MIT | Planned for shot boundaries. |
+| RTMPose (MMPose) | https://github.com/open-mmlab/mmpose | Apache-2.0 (code) | Planned through rtmlib. Before use, check the licence of the specific weights rtmlib downloads and of the datasets they were trained on. |
