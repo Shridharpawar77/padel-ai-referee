@@ -27,7 +27,9 @@ frames/
 *.bin
 
 # Python
-.venv/
+# .venv may be a symlink to a venv outside iCloud-synced folders, so no
+# trailing slash: "/.venv/" would only match a real directory.
+/.venv
 __pycache__/
 *.py[cod]
 *.egg-info/
