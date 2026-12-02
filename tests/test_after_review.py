@@ -146,5 +146,8 @@ def test_after_review_runs_end_to_end_on_dev_only(tmp_path):
 
     scores = json.loads((tmp_path / "results" / "eval_dev.json").read_text())
     assert scores["rallies"]["labelled_rallies"] == 4 and scores["contacts"]["labelled"] > 0
+    assert scores["report"]["label_counts"]["bounces"] == {"floor": 14, "glass": 14, "mesh": 0, "net": 0}
+    assert scores["report"]["bounces"]["detection"]["recall"]["ci95"] is not None
+    assert scores["shots"]["shots"] == 8 and scores["shots"]["note"].startswith("in-sample")
     assert (tmp_path / "results" / "eval_dev.md").exists()
     assert not (tmp_path / "results" / "eval_eval.json").exists()        # eval is never scored here

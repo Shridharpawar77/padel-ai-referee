@@ -9,7 +9,9 @@
 3. Re-run contact detection and rewrite every rally log with the calibrated
    confidences, for the shots the classifier calls live (and that have
    perception data).
-4. Score the logs on DEV with scripts/score_eval.py.
+4. Score the logs on DEV with scripts/score_eval.py: the same rules as on
+   eval (unfinished rallies left out, bounce surfaces only, racket and
+   player precision as a lower bound, intervals over rallies).
 
 It never opens labels/eval/. Scoring eval stays a separate command, run once
 with the pipeline frozen:  python scripts/score_eval.py --split eval --write-md
@@ -91,7 +93,8 @@ def score_dev(labels_dir: Path, results: Path) -> Path:
     """Run scripts/score_eval.py on the dev split; returns the JSON it wrote."""
     out = results / "eval_dev.json"
     subprocess.run([sys.executable, str(REPO_ROOT / "scripts" / "score_eval.py"), "--split", "dev",
-                    "--pred", str(events_dir() / "rallies"), "--labels-dir", str(labels_dir), "--out", str(out),
+                    "--rallies", str(events_dir() / "rallies"), "--labels-dir", str(labels_dir),
+                    "--shots-pred", str(derived_dir() / "shots_classified_dev.json"), "--out", str(out),
                     "--write-md"], check=True)
     return out
 

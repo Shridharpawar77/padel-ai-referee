@@ -146,4 +146,4 @@ def test_score_eval_script_writes_json_and_markdown(tmp_path, monkeypatch):
                                      "--write-md"])
     tool.main()
     page = (tmp_path / "eval.md").read_text()
-    assert "Rally segmentation" in page and "| floor | 1 | 1 | 1 |" in page
+    assert "Rally segmentation" in page and "| floor | 1 | 1 | 100.0% [100.0, 100.0] (1/1) |" in page

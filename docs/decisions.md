@@ -629,3 +629,24 @@ Newest last. Dates are local (UTC+4).
   physical rules do.
 - **`fit_contact_model`'s note now counts the racket and body candidates with
   no label** (session E's brief: some may be real hits the review did not add).
+- **The scorer's report is built from per-rally counts**
+  (`padel.evaluation.rally_scores`), so every number is a ratio of sums over
+  rallies and one bootstrap (2,000 resamples of the labelled rallies, seed 0)
+  gives every interval. Resampling contacts instead would treat contacts of
+  one rally as independent, which they are not (one camera angle, one
+  tracking run).
+- **Bounce detection matches labelled bounces only to predicted contacts
+  typed floor, glass, mesh or net; hits only to racket or body predictions.**
+  A labelled bounce next to a predicted racket contact is a missed bounce
+  for detection; the type confusion of every matched contact is still
+  reported separately (from the old all-type matching, kept for it).
+- **The coverage curve uses each call's stored confidence** (already
+  conditioned on its event's p) and answers with its leaning (p of the first
+  answer at least 0.5), at thresholds 0.50 to 1.00 in steps of 0.05; the
+  rally outcome is left out of it, because an abstained outcome has no
+  leaning winner.
+- **`score_eval.py --rallies` (the old `--pred` still works)**, and it scores
+  live-play shot classification when labels/shots_rotterdam.json and the
+  classifier's output both exist (dev is marked in-sample), and copies the
+  end-to-end line of docs/results/speed.md. Player proxies are left to
+  session E (there are no player labels).

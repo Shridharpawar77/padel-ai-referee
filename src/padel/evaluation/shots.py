@@ -55,6 +55,27 @@ def confusion_matrix(true: list[str], predicted: list[str], true_classes: list[s
     return matrix
 
 
+def live_play_scores(labelled: list[dict], classified: list[dict]) -> dict:
+    """The live-play filter on labelled shots: the classifier's live flag against the label's class "live".
+
+    labelled: shot label entries of one split; classified: rows of
+    shots_classified_dev.json (shot_id, live). Accuracy, and precision and
+    recall of "live", each with a 95% Wilson interval; shots the classifier
+    did not see are counted, not scored.
+    """
+    decided = {row["shot_id"]: row["live"] for row in classified}
+    pairs = [(entry["class"] == "live", decided[entry["shot_id"]]) for entry in labelled if entry["shot_id"] in decided]
+    true_live = sum(t and p for t, p in pairs)
+    right = sum(t == p for t, p in pairs)
+    called_live, labelled_live = sum(p for _, p in pairs), sum(t for t, _ in pairs)
+    return {"shots": len(pairs), "not_classified": len(labelled) - len(pairs), "labelled_live": labelled_live,
+            "accuracy": right / len(pairs) if pairs else None, "accuracy_ci95": wilson_interval(right, len(pairs)),
+            "precision_live": true_live / called_live if called_live else None,
+            "precision_live_ci95": wilson_interval(true_live, called_live),
+            "recall_live": true_live / labelled_live if labelled_live else None,
+            "recall_live_ci95": wilson_interval(true_live, labelled_live)}
+
+
 def per_class_scores(true: list[str], predicted: list[str], classes: list[str]) -> dict[str, dict]:
     """Precision and recall of each class; None where there is nothing to divide by."""
     scores = {}
