@@ -7,6 +7,21 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-02 (session C3): a floor bounce and a racket contact further along the same ray fit the pixels alike
+
+- **What:** the brief's sanity check, "bounce heights from the free fits should
+  be close to 0", does not hold and cannot be read as asked. At the 6 dev
+  contacts fitted as floor bounces where the free (racket) type also fitted
+  validly, the free point sat at 0.14 to 1.37 m (median 0.69 m), always at
+  the nearest player's foot y: the hitter prior (0.75 m) sets the free point's
+  depth, and along the camera's ray the pixels do not. The free fit cost about
+  3 more in score than the floor fit, about its extra parameter's penalty.
+- **Meaning:** between floor and racket the joint fit's choice rests mostly on
+  the parameter penalty and C2's rule type (the prior), not on the pixels;
+  the physics checks and the hitter rules (reach, wrist) do the rest. The
+  floor point itself is well placed only if the contact really is a bounce.
+- **Status:** open; data/qa/events/c3/ and docs/results/flight_sanity_dev.md.
+
 ### 2026-12-02 (session C3): the flight's contact type is no better than C2's rules where they disagree
 
 - **What:** a joint flight fit types a contact by the plane that explains the

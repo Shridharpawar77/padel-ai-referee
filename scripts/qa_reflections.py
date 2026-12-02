@@ -55,6 +55,8 @@ def tile(r: dict) -> np.ndarray:
 
 def main() -> None:
     QA_DIR.mkdir(parents=True, exist_ok=True)
+    for old in QA_DIR.glob("reflections_shot_*.jpg"):      # sheets of an earlier run may no longer apply
+        old.unlink()
     shots, rows = load_shots(), []
     for path in sorted((events_dir() / "flights").glob("shot_*.json")):
         flights = json.loads(path.read_text())
