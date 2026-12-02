@@ -65,7 +65,12 @@ def build_media(plan: dict, proposals: dict, shots: dict) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--no-pipeline", action="store_true", help="use the current events outputs as they are")
+    parser.add_argument("--force", action="store_true", help="rebuild even though review answers exist")
     args = parser.parse_args()
+    # Answers point at proposals by their index: rebuilt proposals could renumber the contacts under them.
+    if (REVIEW_DIR / "answers.json").exists() and not args.force:
+        raise SystemExit("data/review/answers.json exists: the review has started, and rebuilding the proposals "
+                         "would attach its answers to different contacts. Use --force only to start over.")
     if not args.no_pipeline:
         run_pipeline()
     shots = load_shots()

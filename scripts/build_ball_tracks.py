@@ -18,22 +18,13 @@ import time
 from pathlib import Path
 
 import numpy as np
-import yaml
 
 from padel.ball import track
 from padel.io.ball_candidates import read_candidates
 from padel.io.ball_tracks import write_track
-from padel.io.derived import (derived_dir, events_dir, REPO_ROOT, candidate_live_shot_ids, load_court_samples,
+from padel.io.derived import (ball_model_name, candidate_live_shot_ids, derived_dir, events_dir, load_court_samples,
                               load_shots, shot_name, video_fps)
 from padel.io.meta import make_meta
-
-BALL_CONFIG = REPO_ROOT / "configs" / "ball.yaml"
-
-
-def ball_model() -> str:
-    """The ball model chosen in configs/ball.yaml."""
-    return yaml.safe_load(BALL_CONFIG.read_text())["model"]
-
 
 def track_shot(shot: dict, candidates_path: Path, out_path: Path, fps) -> dict | None:
     """Build and write one shot's track; returns its summary, or None without a court fit."""
@@ -56,7 +47,7 @@ def main() -> None:
     parser.add_argument("--shots", type=int, nargs="*", help="shot ids (default: every candidate live shot)")
     args = parser.parse_args()
 
-    model, fps, shots = ball_model(), video_fps(), load_shots()
+    model, fps, shots = ball_model_name(), video_fps(), load_shots()
     out_dir = events_dir() / "ball_tracks" / model
     started, summaries, skipped = time.perf_counter(), {}, []
     for shot_id in args.shots or candidate_live_shot_ids():

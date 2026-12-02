@@ -3,7 +3,7 @@
 Every video, dataset, repository, weight file and package this project uses,
 with its link and licence. Add an entry before using anything new.
 
-Last updated 2026-12-02. Licences were checked against each project's own
+Last updated 2026-12-02 (session C2: FIP enclosure dimensions, pypdf, Node.js test use, ffmpeg review clips). Licences were checked against each project's own
 LICENSE file or package metadata on that date.
 
 ## Footage
@@ -100,8 +100,8 @@ https://doi.org/10.1016/j.dib.2026.112546.
 
 | Tool | Licence | Used for |
 |---|---|---|
-| ffmpeg / ffprobe (Homebrew build) | GPL-3.0+ for this build (built with --enable-gpl --enable-version3) | Merging the download, probing it, cutting the smoke clip; scaling frames for TransNetV2; generating the demo page's placeholder test video (`-f lavfi -i testsrc`, not committed) |
-| Node.js | MIT | JavaScript runtime that yt-dlp needs for YouTube |
+| ffmpeg / ffprobe (Homebrew build) | GPL-3.0+ for this build (built with --enable-gpl --enable-version3) | Merging the download, probing it, cutting the smoke clip; scaling frames for TransNetV2; generating the demo page's placeholder test video (`-f lavfi -i testsrc`, not committed); cutting the review page's 720p clips and checking their frame times with ffprobe (`padel.review.media`, 2026-12-02); piping QA videos to libx264 (`padel.io.h264`) |
+| Node.js | MIT | JavaScript runtime that yt-dlp needs for YouTube; since 2026-12-02 also runs `node --check` and the review page's key-by-key test (`tests/js/review_flow.js`, skipped without node). Not needed to run the page. |
 | pypdf 5.1.0 (Python) | BSD-3-Clause | Installed into a scratch folder (`data/tmp_c2/pylib`, not the venv, not in requirements.txt) once, only to extract the text of the FIP rules PDF on 2026-12-02. Not a project dependency. |
 
 ## Checked but not used yet
