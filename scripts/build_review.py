@@ -2,8 +2,9 @@
 
 1. Plan (data/review/plan.json): chosen by rule from the shot list and a
    fixed seed (padel.review.plan), the same every time it is rebuilt.
-2. Unless --no-pipeline: re-run the cheap events stages (ball tracks,
-   cameras, contacts, rally logs) so the proposals match the current code.
+2. Unless --no-pipeline: re-run the events stages (ball tracks, cameras,
+   the ball's flight in 3D, contacts, rally logs) so the proposals match the
+   current code. The flight stage is the slow one (about 10 minutes on this Mac).
 3. Proposals (data/review/proposals.json): contacts, rally spans, serves,
    tracks (padel.review.proposals).
 4. Media (data/review/media/): 3 thumbnails per shot, a 720p H.264 clip of
@@ -31,7 +32,7 @@ from padel.review.proposals import build_proposals
 REVIEW_DIR = REPO_ROOT / "data" / "review"
 MEDIA_DIR = REVIEW_DIR / "media"
 PIPELINE = (["scripts/build_ball_tracks.py"], ["scripts/build_cameras.py", "--no-qa"],
-            ["scripts/detect_contacts.py"], ["scripts/build_rallies.py"])
+            ["scripts/fit_flights.py"], ["scripts/detect_contacts.py"], ["scripts/build_rallies.py"])
 
 
 def run_pipeline() -> None:

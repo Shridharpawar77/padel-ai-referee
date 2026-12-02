@@ -15,6 +15,6 @@ No labels exist yet, so **nothing below is an accuracy number**. Every
 | 2 | Reflections | done; few found (7 over 46 shots), see below | `src/padel/ball/reflections.py`, `data/qa/events/c3/reflections_*` |
 | 3 | Better ball track, hits and landing points | done | `data/derived/events/flight_tracks/`, contacts with `flight` beside C2, `src/padel/events/flight_contacts.py` |
 | 4 | Serves | done; 13 of 46 shots get a serve (C2: 43) | `src/padel/events/serve_calls.py`, rally logs |
-| 5 | Wire it in | in progress | |
-| 6 | Look at dev shots | not started | |
+| 5 | Wire it in | done | rally logs rebuilt and validated; `build_review.py` runs the flight stage (run once, 44 clips, timing ok); `docs/results/speed.md` |
+| 6 | Look at dev shots | in progress | |
 | 7 | Report and finish | not started | |

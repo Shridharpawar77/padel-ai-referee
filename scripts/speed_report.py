@@ -25,6 +25,9 @@ STAGES = (
     ("Ball: WASB (tennis weights)", "ball/wasb_tennis/run.json", "decode, resize, model, peak search"),
     ("Ball track (Viterbi, gaps)", "events/ball_tracks/wasb_tennis/run.json", "top-3 peaks to one track"),
     ("Camera from homography", "events/camera/run.json", "one fit per 10-frame court sample"),
+    ("Ball flight in 3D (session C3)", "events/flights/run.json",
+     "two passes per shot: flights, joint contact fits, reflections, Viterbi again, gap filling; "
+     "one process per shot on the CPU cores"),
     ("Contacts: candidates, features, types", "events/contacts/run.json", "per shot, from the track"),
     ("Rally logs and calls", "events/rallies_run.json", "rules engine, calls, validation, writing"),
 )
