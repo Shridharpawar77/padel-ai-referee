@@ -8,8 +8,8 @@ No labels exist yet, so **nothing below is an accuracy number**. Every
 "what I saw" is my own look at dev shots, for development only. Eval shots
 were only run through the pipeline, never looked at.
 
-**In one paragraph:** the far-side gap is real but smaller and different
-from how it looked. On dev, far floor contacts were 44 against 84 near; C4
+**In one paragraph:** the far-side gap is real, but part of it is a near
+excess and most of the rest is the ball tracker, not the contact types. On dev, far floor contacts were 44 against 84 near; C4
 adds 4 far bounces from the rally's structure, and its other fixes remove 3
 wrong far "floors" (two side-wall contacts and one made by a false track
 point), so the far count is 45 and the near count 76 (37% far, from 34%).
