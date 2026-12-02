@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from conftest import broadcast_camera, image_to_court_of
+from padel.events.contacts import arrival_step_px
 from padel.events.decision import load_events_config
 from padel.events.rally_builder import build_rally_log, condition_on_event, event_court_m, overrule_if_play_continues
 from padel.io.event_log import ABSTAIN, Call
@@ -104,6 +105,22 @@ def test_a_fast_arriving_bounce_is_not_a_self_bounce():
     log = build_rally_log({"shot_id": 3}, contacts, track(), context(), {"code_commit": "test"})
     assert log.serve() is None and log.meta["starts_mid_rally"]
     assert any("too fast" in reason for reason in log.meta["not_serve_reasons"])
+
+
+def test_the_robust_arrival_speed_decides_a_self_bounce():
+    contacts = rally_contacts(1.0)
+    # The 3-frame window says fast (the track sat on the server's racket), the single steps say dropped.
+    contacts[0] = dict(contacts[0], speed_before_px=90.0, arrival_step_px=12.0)
+    log = build_rally_log({"shot_id": 3}, contacts, track(), context(), {"code_commit": "test"})
+    assert log.serve() is not None
+
+
+def test_arrival_steps_ignore_one_false_point_and_distrust_a_jump_into_the_frame():
+    racket_then_ball = np.array([[1111.0, 566.0], [1115.0, 563.0], [1045.0, 739.0], [1040.0, 764.0], [1038.0, 754.0]])
+    assert arrival_step_px(racket_then_ball, 4) == pytest.approx(25.5, abs=1.0)      # dev shot 80, frame 24421
+    jump_into = np.array([[715.0, 236.0], [712.0, 237.0], [705.0, 236.0], [656.0, 330.0]])
+    assert arrival_step_px(jump_into, 3) is None                                     # dev shot 12, frame 2491
+    assert arrival_step_px(np.array([[0.0, 0.0], [np.nan, np.nan]]), 1) is None
 
 
 def test_a_high_hit_is_not_proposed_as_a_serve():

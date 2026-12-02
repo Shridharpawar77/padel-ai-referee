@@ -496,3 +496,28 @@ Newest last. Dates are local (UTC+4).
   slow just after the near player's hit, scored 0.32. It fires in 3 frames
   of the shot, not a fixed spot; a rule against the net band would drop real
   balls crossing it.
+- **The self-bounce's "arrives slowly" test uses the median of the ball's
+  last 3 single-frame steps, not C2's 3-frame window** (a new candidate
+  feature, `arrival_step_px`). Before a serve the track often sits on the
+  server's raised racket or hand: on dev shot 80 one such point made the
+  dropped ball at frame 24421 arrive at 0.26 box heights per frame (the bar
+  is 0.15) and the real serve was rejected; the median says 0.10. The same
+  0.15 bar stays (C3's, from a ball dropped from shoulder height).
+- **The arrival speed is unknown when the step into the bounce frame is a
+  jump** (at least 3 times the median and 20 px): the bounce point itself is
+  then probably false. Without this the median let two mid-rally "serves"
+  in on dev (shots 12 and 58, steps of 106 and 64 px into the bounce frame
+  after 3 to 14 px).
+- **Serve proposals on dev, C3 to C4:** shot 80 gains its real serve
+  (bounce 24421, hit 24430); shot 27's low retrieval (8205, which C3 judged
+  not a serve) is no longer proposed; shot 9 keeps its serve (1519); **shot
+  32 loses its real serve (9227)**. That one was found only because the old
+  track jumped to the fixed spot at (1124, 145) three frames after the hit,
+  which made the ball seem to turn there; with the spot removed, the real
+  ball after the serve (rank-2 peaks, runs of 2 frames) is not tracked and
+  no hit candidate exists. It was a right answer for a wrong reason; the
+  review will add the serve.
+- **No rule on hits before a serve.** "No hit by the other team in the 2 s
+  before the serve" was tried on the serve list and dropped: hits between
+  points (players returning the ball to the server) are real hits, and the
+  window would have been chosen to fit 4 dev cases.

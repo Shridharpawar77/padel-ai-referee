@@ -128,11 +128,20 @@ def flight_height(hit: dict) -> float | None:
 
 def arrives_slowly(bounce: dict, server: dict) -> bool | None:
     """Is the ball arriving at a bounce slow enough to have been dropped (image speed in the server's
-    box heights per frame)? None when the speed is unknown."""
-    if bounce.get("speed_before_px") is None:
+    box heights per frame)? None when the speed is unknown.
+
+    The speed is the median of the ball's last 3 single-frame steps
+    (padel.events.contacts.arrival_step_px), not C2's 3-frame window: before
+    a serve the track often sits on the server's raised racket or hand, and
+    one such point made dev shot 80's dropped ball (frame 24421) arrive at
+    0.26 box heights per frame and its serve was rejected; the median says
+    0.10. Older contact files without it fall back to the window's speed.
+    """
+    speed = bounce.get("arrival_step_px", bounce.get("speed_before_px"))
+    if speed is None:
         return None
     height = max(server["box"][3] - server["box"][1], 1.0)
-    return bounce["speed_before_px"] / height <= SELF_BOUNCE_MAX_SPEED_BOX
+    return speed / height <= SELF_BOUNCE_MAX_SPEED_BOX
 
 
 def beside_the_feet(ball_px, server: dict) -> bool:

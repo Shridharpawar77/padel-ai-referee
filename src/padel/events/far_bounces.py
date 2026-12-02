@@ -189,6 +189,7 @@ def new_candidate(track: dict, evidence: dict, describe) -> dict:
     m = cs.motion_features(before, after)
     c = {"frame": evidence["frame"], "ball_px": evidence["ball_px"], "interpolated": False, **m,
          "strength": round(cs.strength(m), 3)}
+    c["arrival_step_px"] = cs.arrival_step_px(track["xy"], evidence["index"])
     c["frames_to_next_detection"] = cs.next_detection_gap(track, evidence["index"])
     c = describe(c)
     c.update(rule_type=c["type"], flight=None, found_by=SOURCE, p=UNTRAINED_P)

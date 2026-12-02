@@ -46,6 +46,12 @@ JUMP_MIN_SPEED_PX = 6.0
 # contact. Near the camera gravity reaches about 4.6 px/frame, so a slow
 # near-side lob top can still slip through.
 GRAVITY_DV_MAX_PX = 3.0
+ARRIVAL_STEPS = 3            # single frame steps in the robust arrival speed (the same 3 frames as the window)
+# The step into a frame is a jump when it is this many times the median step
+# and at least this long: a ball's speed does not triple between frames
+# without a contact, and below 20 px interlacing alone can double a step.
+ARRIVAL_JUMP_RATIO = 3.0
+ARRIVAL_JUMP_MIN_PX = 20.0
 
 
 def window_velocities(xy: np.ndarray, i: int) -> tuple[np.ndarray, np.ndarray] | None:
@@ -118,6 +124,29 @@ def suppress(candidates: list[dict]) -> list[dict]:
     return sorted(kept, key=lambda c: c["frame"])
 
 
+def arrival_step_px(xy: np.ndarray, i: int, steps: int = ARRIVAL_STEPS) -> float | None:
+    """Median image step (px/frame) of the ball over the `steps` frames before index i; None if unknown.
+
+    A median of single steps, not the windowed mean: one false track point
+    (the ball's track on the server's raised racket before a serve, dev
+    shot 80, frame 24418) moves a 3-frame window's speed but not this.
+    Unknown with fewer than 2 known steps, or when the step into frame i
+    itself is a jump (ARRIVAL_JUMP_RATIO times the median and at least
+    ARRIVAL_JUMP_MIN_PX): then the point at i may be the false one (dev
+    shots 12 and 58, frames 2491 and 17178: 106 and 64 px into the frame
+    after steps of 3 to 14 px).
+    """
+    lo = max(i - steps, 0)
+    moves = np.linalg.norm(np.diff(xy[lo:i + 1], axis=0), axis=1)
+    if len(moves) < 2 or np.isnan(moves).sum() > len(moves) - 2:
+        return None
+    median = float(np.nanmedian(moves))
+    last = moves[-1]
+    if not np.isnan(last) and last >= ARRIVAL_JUMP_MIN_PX and last > ARRIVAL_JUMP_RATIO * median:
+        return None
+    return round(median, 2)
+
+
 def next_detection_gap(track: dict, i: int) -> int | None:
     """Frames from index i to the next detected (not interpolated) ball point; None if there is none."""
     detected = ~np.isnan(track["xy"][:, 0]) & ~track["interpolated"]
@@ -143,5 +172,6 @@ def find_candidates(track: dict) -> list[dict]:
                           "interpolated": bool(track["interpolated"][i]), **m, "strength": round(strength(m), 3)})
     kept = suppress(found)
     for c in kept:
+        c["arrival_step_px"] = arrival_step_px(xy, c["index"])
         c["frames_to_next_detection"] = next_detection_gap(track, c.pop("index"))
     return kept
