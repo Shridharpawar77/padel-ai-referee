@@ -14,11 +14,12 @@ CAMERA = broadcast_camera()
 H = image_to_court_of(CAMERA)
 
 
-def contact(frame: int, kind: str, point_m, side, p: float = 1.0, slot=None) -> dict:
-    """A described contact whose ball pixel is the camera's image of a 3D point."""
+def contact(frame: int, kind: str, point_m, side, p: float = 1.0, slot=None, speed_before_px: float = 5.0) -> dict:
+    """A described contact whose ball pixel is the camera's image of a 3D point (slow arrival by default)."""
     ball = CAMERA.project(np.array([point_m], dtype=float))[0]
     return {"frame": frame, "type": kind, "side": side, "p": p, "ball_px": [float(ball[0]), float(ball[1])],
-            "ground_m": [point_m[0], point_m[1]], "wall_point_m": None, "player_slot": slot}
+            "ground_m": [point_m[0], point_m[1]], "wall_point_m": None, "player_slot": slot,
+            "speed_before_px": speed_before_px}
 
 
 def server_frames(frames) -> dict:
@@ -27,7 +28,9 @@ def server_frames(frames) -> dict:
     hip = CAMERA.project(np.array([[foot[0], foot[1], 1.0]]))[0]
     keypoints = [[0.0, 0.0, 0.0]] * 17
     keypoints[11] = keypoints[12] = [float(hip[0]), float(hip[1]), 0.9]
-    player = {"slot": "near_right", "foot_m": list(foot), "kpts": keypoints, "box": [0, 0, 1, 1]}
+    feet = CAMERA.project(np.array([[foot[0], foot[1], 0.0]]))[0]
+    box = [float(feet[0]) - 40, float(feet[1]) - 280, float(feet[0]) + 40, float(feet[1])]
+    player = {"slot": "near_right", "foot_m": list(foot), "kpts": keypoints, "box": box}
     return {f: [player] for f in frames}
 
 
@@ -40,9 +43,9 @@ def context() -> dict:
 
 
 def rally_contacts(p: float) -> list[dict]:
-    """Serve from near right (ball at 0.8 m), bounce in the far-left box, far return, near bounce twice."""
+    """Serve from near right (ball at 0.6 m), bounce in the far-left box, far return, near bounce twice."""
     return [contact(80, "floor", (7.0, 1.2, 0.0), "near", p),
-            contact(100, "racket", (7.0, 1.0, 0.8), "near", p, "near_right"),
+            contact(100, "racket", (7.0, 1.0, 0.6), "near", p, "near_right"),
             contact(130, "floor", (2.5, 14.0, 0.0), "far", p),
             contact(160, "racket", (2.0, 18.0, 1.0), "far", p, "far_left"),
             contact(200, "floor", (4.0, 6.0, 0.0), "near", p),
@@ -68,7 +71,9 @@ def test_confident_rally_is_called_and_validates():
     assert floor_calls == ["in", "in", "in"]
     last = log.contacts()[-1]
     assert last.call("double_bounce").decision == "yes"
-    assert serve.calls[0].evidence["ball_height_m_camera"] == pytest.approx(0.8, abs=0.01)
+    waist = serve.calls[0].evidence
+    assert waist["method"] == "3d" and waist["height_source"] == "camera_lift" and waist["flight_height_m"] is None
+    assert waist["ball_height_m"] == pytest.approx(0.6, abs=0.01) and waist["hip_height_m"] == pytest.approx(1.0, abs=0.01)
 
 
 def test_uncertain_contacts_make_every_call_abstain_but_keep_the_leaning():
@@ -91,6 +96,21 @@ def test_no_serve_starts_mid_rally_at_the_first_ball_frame():
     contacts = rally_contacts(1.0)[2:]
     log = build_rally_log({"shot_id": 3}, contacts, track(120, 260), context(), {"code_commit": "test"})
     assert log.meta["starts_mid_rally"] and log.start_frame == 120 and log.serve() is None
+
+
+def test_a_fast_arriving_bounce_is_not_a_self_bounce():
+    contacts = rally_contacts(1.0)
+    contacts[0] = contact(80, "floor", (7.0, 1.2, 0.0), "near", 1.0, speed_before_px=90.0)   # a groundstroke arriving
+    log = build_rally_log({"shot_id": 3}, contacts, track(), context(), {"code_commit": "test"})
+    assert log.serve() is None and log.meta["starts_mid_rally"]
+    assert any("too fast" in reason for reason in log.meta["not_serve_reasons"])
+
+
+def test_a_high_hit_is_not_proposed_as_a_serve():
+    contacts = rally_contacts(1.0)
+    contacts[1] = contact(100, "racket", (7.0, 1.0, 2.2), "near", 1.0, "near_right")         # an overhead
+    log = build_rally_log({"shot_id": 3}, contacts, track(), context(), {"code_commit": "test"})
+    assert log.serve() is None and "not seen low" in log.meta["not_serve_reasons"][0]
 
 
 def test_condition_on_event_scales_confidence():

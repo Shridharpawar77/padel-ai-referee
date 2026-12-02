@@ -2,9 +2,10 @@
 
 In a highlights package the editor cuts between points, so every live shot
 is one rally candidate.
-- Start: the serve (the first racket contact by a player behind their
-  service line, padel.events.serve_calls), else the first frame with a ball
-  (the shot joins a rally already under way: starts_mid_rally).
+- Start: the serve (a self-bounce near the server's feet, then a low racket
+  contact by that player behind their service line, padel.events.serve_calls),
+  else the first frame with a ball (the shot joins a rally already under way:
+  starts_mid_rally, and the meta says no serve was seen).
 - End: one past the contact the rules say ends the point; if no contact
   decides it, one past the last contact (or the last ball frame), and the
   rally is marked cut_before_end. If racket contacts follow the contact the
@@ -27,7 +28,7 @@ import numpy as np
 from padel.events.contact_model import UNTRAINED_P
 from padel.events.in_out import COURT_RECT, apply_homography, court_point_call, court_sigma, in_out_call
 from padel.events.rally import rally_outcome
-from padel.events.serve_calls import find_serve, player_in_slot, serve_calls
+from padel.events.serve_calls import find_serve, image_waist_call, player_in_slot, serve_calls
 from padel.io.derived import nearest_sample
 from padel.io.event_log import ABSTAIN, Call, Event, RallyLog
 from padel.io.labels import rally_id_for
@@ -131,13 +132,20 @@ def double_bounce_call(outcome: Call) -> Call | None:
 
 
 def serve_event(serve: dict, contacts: list[dict], ctx: dict, event_id: str) -> Event:
-    """The serve event: the four checks and the verdict as calls, the server as the player."""
+    """The serve event: the four checks and the verdict as calls, the server as the player.
+
+    B's image-space waist call is kept in the below_waist call's evidence for comparison.
+    """
     players = ctx["players"].get(serve["frame"], [])
     server = player_in_slot(players, serve["player_slot"])
-    camera = nearest_sample(serve["frame"], *ctx["cameras"])
     H = nearest_sample(serve["frame"], *ctx["court"])
-    checks, verdict, _ = serve_calls(serve, contacts, server, H, camera, ctx["serve_cfg"], ctx["sigma_px"],
-                                     ctx["threshold"])
+    multiplier = ctx.get("sigma_multiplier", 1.0)
+    checks, verdict = serve_calls(serve, contacts, server, H, ctx["serve_cfg"], ctx["sigma_px"],
+                                  lambda c: landing_sigma_m(c, nearest_sample(c["frame"], *ctx["court"]), multiplier),
+                                  ctx["threshold"])
+    image_call = image_waist_call(serve, server, ctx["serve_cfg"], ctx["threshold"])
+    checks["below_waist"].evidence["image_call"] = {"decision": image_call.decision, "p": round(image_call.p, 4)}
+    checks["below_waist"].evidence["self_bounce_frame"] = serve["self_bounce"]["frame"]
     calls = [condition_on_event(call, serve["p"], ctx["threshold"]) for call in [*checks.values(), verdict]]
     return Event(event_id, "serve", serve["frame"], round(float(serve["frame"] / ctx["fps"]), 3), p=serve["p"],
                  position_px=serve["ball_px"], player_slot=serve["player_slot"], calls=calls)
@@ -146,7 +154,7 @@ def serve_event(serve: dict, contacts: list[dict], ctx: dict, event_id: str) -> 
 def build_rally_log(shot: dict, contacts: list[dict], track: dict, ctx: dict, meta: dict) -> RallyLog:
     """The rally log of one live shot. ctx: fps, players by frame, court and camera samples
     as (frames, items), serve config, sigma_px and the abstain threshold."""
-    serve = find_serve(contacts, ctx["players"])
+    serve, not_serves = find_serve(contacts, ctx["players"], lambda f: nearest_sample(f, *ctx["cameras"]))
     start_guess = serve["frame"] if serve else int(track["frame"][0])
     outcome = overrule_if_play_continues(rally_outcome(rule_contacts(contacts, start_guess), ctx["threshold"]),
                                          [c for c in contacts if c["frame"] >= start_guess])
@@ -166,6 +174,8 @@ def build_rally_log(shot: dict, contacts: list[dict], track: dict, ctx: dict, me
             events[-1].calls.append(bounce)
     events.append(Event(f"{rally_id}_end", "rally_end", end - 1, round(float((end - 1) / fps), 3),
                         p=outcome.p if deciding_frame is not None else UNTRAINED_P))
-    log_meta = {**meta, "starts_mid_rally": mid_rally, "cut_before_end": cut}
+    log_meta = {**meta, "starts_mid_rally": mid_rally, "cut_before_end": cut,
+                "serve": "proposed: self-bounce and a low hit behind the service line seen" if serve else
+                "not seen: the rally starts mid-point", "not_serve_reasons": [] if serve else not_serves[:10]}
     return RallyLog(log_meta, rally_id, shot["shot_id"], start, end, round(float(start / fps), 3),
                     round(float(end / fps), 3), sorted(events, key=lambda e: e.frame), outcome)

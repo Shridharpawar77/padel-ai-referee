@@ -363,3 +363,24 @@ Newest last. Dates are local (UTC+4).
   shots 12, 25, 72 and 79, with the players' rackets far below the ball. Far
   players' wrists are often missing, so some real far hits now fall back to
   C2's rules (its box test for far players), which is the safe direction.
+- **Serves are proposed only when the self-bounce and a low hit are seen**
+  (padel.events.serve_calls), as the brief asks; otherwise the log says the
+  rally starts mid-point and lists, per racket contact, why it is not a serve.
+  The self-bounce is judged in the image against the server's box (beside the
+  feet, arriving slowly in box heights per frame), not in court metres: the
+  floor homography maps a far ball 0.3 m up about 1.3 m too far, and the
+  flight's arrival speed is poorly seen along the line of sight. A bounce-like
+  "other" (C2's down-up flip or upward kick) counts too: next to the far wall
+  C2's floor rule rejects bounces whose ground point maps beyond the baseline.
+  The server must be behind the service line at the bounce, when they stand
+  still; at the hit they step into the serve (shot 30: the foot point 3 cm past
+  the line at the hit), which B's server_behind_line call judges.
+- **The waist check lifts the ball and the hips the same way** (their pixels
+  onto the plane across the court through the server's feet). Lifted heights
+  read 10 to 20% low on this camera (noses 1.2 to 1.4 m on dev shots), so
+  mixing the flight's own 3D ball height with a lifted hip height would add
+  that bias to the comparison; the flight's height is kept as evidence.
+  B's image-space call is kept in the evidence for comparison.
+- **The serve's landing is its first floor contact on the receivers' side**
+  (beyond the net), before any other hit, using the flight's landing point
+  where it is used.
