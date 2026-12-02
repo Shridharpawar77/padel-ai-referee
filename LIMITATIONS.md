@@ -39,6 +39,18 @@ Each entry says what happens, the evidence, what it affects, and its status.
   `scripts/run_video.py` assumes any video it is given has been made the same
   way.
 
+### 2026-12-02 (session E1): the shot features need at least 5 main-camera shots in one cluster
+
+- **What:** `scripts/shot_features.py` finds the main camera as the best of the
+  k-means clusters (8 clusters) holding at least 5 shots
+  (`padel.shots.prelabel.MIN_MAIN_CLUSTER_SHOTS`). A smoke run on the first
+  8 shots of the Rotterdam video (frames 0-1387, dev) stopped there with
+  `ValueError: max() arg is an empty sequence`: no cluster had 5 shots.
+- **Affects:** `scripts/run_video.py` on a short video. The Kuwait window (3
+  minutes) should hold enough shots (Rotterdam has about 6 shots a minute,
+  half of them live), but this was not checked.
+- **Status:** open; not changed before the freeze.
+
 ### 2026-12-02 (session E1): another video's live shots and demo clips rest on weaker rules
 
 - **What:** for a video other than Rotterdam, `scripts/run_video.py` takes the
