@@ -107,7 +107,7 @@ def main() -> None:
     detect_all(sorted(with_data), ball_model, None)          # fresh candidates to fit on (p does not matter yet)
     calibration = fit_calibration(args.labels_dir / "dev" / "rallies.json", args.calibration)
     print(f"2. calibration: {calibration['contact_model_note']}; sigma: {calibration['sigma_multiplier_note']}")
-    detect_all(shot_ids, ball_model, calibration.get("contact_model"))
+    detect_all(shot_ids, ball_model, calibration.get("contact_model"), calibration.get("sigma_multiplier", 1.0))
     run = write_all(shot_ids, ball_model, calibration)
     print(f"3. rewrote {run['rally_logs']} rally logs")
     print(f"4. dev scores: {score_dev(args.labels_dir, args.results)}")

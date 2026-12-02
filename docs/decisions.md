@@ -433,3 +433,19 @@ Newest last. Dates are local (UTC+4).
   the near half has its own ambiguity (floor against near back glass) and
   23 of its 84 dev floor contacts already sit within 8 frames of another
   near floor contact, so adding near bounces would add duplicates.
+- **A floor contact beyond a side wall by more than 2 sigma of its point
+  becomes a contact on that wall** (glass or mesh by the panel the image ray
+  meets; "other" above the wall top), and loses its in/out call. 2 sigma
+  (one-sided 2.3%) leaves a bounce on the line, or just past it within its
+  error, as a floor bounce whose in/out call says how sure it is (dev shot
+  32, frame 9670, x = -0.02 m, stays). Only side walls: the near back glass
+  and the floor look alike from this camera (C2's note stays). 9 dev
+  contacts changed, among them shot 30 frame 8676 (mesh on the left wall,
+  0.4 m up, by the net post, as the demo stills show) and shot 32 frame 9262.
+- **A non-floor contact's `court_m` is null unless something places it in
+  3D**: the flight's point where the flight is used, or a wall contact's
+  point on the wall. A racket, body, net or "other" contact is a ball in the
+  air; its homography point was meaningless (demo report: (2.59, 37.16) m).
+- **`detect_all` takes the dev sigma multiplier** (default 1.0), so the
+  side-wall test uses the same pixel error as the in/out calls once
+  `after_review.py` has fitted it.

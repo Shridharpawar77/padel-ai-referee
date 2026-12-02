@@ -117,11 +117,20 @@ def in_out_for(c: dict, H, sigma_px: float, multiplier: float, threshold: float)
     return call
 
 
-def event_court_m(c: dict) -> list[float]:
-    """Where the contact was in court metres: the flight's 3D point if used, a wall point, else the ground point."""
+def event_court_m(c: dict) -> list[float] | None:
+    """Where the contact was in court metres, or None where nothing places it.
+
+    The flight's 3D point if used; a wall contact's point on the wall (the
+    image ray meets the wall's plane: 3D); a floor contact's floor point.
+    Any other contact (racket, body, net, other) is a ball in the air, and
+    the homography of a ball in the air is not a court point (demo report:
+    (2.59, 37.16) m on dev shot 80), so it gets None.
+    """
     if c.get("point_m") is not None:
         return c["point_m"]
-    return c["wall_point_m"] if c["type"] in ("glass", "mesh") and c["wall_point_m"] else c["ground_m"]
+    if c["type"] in ("glass", "mesh") and c.get("wall_point_m"):
+        return c["wall_point_m"]
+    return c["ground_m"] if c["type"] == "floor" else None
 
 
 def contact_event(c: dict, event_id: str, fps: Fraction, H, sigma_px: float, threshold: float,

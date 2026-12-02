@@ -7,7 +7,7 @@ import pytest
 
 from conftest import broadcast_camera, image_to_court_of
 from padel.events.decision import load_events_config
-from padel.events.rally_builder import build_rally_log, condition_on_event, overrule_if_play_continues
+from padel.events.rally_builder import build_rally_log, condition_on_event, event_court_m, overrule_if_play_continues
 from padel.io.event_log import ABSTAIN, Call
 
 CAMERA = broadcast_camera()
@@ -119,3 +119,13 @@ def test_condition_on_event_scales_confidence():
     weak = condition_on_event(call, 0.6, 0.9)
     assert weak.decision == ABSTAIN and weak.confidence == pytest.approx(0.594)
     assert overrule_if_play_continues(Call("rally_outcome", ABSTAIN, 0.0, 0.0, {}), []).decision == ABSTAIN
+
+
+def test_airborne_contacts_have_no_court_point():
+    ground, wall, flight = [3.0, 37.2], [10.0, 6.4, 0.5], [4.0, 18.0, 1.1]
+    assert event_court_m({"type": "racket", "ground_m": ground}) is None
+    assert event_court_m({"type": "other", "ground_m": ground, "wall_point_m": None}) is None
+    assert event_court_m({"type": "floor", "ground_m": [3.0, 17.0]}) == [3.0, 17.0]
+    assert event_court_m({"type": "glass", "ground_m": ground, "wall_point_m": wall}) == wall
+    assert event_court_m({"type": "racket", "ground_m": ground, "point_m": flight}) == flight
+

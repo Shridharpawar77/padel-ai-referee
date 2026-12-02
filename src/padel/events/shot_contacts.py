@@ -18,6 +18,8 @@ import yaml
 from padel.events import contact_type, contacts, far_bounces, rally_structure
 from padel.events.contact_model import contact_probability
 from padel.events.contacts import find_candidates
+from padel.events.decision import load_events_config
+from padel.events.enclosure import retype_outside_floor
 from padel.events.far_bounces import add_far_bounces
 from padel.events.flight_contacts import attach_flights, flights_file
 from padel.events.rally_structure import far_windows, floor_y_of_track
@@ -63,10 +65,13 @@ def describe(candidate: dict, H, camera, players: list[dict], contact_model: dic
     return candidate
 
 
-def shot_contacts(shot_id: int, ball_model: str, contact_model: dict | None) -> tuple[list[dict], list[dict]]:
+def shot_contacts(shot_id: int, ball_model: str, contact_model: dict | None,
+                  sigma_px: float) -> tuple[list[dict], list[dict]]:
     """Every described contact candidate of a shot, with the flight evidence beside C2's answer, the far
-    bounces the rally's structure adds (padel.events.far_bounces), and P(real); plus the far-bounce search report.
+    bounces the rally's structure adds (padel.events.far_bounces), floor contacts beyond a side wall
+    retyped (padel.events.enclosure), and P(real); plus the far-bounce search report.
 
+    sigma_px is the bounce pixel's error for position calls (configured, times the dev multiplier).
     Candidates with no court sample within 1 s are dropped.
     """
     track = read_track(track_path(shot_id, ball_model))
@@ -88,6 +93,7 @@ def shot_contacts(shot_id: int, ball_model: str, contact_model: dict | None) -> 
         described, windows, track, homography_at, camera_at, players, float(video_fps()),
         lambda c: describe(c, homography_at(c["frame"]), camera_at(c["frame"]), players.get(c["frame"], []), None))
     for c in described:
+        retype_outside_floor(c, homography_at(c["frame"]), camera_at(c["frame"]), sigma_px)
         c["p"] = round(contact_probability(contact_model, c), 4)
     return described, report
 
@@ -106,15 +112,20 @@ def constants() -> dict:
     return {prefix.get(module, "") + name: getattr(module, name) for module, keys in names.items() for name in keys}
 
 
-def detect_all(shot_ids: list[int], ball_model: str, contact_model: dict | None) -> dict:
-    """Write every tracked shot's contacts file and contacts/run.json; returns the run summary (with speed)."""
+def detect_all(shot_ids: list[int], ball_model: str, contact_model: dict | None,
+               sigma_multiplier: float = 1.0) -> dict:
+    """Write every tracked shot's contacts file and contacts/run.json; returns the run summary (with speed).
+
+    sigma_multiplier: the dev-fitted scale of the bounce pixel error (configs/calibration.yaml; 1.0 before).
+    """
     out_dir = events_dir() / "contacts"
     out_dir.mkdir(parents=True, exist_ok=True)
     started, frames, types = time.perf_counter(), 0, Counter()
+    sigma_px = load_events_config()["position"]["ball_sigma_px"] * sigma_multiplier
     for shot_id in shot_ids:
         if not track_path(shot_id, ball_model).exists():
             continue
-        found, far_search = shot_contacts(shot_id, ball_model, contact_model)
+        found, far_search = shot_contacts(shot_id, ball_model, contact_model, sigma_px)
         frames += len(read_track(track_path(shot_id, ball_model))["frame"])
         types.update(c["type"] for c in found)
         meta = make_meta(ball_model=ball_model, constants=constants(), track=which_track(shot_id, ball_model),

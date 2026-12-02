@@ -23,8 +23,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--shots", type=int, nargs="*")
     args = parser.parse_args()
-    run = detect_all(args.shots or candidate_live_shot_ids(), ball_model_name(),
-                     load_calibration().get("contact_model"))
+    calibration = load_calibration()
+    run = detect_all(args.shots or candidate_live_shot_ids(), ball_model_name(), calibration.get("contact_model"),
+                     calibration.get("sigma_multiplier", 1.0))
     print(f"{run['frames']} frames in {run['seconds']} s; types {run['types']}")
 
 
