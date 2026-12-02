@@ -5,7 +5,9 @@ features that separate them, a court homography from the synthetic camera,
 and for the live shots a ball that zig-zags (a sharp reversal every 20
 frames). One live shot also has a flights file with a good floor fit at
 every reversal, so the flight-based contacts and in/out calls run too. The
-dev labels mark every other reversal as a real contact.
+dev labels mark every other reversal as a real contact: a floor bounce on
+two shots, and on two others, whose ball turns 4 m deeper, a glass contact
+the rules do not call glass, so the learned type step has something to learn.
 labels/eval/rallies.json is deliberately not JSON: if the script ever
 opened it, the test would fail.
 """
@@ -26,6 +28,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SHOT_FRAMES = 300
 LIVE, REPLAY, EVAL_SHOT = (0, 1, 2, 3, 4, 5), (6, 7), 8
 REVERSAL_EVERY = 20
+GLASS_SHOTS = LIVE[2:4]          # labelled as glass contacts, with the ball turning DEEPER_M further away
+DEEPER_M = 4.0
 
 
 def shot_span(shot_id: int) -> tuple[int, int]:
@@ -34,13 +38,13 @@ def shot_span(shot_id: int) -> tuple[int, int]:
     return start, start + SHOT_FRAMES
 
 
-def zigzag(start: int, end: int) -> list[dict]:
+def zigzag(start: int, end: int, deeper_m: float = 0.0) -> list[dict]:
     """Track rows: the ball runs between two court points, reversing every REVERSAL_EVERY frames."""
     camera, rows = broadcast_camera(), []
     for frame in range(start, end):
         phase = ((frame - start) % (2 * REVERSAL_EVERY)) / REVERSAL_EVERY
         t = phase if phase <= 1 else 2 - phase
-        point = np.array([[2.0 + 6.0 * t, 6.0 + 8.0 * t, 1.0]])
+        point = np.array([[2.0 + 6.0 * t, 6.0 + (8.0 + deeper_m) * t, 1.0]])
         x, y = camera.project(point)[0]
         rows.append({"frame": frame, "visible": 1, "x": round(float(x), 2), "y": round(float(y), 2),
                      "score": 0.9, "source": "detected"})
@@ -65,7 +69,8 @@ def write_world(root: Path) -> None:
         start, end = shot_span(s)
         samples = [{"frame": f, "H": H, "ok": True} for f in range(start, end, 10)]
         (derived / "court" / f"shot_{s:03d}.json").write_text(json.dumps({"samples": samples}))
-        write_track(derived / "events" / "ball_tracks" / "wasb_tennis" / f"shot_{s:03d}.csv", zigzag(start, end))
+        write_track(derived / "events" / "ball_tracks" / "wasb_tennis" / f"shot_{s:03d}.csv",
+                    zigzag(start, end, DEEPER_M if s in GLASS_SHOTS else 0.0))
     write_flights(derived, LIVE[0])
 
 
@@ -97,7 +102,10 @@ def write_labels(root: Path) -> None:
     for s in LIVE[:4]:
         start, end = shot_span(s)
         frames = list(range(start + REVERSAL_EVERY, end - 10, 2 * REVERSAL_EVERY))     # every other reversal
-        contacts = [{"frame": f, "type": "floor", "x": 900.0, "y": 600.0, "side": "near", "in_out": "in"} for f in frames]
+        kind = "glass" if s in GLASS_SHOTS else "floor"
+        contacts = [{"frame": f, "type": kind, "x": 900.0, "y": 600.0, "side": "near"} for f in frames]
+        if kind == "floor":
+            contacts = [dict(c, in_out="in") for c in contacts]
         rallies.append({"rally_id": f"r{start + 10:06d}", "shot_id": s, "start_frame": start + 10, "end_frame": end - 5,
                         "starts_mid_rally": True, "cut_before_end": True, "split": "dev", "contacts": contacts,
                         "serve": None, "point_won_by": "unclear", "end_reason": "unclear"})
@@ -128,6 +136,13 @@ def test_after_review_runs_end_to_end_on_dev_only(tmp_path):
     assert any(e.p != 0.5 for log in logs for e in log.contacts())     # the learned step changed the probabilities
     flight_calls = [e.call("in_out") for log in logs if log.shot_id == LIVE[0] for e in log.contacts() if e.call("in_out")]
     assert flight_calls and all(c.evidence["point_source"] == "flight" for c in flight_calls)
+
+    type_model = calibration["type_model"]            # the learned type step, decided by leave-one-rally-out
+    assert type_model["cv"]["rallies"] == 4 and type_model["cv"]["label_counts"] == {"floor": 14, "glass": 14}
+    assert type_model["used"], calibration["type_model_note"]
+    assert type_model["cv"]["learned"]["macro_f1"] >= type_model["cv"]["rules"]["macro_f1"] + 0.05
+    glass_logs = [log for log in logs if log.shot_id in GLASS_SHOTS]
+    assert any(e.surface == "glass" for log in glass_logs for e in log.contacts())
 
     scores = json.loads((tmp_path / "results" / "eval_dev.json").read_text())
     assert scores["rallies"]["labelled_rallies"] == 4 and scores["contacts"]["labelled"] > 0

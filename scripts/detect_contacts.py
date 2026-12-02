@@ -4,7 +4,8 @@ Reads the ball tracks (scripts/build_ball_tracks.py), court and camera
 samples, and players; writes data/derived/events/contacts/shot_NNN.json:
 every candidate with its motion and geometry features, the rule-based
 type, side and player slot, ambiguity notes, and P(real contact) from the
-learned step in configs/calibration.yaml (0.5 until it is trained), plus
+learned step in configs/calibration.yaml (0.5 until it is trained), the
+learned type step where calibration.yaml says to use it, plus
 run.json with the stage's speed.
 
 Usage:
@@ -25,7 +26,7 @@ def main() -> None:
     args = parser.parse_args()
     calibration = load_calibration()
     run = detect_all(args.shots or candidate_live_shot_ids(), ball_model_name(), calibration.get("contact_model"),
-                     calibration.get("sigma_multiplier", 1.0))
+                     calibration.get("sigma_multiplier", 1.0), calibration.get("type_model"))
     print(f"{run['frames']} frames in {run['seconds']} s; types {run['types']}")
 
 

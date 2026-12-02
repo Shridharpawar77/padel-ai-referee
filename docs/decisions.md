@@ -599,3 +599,33 @@ Newest last. Dates are local (UTC+4).
   (near_left). Slots are fixed per track for the whole shot, ordered by x.
   Not changed tonight: one case, and the review's serve answers will say
   whether the landing or the box is wrong. Left for session E to check.
+- **The learned type step is a multinomial logistic regression with
+  C = 0.1** (ten times sklearn's default regularisation), on standardised
+  inputs: the contact model's 19 features, the pipeline's type one-hot, the
+  flight's type weights grouped as floor, wall, net and free, and the floor
+  point with its distances to the four walls and the net (clipped to the
+  court plus 2 m, distances capped at 5 m like the contact model's
+  wall_distance_m). C was not tuned: there will be too few dev rallies to
+  tune it as well as decide by it.
+- **Its decision is computed by `after_review.py` and stored in
+  configs/calibration.yaml** (`type_model.used`, with both macro-F1s, both
+  floor F1s, the counts per type and the left-out types in `type_model.cv`).
+  The macro-F1 is over those of floor, glass, mesh, net and racket that the
+  dev labels contain (a type absent from the labels would score 0 for both
+  and only dilute the gap). Session E copies the numbers and the decision
+  into this log.
+- **The pipeline's "other" may be retyped by the learned step,** although it
+  is not a learned class when the reviewer rarely pressed O: "other" is the
+  rules' "could not place it", not a surface, and C4 found far bounces among
+  the "other" candidates. A real surface the step leaves out (under 5 dev
+  examples) keeps the pipeline's answer, as the brief says. Without this, on
+  the synthetic test the step could not touch the "other" candidates and
+  never changed a type.
+- **Contacts a physical rule retyped are left out of the type step** (both
+  training and applying): each is a second frame of a kept event, and typing
+  it back to floor or racket would undo the rule.
+- **A type changed by the learned step loses the floor or 3D point of its old
+  type** (`landing_m`, `point_m`), and records `type_before_learned`, as the
+  physical rules do.
+- **`fit_contact_model`'s note now counts the racket and body candidates with
+  no label** (session E's brief: some may be real hits the review did not add).

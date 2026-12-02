@@ -3,7 +3,9 @@
 1. Train the shot classifier on the DEV shot labels (labels/shots_rotterdam.json,
    eval entries dropped on load) and classify every shot.
 2. Fit the calibration on DEV rallies only (labels/dev/rallies.json): the
-   contact model and the position sigma multiplier; write configs/calibration.yaml.
+   contact model, the learned type step (with its leave-one-rally-out
+   decision, padel.events.type_model) and the position sigma multiplier;
+   write configs/calibration.yaml.
 3. Re-run contact detection and rewrite every rally log with the calibrated
    confidences, for the shots the classifier calls live (and that have
    perception data).
@@ -30,7 +32,7 @@ import yaml
 
 from padel.evaluation.meta import output_meta, sha256_of
 from padel.events.decision import load_events_config
-from padel.events.review_fit import fit_contact_model, fit_sigma
+from padel.events.review_fit import fit_contact_model, fit_sigma, fit_type_model
 from padel.events.shot_contacts import detect_all
 from padel.events.write_rallies import write_all
 from padel.io.derived import (REPO_ROOT, ball_model_name, candidate_live_shot_ids, derived_dir, events_dir,
@@ -67,13 +69,17 @@ def fit_calibration(dev_rallies_path: Path, out: Path) -> dict:
     """Fit both calibration steps on dev rallies and write them to `out`; returns the calibration dict."""
     rallies = load_rallies(dev_rallies_path)["rallies"]
     model, model_note = fit_contact_model(rallies)
+    type_model, type_note = fit_type_model(rallies)
     base_sigma = load_events_config()["position"]["ball_sigma_px"]
     multiplier, sigma_note = fit_sigma(rallies, base_sigma)
     calibration = {"meta": output_meta(labels={"path": str(dev_rallies_path), "sha256": sha256_of(dev_rallies_path)},
                                        note="fitted on dev rallies only (scripts/after_review.py)"),
-                   "contact_model_note": model_note, "sigma_multiplier_note": sigma_note}
+                   "contact_model_note": model_note, "type_model_note": type_note,
+                   "sigma_multiplier_note": sigma_note}
     if model is not None:
         calibration["contact_model"] = model
+    if type_model is not None:
+        calibration["type_model"] = type_model
     if multiplier is not None:
         calibration["sigma_multiplier"] = multiplier
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -107,7 +113,9 @@ def main() -> None:
     detect_all(sorted(with_data), ball_model, None)          # fresh candidates to fit on (p does not matter yet)
     calibration = fit_calibration(args.labels_dir / "dev" / "rallies.json", args.calibration)
     print(f"2. calibration: {calibration['contact_model_note']}; sigma: {calibration['sigma_multiplier_note']}")
-    detect_all(shot_ids, ball_model, calibration.get("contact_model"), calibration.get("sigma_multiplier", 1.0))
+    print(f"   type step: {calibration['type_model_note']}")
+    detect_all(shot_ids, ball_model, calibration.get("contact_model"), calibration.get("sigma_multiplier", 1.0),
+               calibration.get("type_model"))
     run = write_all(shot_ids, ball_model, calibration)
     print(f"3. rewrote {run['rally_logs']} rally logs")
     print(f"4. dev scores: {score_dev(args.labels_dir, args.results)}")

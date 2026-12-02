@@ -1,9 +1,12 @@
 """Fit the calibration from reviewed DEV rallies only (used by scripts/after_review.py).
 
-Two fits, each refused when the dev labels cannot support it:
+Three fits, each refused when the dev labels cannot support it:
 - the contact model (padel.events.contact_model): which candidates are real
   contacts, from candidates inside labelled dev rallies matched to labelled
   contacts;
+- the type model (padel.events.type_model): which surface a matched
+  candidate touched, used only if its leave-one-rally-out score passes the
+  rule fixed in that module;
 - the position sigma multiplier (padel.events.calibration): from predicted
   floor contacts matched to labelled floor contacts marked in or out.
 Nothing here opens labels/eval/: callers pass the dev rallies in.
@@ -19,6 +22,7 @@ from padel.events.contact_model import MIN_PER_CLASS, match_to_labels, train_con
 from padel.events.in_out import COURT_RECT, court_sigma
 from padel.events.rally_builder import landing_sigma_m
 from padel.events.shot_contacts import contacts_path
+from padel.events.type_model import train_type_model
 from padel.io.derived import load_court_samples, nearest_sample
 from padel.splits import split_for_frame
 
@@ -40,18 +44,59 @@ def dev_only(rallies: list[dict]) -> list[dict]:
     return [r for r in rallies if r["end_frame"] is not None]
 
 
+def unlabelled_hits(candidates: list[dict], real: list[bool]) -> int:
+    """Racket and body candidates with no labelled contact. The review added missed bounces but mostly not
+    missed hits, so a few of these may be real hits the learned step is taught to call false."""
+    return sum(c["type"] in ("racket", "player") and not is_real for c, is_real in zip(candidates, real))
+
+
 def fit_contact_model(dev_rallies: list[dict]) -> tuple[dict | None, str]:
-    """(model, note): the learned contact step from dev candidates, or None with the reason."""
+    """(model, note): the learned contact step from dev candidates, or None with the reason.
+
+    A candidate with no label is false (session E's brief: fit it as it is);
+    the note says how many racket and body candidates that makes false.
+    """
     candidates, real = [], []
     for rally in dev_only(dev_rallies):
         inside = candidates_in(rally)
         candidates += inside
         real += match_to_labels(inside, [c["frame"] for c in rally["contacts"]])
+    hits = f"{unlabelled_hits(candidates, real)} racket or body candidates have no label"
     try:
         model = train_contact_model(candidates, real)
     except ValueError as problem:          # too few real or false candidates to learn from
-        return None, f"not fitted: {problem}"
-    return model, f"fitted on {len(candidates)} dev candidates ({sum(real)} real)"
+        return None, f"not fitted: {problem}; {hits}"
+    return model, f"fitted on {len(candidates)} dev candidates ({sum(real)} real); {hits}"
+
+
+def matched_types(rally: dict) -> tuple[list[dict], list[str]]:
+    """The rally's candidates matched to a labelled contact (within the scorer's tolerance), and the labels' types."""
+    inside = candidates_in(rally)
+    pairs = match_contacts([c["frame"] for c in rally["contacts"]], [c["frame"] for c in inside])
+    return [inside[j] for _, j in pairs], [rally["contacts"][i]["type"] for i, _ in pairs]
+
+
+def fit_type_model(dev_rallies: list[dict]) -> tuple[dict | None, str]:
+    """(model, note): the learned type step with its leave-one-rally-out evidence (padel.events.type_model).
+
+    The model is returned even when the rule says not to use it ("used":
+    false), so its evidence is kept; None only when nothing matched.
+    """
+    rows, targets, groups = [], [], []
+    for rally in dev_only(dev_rallies):
+        matched, types = matched_types(rally)
+        rows += matched
+        targets += types
+        groups += [rally["rally_id"]] * len(matched)
+    if not rows:
+        return None, "not fitted: no dev candidate matched a labelled contact"
+    model = train_type_model(rows, targets, groups)
+    cv = model["cv"]
+    note = (f"{'used' if model['used'] else 'not used'}: leave-one-rally-out over {cv['rallies']} dev rallies, "
+            f"{cv['candidates']} matched candidates; macro-F1 rules {cv['rules']['macro_f1']} vs learned "
+            f"{cv['learned']['macro_f1']}, floor F1 rules {cv['rules']['floor_f1']} vs learned "
+            f"{cv['learned']['floor_f1']}; left out (under 5 examples): {cv['left_out_types']}")
+    return model, note
 
 
 def matched_floor_bounces(rally: dict) -> list[tuple[dict, dict]]:
