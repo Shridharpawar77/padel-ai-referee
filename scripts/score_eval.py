@@ -12,7 +12,7 @@ Scoring on eval is allowed; tuning on it is not. Nothing here feeds back
 into a threshold or a model.
 
 Usage:
-    python scripts/score_eval.py --split eval [--pred data/derived/events] [--write-md]
+    python scripts/score_eval.py --split eval [--pred data/derived/events/rallies] [--write-md]
 """
 
 from __future__ import annotations
@@ -101,7 +101,8 @@ def markdown(result: dict, split: str, meta: dict) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--split", choices=["dev", "eval"], required=True)
-    parser.add_argument("--pred", type=Path, default=Path("data/derived/events"))
+    # Rally logs only: other event outputs (scouting.json...) sit one folder up.
+    parser.add_argument("--pred", type=Path, default=Path("data/derived/events/rallies"))
     parser.add_argument("--labels-dir", type=Path, default=Path("labels"))
     parser.add_argument("--out", type=Path, help="JSON to write (default docs/results/eval_<split>.json)")
     parser.add_argument("--write-md", action="store_true", help="also write docs/results/eval_<split>.md")

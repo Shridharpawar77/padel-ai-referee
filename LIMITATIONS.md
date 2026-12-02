@@ -7,6 +7,29 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-02: the ball track can follow a second ball or lose the ball at hits
+
+- **What:** seen by eye on dev shots 30, 32 and 80
+  (`data/qa/events/ball_track_disagree_shot_*.jpg`, no metric):
+  - **Two balls in view.** In shot 30 (frames 8728 to 8730) a ball lies by a
+    player's feet (rank 1, score 0.75 to 0.80) while the track follows a
+    moving ball near the net. One track can hold only one ball; which one is
+    "the" ball in play is not known to the tracker.
+  - **Hits leave gaps.** Around racket contacts the ball is blurred or hidden
+    by the racket, and the peaks there are weak or on the racket, so the
+    track often has a gap at exactly the frame a contact needs.
+  - **Rank 1 on the racket or the head.** In many frames rank 1 sits on a
+    racket, a head or a logo (scores 0.18 to 0.51) while the ball is rank 2
+    or 3; the track picks the ball there, which is the point of the Viterbi.
+  - **Short real stretches are dropped.** A ball seen strongly in one frame
+    between weak ones (shot 80, frame 24879, score 0.57, the ball with
+    interlacing stripes; also 24480, 24909) is removed by the switch cost and
+    the 3-frame minimum run. On the 25 dev shots, 21 of 3,959 frames with a
+    rank-1 score of 0.5 or more end up with no ball in the track.
+- **Affects:** contact detection (item 3) at hits, and any call whose
+  contact falls in a gap.
+- **Status:** open; the review's added misses will measure how much it costs.
+
 ### 2026-12-02: players who leave the court through the side doors are dropped
 
 - **What:** padel lets a player run out of the court through the openings
@@ -311,6 +334,33 @@ Each entry says what happens, the evidence, what it affects, and its status.
   confidences.
 
 ## Assumptions
+
+### 2026-12-02: the ball model was chosen without labels
+
+- **What:** the events pipeline uses WASB (tennis weights) for the ball
+  (`configs/ball.yaml`). The labelled bake-off against TrackNetV3 has not
+  been run: no ball labels exist yet.
+- **Reasons:** speed (about 6 times faster on this Mac) and session A's
+  impression from about 24 QA frames that WASB's score separates ball from
+  non-ball better. Neither is a measured accuracy.
+- **Affects:** every ball, contact and call output.
+- **Status:** open. Run the bake-off when its labels exist; switching models
+  is one line in `configs/ball.yaml` plus a re-run of the events stages.
+
+### 2026-12-02: ball tracks use one step limit per shot and straight-line gap filling
+
+- **What:** `padel.ball.track` lets the ball move at most about 207 px
+  between consecutive frames: 35 m/s at 29.97 fps, at the near baseline's
+  image scale (about 142 px/m), plus 25%.
+- **Assumes:** the ball never looks bigger (closer to the camera) than 1.25
+  times the near baseline's scale, and never flies faster than 35 m/s. The
+  limit is loose on the far side (71 px/m), where a jump to a distractor
+  within 207 px is allowed and only the heatmap scores decide.
+- **Gap filling** is a straight line over up to 5 missing frames. Across a
+  racket hit or a bounce the true path has a corner, so interpolated points
+  there are off the ball (seen on dev shots 30 and 32: interpolated points
+  beside the racket at frames 9228, 9295 and 9805).
+- **Status:** by design; not measured against labels.
 
 
 ### 2026-12-02: ball candidates are raw heatmap peaks, not one ball per frame

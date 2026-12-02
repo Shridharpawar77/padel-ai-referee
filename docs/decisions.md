@@ -110,3 +110,30 @@ Newest last. Dates are local (UTC+4).
   file existed (writes are atomic), so it was resumed with
   `run_perception_queue.py --from ball_tracknetv3_live`; finished shots were
   skipped. TrackNetV3's run.json FPS adds up the per-shot timings of both runs.
+
+## 2026-12-02, session C2 (events pipeline and review page)
+
+- **Ball model: `wasb_tennis`, chosen without a labelled bake-off** (configs/ball.yaml).
+  About 6 times faster than TrackNetV3 on this Mac (35 to 44 fps against
+  5.6) and its scores separated ball from non-ball better in session A's
+  QA crops. Not measured against labels; LIMITATIONS.md says so.
+- **Rally logs go to `data/derived/events/rallies/`, and `score_eval.py`'s
+  default `--pred` now points there.** The brief puts other files under
+  `data/derived/events/` too (`scouting.json`, `camera_summary.csv`), and the
+  scorer reads every `*.json` in its folder as a rally log, so a separate
+  folder keeps it from choking on them.
+- **One pixel limit per shot for the ball's step between frames**: 35 m/s
+  (1.17 m per frame) times the court's largest image scale, across the near
+  baseline (about 142 px/m), plus 25%: about 207 px. A per-position limit
+  would need the ball's height, which a single view does not give; the
+  largest scale never cuts a real fast ball, and it is loose on the far
+  side, where the scores decide.
+- **Track order: drop short runs first, then interpolate gaps.** Dropping
+  first keeps isolated flickers from anchoring an interpolation. The cost is
+  that a real 2-frame stretch between two gaps is lost.
+- **`NO_BALL_SCORE` 0.15, `SWITCH_COST` 1.0**, picked on dev shots without
+  labels from a 3 x 3 grid, by two proxies: strong rank-1 peaks (score >= 0.5)
+  the track leaves out, and runs that stay within 6 px for 3 or more frames
+  (stationary things like a logo, not a ball in play). 0.2 left out 41 of
+  3,959 strong dev peaks, 0.15 left out 21; 0.1 let 11 stationary runs in
+  against 2. Neither proxy is accuracy.

@@ -1,0 +1,16 @@
+# Which ball model's candidates the events pipeline uses (scripts/build_ball_tracks.py
+# and every later stage).
+#
+# wasb_tennis (WASB-SBDT, HRNet, tennis weights), chosen on 2 Dec 2026 WITHOUT a
+# labelled bake-off: no ball labels existed and none were made that day.
+# Reasons:
+# - Speed on this Mac (Apple M4, MPS, batch 1, end to end per shot): WASB ran
+#   at 35 to 44 fps, TrackNetV3 at 5.6 fps, about 6 times slower.
+# - In session A's QA crops (about 24 frames of two dev stretches), WASB's
+#   score separated ball from non-ball better: 0.8 to 0.9 on a clearly
+#   visible ball and 0.05 to 0.3 elsewhere, against 0.1 to 0.7 on the ball for
+#   TrackNetV3, whose rank-1 often sat on the net tape.
+# This is an impression, not a measurement (docs/decisions.md, LIMITATIONS.md).
+# The bake-off labels, when they exist, can overturn it: change `model` and
+# re-run scripts/build_ball_tracks.py and the stages after it.
+model: wasb_tennis
