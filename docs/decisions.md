@@ -650,3 +650,17 @@ Newest last. Dates are local (UTC+4).
   classifier's output both exist (dev is marked in-sample), and copies the
   end-to-end line of docs/results/speed.md. Player proxies are left to
   session E (there are no player labels).
+- **The bounce funnel counts a raw peak or track point within 30 px of the
+  labelled ball, within one frame** (`padel.evaluation.bounce_funnel`): the
+  ball scorer's looser tolerance, because the labelled frame is the nearest
+  frame to the contact and a ball near a bounce moves 10 to 30 px a frame.
+  The pipeline chain is WASB peak, track, candidate, type, in/out; TrackNetV3
+  is a side column (the pipeline does not use it), so its answer says
+  whether the other detector would have seen what WASB missed. A bounce
+  labelled without a pixel skips the pixel stages; only floor bounces
+  labelled in or out reach the in/out stage, which reads the rally log's
+  call leaning (abstained calls count by their leaning).
+- **The funnel's figure uses the dataviz skill's first two categorical slots
+  (blue near, orange far) without running its validator:** `node` was
+  refused, and these are the validated reference palette's slots 1 and 2.
+  Every bar is labelled yes/asked, so colour is never the only cue.
