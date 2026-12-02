@@ -100,8 +100,11 @@ detection (`docs/results/speed.md`; history in
 `docs/results/speed_history.md`).
 
 **Your own clip:** `python scripts/run_video.py --video path/to/clip.mp4
---data data/runs/my_clip` runs the frozen pipeline on any video into its own
-data folder.
+--data data/runs/my_clip --prefix my_` runs the frozen pipeline on any video
+into its own data folder, timing every stage, and ends with demo data for
+its clips in `data/runs/my_clip/demo/`. The video must decode to as many
+frames as its container says (`scripts/download.py --kuwait` shows how to
+make sure).
 
 ## 5. How the labelled set was made
 

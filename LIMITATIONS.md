@@ -27,6 +27,28 @@ Each entry says what happens, the evidence, what it affects, and its status.
   arrives too fast for the self-bounce test).
 - **Status:** open; the review's answers say how many retyped contacts were real.
 
+### 2026-12-02 (session E1): a section download from YouTube hides its first frames with an edit list
+
+- **What:** yt-dlp's `--download-sections "*60-240"` copied whole GOPs, so the
+  Kuwait file starts at the keyframe before 60 s and hides 69 frames with an
+  edit list. OpenCV reported 5,464 frames and decoded 5,395; the pipeline
+  takes the frame count from the container (`padel.io.video.video_info`), and
+  `detect_shots.py` stops when the two disagree.
+- **Status:** worked around: `scripts/download.py --kuwait` rewrites the window
+  losslessly (x264 `-qp 0`), and checks that the counts agree.
+  `scripts/run_video.py` assumes any video it is given has been made the same
+  way.
+
+### 2026-12-02 (session E1): another video's live shots and demo clips rest on weaker rules
+
+- **What:** for a video other than Rotterdam, `scripts/run_video.py` takes the
+  live shots from the zero-shot pre-label rule (the dev-trained shot
+  classifier is not saved as a model to apply elsewhere), and its demo clips
+  need a court fit whose own check passes on 90% of the shot's samples instead
+  of a visual verdict (nobody looked). The court fit's self-check can pass a
+  wrong fit (entry below, 2026-12-02).
+- **Status:** accepted for a demo of unseen footage; no accuracy is claimed there.
+
 ### 2026-12-02 (session E1): a server's lifted front foot is judged as if it stood on the floor
 
 - **What:** the serve's front foot is the ankle nearer the net, placed by the

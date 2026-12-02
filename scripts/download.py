@@ -15,7 +15,8 @@ Usage (from the repo root, with the venv):
     python scripts/download.py              # fetch what is missing, then check everything
     python scripts/download.py --check      # check only, no network
     python scripts/download.py --skip-video
-Needs ffprobe (the video check) and node (yt-dlp's YouTube challenge solver).
+    python scripts/download.py --kuwait     # also the Kuwait 2026 window, another match (never tuned on)
+Needs ffmpeg and ffprobe (the video checks) and node (yt-dlp's YouTube challenge solver).
 """
 
 from __future__ import annotations
@@ -61,6 +62,20 @@ WEIGHT_FILES = [
      "ac4f8c4b88af6d963118cbf40ad93176d092abbedfcb752601ae1866352656e6"),
 ]
 TRANSNETV2_SHA256 = "a313d0b3bebfa9a71914b375bfdf918a30b5c3b1e6be51972d35dd8078b442de"
+
+# Another match, never tuned on (session E's item 9): the Kuwait 2026 men's final highlights, the window
+# 60-240 s fixed before anyone looked at it. 1080p at the highest frame rate, no audio; YouTube gave
+# format 137 (1080p H.264, 29.97 fps) on 2026-12-02.
+KUWAIT_URL = "https://www.youtube.com/watch?v=FqOTXaY-i_w"
+KUWAIT_DIR = REPO_ROOT / "data" / "external" / "kuwait_2026"
+KUWAIT_DOWNLOAD = KUWAIT_DIR / "FqOTXaY-i_w_060-240s_ytdlp.mp4"
+KUWAIT_VIDEO = KUWAIT_DIR / "FqOTXaY-i_w_060-240s.mp4"
+KUWAIT_FRAMES, KUWAIT_FPS = 5395, "30000/1001"
+# The section download copies whole GOPs, so it starts at the keyframe before 60 s and hides the 69
+# pre-roll frames with an edit list: OpenCV then reports 5,464 frames but decodes 5,395, and a seek can
+# land on the wrong frame. The pipeline counts frames from the container, so the window is rewritten
+# losslessly (x264 -qp 0: the same yuv420p pixels the decoder gives) as exactly the 5,395 frames shown.
+KUWAIT_FFMPEG_THREADS = 4          # leave cores free while other work runs
 
 
 def sha256_of(path: Path) -> str:
@@ -162,16 +177,51 @@ def check_video() -> list[str]:
     return [] if found == wanted else [f"video: {found}, expected {wanted}: frame numbers would not match the labels"]
 
 
+def fetch_kuwait() -> None:
+    """The Kuwait window: yt-dlp's section download, then the lossless rewrite (see KUWAIT_FRAMES)."""
+    KUWAIT_DIR.mkdir(parents=True, exist_ok=True)
+    if not KUWAIT_DOWNLOAD.exists():
+        subprocess.run([sys.executable, "-m", "yt_dlp", "-f", "bv*[height<=1080]", "-S", "fps,res,vcodec:h264",
+                        "--download-sections", "*60-240", "--js-runtimes", "node", "--no-playlist",
+                        "-o", str(KUWAIT_DOWNLOAD), KUWAIT_URL], check=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(KUWAIT_DOWNLOAD), "-an", "-c:v", "libx264", "-qp", "0",
+                    "-preset", "veryfast", "-pix_fmt", "yuv420p", "-threads", str(KUWAIT_FFMPEG_THREADS),
+                    str(KUWAIT_VIDEO)], check=True)
+
+
+def check_kuwait() -> list[str]:
+    """The Kuwait window's frame count (decoded and reported must agree) and frame rate."""
+    if not KUWAIT_VIDEO.exists():
+        return [f"{KUWAIT_VIDEO.relative_to(REPO_ROOT)} is missing"]
+    import cv2
+    capture = cv2.VideoCapture(str(KUWAIT_VIDEO))
+    reported = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
+    decoded = 0
+    while capture.grab():
+        decoded += 1
+    rate = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                      "stream=r_frame_rate", "-of", "json", str(KUWAIT_VIDEO)],
+                                     check=True, capture_output=True, text=True).stdout)["streams"][0]["r_frame_rate"]
+    good = reported == decoded == KUWAIT_FRAMES and rate == KUWAIT_FPS
+    print(f"{'ok ' if good else 'BAD'}  Kuwait window: {decoded} frames decoded, {reported} reported, at {rate}")
+    return [] if good else [f"Kuwait window: {decoded} decoded, {reported} reported at {rate}"]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="check what is there; download nothing")
     parser.add_argument("--skip-video", action="store_true")
+    parser.add_argument("--kuwait", action="store_true", help="also the Kuwait 2026 window (another match)")
     args = parser.parse_args()
     problems = check_weights(fetch=not args.check)
     if not args.skip_video:
         if not VIDEO.exists() and not args.check:
             fetch_video()
         problems += check_video()
+    if args.kuwait:
+        if not KUWAIT_VIDEO.exists() and not args.check:
+            fetch_kuwait()
+        problems += check_kuwait()
     if problems:
         sys.exit("Problems:\n  " + "\n  ".join(problems))
     print("Everything is in place.")

@@ -682,3 +682,46 @@ Newest last. Dates are local (UTC+4).
   the demo from the frozen outputs; the two stills in demo/qa/e1/ were drawn
   from the current rally log of dev shot 80 in memory, over the committed
   overlay, by a scratch script.
+- **`scripts/download.py` is the one download step** (the video and every
+  weights file, each checked; `--check` needs no network). It fetches the
+  video as the exact yt-dlp format the pipeline used (`270+140-7`) and
+  requires 27,835 frames at 30000/1001 fps; the file's SHA-256 is printed
+  but not required, because YouTube can re-mux a file without changing a
+  frame. `scripts/download_weights.sh` and `scripts/download_data.py` stay
+  (PadelTracker100 and history). Its network paths were not run tonight:
+  every file was already in place, and `--check` passed on all of them.
+- **The Kuwait window is rewritten losslessly after download.** yt-dlp's
+  section download copies whole GOPs, so the file starts at the keyframe
+  before 60 s and hides 69 pre-roll frames with an edit list: OpenCV reports
+  5,464 frames but decodes 5,395, and `detect_shots.py` would stop on the
+  mismatch (or a seek could land on the wrong frame). x264 `-qp 0` in yuv420p
+  rewrites exactly the 5,395 shown frames; their frame MD5s match the
+  download's decoded frames at the start, middle and end. The window is
+  60.0 to 240.0 s as fixed; the file is 1.3 GB (gitignored).
+- **One `--data` folder argument for every stage**
+  (`padel.io.derived.add_data_argument`, `set_data_dir`): the run's
+  `derived/` and `qa/` sit under it, default `data/` (today's paths).
+  Module constants that held `data/derived` or `data/qa` paths became small
+  functions, so the folder can change after the arguments are parsed. The
+  flight stage's worker processes get it through the pool's initializer.
+- **For another video, `run_video.py` leaves out what is keyed to
+  Rotterdam:** the clicked court references (`fit_court.py
+  --no-click-references`), the camera verdicts (`build_cameras.py
+  --no-verdicts`) and `apply_court_verdicts.py`. It refuses `--data data/`,
+  so it cannot overwrite the frozen run.
+- **Another video's demo clips: D's rule with every shot unseen, and a court
+  fit counted good when its own check passes on 90% of the shot's samples**
+  (`padel.viz.clips.MIN_SELF_CHECK_OK_SHARE`): nobody has looked at its fits,
+  so D's visual verdict does not exist. The clips go to `<data>/demo/` with
+  prefixed ids; session E decides how they join the page.
+- **The live shots of another video come from the pre-label rule,** not the
+  dev-trained shot classifier, which `after_review.py` does not save as a
+  model. Session E can change this only before the freeze.
+- **Plumbing proof (dev shots 30 and 80):** the court-jump check, ball
+  tracks, cameras, flights (2 processes), contacts and rallies were re-run
+  through `--data data/scratch_e1` on copies of the two shots' perception
+  inputs; every output (court samples, tracks, cameras, flights, flight
+  tracks, contacts, rally logs) equals the one in `data/derived/`, apart from
+  the time and commit in meta. A first comparison differed only in the rally
+  logs' `meta.models`, because the scratch folder lacked the upstream
+  `run.json` files that list the models; with them copied, all equal.

@@ -9,6 +9,10 @@ demo cannot be picked to flatter the pipeline:
    starts with "ok";
 4. at least MIN_CLIP_SECONDS long;
 then the MAIN_CLIPS longest are the demo clips and the next SPARE_CLIPS are spares.
+
+For another video (scripts/run_video.py) every shot is unseen footage, so
+rule 1 is dropped, and nobody has looked at its court fits, so rule 3 uses
+the fit's own check instead (self_check_verdicts).
 """
 
 from __future__ import annotations
@@ -25,6 +29,10 @@ MAIN_CLIPS = 3
 SPARE_CLIPS = 3
 # summary.csv verdicts are "ok", "ok (montage)" or "not ok": the good ones start with "ok".
 GOOD_COURT_VERDICT_PREFIX = "ok"
+# A video nobody checked by eye: its court fit counts as good when the fit's own
+# check passed on this share of the shot's samples. A self-check only (LIMITATIONS.md:
+# the line error can pass a wrong fit), and the verdict says so.
+MIN_SELF_CHECK_OK_SHARE = 0.9
 
 RULE_TEXT = (
     "dev live shots (pre-label live, or p_live >= 0.3), with a court fit whose visual verdict "
@@ -40,27 +48,37 @@ def read_court_verdicts(summary_csv: Path) -> dict[int, str]:
         return {int(row["shot_id"]): row["visual_verdict"] for row in csv.DictReader(f)}
 
 
+def self_check_verdicts(summary_csv: Path) -> dict[int, str]:
+    """{shot_id: verdict} from the court fit's own ok share, for a video with no visual verdicts."""
+    with Path(summary_csv).open() as f:
+        return {int(row["shot_id"]): "ok (self-check)" if float(row["ok_share"]) >= MIN_SELF_CHECK_OK_SHARE
+                else "not ok (self-check)" for row in csv.DictReader(f)}
+
+
 def is_good_court_fit(verdict: str | None) -> bool:
     """True for "ok" and "ok (montage)"; False for "not ok" or no verdict."""
     return verdict is not None and verdict.startswith(GOOD_COURT_VERDICT_PREFIX)
 
 
-def eligible_shots(shots: list[dict], live_ids: set[int], verdicts: dict[int, str], fps: Fraction) -> list[dict]:
+def eligible_shots(shots: list[dict], live_ids: set[int], verdicts: dict[int, str], fps: Fraction,
+                   unseen: bool = False) -> list[dict]:
     """Shots that pass the rule, longest first.
 
     shots: shots.json entries (start_frame, end_frame exclusive); live_ids:
-    candidate live shot ids; fps: the source's exact frame rate. Returns
-    {shot_id, start_frame, end_frame, seconds, split, court_verdict} dicts.
+    candidate live shot ids; fps: the source's exact frame rate; unseen: the
+    video is another match, never tuned on (no dev-only rule; split "unseen").
+    Returns {shot_id, start_frame, end_frame, seconds, split, court_verdict} dicts.
     """
     chosen = []
     for shot in shots:
         start, end = shot["start_frame"], shot["end_frame"]
         seconds = float((end - start) / fps)
         verdict = verdicts.get(shot["shot_id"])
-        if (shot["shot_id"] in live_ids and split_for_span(start, end) == "dev"
+        if (shot["shot_id"] in live_ids and (unseen or split_for_span(start, end) == "dev")
                 and is_good_court_fit(verdict) and seconds >= MIN_CLIP_SECONDS):
             chosen.append({"shot_id": shot["shot_id"], "start_frame": start, "end_frame": end,
-                           "seconds": round(seconds, 2), "split": "dev", "court_verdict": verdict})
+                           "seconds": round(seconds, 2), "split": "unseen" if unseen else "dev",
+                           "court_verdict": verdict})
     # Ties (same length) go to the earlier shot, so the choice is deterministic.
     return sorted(chosen, key=lambda s: (-(s["end_frame"] - s["start_frame"]), s["shot_id"]))
 

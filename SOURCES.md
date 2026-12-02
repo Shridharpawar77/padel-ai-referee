@@ -12,7 +12,9 @@ LICENSE file or package metadata on that date.
 |---|---|---|---|
 | Premier Padel Rotterdam 2026, women's final highlights (beIN SPORTS USA, 15:29) | https://www.youtube.com/watch?v=MO6ZyevAtdU | Standard YouTube licence. All rights reserved by the rights holders (beIN SPORTS, Premier Padel). | Downloaded by `scripts/download_data.py` to `data/raw/` (gitignored) for non-commercial research and evaluation in this case study. Never committed or redistributed. Format 270 + 140-7: 1920x1080 H.264 at 29.97 fps, original English AAC audio. |
 
-The client who set the assignment supplied this clip, so the live page may
+| Premier Padel Kuwait 2026, men's final highlights, "Coello/Tapia vs Tello/Arce" (beIN SPORTS USA, 9:58), the window 60-240 s only | https://www.youtube.com/watch?v=FqOTXaY-i_w | Standard YouTube licence. All rights reserved by the rights holders (beIN SPORTS, Premier Padel). | Another match, never tuned on (session E's item 9). The window was fixed before anyone looked at it. Downloaded 2026-12-02 by `scripts/download.py --kuwait` (yt-dlp format 137: 1080p H.264, 29.97 fps, no audio) to `data/external/kuwait_2026/` (gitignored), then rewritten losslessly to the 5,395 frames it shows. Run through the frozen pipeline for the demo only; the page credits it with this link. Not committed or redistributed beyond the demo clips. |
+
+The client who set the assignment supplied the Rotterdam clip, so the live page may
 show it with overlays (CLAUDE.md, "Footage rights"); the page says it was
 supplied for this assignment. Any other footage needs its own entry here.
 
