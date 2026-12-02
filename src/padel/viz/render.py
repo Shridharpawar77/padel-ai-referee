@@ -20,6 +20,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from padel.viz.events_data import stats_line
+
 SCALE = 720 / 1080                 # source pixels -> 720p clip pixels
 TRAIL_FRAMES = 10                  # ball positions in the trail (a third of a second), as on the page
 BADGE_FRAMES = 75                  # an event panel line stays about 2.5 s, as on the page
@@ -57,6 +59,11 @@ PANEL_TEXT_SCALE = 0.6             # Hershey scale: 16 px capitals + 4 px descen
 PANEL_LINE_PX = 30
 PANEL_HEADER_PX = 22
 PANEL_PAD_PX = 6
+# The rally-stats line under the header ("Rally 1 | 0:12 | hits A 4, B 3 |
+# bounces 4 near, 2 far"): a little smaller than the event lines, so its
+# usual length fits about 430 px.
+PANEL_STATS_PX = 26
+PANEL_STATS_SCALE = 0.5
 
 # The minimap: 1.4 x session D's (8 px/m), still beside the right glass wall, below the channel logo.
 MINIMAP_PX_PER_M = 11.2            # 10 m x 20 m court -> 112 x 224 px
@@ -184,17 +191,23 @@ def panel_header(calibrated: bool) -> str:
     return "Event log" if calibrated else "Event log · leanings uncalibrated"
 
 
-def draw_event_panel(img: np.ndarray, rows: list[dict], frame: int, calibrated: bool) -> None:
-    """The event panel: up to MAX_BADGES lines, newest on top, each after its kind's marker; none when empty."""
+def draw_event_panel(img: np.ndarray, rows: list[dict], frame: int, calibrated: bool,
+                     stats: str | None = None) -> None:
+    """The event panel: the header, the rally-stats line (padel.viz.events_data.stats_line) when inside a
+    rally, then up to MAX_BADGES lines, newest on top, each after its kind's marker; none when all are empty."""
     live = live_badges(rows, frame)
-    if not live:
+    if not live and stats is None:
         return
-    width = max([PANEL_MIN_WIDTH] + [text_width(row["badge"], PANEL_TEXT_SCALE) + 36 for row in live])
-    top = PANEL_BOTTOM - 2 * PANEL_PAD_PX - PANEL_HEADER_PX - PANEL_LINE_PX * len(live)
+    stats_px = PANEL_STATS_PX if stats else 0
+    width = max([PANEL_MIN_WIDTH] + [text_width(row["badge"], PANEL_TEXT_SCALE) + 36 for row in live]
+                + [text_width(stats, PANEL_STATS_SCALE) + 16 if stats else 0])
+    top = PANEL_BOTTOM - 2 * PANEL_PAD_PX - PANEL_HEADER_PX - stats_px - PANEL_LINE_PX * len(live)
     shade(img, PANEL_LEFT, top, PANEL_LEFT + width, PANEL_BOTTOM, 0.6)
     text(img, panel_header(calibrated), (PANEL_LEFT + 8, top + PANEL_PAD_PX + 15), 0.45, (200, 200, 200), 1)
+    if stats:
+        text(img, stats, (PANEL_LEFT + 8, top + PANEL_PAD_PX + PANEL_HEADER_PX + 18), PANEL_STATS_SCALE, WHITE, 1)
     for i, row in enumerate(live):
-        slot_top = top + PANEL_PAD_PX + PANEL_HEADER_PX + PANEL_LINE_PX * i
+        slot_top = top + PANEL_PAD_PX + PANEL_HEADER_PX + stats_px + PANEL_LINE_PX * i
         cv2.circle(img, (PANEL_LEFT + 14, slot_top + 14), 6, kind_colour(row), -1, cv2.LINE_AA)
         text(img, row["badge"], (PANEL_LEFT + 28, slot_top + 21), PANEL_TEXT_SCALE, WHITE, 1)
 
@@ -315,7 +328,7 @@ def draw_legend(img: np.ndarray) -> None:
 def draw_frame(img: np.ndarray, index: dict, events: dict, frame: int, strip: str) -> np.ndarray:
     """Every overlay of one clip frame, drawn in place on a 720p BGR image; returns the image.
 
-    events: the clip's events.json (its "rows" and whether its calls are "calibrated").
+    events: the clip's events.json (its "rows", whether its calls are "calibrated", its "rally_stats").
     """
     rows = events["rows"]
     draw_court(img, nearest_sample(index["court"], frame))
@@ -324,7 +337,8 @@ def draw_frame(img: np.ndarray, index: dict, events: dict, frame: int, strip: st
     draw_flights(img, index["flights"], index["landings"], frame)
     draw_ball(img, index["ball"], frame)
     draw_contact_rings(img, rows, frame)
-    draw_event_panel(img, rows, frame, events.get("calibrated", False))
+    stats = stats_line(events["rally_stats"], frame) if events.get("rally_stats") else None
+    draw_event_panel(img, rows, frame, events.get("calibrated", False), stats)
     draw_top_strip(img, strip)
     draw_minimap(img, rows, players, index["landings"], frame)
     draw_legend(img)

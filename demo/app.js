@@ -17,7 +17,8 @@ const SAMPLE_HOLD_FRAMES = 5;         // court and wall samples are every 10 fra
 const FLIGHT_HOLD_FRAMES = 15;        // a fitted flight stays drawn half a second after its last frame
 // The event panel: bottom edge just above the sponsor boards, growing upwards with its lines. Of the spots
 // in the video's x 12-380, y 440-620 this lowest one overlapped the fewest players and ball points.
-const PANEL = { left: 18, bottom: 930, minWidth: 534, line: 45, header: 33, pad: 9, font: 30, headerFont: 22 };
+const PANEL = { left: 18, bottom: 930, minWidth: 534, line: 45, header: 33, pad: 9, font: 30, headerFont: 22,
+                stats: 39, statsFont: 26 };      // stats: the rally-stats line under the header
 const MINIMAP_PX_PER_M = 20;          // 1.4 x session D's 14 px/m: 10 m x 20 m court -> 200 x 400 px
 const MINIMAP_MARGIN_PX = 10;
 const PLAYER_DOT_PX = 8;              // a player's filled dot (radius)
@@ -261,23 +262,51 @@ function panelHeader() {
   return state.events.calibrated ? "Event log" : "Event log · leanings uncalibrated";
 }
 
-// The event panel: up to MAX_BADGES lines, newest on top, each after its kind's marker; none when empty.
+// The line at the top of the event panel: "Rally 1 · 0:12 · hits A 4, B 3 · bounces 4 near, 2 far", or null
+// outside every rally. The counts come from events.json's rally_stats (counted at build time from the same
+// rally log as the rows, padel.viz.events_data.stats_line does the same for the video); only the clock is here.
+function statsLine(frame) {
+  const stats = state.events.rally_stats;
+  const rally = stats ? stats.rallies.find((r) => r.start <= frame && frame < r.end) : undefined;
+  if (!rally) {
+    return null;
+  }
+  const done = rally.steps.filter((step) => step.frame <= frame);
+  const hits = done.length ? done[done.length - 1].hits : { A: 0, B: 0, "?": 0 };
+  const bounces = done.length ? done[done.length - 1].bounces : { near: 0, far: 0 };
+  const seconds = Math.floor((frame - rally.start) / stats.fps);
+  const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const teams = `hits A ${hits.A}, B ${hits.B}` + (hits["?"] ? `, ? ${hits["?"]}` : "");
+  return `Rally ${rally.rally} · ${clock} · ${teams} · bounces ${bounces.near} near, ${bounces.far} far`;
+}
+
+// The event panel: the header, the rally-stats line inside a rally, then up to MAX_BADGES lines, newest on
+// top, each after its kind's marker; none when all are empty.
 function drawEventPanel(ctx, frame) {
   const live = liveBadges(frame);
-  if (live.length === 0) {
+  const stats = statsLine(frame);
+  if (live.length === 0 && !stats) {
     return;
   }
+  const statsHeight = stats ? PANEL.stats : 0;
+  ctx.font = `${PANEL.statsFont}px system-ui, sans-serif`;
+  const statsWidth = stats ? ctx.measureText(stats).width + 24 : 0;
   ctx.font = `${PANEL.font}px system-ui, sans-serif`;
-  const width = Math.max(PANEL.minWidth, ...live.map((row) => ctx.measureText(row.badge).width + 54));
-  const top = PANEL.bottom - 2 * PANEL.pad - PANEL.header - PANEL.line * live.length;
+  const width = Math.max(PANEL.minWidth, statsWidth, ...live.map((row) => ctx.measureText(row.badge).width + 54));
+  const top = PANEL.bottom - 2 * PANEL.pad - PANEL.header - statsHeight - PANEL.line * live.length;
   ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
   ctx.fillRect(PANEL.left, top, width, PANEL.bottom - top);
   ctx.font = `${PANEL.headerFont}px system-ui, sans-serif`;
   ctx.fillStyle = "#c8c8c8";
   ctx.fillText(panelHeader(), PANEL.left + 12, top + PANEL.pad + 23);
+  if (stats) {
+    ctx.font = `${PANEL.statsFont}px system-ui, sans-serif`;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(stats, PANEL.left + 12, top + PANEL.pad + PANEL.header + 27);
+  }
   ctx.font = `${PANEL.font}px system-ui, sans-serif`;
   live.forEach((row, i) => {
-    const slotTop = top + PANEL.pad + PANEL.header + PANEL.line * i;
+    const slotTop = top + PANEL.pad + PANEL.header + statsHeight + PANEL.line * i;
     ctx.fillStyle = kindColour(row);
     ctx.beginPath();
     ctx.arc(PANEL.left + 21, slotTop + 21, 9, 0, 2 * Math.PI);

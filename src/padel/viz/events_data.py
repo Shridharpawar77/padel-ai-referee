@@ -11,6 +11,12 @@ event log" view. Beside them, `rows` holds one display row per event with:
   every line, so the lines stay short;
 - each call's full text (with "uncalibrated"), its leaning and whether it is
   calibrated, for the page's table.
+Beside the rows, `rally_stats` holds each rally's running counts (racket
+hits per team, floor bounces per half) after every event that changes them,
+for the line at the top of the event panel ("Rally 1 · 0:12 · hits A 4, B 3
+· bounces 4 near, 2 far"). They are counted once, here, from the same rally
+log as the rows, so the page and the video cannot disagree; only the clock
+is computed when drawing.
 
 Until calibration, every call abstains by design. A call's `p` still says
 which way it leans (the probability of the first-named answer: in, yes,
@@ -179,6 +185,47 @@ def rows_of_log(log: RallyLog, source_start: int, fps: float, names: dict[str, s
     return sorted(rows, key=lambda row: row["frame"])
 
 
+def team_letter(slot: str | None, names: dict[str, str]) -> str:
+    """"A" or "B" from the slot's identity (team_A_left -> "A"); "?" when the slot has no identity."""
+    name = names.get(slot or "", "")
+    return name[5] if name.startswith("team_") and len(name) > 5 else "?"
+
+
+def rally_stats(log: RallyLog, number: int, source_start: int, names: dict[str, str]) -> dict:
+    """One rally's running counts: after each racket hit or floor bounce in its log, the hits per team and
+    the bounces per half so far. Frames are clip frames; end is exclusive."""
+    hits, bounces, steps = {"A": 0, "B": 0, "?": 0}, {"near": 0, "far": 0}, []
+    for event in sorted(log.contacts(), key=lambda e: e.frame):
+        if event.surface == "racket":
+            hits[team_letter(event.player_slot, names)] += 1
+        elif event.surface == "floor" and event.side in bounces:
+            bounces[event.side] += 1
+        else:
+            continue
+        steps.append({"frame": event.frame - source_start, "hits": dict(hits), "bounces": dict(bounces)})
+    return {"rally": number, "start": log.start_frame - source_start, "end": log.end_frame - source_start,
+            "steps": steps}
+
+
+def stats_line(stats: dict, frame: int) -> str | None:
+    """The event panel's top line at a clip frame, or None outside every rally.
+
+    stats: events.json's rally_stats ({"fps", "rallies"}). Only events the
+    log has made by this frame count. Example: "Rally 1 · 0:12 · hits A 4, B 3
+    · bounces 4 near, 2 far" (a "? n" joins the hits when a hitter's team is unknown).
+    """
+    rally = next((r for r in stats["rallies"] if r["start"] <= frame < r["end"]), None)
+    if rally is None:
+        return None
+    done = [step for step in rally["steps"] if step["frame"] <= frame]
+    hits = done[-1]["hits"] if done else {"A": 0, "B": 0, "?": 0}
+    bounces = done[-1]["bounces"] if done else {"near": 0, "far": 0}
+    seconds = int((frame - rally["start"]) / stats["fps"])
+    teams = f"hits A {hits['A']}, B {hits['B']}" + (f", ? {hits['?']}" if hits["?"] else "")
+    return (f"Rally {rally['rally']} · {seconds // 60}:{seconds % 60:02d} · {teams} · "
+            f"bounces {bounces['near']} near, {bounces['far']} far")
+
+
 def parse_logs(data: dict) -> list[RallyLog]:
     """Rally logs from one rally file: a single log (C2's layout) or {"rallies": [...]}."""
     raw = data["rallies"] if "rallies" in data else [data]
@@ -192,7 +239,8 @@ def build_events(logs: list[RallyLog] | None, source_start: int, fps: float, nam
     A log that fails event_log validation is left out and its problems listed.
     """
     if logs is None:
-        return {"status": "pending", "calibrated": False, "rallies": [], "rows": [], "invalid": []}
+        return {"status": "pending", "calibrated": False, "rallies": [], "rows": [], "invalid": [],
+                "rally_stats": {"fps": fps, "rallies": []}}
     valid, invalid = [], []
     for log in logs:
         problems = log.validate()
@@ -201,5 +249,8 @@ def build_events(logs: list[RallyLog] | None, source_start: int, fps: float, nam
         else:
             valid.append(log)
     rows = [row for log in valid for row in rows_of_log(log, source_start, fps, names)]
+    in_order = sorted(valid, key=lambda log: log.start_frame)
+    stats = {"fps": fps, "rallies": [rally_stats(log, k + 1, source_start, names) for k, log in enumerate(in_order)]}
     return {"status": "ready", "calibrated": bool(valid) and all(is_calibrated(log.meta) for log in valid),
-            "rallies": [json.loads(log.to_json()) for log in valid], "rows": rows, "invalid": invalid}
+            "rallies": [json.loads(log.to_json()) for log in valid], "rows": rows, "invalid": invalid,
+            "rally_stats": stats}

@@ -8,7 +8,8 @@ import pytest
 from padel.court.model import apply_homography, model_lines
 from padel.io.event_log import Call, Event, RallyLog
 from padel.viz import overlay_data as od
-from padel.viz.events_data import badge_call_text, badge_kind, badge_text, build_events, call_text, leaning, parse_logs
+from padel.viz.events_data import (badge_call_text, badge_kind, badge_text, build_events, call_text, leaning, parse_logs,
+                                   stats_line)
 
 # A synthetic court -> image homography (perspective, like a camera behind the near baseline).
 COURT_TO_IMAGE = np.array([[80.0, 10.0, 560.0], [0.0, -30.0, 900.0], [0.0, 0.02, 1.0]])
@@ -175,6 +176,20 @@ def test_events_adapter_rows_frames_and_minimap_classes():
     assert outcome["event"] == "outcome" and outcome["frame"] == 30     # the rally's last frame, after rally_end
     assert outcome["badge"] == "Point · abstained, leans FAR WINS 0.25"
     assert events["rallies"][0]["rally_id"] == "r"
+
+
+def test_the_rally_stats_line_counts_only_what_the_log_has_made_so_far():
+    events = build_events([synthetic_log()], source_start=1000, fps=30.0, names={"near_left": "team_A_left"})
+    stats = events["rally_stats"]
+    assert stats_line(stats, 1) is None                                       # before the rally starts (clip 2)
+    assert stats_line(stats, 2) == "Rally 1 · 0:00 · hits A 1, B 0 · bounces 0 near, 0 far"
+    assert stats_line(stats, 12) == "Rally 1 · 0:00 · hits A 1, B 0 · bounces 0 near, 1 far"
+    assert stats_line(stats, 30) == "Rally 1 · 0:00 · hits A 1, B 0 · bounces 1 near, 1 far"
+    assert stats_line(stats, 31) is None                                      # the rally has ended (end 1031)
+    unnamed = build_events([synthetic_log()], 1000, 30.0, {})["rally_stats"]
+    assert stats_line(unnamed, 2) == "Rally 1 · 0:00 · hits A 0, B 0, ? 1 · bounces 0 near, 0 far"
+    late = dict(stats, rallies=[dict(stats["rallies"][0], end=3000)])
+    assert stats_line(late, 2 + 75 * 30).startswith("Rally 1 · 1:15 ·")
 
 
 def test_events_adapter_pending_and_invalid():

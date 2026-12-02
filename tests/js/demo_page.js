@@ -143,6 +143,14 @@ async function checkClip(index) {
   assert.ok(Math.abs(markers(145)[0][1] - 0.5) < 1e-9);
   assert.strictEqual(frames(200), "[30,40]");
 
+  // The rally-stats line, as padel.viz.events_data.stats_line writes it (tests/test_viz_data.py).
+  page(`state.events.rally_stats = { fps: 30, rallies: [{ rally: 1, start: 2, end: 3000, steps: [
+    { frame: 2, hits: { A: 1, B: 0, "?": 0 }, bounces: { near: 0, far: 0 } },
+    { frame: 10, hits: { A: 1, B: 0, "?": 0 }, bounces: { near: 0, far: 1 } }] }] }`);
+  assert.strictEqual(page("statsLine(1)"), null);
+  assert.strictEqual(page("statsLine(12)"), "Rally 1 · 0:00 · hits A 1, B 0 · bounces 0 near, 1 far");
+  assert.ok(page("statsLine(2252)").startsWith("Rally 1 · 1:15 ·"));
+
   pendingEvents = true;
   element("clip-picker").listeners.change();
   for (let i = 0; i < 10; i += 1) await flush();

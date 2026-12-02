@@ -664,3 +664,21 @@ Newest last. Dates are local (UTC+4).
   (blue near, orange far) without running its validator:** `node` was
   refused, and these are the validated reference palette's slots 1 and 2.
   Every bar is labelled yes/asked, so colour is never the only cue.
+- **The rally-stats line is counted once, at build time** (`rally_stats` in
+  each clip's events.json, `padel.viz.events_data.rally_stats`): after every
+  racket hit or floor bounce of the rally log, the hits per team and the
+  bounces per half so far. The page and the video only find the last count
+  at or before the frame and add the clock, so they cannot disagree. Hits are
+  racket contacts only (a body contact is not a team's hit); a hit whose
+  player has no identity counts as "?" and is shown only when there is one.
+  The rally number is the rally's order in the clip. The line shows from the
+  rally's start frame to its end; outside a rally it is not drawn.
+- **On the video the stats line is drawn at Hershey scale 0.5** (the event
+  lines use 0.6): "Rally 1 | 0:17 | hits A 7, B 2 | bounces 1 near, 4 far"
+  is about 360 px wide at 0.5, inside the panel's 356 px minimum plus a
+  little, so the panel barely grows over the court.
+- **The committed demo data was not rebuilt.** Its events.json files have no
+  `rally_stats` yet, so the page shows no stats line until session E rebuilds
+  the demo from the frozen outputs; the two stills in demo/qa/e1/ were drawn
+  from the current rally log of dev shot 80 in memory, over the committed
+  overlay, by a scratch script.
