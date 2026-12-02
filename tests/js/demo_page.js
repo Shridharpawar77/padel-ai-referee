@@ -108,6 +108,7 @@ async function checkClip(index) {
   drawnText.length = 0;
   present(withBadge.frame);
   assert.ok(drawnText.includes(withBadge.badge), `badge "${withBadge.badge}" drawn at frame ${withBadge.frame}`);
+  assert.ok(drawnText.includes("Event log · leanings uncalibrated"), "the event panel's header is drawn");
   assert.ok(element("frame-readout").textContent.includes(`source frame ${withBadge.frame + clip.source_start_frame}`));
 
   // Clicking the last row seeks to the middle of its frame; "seeked" then shows exactly that frame.
@@ -129,6 +130,15 @@ async function checkClip(index) {
     seen.push(await checkClip(i));
   }
   assert.deepStrictEqual(seen, clips.map((clip) => clip.id));
+
+  // The minimap's marker window, as in tests/test_viz_render.py: the last 4 of 6 s, fading over the last 3 s.
+  // (Arrays made inside the vm sandbox have its own prototypes, so compare them as JSON.)
+  const markers = (frame) => page(`recentMarkers([0, 10, 20, 30, 40, 300].map((frame) => ({ frame })), ${frame})`);
+  const frames = (frame) => JSON.stringify(markers(frame).map(([item]) => item.frame));
+  assert.strictEqual(frames(40), "[10,20,30,40]");
+  assert.ok(markers(40).every(([, opacity]) => opacity === 1));
+  assert.ok(Math.abs(markers(145)[0][1] - 0.5) < 1e-9);
+  assert.strictEqual(frames(200), "[30,40]");
 
   pendingEvents = true;
   element("clip-picker").listeners.change();

@@ -10,7 +10,8 @@ Inputs (all read only):
   every 10 frames, `ok` ones only), inverted to put the floor lines of
   configs/court.yaml into the image;
 - ball: C2's (or C3's flight-filled) track CSV, else WASB's raw rank-1 peaks;
-- players: session A's players file, named by C2's identities when present;
+- players: session A's players file, named by C2's identities when present,
+  each with its minimap status (shown, or why it is hidden);
 - walls and net top: C2's per-sample cameras, when present;
 - flights and fitted landing points: C3's flights file, when present.
 """
@@ -33,6 +34,10 @@ from padel.court.walls import net_top_points, panel_corners, panels
 RAW_BALL_MIN_SCORE = 0.5
 PIXEL_DIGITS = 1        # 0.1 px: far below the ball's own blur, keeps the JSON small
 METRE_DIGITS = 2        # 1 cm
+NET_Y_M = 10.0          # the net's court y (CLAUDE.md court model): y < 10 m is the near half
+# Padel is doubles and each team keeps to its own half, so a half never holds
+# more than 2 players; a third one there is a foot-point or court-fit error.
+MAX_PLAYERS_PER_HALF = 2
 
 
 def clip_frame(source_frame: int, source_start: int) -> int:
@@ -99,26 +104,77 @@ def ball_from_candidates(candidates: dict[int, list[dict]], source_start: int, n
     return points
 
 
-def player_entries(players: list[dict], names: dict[str, str]) -> list[dict]:
-    """One frame's players: name (C2's identity, else the slot), slot, box (px) and foot point (m)."""
+def court_ok_flags(court_file: dict | None) -> dict[int, bool]:
+    """{source frame: ok flag} of every court sample in a shot's court file (ok or not); {} without one."""
+    return {int(s["frame"]): bool(s["ok"]) for s in court_file["samples"]} if court_file else {}
+
+
+def court_ok_at(frame: int, ok_flags: dict[int, bool]) -> bool:
+    """Whether the court sample nearest a source frame is flagged ok; False if the shot has no sample."""
+    if not ok_flags:
+        return False
+    return ok_flags[min(ok_flags, key=lambda f: abs(f - frame))]
+
+
+def court_half(y_m: float) -> str:
+    """"near" or "far": the half of the court a court y (m) lies on."""
+    return "near" if y_m < NET_Y_M else "far"
+
+
+def minimap_status(players: list[dict], court_ok: bool) -> list[str]:
+    """Each player's minimap status in one frame: "shown", or why hidden.
+
+    Hidden: "court_not_ok" (the frame's court sample is flagged not ok, so
+    every foot point is suspect), "no_foot_point", or "third_on_half". A half
+    holding more than MAX_PLAYERS_PER_HALF keeps the players whose slot is on
+    that half (near_left on the near half, ...) and hides the others there.
+    """
+    if not court_ok:
+        return ["court_not_ok"] * len(players)
+    status = ["shown" if p.get("foot_m") is not None else "no_foot_point" for p in players]
+    for half in ("near", "far"):
+        on_half = [i for i, p in enumerate(players) if status[i] == "shown" and court_half(p["foot_m"][1]) == half]
+        if len(on_half) > MAX_PLAYERS_PER_HALF:
+            own = [i for i in on_half if str(players[i].get("slot")).startswith(half)][:MAX_PLAYERS_PER_HALF]
+            for i in on_half:
+                if i not in own:
+                    status[i] = "third_on_half"
+    return status
+
+
+def player_entries(players: list[dict], names: dict[str, str], court_ok: bool) -> list[dict]:
+    """One frame's players: name (C2's identity, else the slot), slot, box (px), foot point (m), minimap status."""
     out = []
-    for player in players:
+    for player, status in zip(players, minimap_status(players, court_ok)):
         slot = player.get("slot")
         foot = player.get("foot_m")
         out.append({"name": names.get(slot, slot), "slot": slot, "box": round_list(player["box"], PIXEL_DIGITS),
-                    "foot_m": round_list(foot, METRE_DIGITS) if foot is not None else None})
+                    "foot_m": round_list(foot, METRE_DIGITS) if foot is not None else None, "minimap": status})
     return out
 
 
 def player_frames(players_by_frame: dict[int, list[dict]], names: dict[str, str], source_start: int,
-                  n_frames: int) -> list[dict]:
-    """[{frame: clip frame, players: [...]}] for every clip frame with players (keypoints left out)."""
+                  n_frames: int, ok_flags: dict[int, bool]) -> list[dict]:
+    """[{frame: clip frame, players: [...]}] for every clip frame with players (keypoints left out).
+
+    ok_flags: {source frame: ok} of the shot's court samples (court_ok_flags).
+    """
     out = []
     for frame in sorted(players_by_frame):
         k = clip_frame(frame, source_start)
         if 0 <= k < n_frames and players_by_frame[frame]:
-            out.append({"frame": k, "players": player_entries(players_by_frame[frame], names)})
+            entries = player_entries(players_by_frame[frame], names, court_ok_at(frame, ok_flags))
+            out.append({"frame": k, "players": entries})
     return out
+
+
+def minimap_counts(frames: list[dict]) -> dict:
+    """How often the minimap hides players (player_frames output): frames per reason, and players hidden."""
+    statuses = [[p["minimap"] for p in entry["players"]] for entry in frames]
+    return {"frames": len(statuses),
+            "frames_court_not_ok": sum("court_not_ok" in s for s in statuses),
+            "frames_third_on_half": sum("third_on_half" in s for s in statuses),
+            "players_third_on_half": sum(s.count("third_on_half") for s in statuses)}
 
 
 def wall_sample(camera: Camera) -> dict:

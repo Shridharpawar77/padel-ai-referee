@@ -18,7 +18,7 @@ h2 { font-size: 16px; margin: 20px 0 8px; }
 .hint { color: var(--muted); margin: 4px 0 8px; }
 
 .banner.error { background: #fde2e1; border-color: #e3a19c; }
-main { display: grid; grid-template-columns: 1fr 230px; gap: 16px; margin-top: 12px; }
+main { display: grid; grid-template-columns: 1fr 240px; gap: 16px; margin-top: 12px; }
 .video-wrap { position: relative; width: 100%; }
 .video-wrap video { width: 100%; display: block; background: #000; }
 /* The overlay sits exactly on the video's picture; pointer events go to the video controls. */
@@ -28,6 +28,7 @@ main { display: grid; grid-template-columns: 1fr 230px; gap: 16px; margin-top: 1
 #scrub { flex: 1 1 200px; }
 .toggles { color: var(--muted); }
 #minimap { background: #2a6fdb; border-radius: 4px; }
+.minimap-legend { margin: 2px 0 0; font-size: 13px; }
 
 /* Legend: small swatches matching the overlay colours in app.js. */
 .legend h3 { font-size: 14px; margin: 10px 0 4px; }
@@ -39,9 +40,16 @@ main { display: grid; grid-template-columns: 1fr 230px; gap: 16px; margin-top: 1
 .dot.ball { background: #ffe600; border: 1px solid #b8a600; }
 .dot.ball.hollow { background: transparent; border: 2px solid #d4be00; }
 .dot.raw { background: #ff8c00; }
-.dot.in { background: #2ecc71; }
-.dot.out { background: #e74c3c; }
-.dot.abstain { background: #bbbbbb; }
+.cross { font-weight: bold; }
+.cross.in { color: #2ecc71; }
+.cross.out { color: #e74c3c; }
+.cross.abstain { color: #999999; }
+/* Event-log markers, matching KIND_COLOURS in app.js (white "point" gets a grey edge on the light page). */
+.dot.kind-bounce { background: #ff6ec7; }
+.dot.kind-hit { background: #ffe600; }
+.dot.kind-wall { background: #00d4ff; }
+.dot.kind-serve { background: #b388ff; }
+.dot.kind-point { background: #ffffff; border: 1px solid #999; }
 .dot.landing { background: transparent; border: 2px solid #555; }
 .swatch.line { background: #999; }
 .swatch.team-a { background: #ffb703; height: 10px; }

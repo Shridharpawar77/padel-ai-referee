@@ -53,14 +53,30 @@ pixels (1920 x 1080); the canvas is drawn at that size and scaled by CSS.
   (net top polyline and every glass and mesh panel outline, per trusted
   camera sample), `ball` (`[frame, x, y, kind]`, kind `detected`,
   `interpolated`, `flight` or `raw`), `players` (`{frame, players: [{name,
-  slot, box, foot_m}]}`), `flights` (`{first, last, points_px}`) and
-  `landings` (`{frame, court_m, px}`), both empty unless built with
-  `--with-c3`.
-- `events.json`: `status` (`ready` or `pending`), `rallies` (the rally logs
-  as written by the pipeline, `src/padel/io/event_log.py` format,
-  validated), and `rows`: one per event, with `frame`, `source_frame`,
-  `badge` (the text on the video), `calls` (each with `text`, `leaning`,
-  `leaning_p`), and `minimap` (`in`, `out` or `abstain` for floor contacts).
+  slot, box, foot_m, minimap}]}`), `minimap_counts`, `flights` (`{first,
+  last, points_px}`) and `landings` (`{frame, court_m, px}`), both empty
+  unless built with `--with-c3`.
+  - A player's `minimap` is `shown`, or why the minimap leaves it out:
+    `court_not_ok` (the frame's nearest court sample is flagged not ok),
+    `no_foot_point`, or `third_on_half` (a half held more than 2 players, so
+    the ones whose slot belongs to the other half were hidden).
+    `minimap_counts` says how often each happened in the clip.
+- `events.json`: `status` (`ready` or `pending`), `calibrated`, `rallies`
+  (the rally logs as written by the pipeline, `src/padel/io/event_log.py`
+  format, validated), and `rows`: one per event, with `frame`,
+  `source_frame`, `badge` (its line in the video's event panel, short:
+  "Bounce · abstained, leans IN 1.00"; the panel's header says once that
+  the leanings are uncalibrated), `kind` (`bounce`, `hit`, `wall`, `serve`,
+  `point` or `other`: the line's marker colour), `calls` (each with its
+  full `text`, `leaning`, `leaning_p`), and `minimap` (`in`, `out` or
+  `abstain` for floor contacts).
+
+On the video (page and demo video alike): the event panel on the left just
+above the sponsor boards (up to 4 lines, newest on top, each for 2.5 s),
+and a ring on each contact for 1 s. On the minimap: players as filled dots
+in team colours, floor bounces as small crosses (green in, red out, grey
+abstained) and C3's fitted landing points as rings; only the last 4
+bounces of the last 6 s, fading out over the last 3 s.
 - `scouting.json`: `status`, `scope`, and the output of
   `padel.scouting.report` (per named player, each metric with its trust
   flag and reason).

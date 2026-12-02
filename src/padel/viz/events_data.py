@@ -4,9 +4,13 @@ Built from C2's rally logs (padel.io.event_log format, validated here). The
 logs themselves are kept as they are (source frames), for the page's "JSON
 event log" view. Beside them, `rows` holds one display row per event with:
 - the clip frame (0 = the clip's first frame) and the source frame;
-- a short badge for the video ("Bounce · IN 0.94", "Wall · glass",
-  "Hit · team_A_left", "Bounce · abstained (leaning IN 1.00, uncalibrated)");
-- each call's text, its leaning and whether it is calibrated.
+- a short badge: one line of the video's event panel ("Bounce · IN 0.94",
+  "Wall · glass", "Hit · team_A_left", "Bounce · abstained, leans IN 1.00"),
+  and its kind (bounce, hit, wall, serve, point or other) for the line's
+  coloured marker. "Uncalibrated" is said once in the panel's header, not on
+  every line, so the lines stay short;
+- each call's full text (with "uncalibrated"), its leaning and whether it is
+  calibrated, for the page's table.
 
 Until calibration, every call abstains by design. A call's `p` still says
 which way it leans (the probability of the first-named answer: in, yes,
@@ -29,6 +33,8 @@ WALL_SURFACES = ("glass", "mesh")
 # The words the badge starts with, by contact surface.
 SURFACE_WORDS = {"floor": "Bounce", "glass": "Wall", "mesh": "Wall", "net": "Net", "racket": "Hit",
                  "player": "Body", "other": "Contact"}
+# The badge's kind (its marker colour in the event panel), by contact surface; any other surface is "other".
+SURFACE_KINDS = {"floor": "bounce", "glass": "wall", "mesh": "wall", "racket": "hit"}
 # rally meta "calibration" says "not calibrated (...)" until after_review.py fits it on dev.
 NOT_CALIBRATED_PREFIX = "not calibrated"
 
@@ -61,6 +67,19 @@ def call_text(call: Call, calibrated: bool) -> str:
     return f"abstained (leaning {answer.upper()} {p:.2f}{mark})"
 
 
+def badge_call_text(call: Call) -> str:
+    """A call in a few words for the event panel: "IN 0.94" (a decision) or "abstained, leans IN 1.00".
+
+    No "uncalibrated" here: the panel's header says it once for every line.
+    """
+    if call.decision != ABSTAIN:
+        return f"{call.decision.upper()} {call.confidence:.2f}"
+    answer, p = leaning(call)
+    if answer is None:
+        return "abstained, no leaning"
+    return f"abstained, leans {answer.upper()} {p:.2f}"
+
+
 def who(slot: str | None, names: dict[str, str]) -> str | None:
     """A player's display name: C2's identity for the slot, else the slot in words ("near left")."""
     if slot is None:
@@ -68,22 +87,31 @@ def who(slot: str | None, names: dict[str, str]) -> str | None:
     return names.get(slot, slot.replace("_", " "))
 
 
-def badge_text(event: Event, names: dict[str, str], calibrated: bool, mid_rally: bool = False) -> str | None:
-    """The video badge for a contact, the serve, or a rally start with no serve seen; None otherwise.
+def badge_kind(event: Event) -> str:
+    """The badge's kind for its marker colour: bounce, hit, wall, serve or other."""
+    if event.type == "serve":
+        return "serve"
+    if event.type == "contact":
+        return SURFACE_KINDS.get(event.surface, "other")
+    return "other"
+
+
+def badge_text(event: Event, names: dict[str, str], mid_rally: bool = False) -> str | None:
+    """The event panel's line for a contact, the serve, or a rally start with no serve seen; None otherwise.
 
     mid_rally: the rally log says no serve was seen (meta "starts_mid_rally").
     """
     if event.type == "rally_start":
-        return "Rally start · no serve seen (starts mid-point)" if mid_rally else None
+        return "Rally start · no serve seen" if mid_rally else None
     if event.type == "serve":
         verdict = event.call("serve")
-        return "Serve · " + (call_text(verdict, calibrated) if verdict else "no verdict")
+        return "Serve · " + (badge_call_text(verdict) if verdict else "no verdict")
     if event.type != "contact":
         return None
     word = SURFACE_WORDS.get(event.surface, "Contact")
     if event.surface == "floor":
         in_out = event.call("in_out")
-        return f"{word} · " + (call_text(in_out, calibrated) if in_out else "no in/out call")
+        return f"{word} · " + (badge_call_text(in_out) if in_out else "no in/out call")
     if event.surface in WALL_SURFACES:
         return f"{word} · {event.surface}"
     if event.surface in ("racket", "player"):
@@ -115,7 +143,7 @@ def event_row(event: Event, source_start: int, names: dict[str, str], calibrated
     return {"frame": event.frame - source_start, "source_frame": event.frame, "time_s": event.time_s,
             "event": event.type, "surface": event.surface, "side": event.side,
             "who": who(event.player_slot, names), "position_px": event.position_px, "court_m": event.court_m,
-            "event_p": round(event.p, 4), "badge": badge_text(event, names, calibrated, mid_rally),
+            "event_p": round(event.p, 4), "badge": badge_text(event, names, mid_rally), "kind": badge_kind(event),
             "minimap": minimap_class(event), "calls": [call_entry(c, calibrated) for c in event.calls]}
 
 
@@ -136,7 +164,7 @@ def outcome_row(log: RallyLog, source_start: int, fps: float, calibrated: bool) 
     return {"frame": frame - source_start, "source_frame": frame, "time_s": round(frame / fps, 3),
             "event": "outcome", "surface": None, "side": None, "who": None,
             "position_px": log.outcome.evidence.get("contact_px"), "court_m": None, "event_p": None,
-            "badge": "Point · " + call_text(log.outcome, calibrated), "minimap": None,
+            "badge": "Point · " + badge_call_text(log.outcome), "kind": "point", "minimap": None,
             "calls": [call_entry(log.outcome, calibrated)]}
 
 

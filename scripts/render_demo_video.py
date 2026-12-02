@@ -4,7 +4,8 @@ Reads demo/data/clips.json, each clip's overlay.json and events.json, and the
 720p clips in demo/media/ (run scripts/build_demo.py first). Writes:
 - demo/media/rendered/shot_NNN.mp4: one rendered clip per demo clip;
 - demo/media/demo_reel.mp4: a 1 s title card before each rendered clip;
-- demo/qa/shot_NNN_<k>.jpg: 3 stills per clip, to check the drawing by eye.
+- demo/qa/d2/shot_NNN_<k>.jpg: 3 stills per clip, to check the drawing by eye
+  (session D's stills stay in demo/qa/).
 
 Usage:
     python scripts/render_demo_video.py
@@ -24,6 +25,7 @@ from padel.viz.render import TITLE_CARD_FRAMES, VideoWriter, draw_frame, index_o
 
 REPO = Path(__file__).resolve().parents[1]
 DEMO = REPO / "demo"
+QA = DEMO / "qa" / "d2"
 VIDEO_SIZE_PX = (1280, 720)
 
 
@@ -63,10 +65,10 @@ def render_clip(clip: dict, rank: int, total: int, reel: VideoWriter, fps: Fract
     Returns (frames rendered, seconds spent drawing, decoding and encoding).
     """
     overlay = json.loads((DEMO / "data" / clip["id"] / "overlay.json").read_text())
-    rows = json.loads((DEMO / "data" / clip["id"] / "events.json").read_text())["rows"]
+    events = json.loads((DEMO / "data" / clip["id"] / "events.json").read_text())
     index = index_overlay(overlay)
-    stills = still_frames(rows, clip["n_frames"])
-    for old in (DEMO / "qa").glob(f"{clip['id']}_*.jpg"):    # stills of an earlier render may be at other frames
+    stills = still_frames(events["rows"], clip["n_frames"])
+    for old in QA.glob(f"{clip['id']}_*.jpg"):    # stills of an earlier render may be at other frames
         old.unlink()
     title, lines = title_lines(clip, rank, total)
     card = title_card(VIDEO_SIZE_PX, title, lines)
@@ -76,11 +78,11 @@ def render_clip(clip: dict, rank: int, total: int, reel: VideoWriter, fps: Fract
     writer = VideoWriter(DEMO / "media" / "rendered" / f"{clip['id']}.mp4", VIDEO_SIZE_PX, fps)
     count = 0
     for frame, image in iter_frames(DEMO / clip["video"]):
-        draw_frame(image, index, rows, frame, strip_text(clip, frame))
+        draw_frame(image, index, events, frame, strip_text(clip, frame))
         writer.write(image)
         reel.write(image)
         if frame in stills:
-            cv2.imwrite(str(DEMO / "qa" / f"{clip['id']}_{frame:04d}.jpg"), image)
+            cv2.imwrite(str(QA / f"{clip['id']}_{frame:04d}.jpg"), image)
         count += 1
     writer.close()
     if count != clip["n_frames"]:
@@ -91,7 +93,7 @@ def render_clip(clip: dict, rank: int, total: int, reel: VideoWriter, fps: Fract
 def main() -> None:
     clips = json.loads((DEMO / "data" / "clips.json").read_text())["clips"]
     fps = Fraction(clips[0]["fps_fraction"])
-    (DEMO / "qa").mkdir(parents=True, exist_ok=True)
+    QA.mkdir(parents=True, exist_ok=True)
     reel = VideoWriter(DEMO / "media" / "demo_reel.mp4", VIDEO_SIZE_PX, fps)
     total_frames, total_seconds = 0, 0.0
     for rank, clip in enumerate(clips, start=1):

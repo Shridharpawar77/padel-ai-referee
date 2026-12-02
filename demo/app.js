@@ -7,13 +7,25 @@
 // (clip frame k = source frame source_start_frame + k). Pixels are source pixels (1920 x 1080);
 // the canvas is drawn at that size and CSS scales it with the video.
 
+// Same rules and layout as the demo video (src/padel/viz/render.py); sizes here are source pixels,
+// 1.5 x the video's 720p pixels.
 const TRAIL_FRAMES = 10;              // ball positions kept in the trail (one third of a second)
-const BADGE_FRAMES = 30;              // a badge stays on the video for about 1 s
-const MAX_BADGES = 3;                 // badges shown at once: three lines fit over the sponsor boards
+const BADGE_FRAMES = 75;              // an event panel line stays about 2.5 s
+const MAX_BADGES = 4;                 // lines in the event panel
+const RING_FRAMES = 30;               // the ring on a contact or a fitted landing point stays about 1 s
 const SAMPLE_HOLD_FRAMES = 5;         // court and wall samples are every 10 frames: use one up to 5 frames away
 const FLIGHT_HOLD_FRAMES = 15;        // a fitted flight stays drawn half a second after its last frame
-const MINIMAP_PX_PER_M = 14;          // 10 m x 20 m court -> 140 x 280 px
+// The event panel: bottom edge just above the sponsor boards, growing upwards with its lines. Of the spots
+// in the video's x 12-380, y 440-620 this lowest one overlapped the fewest players and ball points.
+const PANEL = { left: 18, bottom: 930, minWidth: 534, line: 45, header: 33, pad: 9, font: 30, headerFont: 22 };
+const MINIMAP_PX_PER_M = 20;          // 1.4 x session D's 14 px/m: 10 m x 20 m court -> 200 x 400 px
 const MINIMAP_MARGIN_PX = 10;
+const PLAYER_DOT_PX = 8;              // a player's filled dot (radius)
+const BOUNCE_CROSS_PX = 4;            // a bounce cross's half-width: about half a player dot
+const LANDING_RING_PX = 5;            // a fitted landing point's ring (radius)
+const MAX_BOUNCES_SHOWN = 4;          // the minimap shows the last 4 bounces...
+const BOUNCE_KEEP_FRAMES = 180;       // ...of the last 6 s (29.97 fps)...
+const BOUNCE_FADE_FRAMES = 90;        // ...fading out over the last 3 s of that
 const HEATMAP_PX_PER_CELL = 4;
 const COURT = { width: 10, length: 20, net: 10, serviceNear: 3.05, serviceFar: 16.95 };
 const TEAM_COLOURS = { team_A: "#ffb703", team_B: "#8ecae6" };
@@ -22,6 +34,9 @@ const BOUNCE_COLOURS = { in: "#2ecc71", out: "#e74c3c", abstain: "#bbbbbb" };
 const BALL_COLOUR = "#ffe600";
 const RAW_BALL_COLOUR = "#ff8c00";
 const WALL_COLOURS = { glass: "rgba(0, 220, 255, 0.8)", mesh: "rgba(255, 0, 200, 0.8)" };
+// The event panel's marker before each line, by the row's kind.
+const KIND_COLOURS = { bounce: "#ff6ec7", hit: BALL_COLOUR, wall: "#00d4ff", serve: "#b388ff", point: "#ffffff",
+                       other: "#9e9e9e" };
 
 const state = { clip: null, overlay: null, events: null, scouting: null, frame: null, index: null };
 
@@ -220,7 +235,7 @@ function drawFlights(ctx, frame) {
   }
   ctx.setLineDash([]);
   for (const landing of state.overlay.landings || []) {
-    if (landing.px && landing.frame <= frame && frame < landing.frame + BADGE_FRAMES) {
+    if (landing.px && landing.frame <= frame && frame < landing.frame + RING_FRAMES) {
       ctx.strokeStyle = "#ffffff";
       ctx.beginPath();
       ctx.arc(landing.px[0], landing.px[1], 14, 0, 2 * Math.PI);
@@ -229,14 +244,11 @@ function drawFlights(ctx, frame) {
   }
 }
 
-function badgeColour(row) {
-  if (row.minimap) {
-    return BOUNCE_COLOURS[row.minimap];
-  }
-  return { glass: WALL_COLOURS.glass, mesh: WALL_COLOURS.mesh, racket: BALL_COLOUR }[row.surface] || "#dddddd";
+function kindColour(row) {
+  return KIND_COLOURS[row.kind] || KIND_COLOURS.other;
 }
 
-// Rows whose badge is live at this frame, newest first.
+// Rows whose line is in the event panel at this frame: the newest MAX_BADGES, newest first.
 function liveBadges(frame) {
   return state.events.rows
     .filter((row) => row.badge && row.frame <= frame && frame < row.frame + BADGE_FRAMES)
@@ -244,30 +256,48 @@ function liveBadges(frame) {
     .slice(0, MAX_BADGES);
 }
 
-// Badges stack upwards from the bottom-left corner, newest at the bottom: there they cover
-// the sponsor boards below the near glass, not the court or the scorebug (as in the video).
-function drawBadges(ctx, frame) {
-  ctx.font = "26px system-ui, sans-serif";
-  liveBadges(frame).forEach((row, i) => {
-    const age = (frame - row.frame) / BADGE_FRAMES;
-    ctx.globalAlpha = age < 0.66 ? 1 : 1 - (age - 0.66) / 0.34;    // fade out over the last third
-    const y = state.clip.height - 50 - i * 42;
-    const width = ctx.measureText(row.badge).width + 36;
-    ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
-    ctx.fillRect(12, y, width, 36);
-    ctx.fillStyle = badgeColour(row);
-    ctx.fillRect(12, y, 8, 36);
+// The header says once, for every line, that the leanings are uncalibrated.
+function panelHeader() {
+  return state.events.calibrated ? "Event log" : "Event log · leanings uncalibrated";
+}
+
+// The event panel: up to MAX_BADGES lines, newest on top, each after its kind's marker; none when empty.
+function drawEventPanel(ctx, frame) {
+  const live = liveBadges(frame);
+  if (live.length === 0) {
+    return;
+  }
+  ctx.font = `${PANEL.font}px system-ui, sans-serif`;
+  const width = Math.max(PANEL.minWidth, ...live.map((row) => ctx.measureText(row.badge).width + 54));
+  const top = PANEL.bottom - 2 * PANEL.pad - PANEL.header - PANEL.line * live.length;
+  ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+  ctx.fillRect(PANEL.left, top, width, PANEL.bottom - top);
+  ctx.font = `${PANEL.headerFont}px system-ui, sans-serif`;
+  ctx.fillStyle = "#c8c8c8";
+  ctx.fillText(panelHeader(), PANEL.left + 12, top + PANEL.pad + 23);
+  ctx.font = `${PANEL.font}px system-ui, sans-serif`;
+  live.forEach((row, i) => {
+    const slotTop = top + PANEL.pad + PANEL.header + PANEL.line * i;
+    ctx.fillStyle = kindColour(row);
+    ctx.beginPath();
+    ctx.arc(PANEL.left + 21, slotTop + 21, 9, 0, 2 * Math.PI);
+    ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(row.badge, 32, y + 27);
-    if (row.position_px) {
-      ctx.strokeStyle = badgeColour(row);
-      ctx.lineWidth = 3;
+    ctx.fillText(row.badge, PANEL.left + 42, slotTop + 32);
+  });
+}
+
+// A ring in the kind's colour at the pixel position of each badged row of the last RING_FRAMES.
+function drawContactRings(ctx, frame) {
+  ctx.lineWidth = 3;
+  for (const row of state.events.rows) {
+    if (row.badge && row.position_px && row.frame <= frame && frame < row.frame + RING_FRAMES) {
+      ctx.strokeStyle = kindColour(row);
       ctx.beginPath();
       ctx.arc(row.position_px[0], row.position_px[1], 22, 0, 2 * Math.PI);
       ctx.stroke();
     }
-  });
-  ctx.globalAlpha = 1;
+  }
 }
 
 function drawOverlay(frame) {
@@ -288,7 +318,8 @@ function drawOverlay(frame) {
     drawBall(ctx, frame);
   }
   if (byId("show-badges").checked) {
-    drawBadges(ctx, frame);
+    drawContactRings(ctx, frame);
+    drawEventPanel(ctx, frame);
   }
 }
 
@@ -329,26 +360,50 @@ function dot(ctx, [x, y], radius, colour, hollow = false) {
   }
 }
 
+// A small diagonal cross (x) on a court point: the minimap's bounce marker.
+function cross(ctx, [x, y], colour) {
+  const [cx, cy] = courtToMinimap(x, y);
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cx - BOUNCE_CROSS_PX, cy - BOUNCE_CROSS_PX);
+  ctx.lineTo(cx + BOUNCE_CROSS_PX, cy + BOUNCE_CROSS_PX);
+  ctx.moveTo(cx - BOUNCE_CROSS_PX, cy + BOUNCE_CROSS_PX);
+  ctx.lineTo(cx + BOUNCE_CROSS_PX, cy - BOUNCE_CROSS_PX);
+  ctx.stroke();
+}
+
+// The markers shown at a clip frame, each as [item, opacity]: the newest MAX_BOUNCES_SHOWN of those in the
+// last BOUNCE_KEEP_FRAMES, each fading out over its last BOUNCE_FADE_FRAMES, so old bounces leave.
+function recentMarkers(items, frame) {
+  const past = items.filter((item) => frame - BOUNCE_KEEP_FRAMES < item.frame && item.frame <= frame)
+    .sort((a, b) => a.frame - b.frame);
+  return past.slice(-MAX_BOUNCES_SHOWN)
+    .map((item) => [item, Math.min(1, (BOUNCE_KEEP_FRAMES - (frame - item.frame)) / BOUNCE_FADE_FRAMES)]);
+}
+
+// Players now (filled dots; only those the build marked "shown"), then recent bounces (crosses by call)
+// and C3's fitted landing points (rings) on top, so a bounce under a player's dot stays visible.
 function drawMinimap(frame) {
   const canvas = byId("minimap");
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawMinimapCourt(ctx);
-  for (const row of state.events.rows) {
-    if (row.minimap && row.court_m && row.frame <= frame) {
-      dot(ctx, row.court_m, 4, BOUNCE_COLOURS[row.minimap]);
-    }
-  }
-  for (const landing of state.overlay.landings || []) {
-    if (landing.frame <= frame) {
-      dot(ctx, landing.court_m, 6, "#ffffff", true);
-    }
-  }
   for (const player of state.index.players.get(frame) || []) {
-    if (player.foot_m) {
-      dot(ctx, player.foot_m, 6, playerColour(player));
+    if (player.minimap === "shown") {
+      dot(ctx, player.foot_m, PLAYER_DOT_PX, playerColour(player));
     }
   }
+  const bounces = state.events.rows.filter((row) => row.minimap && row.court_m);
+  for (const [row, opacity] of recentMarkers(bounces, frame)) {
+    ctx.globalAlpha = opacity;
+    cross(ctx, row.court_m, BOUNCE_COLOURS[row.minimap]);
+  }
+  for (const [landing, opacity] of recentMarkers(state.overlay.landings || [], frame)) {
+    ctx.globalAlpha = opacity;
+    dot(ctx, landing.court_m, LANDING_RING_PX, "#ffffff", true);
+  }
+  ctx.globalAlpha = 1;
 }
 
 // ------------------------------------------------------------ event table

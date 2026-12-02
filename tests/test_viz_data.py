@@ -8,7 +8,7 @@ import pytest
 from padel.court.model import apply_homography, model_lines
 from padel.io.event_log import Call, Event, RallyLog
 from padel.viz import overlay_data as od
-from padel.viz.events_data import badge_text, build_events, call_text, leaning, parse_logs
+from padel.viz.events_data import badge_call_text, badge_kind, badge_text, build_events, call_text, leaning, parse_logs
 
 # A synthetic court -> image homography (perspective, like a camera behind the near baseline).
 COURT_TO_IMAGE = np.array([[80.0, 10.0, 560.0], [0.0, -30.0, 900.0], [0.0, 0.02, 1.0]])
@@ -64,10 +64,43 @@ def test_ball_fallback_takes_rank_one_above_the_threshold_only():
 def test_players_take_identity_names_and_fall_back_to_the_slot():
     frames = {10: [{"slot": "near_left", "box": [1, 2, 3, 4], "foot_m": [2.0, 3.0], "kpts": [[0, 0, 1]]},
                    {"slot": "far_right", "box": [5, 6, 7, 8], "foot_m": None}]}
-    out = od.player_frames(frames, {"near_left": "team_A_left"}, source_start=10, n_frames=5)
+    out = od.player_frames(frames, {"near_left": "team_A_left"}, source_start=10, n_frames=5, ok_flags={10: True})
     assert out == [{"frame": 0, "players": [
-        {"name": "team_A_left", "slot": "near_left", "box": [1.0, 2.0, 3.0, 4.0], "foot_m": [2.0, 3.0]},
-        {"name": "far_right", "slot": "far_right", "box": [5.0, 6.0, 7.0, 8.0], "foot_m": None}]}]
+        {"name": "team_A_left", "slot": "near_left", "box": [1.0, 2.0, 3.0, 4.0], "foot_m": [2.0, 3.0],
+         "minimap": "shown"},
+        {"name": "far_right", "slot": "far_right", "box": [5.0, 6.0, 7.0, 8.0], "foot_m": None,
+         "minimap": "no_foot_point"}]}]
+
+
+def four_players(near_left_y: float = 3.0, far_left_y: float = 15.0) -> list[dict]:
+    """A frame's four players, one per slot, with chosen court y (m) for near_left and far_left."""
+    feet = {"near_left": [2.0, near_left_y], "near_right": [8.0, 4.0], "far_left": [2.0, far_left_y],
+            "far_right": [8.0, 16.0]}
+    return [{"slot": slot, "box": [0, 0, 1, 1], "foot_m": foot} for slot, foot in feet.items()]
+
+
+def test_minimap_hides_a_third_player_on_a_half_by_slot():
+    assert od.minimap_status(four_players(), court_ok=True) == ["shown"] * 4
+    # far_left's foot point lands on the near half (a foot-point error): 3 there, the far slot is hidden.
+    assert od.minimap_status(four_players(far_left_y=8.0), court_ok=True) == ["shown", "shown", "third_on_half", "shown"]
+    # near_left's lands on the far half: the near slot is the odd one out there.
+    assert od.minimap_status(four_players(near_left_y=12.0), court_ok=True) == ["third_on_half", "shown", "shown", "shown"]
+    # Two players on a half, whatever their slots, are left alone.
+    two = [{"slot": "near_left", "foot_m": [2.0, 3.0]}, {"slot": "far_left", "foot_m": [2.0, 8.0]}]
+    assert od.minimap_status(two, court_ok=True) == ["shown", "shown"]
+
+
+def test_minimap_hides_every_player_where_the_court_sample_is_not_ok():
+    flags = {100: True, 110: False, 120: True}
+    assert od.court_ok_at(104, flags) and not od.court_ok_at(108, flags) and od.court_ok_at(116, flags)
+    assert not od.court_ok_at(5, {})
+    assert od.minimap_status(four_players(), court_ok=False) == ["court_not_ok"] * 4
+    frames = {f: four_players(far_left_y=8.0 if f == 101 else 15.0) for f in (100, 101, 110)}
+    out = od.player_frames(frames, {}, source_start=100, n_frames=20, ok_flags=flags)
+    assert od.minimap_counts(out) == {"frames": 3, "frames_court_not_ok": 1, "frames_third_on_half": 1,
+                                      "players_third_on_half": 1}
+    assert od.court_ok_flags({"samples": [{"frame": 3, "ok": True, "H": []}, {"frame": 13, "ok": False}]}) == \
+        {3: True, 13: False}
 
 
 # ------------------------------------------------------------------- events
@@ -103,16 +136,20 @@ def test_leaning_and_call_text():
     assert leaning(log.outcome) == ("far wins", 0.25)
 
 
-def test_badges():
+def test_badges_are_short_and_have_a_kind():
     log = synthetic_log()
     names = {"near_left": "team_A_left"}
-    assert badge_text(log.events[1], names, False) == "Serve · abstained (leaning FAULT 0.80, uncalibrated)"
-    assert badge_text(log.events[2], names, False) == "Hit · team_A_left"
-    assert badge_text(log.events[2], {}, False) == "Hit · near left"
-    assert badge_text(log.events[3], names, False) == "Bounce · abstained (leaning IN 0.97, uncalibrated)"
-    assert badge_text(log.events[4], names, False) == "Wall · glass"
-    assert badge_text(log.events[0], names, False) is None
-    assert badge_text(log.events[0], names, False, mid_rally=True) == "Rally start · no serve seen (starts mid-point)"
+    assert badge_text(log.events[1], names) == "Serve · abstained, leans FAULT 0.80"
+    assert badge_text(log.events[2], names) == "Hit · team_A_left"
+    assert badge_text(log.events[2], {}) == "Hit · near left"
+    assert badge_text(log.events[3], names) == "Bounce · abstained, leans IN 0.97"
+    assert badge_text(log.events[4], names) == "Wall · glass"
+    assert badge_text(log.events[0], names) is None
+    assert badge_text(log.events[0], names, mid_rally=True) == "Rally start · no serve seen"
+    assert [badge_kind(e) for e in log.events] == ["other", "serve", "hit", "bounce", "wall", "bounce", "other"]
+    assert badge_call_text(log.events[1].calls[0]) == "abstained, no leaning"      # p 0.5: nothing seen
+    rows = build_events([log], 1000, 30.0, names)["rows"]
+    assert rows[-1]["kind"] == "point" and rows[-1]["badge"] == "Point · abstained, leans FAR WINS 0.25"
 
 
 def test_rows_say_where_the_landing_point_came_from_and_when_no_serve_was_seen():
@@ -136,7 +173,7 @@ def test_events_adapter_rows_frames_and_minimap_classes():
     assert [r["minimap"] for r in rows if r["minimap"]] == ["abstain", "out"]
     outcome = rows[-1]
     assert outcome["event"] == "outcome" and outcome["frame"] == 30     # the rally's last frame, after rally_end
-    assert outcome["badge"].startswith("Point · abstained (leaning FAR WINS 0.25")
+    assert outcome["badge"] == "Point · abstained, leans FAR WINS 0.25"
     assert events["rallies"][0]["rally_id"] == "r"
 
 
@@ -150,6 +187,9 @@ def test_events_adapter_pending_and_invalid():
 
 def test_calibrated_logs_drop_the_uncalibrated_mark():
     log = synthetic_log(calibration="fitted on dev rallies")
-    rows = build_events([log], 1000, 30.0, {})["rows"]
-    bounce = next(r for r in rows if r["minimap"] == "out")
-    assert bounce["badge"] == "Bounce · OUT 0.96"
+    events = build_events([log], 1000, 30.0, {})
+    bounce = next(r for r in events["rows"] if r["minimap"] == "out")
+    assert bounce["badge"] == "Bounce · OUT 0.96" and bounce["calls"][0]["text"] == "OUT 0.96"
+    assert events["calibrated"] is True                 # the panel header then drops "leanings uncalibrated"
+    uncalibrated = next(r for r in build_events([synthetic_log()], 1000, 30.0, {})["rows"] if r["minimap"] == "out")
+    assert uncalibrated["calls"][0]["text"] == "OUT 0.96 (uncalibrated)"   # the table still says it per call

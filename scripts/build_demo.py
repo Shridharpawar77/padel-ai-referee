@@ -82,8 +82,10 @@ def build_overlay(clip: dict, derived: Path, names: dict[str, str], with_c3: boo
     ball_points = (od.ball_from_track(ball, start, n) if ball_source == "track"
                    else od.ball_from_candidates(ball, start, n) if ball_source else [])
     flights = read_json(events_dir / "flights" / shot_name(shot_id, ".json"), log) if with_c3 else None
-    for path in (derived / "court" / shot_name(shot_id, ".json"), events_dir / "camera" / shot_name(shot_id, ".json"),
-                 derived / "players" / shot_name(shot_id, ".jsonl")):
+    # Every court sample's ok flag, not only the ok ones: the minimap hides players where the sample is not ok.
+    ok_flags = od.court_ok_flags(read_json(derived / "court" / shot_name(shot_id, ".json"), log))
+    players = od.player_frames(load_players(shot_id), names, start, n, ok_flags)
+    for path in (events_dir / "camera" / shot_name(shot_id, ".json"), derived / "players" / shot_name(shot_id, ".jsonl")):
         if path.exists():
             log.note(path)
     return {
@@ -93,7 +95,8 @@ def build_overlay(clip: dict, derived: Path, names: dict[str, str], with_c3: boo
         "walls": od.wall_samples(cam_frames, cameras, start, n),
         "ball_source": ball_source, "ball_min_score": od.RAW_BALL_MIN_SCORE if ball_source == "raw_detections" else None,
         "ball": ball_points,
-        "players": od.player_frames(load_players(shot_id), names, start, n),
+        "players": players,
+        "minimap_counts": od.minimap_counts(players),
         "flights": od.flight_curves(flights, cam_frames, cameras, start, clip["fps"]) if flights else [],
         "landings": od.fitted_landings(flights, cam_frames, cameras, start) if flights else [],
     }
@@ -124,6 +127,7 @@ def build_clip(clip: dict, derived: Path, with_c3: bool) -> dict:
     save_json_atomic(out / "events.json", {"meta": meta, "source_start_frame": clip["source_start_frame"],
                                            "fps": clip["fps"], **events})
     save_json_atomic(out / "scouting.json", {"meta": meta, **scouting})
+    print(f"{clip['id']}: minimap {overlay['minimap_counts']}")
     return log.files
 
 

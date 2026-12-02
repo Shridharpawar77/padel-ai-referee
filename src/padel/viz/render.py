@@ -4,10 +4,11 @@ Inputs are a clip's overlay.json and events.json (padel.viz.overlay_data,
 padel.viz.events_data): clip frames, source pixels at 1920x1080. Here every
 pixel is scaled by SCALE (720 / 1080 = 2/3) onto the 1280x720 clip.
 
-Layout, chosen on the Rotterdam broadcast frame so nothing covers the court:
-a strip across the top (over the crowd), event badges stacked bottom left
-and the legend bottom right (over the sponsor boards), and the minimap on
-the right edge (beside the right glass wall).
+Layout, chosen on the Rotterdam broadcast frame to cover as little play as
+possible: a strip across the top (over the crowd), the event panel on the
+left just above the sponsor boards, the legend bottom right (over the
+sponsor boards), and the minimap on the right edge (beside the right glass
+wall) with its own short legend under it.
 """
 
 from __future__ import annotations
@@ -21,8 +22,9 @@ import numpy as np
 
 SCALE = 720 / 1080                 # source pixels -> 720p clip pixels
 TRAIL_FRAMES = 10                  # ball positions in the trail (a third of a second), as on the page
-BADGE_FRAMES = 30                  # a badge stays about 1 s, as on the page
-MAX_BADGES = 3                     # three lines fit over the sponsor boards
+BADGE_FRAMES = 75                  # an event panel line stays about 2.5 s, as on the page
+MAX_BADGES = 4                     # lines in the event panel
+RING_FRAMES = 30                   # the ring on a contact or a fitted landing point stays about 1 s
 SAMPLE_HOLD_FRAMES = 5             # court samples are every 10 frames: use one up to 5 frames away
 FLIGHT_HOLD_FRAMES = 15            # a fitted flight stays half a second after its last frame
 TITLE_CARD_FRAMES = 30             # about 1 s at 29.97 fps
@@ -39,12 +41,36 @@ BALL, RAW_BALL = (0, 230, 255), (0, 140, 255)
 TEAM = {"team_A": (3, 183, 255), "team_B": (230, 202, 142)}
 SLOT = {"near_left": (102, 209, 255), "near_right": (160, 214, 6), "far_left": (111, 71, 239), "far_right": (250, 139, 167)}
 BOUNCE = {"in": (113, 204, 46), "out": (60, 76, 231), "abstain": (187, 187, 187)}
-SURFACE = {"glass": (255, 220, 0), "mesh": (200, 0, 255), "racket": BALL}
+# The event panel's marker before each line, by the row's kind (pink, yellow, cyan, violet, white, grey).
+KIND = {"bounce": (199, 110, 255), "hit": BALL, "wall": (255, 212, 0), "serve": (255, 136, 179),
+        "point": WHITE, "other": (158, 158, 158)}
 FLIGHT = (120, 255, 120)
-MINIMAP_PX_PER_M = 8               # 10 m x 20 m court -> 80 x 160 px
-MINIMAP_ORIGIN = (1186, 96)        # top-left corner of the minimap box (px), right edge below the channel logo
-MINIMAP_MARGIN_PX = 6
 COURT_W, COURT_L, NET_Y, SERVICE_NEAR, SERVICE_FAR = 10.0, 20.0, 10.0, 3.05, 16.95
+
+# The event panel (720p px). Its bottom edge sits just above the sponsor
+# boards and it grows upwards with its lines. Of the spots in x 12-380,
+# y 440-620 (the brief), this lowest one overlapped the fewest player boxes
+# and ball points on the three demo clips (docs/demo_report_D2.md).
+PANEL_LEFT, PANEL_BOTTOM = 12, 620
+PANEL_MIN_WIDTH = 356              # fits the longest usual line, "Point | abstained, leans NEAR WINS 0.75"
+PANEL_TEXT_SCALE = 0.6             # Hershey scale: 16 px capitals + 4 px descenders, about 20 px text
+PANEL_LINE_PX = 30
+PANEL_HEADER_PX = 22
+PANEL_PAD_PX = 6
+
+# The minimap: 1.4 x session D's (8 px/m), still beside the right glass wall, below the channel logo.
+MINIMAP_PX_PER_M = 11.2            # 10 m x 20 m court -> 112 x 224 px
+MINIMAP_MARGIN_PX = 6
+MINIMAP_SIZE = (int(COURT_W * MINIMAP_PX_PER_M) + 2 * MINIMAP_MARGIN_PX,
+                int(COURT_L * MINIMAP_PX_PER_M) + 2 * MINIMAP_MARGIN_PX)
+MINIMAP_ORIGIN = (1280 - 8 - MINIMAP_SIZE[0], 96)   # top-left corner (px): 8 px from the 720p frame's right edge
+MINIMAP_BG = (160, 90, 30)
+PLAYER_DOT_PX = 6                  # a player's filled dot (radius)
+BOUNCE_CROSS_PX = 3                # a bounce cross's half-width: about half a player dot
+LANDING_RING_PX = 4                # a fitted landing point's ring (radius)
+MAX_BOUNCES_SHOWN = 4              # the minimap shows the last 4 bounces...
+BOUNCE_KEEP_FRAMES = 180           # ...of the last 6 s (29.97 fps)...
+BOUNCE_FADE_FRAMES = 90            # ...fading out over the last 3 s of that
 
 
 def text(img: np.ndarray, words: str, org: tuple[int, int], scale: float, colour, thickness: int = 1) -> None:
@@ -137,35 +163,47 @@ def draw_flights(img: np.ndarray, flights: list[dict], landings: list[dict], fra
             points = np.array([px(p) for p in flight["points_px"]], dtype=np.int32)
             cv2.polylines(img, [points], False, FLIGHT, 2, cv2.LINE_AA)
     for landing in landings:
-        if landing.get("px") and landing["frame"] <= frame < landing["frame"] + BADGE_FRAMES:
+        if landing.get("px") and landing["frame"] <= frame < landing["frame"] + RING_FRAMES:
             cv2.circle(img, px(landing["px"]), 10, WHITE, 2, cv2.LINE_AA)
 
 
-# ----------------------------------------------------------------- badges
+# ----------------------------------------------------------------- event panel
 def live_badges(rows: list[dict], frame: int) -> list[dict]:
-    """Rows whose badge is on screen at this frame: the newest MAX_BADGES, oldest first."""
+    """Rows whose line is in the event panel at this frame: the newest MAX_BADGES, newest first."""
     live = [row for row in rows if row.get("badge") and row["frame"] <= frame < row["frame"] + BADGE_FRAMES]
-    return live[-MAX_BADGES:]
+    return live[::-1][:MAX_BADGES]
 
 
-def badge_colour(row: dict):
-    """Bounce colour by its in/out class; wall and hit colours by surface; grey otherwise."""
-    if row.get("minimap"):
-        return BOUNCE[row["minimap"]]
-    return SURFACE.get(row.get("surface"), (220, 220, 220))
+def kind_colour(row: dict):
+    """The marker colour of a row's kind (bounce, hit, wall, serve, point; grey otherwise)."""
+    return KIND.get(row.get("kind"), KIND["other"])
 
 
-def draw_badges(img: np.ndarray, rows: list[dict], frame: int) -> None:
-    """Badges stacked upwards from the bottom-left corner, newest at the bottom; a ring on each contact."""
+def panel_header(calibrated: bool) -> str:
+    """The event panel's header: says once, for every line, that the leanings are uncalibrated."""
+    return "Event log" if calibrated else "Event log · leanings uncalibrated"
+
+
+def draw_event_panel(img: np.ndarray, rows: list[dict], frame: int, calibrated: bool) -> None:
+    """The event panel: up to MAX_BADGES lines, newest on top, each after its kind's marker; none when empty."""
     live = live_badges(rows, frame)
-    for i, row in enumerate(reversed(live)):
-        bottom = img.shape[0] - 8 - i * 28
-        width = text_width(row["badge"], 0.55) + 22
-        shade(img, 8, bottom - 24, 8 + width, bottom, 0.7)
-        cv2.rectangle(img, (8, bottom - 24), (13, bottom), badge_colour(row), -1)
-        text(img, row["badge"], (20, bottom - 7), 0.55, WHITE, 1)
-        if row.get("position_px"):
-            cv2.circle(img, px(row["position_px"]), 15, badge_colour(row), 2, cv2.LINE_AA)
+    if not live:
+        return
+    width = max([PANEL_MIN_WIDTH] + [text_width(row["badge"], PANEL_TEXT_SCALE) + 36 for row in live])
+    top = PANEL_BOTTOM - 2 * PANEL_PAD_PX - PANEL_HEADER_PX - PANEL_LINE_PX * len(live)
+    shade(img, PANEL_LEFT, top, PANEL_LEFT + width, PANEL_BOTTOM, 0.6)
+    text(img, panel_header(calibrated), (PANEL_LEFT + 8, top + PANEL_PAD_PX + 15), 0.45, (200, 200, 200), 1)
+    for i, row in enumerate(live):
+        slot_top = top + PANEL_PAD_PX + PANEL_HEADER_PX + PANEL_LINE_PX * i
+        cv2.circle(img, (PANEL_LEFT + 14, slot_top + 14), 6, kind_colour(row), -1, cv2.LINE_AA)
+        text(img, row["badge"], (PANEL_LEFT + 28, slot_top + 21), PANEL_TEXT_SCALE, WHITE, 1)
+
+
+def draw_contact_rings(img: np.ndarray, rows: list[dict], frame: int) -> None:
+    """A ring in the kind's colour at the pixel position of each badged row of the last RING_FRAMES."""
+    for row in rows:
+        if row.get("badge") and row.get("position_px") and row["frame"] <= frame < row["frame"] + RING_FRAMES:
+            cv2.circle(img, px(row["position_px"]), 15, kind_colour(row), 2, cv2.LINE_AA)
 
 
 # ----------------------------------------------------------------- frame furniture
@@ -185,8 +223,7 @@ def court_to_minimap(x: float, y: float) -> tuple[int, int]:
 def draw_minimap_court(img: np.ndarray) -> None:
     """The minimap's background and court lines (outline, service lines, centre line, net)."""
     ox, oy = MINIMAP_ORIGIN
-    size = (int(COURT_W * MINIMAP_PX_PER_M) + 2 * MINIMAP_MARGIN_PX, int(COURT_L * MINIMAP_PX_PER_M) + 2 * MINIMAP_MARGIN_PX)
-    cv2.rectangle(img, (ox, oy), (ox + size[0], oy + size[1]), (160, 90, 30), -1)
+    cv2.rectangle(img, (ox, oy), (ox + MINIMAP_SIZE[0], oy + MINIMAP_SIZE[1]), MINIMAP_BG, -1)
     lines = [(0, 0, COURT_W, 0), (0, COURT_L, COURT_W, COURT_L), (0, 0, 0, COURT_L), (COURT_W, 0, COURT_W, COURT_L),
              (0, SERVICE_NEAR, COURT_W, SERVICE_NEAR), (0, SERVICE_FAR, COURT_W, SERVICE_FAR),
              (COURT_W / 2, SERVICE_NEAR, COURT_W / 2, SERVICE_FAR)]
@@ -195,18 +232,67 @@ def draw_minimap_court(img: np.ndarray) -> None:
     cv2.line(img, court_to_minimap(0, NET_Y), court_to_minimap(COURT_W, NET_Y), WHITE, 2, cv2.LINE_AA)
 
 
+def recent_markers(items: list[dict], frame: int) -> list[tuple[dict, float]]:
+    """The markers the minimap shows at a clip frame, each with its opacity (0 to 1).
+
+    items have a clip "frame". Kept: the newest MAX_BOUNCES_SHOWN of those
+    in the last BOUNCE_KEEP_FRAMES; each fades out over its last
+    BOUNCE_FADE_FRAMES, so old bounces leave instead of piling up.
+    """
+    past = sorted((item for item in items if frame - BOUNCE_KEEP_FRAMES < item["frame"] <= frame),
+                  key=lambda item: item["frame"])
+    return [(item, min(1.0, (BOUNCE_KEEP_FRAMES - (frame - item["frame"])) / BOUNCE_FADE_FRAMES))
+            for item in past[-MAX_BOUNCES_SHOWN:]]
+
+
+def faded(colour, opacity: float) -> tuple[int, int, int]:
+    """A colour mixed towards the minimap's background: the look of a transparent marker on it."""
+    return tuple(int(round(opacity * c + (1.0 - opacity) * b)) for c, b in zip(colour, MINIMAP_BG))
+
+
+def draw_cross(img: np.ndarray, centre: tuple[int, int], colour, half: int = BOUNCE_CROSS_PX) -> None:
+    """A small diagonal cross (x) centred on a pixel: the minimap's bounce marker."""
+    x, y = centre
+    cv2.line(img, (x - half, y - half), (x + half, y + half), colour, 2, cv2.LINE_AA)
+    cv2.line(img, (x - half, y + half), (x + half, y - half), colour, 2, cv2.LINE_AA)
+
+
 def draw_minimap(img: np.ndarray, rows: list[dict], players: list[dict], landings: list[dict], frame: int) -> None:
-    """The minimap: floor bounces so far (coloured by call), C3 landing points (rings), players now."""
+    """The minimap: players now (filled dots), recent floor bounces (crosses by call), C3 landing points (rings).
+
+    A player is drawn only when the build marked it "shown" (padel.viz.overlay_data.minimap_status).
+    Bounces go on top, so one under a player's dot stays visible.
+    """
     draw_minimap_court(img)
-    for row in rows:
-        if row.get("minimap") and row.get("court_m") and row["frame"] <= frame:
-            cv2.circle(img, court_to_minimap(*row["court_m"][:2]), 3, BOUNCE[row["minimap"]], -1, cv2.LINE_AA)
-    for landing in landings:
-        if landing["frame"] <= frame:
-            cv2.circle(img, court_to_minimap(*landing["court_m"]), 4, WHITE, 1, cv2.LINE_AA)
     for player in players:
-        if player.get("foot_m"):
-            cv2.circle(img, court_to_minimap(*player["foot_m"]), 4, player_colour(player), -1, cv2.LINE_AA)
+        if player.get("minimap") == "shown":
+            cv2.circle(img, court_to_minimap(*player["foot_m"]), PLAYER_DOT_PX, player_colour(player), -1, cv2.LINE_AA)
+    bounces = [row for row in rows if row.get("minimap") and row.get("court_m")]
+    for row, opacity in recent_markers(bounces, frame):
+        draw_cross(img, court_to_minimap(*row["court_m"][:2]), faded(BOUNCE[row["minimap"]], opacity))
+    for landing, opacity in recent_markers(landings, frame):
+        cv2.circle(img, court_to_minimap(*landing["court_m"]), LANDING_RING_PX, faded(WHITE, opacity), 1, cv2.LINE_AA)
+    draw_minimap_legend(img)
+
+
+def draw_minimap_legend(img: np.ndarray) -> None:
+    """Under the minimap: "● players  ✕ bounces" and "○ landing (3D fit)", the symbols drawn as on the minimap.
+
+    Right-aligned with the minimap; Hershey fonts have no ● ✕ ○ glyphs.
+    """
+    ox, oy = MINIMAP_ORIGIN
+    right, top, scale, grey = ox + MINIMAP_SIZE[0], oy + MINIMAP_SIZE[1] + 4, 0.42, (230, 230, 230)
+    width = 18 + text_width("players", scale) + 14 + 10 + text_width("bounces", scale) + 6
+    left = right - width
+    shade(img, left, top, right, top + 42, 0.65)
+    first, second = top + 13, top + 31                      # centre heights of the two lines
+    cv2.circle(img, (left + 9, first), PLAYER_DOT_PX - 1, grey, -1, cv2.LINE_AA)
+    text(img, "players", (left + 18, first + 5), scale, WHITE)
+    cross_x = left + 18 + text_width("players", scale) + 14
+    draw_cross(img, (cross_x, first), grey)
+    text(img, "bounces", (cross_x + 10, first + 5), scale, WHITE)
+    cv2.circle(img, (left + 9, second), LANDING_RING_PX, grey, 1, cv2.LINE_AA)
+    text(img, "landing (3D fit)", (left + 18, second + 5), scale, WHITE)
 
 
 LEGEND_LINES = [
@@ -226,14 +312,19 @@ def draw_legend(img: np.ndarray) -> None:
         text(img, words, (x0 + 8, y0 + 18 * (i + 1)), 0.42, colour, 1)
 
 
-def draw_frame(img: np.ndarray, index: dict, rows: list[dict], frame: int, strip: str) -> np.ndarray:
-    """Every overlay of one clip frame, drawn in place on a 720p BGR image; returns the image."""
+def draw_frame(img: np.ndarray, index: dict, events: dict, frame: int, strip: str) -> np.ndarray:
+    """Every overlay of one clip frame, drawn in place on a 720p BGR image; returns the image.
+
+    events: the clip's events.json (its "rows" and whether its calls are "calibrated").
+    """
+    rows = events["rows"]
     draw_court(img, nearest_sample(index["court"], frame))
     players = index["players"].get(frame, [])
     draw_players(img, players)
     draw_flights(img, index["flights"], index["landings"], frame)
     draw_ball(img, index["ball"], frame)
-    draw_badges(img, rows, frame)
+    draw_contact_rings(img, rows, frame)
+    draw_event_panel(img, rows, frame, events.get("calibrated", False))
     draw_top_strip(img, strip)
     draw_minimap(img, rows, players, index["landings"], frame)
     draw_legend(img)

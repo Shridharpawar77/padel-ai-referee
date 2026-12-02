@@ -47,14 +47,15 @@
         <label><input type="checkbox" id="show-walls"> walls and net</label>
         <label><input type="checkbox" id="show-ball" checked> ball</label>
         <label><input type="checkbox" id="show-players" checked> players</label>
-        <label><input type="checkbox" id="show-badges" checked> event badges</label>
+        <label><input type="checkbox" id="show-badges" checked> event log</label>
       </div>
       <p id="ball-note" class="hint"></p>
     </section>
 
     <aside class="side-panel">
       <h2>Court (top view)</h2>
-      <canvas id="minimap" width="160" height="300"></canvas>
+      <canvas id="minimap" width="220" height="420"></canvas>
+      <p class="minimap-legend">● players · ✕ bounces · ○ landing (3D fit)</p>
       <div class="legend">
         <h3>Legend</h3>
         <ul>
@@ -63,8 +64,12 @@
           <li><span class="dot ball hollow"></span> ball, filled in (interpolated or flight)</li>
           <li><span class="dot raw"></span> raw detection (no track)</li>
           <li><span class="swatch team-a"></span> team A (dark kit) <span class="swatch team-b"></span> team B (white kit)</li>
-          <li><span class="dot in"></span> bounce called in <span class="dot out"></span> out <span class="dot abstain"></span> abstained</li>
+          <li>Minimap, last 4 bounces of the last 6 s: <span class="cross in">✕</span> in
+            <span class="cross out">✕</span> out <span class="cross abstain">✕</span> abstained</li>
           <li><span class="dot landing"></span> fitted landing point (3D flight)</li>
+          <li>Event log: <span class="dot kind-bounce"></span> bounce <span class="dot kind-hit"></span> hit
+            <span class="dot kind-wall"></span> wall <span class="dot kind-serve"></span> serve
+            <span class="dot kind-point"></span> point</li>
           <li><span class="swatch glass"></span> glass <span class="swatch mesh"></span> mesh</li>
         </ul>
       </div>
