@@ -375,7 +375,8 @@ function callsCell(row) {
   const cell = document.createElement("td");
   for (const call of row.calls) {
     const line = document.createElement("div");
-    line.textContent = `${call.kind}: ${call.text}`;
+    const source = call.point_source === "flight" ? " · landing point from the 3D flight" : "";
+    line.textContent = `${call.kind}: ${call.text}${source}`;
     line.className = call.decision === "abstain" ? "abstained" : "decided";
     cell.append(line);
   }

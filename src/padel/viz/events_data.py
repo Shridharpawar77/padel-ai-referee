@@ -68,8 +68,13 @@ def who(slot: str | None, names: dict[str, str]) -> str | None:
     return names.get(slot, slot.replace("_", " "))
 
 
-def badge_text(event: Event, names: dict[str, str], calibrated: bool) -> str | None:
-    """The video badge for a contact or the serve; None for rally start and end."""
+def badge_text(event: Event, names: dict[str, str], calibrated: bool, mid_rally: bool = False) -> str | None:
+    """The video badge for a contact, the serve, or a rally start with no serve seen; None otherwise.
+
+    mid_rally: the rally log says no serve was seen (meta "starts_mid_rally").
+    """
+    if event.type == "rally_start":
+        return "Rally start · no serve seen (starts mid-point)" if mid_rally else None
     if event.type == "serve":
         verdict = event.call("serve")
         return "Serve · " + (call_text(verdict, calibrated) if verdict else "no verdict")
@@ -97,17 +102,20 @@ def minimap_class(event: Event) -> str | None:
 def call_entry(call: Call, calibrated: bool) -> dict:
     """One call for the page's table: kind, decision, p, confidence, leaning, text and reason."""
     answer, p_lean = leaning(call)
+    # point_source (C3): an in/out call's landing point came from the "flight" fit or the "homography".
     return {"kind": call.kind, "decision": call.decision, "p": round(call.p, 4),
             "confidence": round(call.confidence, 4), "leaning": answer, "leaning_p": round(p_lean, 4),
-            "text": call_text(call, calibrated), "reason": call.reason}
+            "text": call_text(call, calibrated), "reason": call.reason,
+            "point_source": call.evidence.get("point_source")}
 
 
-def event_row(event: Event, source_start: int, names: dict[str, str], calibrated: bool) -> dict:
+def event_row(event: Event, source_start: int, names: dict[str, str], calibrated: bool,
+              mid_rally: bool = False) -> dict:
     """One display row for an event: clip and source frame, what happened, badge and calls."""
     return {"frame": event.frame - source_start, "source_frame": event.frame, "time_s": event.time_s,
             "event": event.type, "surface": event.surface, "side": event.side,
             "who": who(event.player_slot, names), "position_px": event.position_px, "court_m": event.court_m,
-            "event_p": round(event.p, 4), "badge": badge_text(event, names, calibrated),
+            "event_p": round(event.p, 4), "badge": badge_text(event, names, calibrated, mid_rally),
             "minimap": minimap_class(event), "calls": [call_entry(c, calibrated) for c in event.calls]}
 
 
@@ -135,7 +143,8 @@ def outcome_row(log: RallyLog, source_start: int, fps: float, calibrated: bool) 
 def rows_of_log(log: RallyLog, source_start: int, fps: float, names: dict[str, str]) -> list[dict]:
     """Every event of one rally log as display rows, then its outcome, in frame order."""
     calibrated = is_calibrated(log.meta)
-    rows = [event_row(event, source_start, names, calibrated) for event in log.events]
+    mid_rally = bool(log.meta.get("starts_mid_rally"))
+    rows = [event_row(event, source_start, names, calibrated, mid_rally) for event in log.events]
     if log.outcome is not None:
         rows.append(outcome_row(log, source_start, fps, calibrated))
     # A stable sort keeps each frame's events in the log's order, with the outcome after them.

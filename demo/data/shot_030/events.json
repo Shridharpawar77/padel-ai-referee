@@ -1,21 +1,22 @@
 {
  "meta": {
   "code": {
-   "commit": "1c8aa112dc1cd39860d0d6bf6fc5954caa435637",
+   "commit": "08af9eeeca1af3c0e0aaacb0a17e30750537180a",
    "dirty": true
   },
-  "created_utc": "2026-12-02T08:35:18Z",
+  "created_utc": "2026-12-02T09:32:49Z",
   "models": [],
   "inputs": {
    "derived/events/identities.json": "2026-12-02T05:44:54Z",
-   "derived/events/ball_tracks/wasb_tennis/shot_030.csv": "2026-12-02T05:48:31Z",
+   "derived/events/flight_tracks/wasb_tennis/shot_030.csv": "2026-12-02T09:17:53Z",
+   "derived/events/flights/shot_030.json": "2026-12-02T09:17:53Z",
    "derived/court/shot_030.json": "2026-12-01T20:55:54Z",
-   "derived/events/camera/shot_030.json": "2026-12-02T05:47:43Z",
+   "derived/events/camera/shot_030.json": "2026-12-02T09:16:45Z",
    "derived/players/shot_030.jsonl": "2026-12-01T22:07:10Z",
-   "derived/events/rallies/shot_030.json": "2026-12-02T05:47:49Z",
+   "derived/events/rallies/shot_030.json": "2026-12-02T09:22:27Z",
    "derived/events/scouting.json": "2026-12-02T05:45:47Z"
   },
-  "with_c3": false
+  "with_c3": true
  },
  "source_start_frame": 8491,
  "fps": 29.97002997002997,
@@ -24,8 +25,8 @@
  "rallies": [
   {
    "meta": {
-    "code_commit": "12529880a9b6d175f36e9d2bf9ba6b53814e5880+dirty",
-    "created_utc": "2026-12-02T05:47:49Z",
+    "code_commit": "18c1b70badf6c2982912819f75c965181428a9d0+dirty",
+    "created_utc": "2026-12-02T09:22:27Z",
     "models": [
      {
       "name": "TransNetV2 (transnetv2-pytorch port)",
@@ -62,20 +63,22 @@
     "calibration": "not calibrated (no reviewed labels yet)",
     "starts_mid_rally": false,
     "cut_before_end": true,
+    "serve": "proposed: self-bounce and a low hit behind the service line seen",
+    "not_serve_reasons": [],
     "split": "dev"
    },
-   "rally_id": "r008544",
+   "rally_id": "r008570",
    "shot_id": 30,
-   "start_frame": 8544,
+   "start_frame": 8570,
    "end_frame": 9106,
-   "start_s": 285.085,
+   "start_s": 285.952,
    "end_s": 303.837,
    "events": [
     {
-     "event_id": "r008544_start",
+     "event_id": "r008570_start",
      "type": "rally_start",
-     "frame": 8544,
-     "time_s": 285.085,
+     "frame": 8570,
+     "time_s": 285.952,
      "p": 0.5,
      "surface": null,
      "side": null,
@@ -85,96 +88,123 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_serve",
+     "event_id": "r008570_serve",
      "type": "serve",
-     "frame": 8544,
-     "time_s": 285.085,
+     "frame": 8570,
+     "time_s": 285.952,
      "p": 0.5,
      "surface": null,
      "side": null,
      "position_px": [
-      629.7,
-      651.3
+      804.0,
+      657.1
      ],
      "court_m": null,
      "calls": [
       {
        "kind": "below_waist",
        "decision": "abstain",
-       "p": 0.0005975178002947112,
-       "confidence": 0.49970124109985264,
+       "p": 0.586147942169082,
+       "confidence": 0.293073971084541,
        "evidence": {
-        "frame": 8544,
+        "frame": 8570,
         "contact_px": [
-         629.7,
-         651.3
+         804.0,
+         657.1
         ],
-        "assumption": "ball and hips at a similar depth",
-        "hip_y_px": 680.3,
-        "ball_height_m_camera": 1.023,
-        "height_assumption": "ball in the plane across the court through the server's feet",
-        "confidence_if_event_real": 0.9994,
+        "ball_height_m": 0.802,
+        "hip_height_m": 0.839,
+        "sigma_m": 0.17,
+        "method": "3d",
+        "height_source": "camera_lift",
+        "flight_height_m": null,
+        "assumption": "one camera; the ball and the hips lifted onto the plane across the court through the server's feet",
+        "image_call": {
+         "decision": "abstain",
+         "p": 0.6845
+        },
+        "self_bounce_frame": 8556,
+        "confidence_if_event_real": 0.5861,
         "p_event": 0.5
        },
-       "reason": "leans no, but the event itself has p 0.50"
+       "reason": "confidence 0.59 below 0.90"
       },
       {
        "kind": "bounce_behind_line",
        "decision": "abstain",
-       "p": 0.5,
-       "confidence": 0.25,
+       "p": 0.9124273141380435,
+       "confidence": 0.4562136570690217,
        "evidence": {
-        "frame": 8544,
-        "confidence_if_event_real": 0.5,
-        "p_event": 0.5
-       },
-       "reason": "pre-serve bounce not seen"
-      },
-      {
-       "kind": "server_behind_line",
-       "decision": "abstain",
-       "p": 0.9986051127645077,
-       "confidence": 0.49930255638225385,
-       "evidence": {
-        "frame": 8544,
+        "frame": 8556,
         "court_m": [
-         2.409,
-         2.601
+         3.501,
+         2.934
         ],
-        "front_foot_y_m": 2.751,
-        "confidence_if_event_real": 0.9986,
+        "sigma_m": 0.086,
+        "confidence_if_event_real": 0.9124,
         "p_event": 0.5
        },
        "reason": "leans yes, but the event itself has p 0.50"
       },
       {
-       "kind": "lands_in_box",
+       "kind": "server_behind_line",
        "decision": "abstain",
-       "p": 0.5,
-       "confidence": 0.25,
+       "p": 0.03920390328748258,
+       "confidence": 0.4803980483562587,
        "evidence": {
-        "frame": 8544,
-        "confidence_if_event_real": 0.5,
+        "frame": 8570,
+        "court_m": [
+         2.766,
+         3.076
+        ],
+        "front_foot_y_m": 3.226,
+        "confidence_if_event_real": 0.9608,
         "p_event": 0.5
        },
-       "reason": "serve bounce not seen"
+       "reason": "leans no, but the event itself has p 0.50"
+      },
+      {
+       "kind": "lands_in_box",
+       "decision": "abstain",
+       "p": 0.0,
+       "confidence": 0.5,
+       "evidence": {
+        "frame": 8676,
+        "contact_px": [
+         536.8,
+         382.3
+        ],
+        "court_m": [
+         -0.271,
+         15.338
+        ],
+        "sigma_m": [
+         0.059,
+         0.205
+        ],
+        "side": "far",
+        "box": "far_right",
+        "confidence_if_event_real": 1.0,
+        "p_event": 0.5
+       },
+       "reason": "leans no, but the event itself has p 0.50"
       },
       {
        "kind": "serve",
        "decision": "abstain",
-       "p": 0.00014917108258552517,
-       "confidence": 0.49970124109985264,
+       "p": 0.0,
+       "confidence": 0.5,
        "evidence": {
-        "frame": 8544,
+        "frame": 8570,
         "checks": {
-         "below_waist": "no",
-         "bounce_behind_line": "abstain",
-         "server_behind_line": "yes",
-         "lands_in_box": "abstain"
+         "below_waist": "abstain",
+         "bounce_behind_line": "yes",
+         "server_behind_line": "no",
+         "lands_in_box": "no"
         },
         "touched_net": false,
         "mesh_after_bounce": false,
-        "confidence_if_event_real": 0.9994,
+        "confidence_if_event_real": 1.0,
         "p_event": 0.5
        },
        "reason": "leans fault, but the event itself has p 0.50"
@@ -183,128 +213,26 @@
      "player_slot": "near_left"
     },
     {
-     "event_id": "r008544_c00",
+     "event_id": "r008570_c00",
      "type": "contact",
-     "frame": 8544,
-     "time_s": 285.085,
+     "frame": 8570,
+     "time_s": 285.952,
      "p": 0.5,
      "surface": "racket",
      "side": "near",
      "position_px": [
-      629.7,
-      651.3
+      804.0,
+      657.1
      ],
      "court_m": [
-      2.012,
-      5.431
+      3.605,
+      5.284
      ],
      "calls": [],
      "player_slot": "near_left"
     },
     {
-     "event_id": "r008544_c01",
-     "type": "contact",
-     "frame": 8548,
-     "time_s": 285.218,
-     "p": 0.5,
-     "surface": "racket",
-     "side": "near",
-     "position_px": [
-      757.9,
-      628.2
-     ],
-     "court_m": [
-      3.129,
-      6.053
-     ],
-     "calls": [],
-     "player_slot": "near_left"
-    },
-    {
-     "event_id": "r008544_c02",
-     "type": "contact",
-     "frame": 8552,
-     "time_s": 285.352,
-     "p": 0.5,
-     "surface": "racket",
-     "side": "near",
-     "position_px": [
-      772.3,
-      708.4
-     ],
-     "court_m": [
-      3.394,
-      4.011
-     ],
-     "calls": [],
-     "player_slot": "near_left"
-    },
-    {
-     "event_id": "r008544_c03",
-     "type": "contact",
-     "frame": 8556,
-     "time_s": 285.485,
-     "p": 0.5,
-     "surface": "floor",
-     "side": "near",
-     "position_px": [
-      776.9,
-      756.5
-     ],
-     "court_m": [
-      3.501,
-      2.934
-     ],
-     "calls": [
-      {
-       "kind": "in_out",
-       "decision": "abstain",
-       "p": 1.0,
-       "confidence": 0.5,
-       "evidence": {
-        "frame": 8556,
-        "contact_px": [
-         776.9,
-         756.5
-        ],
-        "court_m": [
-         3.501,
-         2.934
-        ],
-        "sigma_m": [
-         0.033,
-         0.085
-        ],
-        "side": "near",
-        "confidence_if_event_real": 1.0,
-        "p_event": 0.5
-       },
-       "reason": "leans in, but the event itself has p 0.50"
-      }
-     ],
-     "player_slot": null
-    },
-    {
-     "event_id": "r008544_c04",
-     "type": "contact",
-     "frame": 8561,
-     "time_s": 285.652,
-     "p": 0.5,
-     "surface": "racket",
-     "side": "near",
-     "position_px": [
-      790.4,
-      686.8
-     ],
-     "court_m": [
-      3.519,
-      4.531
-     ],
-     "calls": [],
-     "player_slot": "near_left"
-    },
-    {
-     "event_id": "r008544_c05",
+     "event_id": "r008570_c01",
      "type": "contact",
      "frame": 8676,
      "time_s": 289.489,
@@ -340,6 +268,8 @@
          0.204
         ],
         "side": "far",
+        "point_source": "homography",
+        "type_source": "rules",
         "confidence_if_event_real": 1.0,
         "p_event": 0.5
        },
@@ -349,7 +279,7 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c06",
+     "event_id": "r008570_c02",
      "type": "contact",
      "frame": 8739,
      "time_s": 291.591,
@@ -368,7 +298,7 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c07",
+     "event_id": "r008570_c03",
      "type": "contact",
      "frame": 8746,
      "time_s": 291.825,
@@ -387,7 +317,7 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c08",
+     "event_id": "r008570_c04",
      "type": "contact",
      "frame": 8805,
      "time_s": 293.793,
@@ -423,6 +353,8 @@
          0.086
         ],
         "side": "near",
+        "point_source": "homography",
+        "type_source": "rules",
         "confidence_if_event_real": 1.0,
         "p_event": 0.5
        },
@@ -432,7 +364,46 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c09",
+     "event_id": "r008570_c05",
+     "type": "contact",
+     "frame": 8815,
+     "time_s": 294.127,
+     "p": 0.5,
+     "surface": "other",
+     "side": "near",
+     "position_px": [
+      817.2,
+      660.5
+     ],
+     "court_m": [
+      3.742,
+      5.174
+     ],
+     "calls": [],
+     "player_slot": null
+    },
+    {
+     "event_id": "r008570_c06",
+     "type": "contact",
+     "frame": 8819,
+     "time_s": 294.261,
+     "p": 0.5,
+     "surface": "racket",
+     "side": "near",
+     "position_px": [
+      819.9,
+      651.7
+     ],
+     "court_m": [
+      3.841,
+      3.394,
+      0.722
+     ],
+     "calls": [],
+     "player_slot": "near_left"
+    },
+    {
+     "event_id": "r008570_c07",
      "type": "contact",
      "frame": 8882,
      "time_s": 296.363,
@@ -468,6 +439,8 @@
          0.128
         ],
         "side": "near",
+        "point_source": "homography",
+        "type_source": "rules",
         "confidence_if_event_real": 1.0,
         "p_event": 0.5
        },
@@ -477,7 +450,7 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c10",
+     "event_id": "r008570_c08",
      "type": "contact",
      "frame": 8886,
      "time_s": 296.496,
@@ -513,6 +486,8 @@
          0.118
         ],
         "side": "near",
+        "point_source": "homography",
+        "type_source": "rules",
         "confidence_if_event_real": 1.0,
         "p_event": 0.5
        },
@@ -522,7 +497,7 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c11",
+     "event_id": "r008570_c09",
      "type": "contact",
      "frame": 8903,
      "time_s": 297.063,
@@ -541,7 +516,7 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c12",
+     "event_id": "r008570_c10",
      "type": "contact",
      "frame": 8907,
      "time_s": 297.197,
@@ -561,7 +536,7 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c13",
+     "event_id": "r008570_c11",
      "type": "contact",
      "frame": 8913,
      "time_s": 297.397,
@@ -581,7 +556,7 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c14",
+     "event_id": "r008570_c12",
      "type": "contact",
      "frame": 8923,
      "time_s": 297.731,
@@ -601,7 +576,7 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c15",
+     "event_id": "r008570_c13",
      "type": "contact",
      "frame": 8938,
      "time_s": 298.231,
@@ -620,7 +595,7 @@
      "player_slot": "far_right"
     },
     {
-     "event_id": "r008544_c16",
+     "event_id": "r008570_c14",
      "type": "contact",
      "frame": 8956,
      "time_s": 298.832,
@@ -640,20 +615,20 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c17",
+     "event_id": "r008570_c15",
      "type": "contact",
-     "frame": 9015,
-     "time_s": 300.8,
+     "frame": 9016,
+     "time_s": 300.834,
      "p": 0.5,
      "surface": "floor",
      "side": "near",
      "position_px": [
-      1019.8,
-      705.0
+      1027.5,
+      723.5
      ],
      "court_m": [
-      5.471,
-      4.09
+      5.525,
+      3.66
      ],
      "calls": [
       {
@@ -662,20 +637,22 @@
        "p": 1.0,
        "confidence": 0.5,
        "evidence": {
-        "frame": 9015,
+        "frame": 9016,
         "contact_px": [
-         1019.8,
-         705.0
+         1027.5,
+         723.5
         ],
         "court_m": [
-         5.471,
-         4.09
+         5.525,
+         3.66
         ],
         "sigma_m": [
-         0.034,
-         0.095
+         0.033,
+         0.091
         ],
         "side": "near",
+        "point_source": "homography",
+        "type_source": "rules",
         "confidence_if_event_real": 1.0,
         "p_event": 0.5
        },
@@ -685,7 +662,55 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c18",
+     "event_id": "r008570_c16",
+     "type": "contact",
+     "frame": 9024,
+     "time_s": 301.101,
+     "p": 0.5,
+     "surface": "floor",
+     "side": "near",
+     "position_px": [
+      1100.2,
+      848.9
+     ],
+     "court_m": [
+      5.986,
+      1.114,
+      0.0
+     ],
+     "calls": [
+      {
+       "kind": "in_out",
+       "decision": "abstain",
+       "p": 1.0,
+       "confidence": 0.5,
+       "evidence": {
+        "frame": 9024,
+        "court_m": [
+         5.986,
+         1.114
+        ],
+        "sigma_m": [
+         0.032,
+         0.106
+        ],
+        "side": "near",
+        "point_source": "flight",
+        "contact_px": [
+         1100.2,
+         848.9
+        ],
+        "type_source": "flight",
+        "confidence_if_event_real": 1.0,
+        "p_event": 0.5
+       },
+       "reason": "leans in, but the event itself has p 0.50"
+      }
+     ],
+     "player_slot": null
+    },
+    {
+     "event_id": "r008570_c17",
      "type": "contact",
      "frame": 9032,
      "time_s": 301.368,
@@ -721,6 +746,8 @@
          0.08
         ],
         "side": "near",
+        "point_source": "homography",
+        "type_source": "rules",
         "confidence_if_event_real": 1.0,
         "p_event": 0.5
        },
@@ -730,7 +757,7 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c19",
+     "event_id": "r008570_c18",
      "type": "contact",
      "frame": 9037,
      "time_s": 301.535,
@@ -749,7 +776,7 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c20",
+     "event_id": "r008570_c19",
      "type": "contact",
      "frame": 9088,
      "time_s": 303.236,
@@ -768,7 +795,7 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c21",
+     "event_id": "r008570_c20",
      "type": "contact",
      "frame": 9101,
      "time_s": 303.67,
@@ -787,7 +814,7 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_c22",
+     "event_id": "r008570_c21",
      "type": "contact",
      "frame": 9105,
      "time_s": 303.803,
@@ -806,7 +833,7 @@
      "player_slot": null
     },
     {
-     "event_id": "r008544_end",
+     "event_id": "r008570_end",
      "type": "rally_end",
      "frame": 9105,
      "time_s": 303.803,
@@ -822,30 +849,32 @@
    "outcome": {
     "kind": "rally_outcome",
     "decision": "abstain",
-    "p": 0.25,
+    "p": 0.0625,
     "confidence": 0.0,
     "evidence": {
      "end_reason": "other",
      "winner_if_called": "far",
      "contact_frames": [
-      8544,
-      8548
+      8570,
+      8676,
+      8805,
+      8819
      ],
      "contact_px": [
-      757.9,
-      628.2
+      819.9,
+      651.7
      ],
-     "rules_deciding_frame": 8548
+     "rules_deciding_frame": 8819
     },
-    "reason": "play continues after frame 8548, which the rules read as point-ending"
+    "reason": "play continues after frame 8819, which the rules read as point-ending"
    }
   }
  ],
  "rows": [
   {
-   "frame": 53,
-   "source_frame": 8544,
-   "time_s": 285.085,
+   "frame": 79,
+   "source_frame": 8570,
+   "time_s": 285.952,
    "event": "rally_start",
    "surface": null,
    "side": null,
@@ -858,16 +887,16 @@
    "calls": []
   },
   {
-   "frame": 53,
-   "source_frame": 8544,
-   "time_s": 285.085,
+   "frame": 79,
+   "source_frame": 8570,
+   "time_s": 285.952,
    "event": "serve",
    "surface": null,
    "side": null,
    "who": "team_A_left",
    "position_px": [
-    629.7,
-    651.3
+    804.0,
+    657.1
    ],
    "court_m": null,
    "event_p": 0.5,
@@ -877,165 +906,75 @@
     {
      "kind": "below_waist",
      "decision": "abstain",
-     "p": 0.0006,
-     "confidence": 0.4997,
-     "leaning": "no",
-     "leaning_p": 0.9994,
-     "text": "abstained (leaning NO 1.00, uncalibrated)",
-     "reason": "leans no, but the event itself has p 0.50"
+     "p": 0.5861,
+     "confidence": 0.2931,
+     "leaning": "yes",
+     "leaning_p": 0.5861,
+     "text": "abstained (leaning YES 0.59, uncalibrated)",
+     "reason": "confidence 0.59 below 0.90",
+     "point_source": null
     },
     {
      "kind": "bounce_behind_line",
      "decision": "abstain",
-     "p": 0.5,
-     "confidence": 0.25,
-     "leaning": null,
-     "leaning_p": 0.5,
-     "text": "abstained (no leaning, p 0.50, uncalibrated)",
-     "reason": "pre-serve bounce not seen"
+     "p": 0.9124,
+     "confidence": 0.4562,
+     "leaning": "yes",
+     "leaning_p": 0.9124,
+     "text": "abstained (leaning YES 0.91, uncalibrated)",
+     "reason": "leans yes, but the event itself has p 0.50",
+     "point_source": null
     },
     {
      "kind": "server_behind_line",
      "decision": "abstain",
-     "p": 0.9986,
-     "confidence": 0.4993,
-     "leaning": "yes",
-     "leaning_p": 0.9986,
-     "text": "abstained (leaning YES 1.00, uncalibrated)",
-     "reason": "leans yes, but the event itself has p 0.50"
+     "p": 0.0392,
+     "confidence": 0.4804,
+     "leaning": "no",
+     "leaning_p": 0.9608,
+     "text": "abstained (leaning NO 0.96, uncalibrated)",
+     "reason": "leans no, but the event itself has p 0.50",
+     "point_source": null
     },
     {
      "kind": "lands_in_box",
      "decision": "abstain",
-     "p": 0.5,
-     "confidence": 0.25,
-     "leaning": null,
-     "leaning_p": 0.5,
-     "text": "abstained (no leaning, p 0.50, uncalibrated)",
-     "reason": "serve bounce not seen"
+     "p": 0.0,
+     "confidence": 0.5,
+     "leaning": "no",
+     "leaning_p": 1.0,
+     "text": "abstained (leaning NO 1.00, uncalibrated)",
+     "reason": "leans no, but the event itself has p 0.50",
+     "point_source": null
     },
     {
      "kind": "serve",
      "decision": "abstain",
-     "p": 0.0001,
-     "confidence": 0.4997,
-     "leaning": "fault",
-     "leaning_p": 0.9999,
-     "text": "abstained (leaning FAULT 1.00, uncalibrated)",
-     "reason": "leans fault, but the event itself has p 0.50"
-    }
-   ]
-  },
-  {
-   "frame": 53,
-   "source_frame": 8544,
-   "time_s": 285.085,
-   "event": "contact",
-   "surface": "racket",
-   "side": "near",
-   "who": "team_A_left",
-   "position_px": [
-    629.7,
-    651.3
-   ],
-   "court_m": [
-    2.012,
-    5.431
-   ],
-   "event_p": 0.5,
-   "badge": "Hit \u00b7 team_A_left",
-   "minimap": null,
-   "calls": []
-  },
-  {
-   "frame": 57,
-   "source_frame": 8548,
-   "time_s": 285.218,
-   "event": "contact",
-   "surface": "racket",
-   "side": "near",
-   "who": "team_A_left",
-   "position_px": [
-    757.9,
-    628.2
-   ],
-   "court_m": [
-    3.129,
-    6.053
-   ],
-   "event_p": 0.5,
-   "badge": "Hit \u00b7 team_A_left",
-   "minimap": null,
-   "calls": []
-  },
-  {
-   "frame": 61,
-   "source_frame": 8552,
-   "time_s": 285.352,
-   "event": "contact",
-   "surface": "racket",
-   "side": "near",
-   "who": "team_A_left",
-   "position_px": [
-    772.3,
-    708.4
-   ],
-   "court_m": [
-    3.394,
-    4.011
-   ],
-   "event_p": 0.5,
-   "badge": "Hit \u00b7 team_A_left",
-   "minimap": null,
-   "calls": []
-  },
-  {
-   "frame": 65,
-   "source_frame": 8556,
-   "time_s": 285.485,
-   "event": "contact",
-   "surface": "floor",
-   "side": "near",
-   "who": null,
-   "position_px": [
-    776.9,
-    756.5
-   ],
-   "court_m": [
-    3.501,
-    2.934
-   ],
-   "event_p": 0.5,
-   "badge": "Bounce \u00b7 abstained (leaning IN 1.00, uncalibrated)",
-   "minimap": "abstain",
-   "calls": [
-    {
-     "kind": "in_out",
-     "decision": "abstain",
-     "p": 1.0,
+     "p": 0.0,
      "confidence": 0.5,
-     "leaning": "in",
+     "leaning": "fault",
      "leaning_p": 1.0,
-     "text": "abstained (leaning IN 1.00, uncalibrated)",
-     "reason": "leans in, but the event itself has p 0.50"
+     "text": "abstained (leaning FAULT 1.00, uncalibrated)",
+     "reason": "leans fault, but the event itself has p 0.50",
+     "point_source": null
     }
    ]
   },
   {
-   "frame": 70,
-   "source_frame": 8561,
-   "time_s": 285.652,
+   "frame": 79,
+   "source_frame": 8570,
+   "time_s": 285.952,
    "event": "contact",
    "surface": "racket",
    "side": "near",
    "who": "team_A_left",
    "position_px": [
-    790.4,
-    686.8
+    804.0,
+    657.1
    ],
    "court_m": [
-    3.519,
-    4.531
+    3.605,
+    5.284
    ],
    "event_p": 0.5,
    "badge": "Hit \u00b7 team_A_left",
@@ -1070,7 +1009,8 @@
      "leaning": "out",
      "leaning_p": 1.0,
      "text": "abstained (leaning OUT 1.00, uncalibrated)",
-     "reason": "leans out, but the event itself has p 0.50"
+     "reason": "leans out, but the event itself has p 0.50",
+     "point_source": "homography"
     }
    ]
   },
@@ -1144,9 +1084,53 @@
      "leaning": "in",
      "leaning_p": 1.0,
      "text": "abstained (leaning IN 1.00, uncalibrated)",
-     "reason": "leans in, but the event itself has p 0.50"
+     "reason": "leans in, but the event itself has p 0.50",
+     "point_source": "homography"
     }
    ]
+  },
+  {
+   "frame": 324,
+   "source_frame": 8815,
+   "time_s": 294.127,
+   "event": "contact",
+   "surface": "other",
+   "side": "near",
+   "who": null,
+   "position_px": [
+    817.2,
+    660.5
+   ],
+   "court_m": [
+    3.742,
+    5.174
+   ],
+   "event_p": 0.5,
+   "badge": "Contact \u00b7 other",
+   "minimap": null,
+   "calls": []
+  },
+  {
+   "frame": 328,
+   "source_frame": 8819,
+   "time_s": 294.261,
+   "event": "contact",
+   "surface": "racket",
+   "side": "near",
+   "who": "team_A_left",
+   "position_px": [
+    819.9,
+    651.7
+   ],
+   "court_m": [
+    3.841,
+    3.394,
+    0.722
+   ],
+   "event_p": 0.5,
+   "badge": "Hit \u00b7 team_A_left",
+   "minimap": null,
+   "calls": []
   },
   {
    "frame": 391,
@@ -1176,7 +1160,8 @@
      "leaning": "in",
      "leaning_p": 1.0,
      "text": "abstained (leaning IN 1.00, uncalibrated)",
-     "reason": "leans in, but the event itself has p 0.50"
+     "reason": "leans in, but the event itself has p 0.50",
+     "point_source": "homography"
     }
    ]
   },
@@ -1208,7 +1193,8 @@
      "leaning": "in",
      "leaning_p": 1.0,
      "text": "abstained (leaning IN 1.00, uncalibrated)",
-     "reason": "leans in, but the event itself has p 0.50"
+     "reason": "leans in, but the event itself has p 0.50",
+     "point_source": "homography"
     }
    ]
   },
@@ -1343,20 +1329,20 @@
    "calls": []
   },
   {
-   "frame": 524,
-   "source_frame": 9015,
-   "time_s": 300.8,
+   "frame": 525,
+   "source_frame": 9016,
+   "time_s": 300.834,
    "event": "contact",
    "surface": "floor",
    "side": "near",
    "who": null,
    "position_px": [
-    1019.8,
-    705.0
+    1027.5,
+    723.5
    ],
    "court_m": [
-    5.471,
-    4.09
+    5.525,
+    3.66
    ],
    "event_p": 0.5,
    "badge": "Bounce \u00b7 abstained (leaning IN 1.00, uncalibrated)",
@@ -1370,7 +1356,42 @@
      "leaning": "in",
      "leaning_p": 1.0,
      "text": "abstained (leaning IN 1.00, uncalibrated)",
-     "reason": "leans in, but the event itself has p 0.50"
+     "reason": "leans in, but the event itself has p 0.50",
+     "point_source": "homography"
+    }
+   ]
+  },
+  {
+   "frame": 533,
+   "source_frame": 9024,
+   "time_s": 301.101,
+   "event": "contact",
+   "surface": "floor",
+   "side": "near",
+   "who": null,
+   "position_px": [
+    1100.2,
+    848.9
+   ],
+   "court_m": [
+    5.986,
+    1.114,
+    0.0
+   ],
+   "event_p": 0.5,
+   "badge": "Bounce \u00b7 abstained (leaning IN 1.00, uncalibrated)",
+   "minimap": "abstain",
+   "calls": [
+    {
+     "kind": "in_out",
+     "decision": "abstain",
+     "p": 1.0,
+     "confidence": 0.5,
+     "leaning": "in",
+     "leaning_p": 1.0,
+     "text": "abstained (leaning IN 1.00, uncalibrated)",
+     "reason": "leans in, but the event itself has p 0.50",
+     "point_source": "flight"
     }
    ]
   },
@@ -1402,7 +1423,8 @@
      "leaning": "in",
      "leaning_p": 1.0,
      "text": "abstained (leaning IN 1.00, uncalibrated)",
-     "reason": "leans in, but the event itself has p 0.50"
+     "reason": "leans in, but the event itself has p 0.50",
+     "point_source": "homography"
     }
    ]
   },
@@ -1514,23 +1536,24 @@
    "side": null,
    "who": null,
    "position_px": [
-    757.9,
-    628.2
+    819.9,
+    651.7
    ],
    "court_m": null,
    "event_p": null,
-   "badge": "Point \u00b7 abstained (leaning FAR WINS 0.25, uncalibrated)",
+   "badge": "Point \u00b7 abstained (leaning FAR WINS 0.06, uncalibrated)",
    "minimap": null,
    "calls": [
     {
      "kind": "rally_outcome",
      "decision": "abstain",
-     "p": 0.25,
+     "p": 0.0625,
      "confidence": 0.0,
      "leaning": "far wins",
-     "leaning_p": 0.25,
-     "text": "abstained (leaning FAR WINS 0.25, uncalibrated)",
-     "reason": "play continues after frame 8548, which the rules read as point-ending"
+     "leaning_p": 0.0625,
+     "text": "abstained (leaning FAR WINS 0.06, uncalibrated)",
+     "reason": "play continues after frame 8819, which the rules read as point-ending",
+     "point_source": null
     }
    ]
   }

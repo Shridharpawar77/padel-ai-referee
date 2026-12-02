@@ -112,6 +112,17 @@ def test_badges():
     assert badge_text(log.events[3], names, False) == "Bounce · abstained (leaning IN 0.97, uncalibrated)"
     assert badge_text(log.events[4], names, False) == "Wall · glass"
     assert badge_text(log.events[0], names, False) is None
+    assert badge_text(log.events[0], names, False, mid_rally=True) == "Rally start · no serve seen (starts mid-point)"
+
+
+def test_rows_say_where_the_landing_point_came_from_and_when_no_serve_was_seen():
+    log = synthetic_log()
+    log.meta["starts_mid_rally"] = True
+    log.events[3].calls[0].evidence["point_source"] = "flight"
+    rows = build_events([log], 1000, 30.0, {})["rows"]
+    assert rows[0]["badge"].startswith("Rally start · no serve seen")
+    bounce = next(r for r in rows if r["minimap"] == "abstain")
+    assert bounce["calls"][0]["point_source"] == "flight"
 
 
 def test_events_adapter_rows_frames_and_minimap_classes():

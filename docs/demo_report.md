@@ -1,6 +1,6 @@
 # Demo report, session D (demo video and live page)
 
-Wednesday 2 Dec 2026, from 12:05 (UTC+4). Branch `demo-d`, worktree
+Wednesday 2 Dec 2026, 12:05 to about 13:45 (UTC+4). Branch `demo-d`, worktree
 `~/Computer_vision_test-D`. Plan: `~/padel-overnight/overnight-D.md`.
 
 The demo shows what the pipeline outputs. **It makes no accuracy claims.**
@@ -12,11 +12,16 @@ video show each call's leaning (its `p`), marked uncalibrated.
 | # | Item | Status | Main outputs |
 | --- | --- | --- | --- |
 | 1 | Choose the demo clips | done | `demo/data/clips.json`, `src/padel/viz/clips.py` |
-| 2 | Clips and overlay data | done (first version, from C2's outputs) | `scripts/build_demo.py`, `src/padel/viz/{media,overlay_data,events_data,inputs}.py`, `demo/data/shot_*/`, `demo/media/shot_*.mp4` (not committed) |
+| 2 | Clips and overlay data | done; final build uses C2's and C3's outputs | `scripts/build_demo.py`, `src/padel/viz/{media,overlay_data,events_data,inputs}.py`, `demo/data/shot_*/`, `demo/media/shot_*.mp4` (not committed) |
 | 3 | The live page on real data | done; JS run in node on the real data, **not yet opened in a real browser** (Chrome needs an approval nobody could give) | `demo/index.html`, `demo/app.js`, `demo/style.css`, `demo/README.md`, `tests/test_demo_page.py`, `tests/js/demo_page.js` |
-| 4 | The demo video | done (first version, from C2's outputs) | `src/padel/viz/render.py`, `scripts/render_demo_video.py`, `tests/test_viz_render.py`, `demo/media/demo_reel.mp4` and `demo/media/rendered/` (not committed), `demo/qa/` (not committed) |
-| 5 | Refresh when C3 finishes | waiting for `C3.done` since 12:36, for up to 6 h (until 18:36) | |
-| 6 | Report and finish | draft written; finished after item 5 | this file |
+| 4 | The demo video | done; final reel rendered from C2's and C3's outputs | `src/padel/viz/render.py`, `scripts/render_demo_video.py`, `tests/test_viz_render.py`, `demo/media/demo_reel.mp4` and `demo/media/rendered/` (not committed), `demo/qa/` (not committed) |
+| 5 | Refresh when C3 finishes | done: `C3.done` appeared at 13:31; rebuilt with `--with-c3` and re-rendered at 13:32 | `demo/data/` (rebuilt), the reel and rendered clips (re-rendered) |
+| 6 | Report and finish | done | this file |
+
+Tests: 330 passing, 3 skipped (`PYTHONPATH=src ~/.venvs/padel-cv/bin/python
+-m pytest -q --ignore=tests/test_wasb_windows.py`; that file needs the WASB
+submodule, which this worktree does not have). 26 of them are new
+(`tests/test_viz_*.py`, `tests/test_demo_page.py` with its node run).
 
 ## How to watch it
 
@@ -75,8 +80,9 @@ Missing or limited:
 - **Pose keypoints** are left out to keep the files small.
 - **Score:** none; a highlights package skips points (B's decision).
 - **The page has not been opened in a real browser.**
-- **C3's flights and fitted landing points** appear only in the final
-  build (item 5).
+- **C3's flights** are drawn only where C3 calls a single segment's fit
+  "good" (11, 6 and 3 curves on the three clips). C3's joint fits around a
+  contact are not stored as paths in its JSON, so they are not drawn.
 
 ## 1. The demo clips
 
@@ -164,7 +170,8 @@ build step. It now reads the new per-clip files:
   30 frames (about 1 s), stacked top left, newest first, at most 5, with a
   ring on the contact's pixel position. Examples from the real data:
   "Bounce · abstained (leaning IN 1.00, uncalibrated)", "Hit · team_A_right",
-  "Wall · glass", "Serve · abstained (leaning FAULT 0.93, uncalibrated)".
+  "Wall · glass", "Serve · abstained (leaning FAULT 0.77, uncalibrated)"
+  (shot 32, final logs).
 - **Minimap:** players' foot points at the current frame; floor bounces so
   far, green in, red out, grey abstained; C3's fitted landing points as
   white rings.
@@ -175,8 +182,8 @@ build step. It now reads the new per-clip files:
 - **Controls:** play and pause (also the space bar), 0.5× and 1×, one
   frame back and forward, a scrub bar, a frame counter (clip frame, source
   frame, seconds), and a legend.
-- **Size:** the largest file is a clip (8.4 MB); demo/ is about 26 MB with
-  the clips.
+- **Size:** the largest file is the reel (21.4 MB, item 4); the page's own
+  files are at most 8.4 MB (a clip).
 
 **Not checked in a real browser.** `tests/js/demo_page.js` runs `app.js`
 in node with a fake DOM on the real data: every clip loads, the table has
@@ -202,12 +209,15 @@ On every frame:
 - the minimap on the right edge, beside the right glass; the legend bottom
   right, over the sponsor boards.
 
-**Render speed:** 24.5 to 29.4 fps over the 2,175 frames (two runs; C3 was
-running on the same Mac). That counts decoding, drawing and two H.264
-encodes (the clip and the reel). About 75 s of footage takes about 80 s.
+**Render speed:** **190 fps** over the 2,175 frames with the Mac otherwise
+idle (the final render, 13:32), and 24.5 to 29.4 fps while C3's flight
+stage ran on 7 CPU processes (the first renders). That counts decoding,
+drawing and two H.264 encodes (the clip and the reel). The 76 s reel
+renders in about 11 s on an idle M4.
 
 **Sizes:** reel 21.4 MB (CRF 25), rendered clips 6.2 to 8.2 MB, cut clips
-6.7 to 8.4 MB. demo/ in total is about 70 MB, under 100 MB.
+6.7 to 8.4 MB. demo/ in total is 75 MB with the QA stills (about 70 MB
+without them), under 100 MB.
 
 **Checked by eye** (stills in `demo/qa/`, 3 per clip, at the first bounce,
 the middle and the last racket hit):
@@ -231,6 +241,47 @@ the middle and the last racket hit):
     overruled because play went on. It now shows at the rally's last
     frame.
 
+## 5. The final build, from C3's outputs
+
+`C3.done` appeared at 13:31. C3's report says every stage finished, and its
+files for the three demo shots were all written by 13:22. I rebuilt once:
+```
+scripts/build_demo.py --data ~/Computer_vision_test/data --with-c3
+scripts/render_demo_video.py
+```
+The clips were not recut (the source and the shot spans did not change);
+the cut checks ran again and passed.
+
+**Outputs the final page and reel use** (every file and its modification
+time is in each JSON's `meta.inputs`):
+
+| What | File (under the main folder's `data/derived/`) | Written |
+| --- | --- | --- |
+| Shots, pre-labels, court samples, players | `shots.json`, `shot_prelabels.json`, `court/shot_NNN.json`, `players/shot_NNN.jsonl` (session A) | 1 Dec |
+| Ball track | `events/flight_tracks/wasb_tennis/shot_NNN.csv` (C3: reflections removed, gaps filled from flights) | 13:17–13:22 |
+| Flight curves, fitted landing points | `events/flights/shot_NNN.json` (C3) | 13:17–13:22 |
+| Rally logs (contacts, serve, in/out, outcome) | `events/rallies/shot_NNN.json` (rebuilt by C3) | 13:22 |
+| Camera (walls and net on the page) | `events/camera/shot_NNN.json` (C2) | 09:47 |
+| Player names | `events/identities.json` (C2) | 09:44 |
+| Scouting | `events/scouting.json` (C2) | 09:45 |
+
+What changed on screen from the first version:
+- **Shot 80** no longer shows C2's wrong serve at clip 161. It now opens
+  with "Rally start · no serve seen (starts mid-point)", which is C3's
+  answer (the real serve is still missed; see the mistakes below).
+- **Shot 30** has a serve at 8570 (clip 79) by near_left: C3's flight
+  split found that hit in a 6-frame gap. Shot 32's serve at 9227 stays
+  (C3 confirms it by eye).
+- **Ball:** filled-in points are now partly "flight" fills (24, 10 and 20
+  frames) beside the straight "interpolated" fills. Both are drawn hollow.
+- **Flights:** 11, 6 and 3 dashed-green (page) or green (video) curves,
+  for the single-segment fits C3 calls good. On shot 32 at clip 248 a
+  lob's curve runs through the detected trail
+  (`demo/qa/final_shot_032_0248.jpg`).
+- **Landing points:** 3, 2 and 1 fitted landing points (white rings on the
+  minimap and on the video). 5 in/out calls now use the flight's landing
+  point; the page's table says "landing point from the 3D flight" for them.
+
 ## Pipeline mistakes seen on these clips
 
 Seen by eye on dev shots while checking the overlays. These are examples
@@ -240,14 +291,15 @@ with the clip frame in brackets; pixels are source pixels.
 | Shot | Frames | What the overlay shows | Likely stage |
 | --- | --- | --- | --- |
 | 30 | 9071 to the end, 9129 (clip 580–638) | The court homography jumps 86–97 px at 9071–9081 and stays wrong to the end of the shot, though every sample is marked ok (line error 0.0–0.4 px). The drawn far baseline is about 55 px below the painted one (`demo/qa/look_shot_030_0600_lines.jpg`: green = sample at 9051, on the lines; red = sample at 9091, off). **The camera did not move**: C2's report blames a view change here, but the earlier homography still fits the frame. Every metre value after 9071 (foot points, bounce points, camera) is affected. | court fit (session A) |
-| 80 | serve: about 24424–24436 (clip 22–34); pipeline: 24563 (clip 161) | The real serve is by the near-right player (team_B_right), underhand, around clip 22–34 (`demo/qa/look_shot_080_serve_strip.jpg`). The pipeline's serve event is 4.5 s later, on a far-side groundstroke by team_A_right, so the rally starts late and the real serve is missed. | serve rule (C2's known issue; C3 item 4) |
+| 80 | self-bounce 24421 (clip 19), hit 24430 (clip 28) | The real serve is by the near-right player (team_B_right), underhand (`demo/qa/look_shot_080_serve_strip.jpg`, `demo/qa/final_shot_080_0031.jpg`). **C2** put the serve 4.5 s later, at 24563 (clip 161), on a far-side groundstroke by team_A_right. **C3** drops that wrong serve and says "no serve seen: the rally starts mid-point", but its log already holds the right pieces: a floor bounce at 24421 at (5.63, 2.98) m beside her feet, behind the service line, and her racket hit at 24430. The rule rejects the pair with "24430: ball arrives too fast for a dropped ball". | serve rule (C3's self-bounce speed test) |
 | 80 | 24416 (clip 14) | The track sits on the near-right player's raised racket at about (1092, 566). The real ball, held before the serve, is about 80 px lower, near (1056, 683) (`demo/qa/look_shot_080_0014.jpg`). | ball track |
 | 32 | 9875–9884 (clip 716–725) | The track sits on two static points by the far-left player (about (1180, 272), then (1121, 147)) while the real ball is mid-court near (1265, 578) heading to team_B_right. The result is a false "Hit · team_A_left" at 9878 (`demo/qa/shot_032_0719.jpg`). | ball track, then contacts |
 | 32 | 9736 (clip 577) | A detected track point at (1182, 493), on the net tape, with no ball visible at 9735–9737 (`demo/qa/sync_check.jpg`, 4th row). | ball detection |
 | 80 | 24664 (clip 262) | Two or three yellow blobs in a vertical line next to a glass edge, the track on one of them at (1452, 176): probably the ball and its reflection, the problem C3's mirror test targets (`demo/qa/sync_check_2.jpg`, 1st row). | reflections (C3 item 2) |
-| 32, 30 | 9262 (clip 103), 9670 (clip 511), 8676 (clip 185) | Floor bounces placed outside the side walls: x = 10.49 m, −0.02 m and −0.27 m. These are the only in/out calls that lean OUT (1.00, 0.71, 1.00). A floor bounce cannot land outside the enclosure, so these are probably side-wall contacts typed floor. | contact type |
-| all | everywhere | Contacts are dense: 41, 48 and 27 rows in 28, 23 and 21 s, a third of them "other". On screen that is a badge almost every second. | contact candidates |
-| all | the in/out calls | Of the 24 in/out calls on the three clips, 20 lean IN at 1.00 and 1 at 0.85; the 3 OUT ones are above. Every one abstains: the event's p of 0.5 (no learned contact step yet) caps the confidence. That is by design until calibration. | calls (expected) |
+| 32, 30 | 9262 (clip 103), 9670 (clip 511), 8676 (clip 185) | Floor bounces placed outside the side walls: x = 10.49 m, −0.02 m and −0.27 m. These are the only in/out calls that lean OUT (1.00, 0.71, 1.00). A floor bounce cannot land outside the enclosure. At 8676 the still shows the ball on the left side wall above the floor, by the net post (`demo/qa/shot_030_0185.jpg`): a side-wall contact typed floor. Still there after C3 (all three use the homography point). | contact type |
+| 80 | 24568, 24573 (clip 166, 171) | "other" contacts with court points of (2.59, 37.16) and (2.86, 31.86) m, beyond the 20 m court. A non-floor contact's `court_m` is the homography of a ball in the air, so it means nothing. The page prints it in the table as written. | event log (court_m of airborne contacts) |
+| all | everywhere | Contacts are dense: 43, 49 and 26 rows (final logs) in 28, 23 and 21 s, a quarter to a third of them "other". On screen that is a badge almost every second. | contact candidates |
+| all | the in/out calls | Of the 26 in/out calls on the three clips (final logs), 22 lean IN at 1.00 and 1 at 0.85; the 3 OUT ones are above. 5 use C3's flight landing point, the rest the homography. Every one abstains: the event's p of 0.5 (no learned contact step yet) caps the confidence. That is by design until calibration. | calls (expected) |
 
 ## Decisions
 
@@ -304,6 +356,14 @@ with the clip frame in brackets; pixels are source pixels.
   limit of a free static host.
 - **Badges: at most 3 at once, newest at the bottom, 30 frames each,**
   over the sponsor boards (same on the page and in the video).
+- **"Rally start · no serve seen" badge:** when a rally log says
+  `starts_mid_rally`, the rally start gets a badge. A missing serve is
+  pipeline output too, and the viewer should see it, not wonder.
+- **The in/out point source is shown in the table only** ("landing point
+  from the 3D flight"), not on the video badge, to keep badges short.
+- **Fitted landing points are C3's good floor contacts in the flights
+  file,** the same points C3 used for the 5 flight-based in/out calls on
+  these clips.
 - **Waiting for C3 with a background loop, not `sleep 540`.** The harness
   refused a foreground `sleep 540` and asked for a background until-loop
   instead. So the wait is `until [ -f ~/padel-overnight/logs/C3.done ];
@@ -327,9 +387,13 @@ with the clip frame in brackets; pixels are source pixels.
 - Floor bounces are sometimes placed outside the side walls (x < 0 or
   x > 10 m; shots 30 and 32), probably side-wall contacts typed floor; they
   are the only in/out calls that lean OUT on the demo clips.
-- The serve rule can start a rally seconds late on a groundstroke and miss
-  the real serve (shot 80: the serve at about source frame 24430, the
-  pipeline's serve at 24563).
+- C3's serve rule can reject a real serve whose self-bounce and hit are
+  both in the log (shot 80: bounce 24421, hit 24430, rejected as "ball
+  arrives too fast for a dropped ball"), and the rally is then logged as
+  starting mid-point.
+- A non-floor contact's `court_m` in the rally log is the homography of a
+  ball in the air (for example (2.59, 37.16) m on shot 80); it is not a
+  court position.
 - The scouting panel on the page is match-wide (all live shots of the
   highlights, dev and eval), not per clip.
 
