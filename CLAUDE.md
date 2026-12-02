@@ -5,7 +5,7 @@ Technical case study for a Technical AI Engineer role. Build a computer-vision s
 - **Track A, AI referee:** officiating calls, each with a calibrated confidence, an abstain option and visual evidence.
 - **Track B, AI scouting:** per-player metrics, each flagged for how far it can be trusted.
 
-Deadline: end of day 10 Dec 2026. Target: finish on 9 Dec.
+Deadline: end of day 10 Dec 2026. Target: wrap up by Saturday 5 Dec; 8 and 9 Dec are buffer.
 
 The graders score judgement and honest measurement, not completeness. A convincing minimum with a clear gap analysis beats a sprawling demo that only works on one clip. If something does not work, show it not working.
 
@@ -23,9 +23,9 @@ It is a broadcast highlights package, with camera cuts, slow-motion replays, sco
 
 ## Pipeline, in order
 
-1. **Shots:** TransNetV2 finds the cuts. Then classify each shot as live play, replay, graphic or crowd. Only live-play shots go further.
+1. **Shots:** TransNetV2 (the transnetv2-pytorch port with converted official weights) plus a frame-difference spike rule finds the cuts. Then classify each shot as live play, replay, graphic or crowd. Only live-play shots go further.
 2. **Court:** a homography from the image to the 2D court model, fitted again for every shot. Never reuse one across a cut.
-3. **Players:** RF-DETR (person class) with ByteTrack from `supervision`, plus a 4-player court constraint: side of the net, then a left or right slot. RTMPose gives the keypoints. The foot point is the midpoint of the ankles, or the box's bottom centre if pose fails.
+3. **Players:** RF-DETR (person class) with ByteTrack from Roboflow's `trackers` package (2.6.1; `supervision` no longer ships ByteTrack), plus a 4-player court constraint: side of the net, then a left or right slot. RTMPose gives the keypoints. The foot point is the midpoint of the ankles, or the box's bottom centre if pose fails.
 4. **Ball:** TrackNetV3 + InpaintNet or WASB (tennis weights), whichever wins the zero-shot bake-off on our dev labels. For TrackNetV3, compute the background median per shot. Fine-tune only if zero-shot falls short, and then only on our own labelled dev frames.
 5. **Events:** bounce candidates from the trajectory, then in/out, double bounce, serve legality and score. Every call carries a confidence and can abstain.
 6. **Outputs:** a JSON event log per rally (timestamps, event types, court coordinates, confidences and the evidence frame), an overlay video and the scouting metrics.
@@ -74,6 +74,7 @@ Reviewers will pick any line and ask why, so readability beats cleverness.
 - RacketVision data: MIT, per its Hugging Face card
 - TransNetV2: MIT
 - supervision: MIT
+- trackers (Roboflow): Apache-2.0
 - rtmlib: Apache-2.0
 - RTMPose: Apache-2.0 for the code. Check the licence of the specific weights file before use.
 
@@ -91,7 +92,7 @@ The client who set the assignment supplied the Rotterdam clip, so it may be show
 
 ## Dev/eval split
 
-`configs/splits.yaml` cuts source time into 2-minute blocks that alternate between dev and eval, starting with dev at 0 s. So 0–120 s is dev, 120–240 s is eval, and so on. Every label of every kind follows this split.
+`configs/splits.yaml` cuts source time into 2-minute blocks that alternate between dev and eval, starting with dev at 0 s. So 0–120 s is dev, 120–240 s is eval, and so on. Every label of every kind follows this split. Shots and rallies that straddle a block edge are used for neither split.
 
 ## Git authorship
 
@@ -126,4 +127,5 @@ data/  weights/   gitignored
 - Frame indices are 0-based at the source video's native fps. Store timestamps in seconds as well.
 - Pixel coordinates are always in the original video resolution, never the model's input size.
 - Fix random seeds. Record model names, versions and weight hashes in every output JSON.
-- Code must run on CPU for short smoke tests (10 to 50 frames). Heavy runs go on a GPU, either Colab or Kaggle (still to be decided).
+- Code must run on CPU for short smoke tests (10 to 50 frames). Inference runs locally on the Mac (Apple M4, MPS). Training, if needed, runs on Colab.
+- Per-shot files are named with a zero-padded shot id, for example shot_002.csv.

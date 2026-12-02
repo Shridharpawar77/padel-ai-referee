@@ -20,8 +20,10 @@ REFERENCE_HEIGHT_PX = 1080
 def match_frames(labels: list[dict], predictions: dict[int, dict], frame_height: int) -> list[dict]:
     """Pair every labelled frame with the prediction for the same frame.
 
-    Inputs: labels as in padel.io.ball_labels; predictions keyed by source
-    frame index, each {"visible": bool, "x": px, "y": px}; frame height in px.
+    Inputs: labels as {"frame", "visible": bool, "x": px, "y": px}, built
+    from a padel.io.labels ball file by padel.evaluation.ball.scorable_labels;
+    predictions keyed by source frame index, each {"visible": bool, "x": px,
+    "y": px}; frame height in px.
     Output: one row per labelled frame. A labelled frame with no prediction
     row counts as "no ball predicted" and is flagged `has_prediction=False`.
     `error_px` is the distance at 1080p, set only when both say visible.
