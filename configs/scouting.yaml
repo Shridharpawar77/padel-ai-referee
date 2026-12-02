@@ -1,0 +1,44 @@
+# Scouting metrics (src/padel/scouting/). Every threshold has its reason.
+
+tracks:
+  # Foot points are smoothed with a centred moving average over 9 frames
+  # (0.3 s). Feet move in steps; 0.3 s removes per-frame jitter of the
+  # ankle keypoints without flattening a 1 s change of direction.
+  smooth_window_frames: 9
+  # A gap longer than this (missed detections, an occlusion) splits a track;
+  # distance is never interpolated across it. 5 frames = 0.17 s.
+  max_gap_frames: 5
+
+positioning:
+  heatmap_cell_m: 0.5
+  # Net zone: within 4 m of the net, where volleys and smashes are played
+  # (players attack from about 2-3 m off the net). Back zone: behind the
+  # service line, 6.95 m from the net, where players defend off the back
+  # glass. Between the two is the transition zone players cross after a lob.
+  net_zone_max_m: 4.0
+  back_zone_min_m: 6.95
+
+movement:
+  # Padel is played in short bursts on a 10 m x 20 m court. Above 4 m/s
+  # (14.4 km/h) is a near-flat-out run over those distances.
+  sprint_speed_mps: 4.0
+  # A sprint must last 0.3 s (9 frames), so one noisy frame is not a sprint.
+  sprint_min_frames: 9
+  # 3 m/s^2 is the usual high-acceleration bar in court and field sports.
+  accel_threshold_mps2: 3.0
+  accel_min_frames: 5
+
+trust:
+  # Tracked live time per player. Highlights cut rallies short and skip
+  # whole games, so a player may be seen for only a few minutes.
+  reliable_min_seconds: 120
+  indicative_min_seconds: 30
+  # Foot-point jitter: median distance (m) between the raw and smoothed
+  # track. Speed and acceleration amplify jitter, so movement metrics lose
+  # trust first.
+  jitter_indicative_m: 0.05
+  jitter_unreliable_m: 0.12
+  # Share of a player's samples on the far side, where a player is about
+  # a third of the near-side height in pixels and a pixel spans far more
+  # court, so foot positions are much less precise.
+  far_share_indicative: 0.5

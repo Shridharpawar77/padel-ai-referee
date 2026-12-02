@@ -1,0 +1,8 @@
+# Video files are never committed (CLAUDE.md). The page's clips are cut by a
+# script and served from here; see demo/README.md.
+media/
+
+# The root .gitignore ignores every folder named data/ (raw video and frames).
+# demo/data/ holds only small precomputed JSON results for the page, so it
+# is tracked.
+!data/

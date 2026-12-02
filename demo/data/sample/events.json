@@ -1,0 +1,352 @@
+{
+ "synthetic": true,
+ "rallies": [
+  {
+   "meta": {
+    "code_commit": "synthetic sample (demo/tools/make_sample.py)",
+    "synthetic": true,
+    "models": [],
+    "abstain_threshold": 0.9,
+    "fps": "30000/1001"
+   },
+   "rally_id": "r000010",
+   "shot_id": 0,
+   "start_frame": 10,
+   "end_frame": 102,
+   "start_s": 0.334,
+   "end_s": 3.403,
+   "events": [
+    {
+     "event_id": "e00",
+     "type": "rally_start",
+     "frame": 10,
+     "time_s": 0.334,
+     "p": 1.0,
+     "surface": null,
+     "side": null,
+     "position_px": null,
+     "court_m": null,
+     "calls": [],
+     "player_slot": null
+    },
+    {
+     "event_id": "e01",
+     "type": "serve",
+     "frame": 10,
+     "time_s": 0.334,
+     "p": 0.97,
+     "surface": null,
+     "side": "near",
+     "position_px": [
+      1309.5,
+      856.6
+     ],
+     "court_m": null,
+     "calls": [
+      {
+       "kind": "below_waist",
+       "decision": "yes",
+       "p": 1.0,
+       "confidence": 1.0,
+       "evidence": {
+        "frame": 10,
+        "contact_px": [
+         1309.5,
+         856.6
+        ],
+        "assumption": "ball and hips at a similar depth",
+        "hip_y_px": 707.6
+       },
+       "reason": ""
+      },
+      {
+       "kind": "bounce_behind_line",
+       "decision": "yes",
+       "p": 1.0,
+       "confidence": 1.0,
+       "evidence": {
+        "frame": 10,
+        "court_m": [
+         7.6,
+         1.0
+        ],
+        "sigma_m": 0.08
+       },
+       "reason": ""
+      },
+      {
+       "kind": "server_behind_line",
+       "decision": "yes",
+       "p": 1.0,
+       "confidence": 1.0,
+       "evidence": {
+        "frame": 10,
+        "court_m": [
+         7.5,
+         1.1
+        ],
+        "front_foot_y_m": 1.25
+       },
+       "reason": ""
+      },
+      {
+       "kind": "lands_in_box",
+       "decision": "yes",
+       "p": 1.0,
+       "confidence": 1.0,
+       "evidence": {
+        "frame": 32,
+        "contact_px": [
+         737.7,
+         410.5
+        ],
+        "court_m": [
+         2.4,
+         14.1
+        ],
+        "sigma_m": [
+         0.048,
+         0.183
+        ],
+        "side": "far",
+        "box": "far_left"
+       },
+       "reason": ""
+      },
+      {
+       "kind": "serve",
+       "decision": "legal",
+       "p": 1.0,
+       "confidence": 1.0,
+       "evidence": {
+        "frame": 10,
+        "checks": {
+         "below_waist": "yes",
+         "bounce_behind_line": "yes",
+         "server_behind_line": "yes",
+         "lands_in_box": "yes"
+        },
+        "touched_net": false,
+        "mesh_after_bounce": false
+       },
+       "reason": "all four checks passed"
+      }
+     ],
+     "player_slot": "near_right"
+    },
+    {
+     "event_id": "e02",
+     "type": "contact",
+     "frame": 10,
+     "time_s": 0.334,
+     "p": 0.97,
+     "surface": "racket",
+     "side": "near",
+     "position_px": [
+      1309.5,
+      856.6
+     ],
+     "court_m": null,
+     "calls": [],
+     "player_slot": "near_right"
+    },
+    {
+     "event_id": "e03",
+     "type": "contact",
+     "frame": 32,
+     "time_s": 1.068,
+     "p": 0.93,
+     "surface": "floor",
+     "side": "far",
+     "position_px": [
+      737.7,
+      410.5
+     ],
+     "court_m": [
+      2.4,
+      14.1
+     ],
+     "calls": [
+      {
+       "kind": "in_out",
+       "decision": "in",
+       "p": 1.0,
+       "confidence": 1.0,
+       "evidence": {
+        "frame": 32,
+        "contact_px": [
+         737.7,
+         410.5
+        ],
+        "court_m": [
+         2.4,
+         14.1
+        ],
+        "sigma_m": [
+         0.048,
+         0.183
+        ],
+        "side": "far"
+       },
+       "reason": ""
+      }
+     ],
+     "player_slot": null
+    },
+    {
+     "event_id": "e04",
+     "type": "contact",
+     "frame": 44,
+     "time_s": 1.468,
+     "p": 0.95,
+     "surface": "racket",
+     "side": "far",
+     "position_px": [
+      726.7,
+      342.7
+     ],
+     "court_m": null,
+     "calls": [],
+     "player_slot": "far_left"
+    },
+    {
+     "event_id": "e05",
+     "type": "contact",
+     "frame": 70,
+     "time_s": 2.336,
+     "p": 0.99,
+     "surface": "floor",
+     "side": "near",
+     "position_px": [
+      1566.4,
+      699.5
+     ],
+     "court_m": [
+      9.97,
+      4.5
+     ],
+     "calls": [
+      {
+       "kind": "in_out",
+       "decision": "abstain",
+       "p": 0.7841642248788394,
+       "confidence": 0.7841642248788394,
+       "evidence": {
+        "frame": 70,
+        "contact_px": [
+         1566.4,
+         699.5
+        ],
+        "court_m": [
+         9.97,
+         4.501
+        ],
+        "sigma_m": [
+         0.038,
+         0.097
+        ],
+        "side": "near"
+       },
+       "reason": "confidence 0.78 below 0.90"
+      }
+     ],
+     "player_slot": null
+    },
+    {
+     "event_id": "e06",
+     "type": "contact",
+     "frame": 82,
+     "time_s": 2.736,
+     "p": 0.99,
+     "surface": "glass",
+     "side": "near",
+     "position_px": [
+      1402.2,
+      926.0
+     ],
+     "court_m": null,
+     "calls": [],
+     "player_slot": null
+    },
+    {
+     "event_id": "e07",
+     "type": "contact",
+     "frame": 101,
+     "time_s": 3.37,
+     "p": 0.99,
+     "surface": "floor",
+     "side": "near",
+     "position_px": [
+      1257.6,
+      814.4
+     ],
+     "court_m": [
+      7.2,
+      2.0
+     ],
+     "calls": [
+      {
+       "kind": "in_out",
+       "decision": "in",
+       "p": 1.0,
+       "confidence": 1.0,
+       "evidence": {
+        "frame": 101,
+        "contact_px": [
+         1257.6,
+         814.4
+        ],
+        "court_m": [
+         7.2,
+         2.0
+        ],
+        "sigma_m": [
+         0.031,
+         0.079
+        ],
+        "side": "near"
+       },
+       "reason": ""
+      }
+     ],
+     "player_slot": null
+    },
+    {
+     "event_id": "e08",
+     "type": "rally_end",
+     "frame": 101,
+     "time_s": 3.37,
+     "p": 1.0,
+     "surface": null,
+     "side": null,
+     "position_px": null,
+     "court_m": null,
+     "calls": [],
+     "player_slot": null
+    }
+   ],
+   "outcome": {
+    "kind": "rally_outcome",
+    "decision": "far",
+    "p": 0.92178405,
+    "confidence": 0.92178405,
+    "evidence": {
+     "frame": 101,
+     "end_reason": "double_bounce",
+     "winner_if_called": "far",
+     "contact_frames": [
+      44,
+      70,
+      82,
+      101
+     ],
+     "contact_px": [
+      1257.6,
+      814.4
+     ]
+    },
+    "reason": "second bounce on the near side"
+   }
+  }
+ ]
+}

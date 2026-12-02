@@ -1,0 +1,58 @@
+# Rules engine settings (src/padel/events/). Every number here has its reason.
+
+# When to abstain. A call is made only when its confidence is at least
+# 1 - abstain / wrong_call (expected cost of calling, (1 - confidence) *
+# wrong_call, must not exceed the cost of abstaining). A wrong officiating
+# call is the worst outcome for a referee aid: it is broadcast, argued over
+# and erodes trust in every later call. An abstained call goes to a human
+# (the umpire or a review), which costs time but not correctness. We price
+# that at a tenth of a wrong call, so the engine only speaks when it is at
+# least 90% sure. The dev risk-coverage curve (padel.events.calibration)
+# shows what this costs in coverage; revisit after the dev run.
+costs:
+  wrong_call: 1.0
+  abstain: 0.1
+
+# Position uncertainty for in/out and service-box calls.
+position:
+  # Error of a bounce point in the image, in pixels, before calibration.
+  # The ball is about 8 px across at 1080p and blurs into a streak in fast
+  # shots, and a bounce frame can be one frame off at 29.97 fps, so half a
+  # ball width is the starting guess. calibration.fit_sigma_multiplier scales
+  # it on dev labels.
+  ball_sigma_px: 4.0
+  # Fitted on dev by calibration.fit_sigma_multiplier; 1.0 until then.
+  sigma_multiplier: 1.0
+
+serve:
+  # Waist check: ball height in the image vs the server's hip keypoints.
+  # Assumes the ball and the hips are at a similar distance from the camera
+  # (the ball is struck beside the body), so image heights compare directly.
+  ball_sigma_px: 4.0
+  # RTMPose hip keypoints wander by about this much on a broadcast-size player.
+  hip_sigma_px: 8.0
+  # Keypoints below this score are treated as missing (same bar as session A's foot point).
+  min_keypoint_score: 0.3
+  # The foot point is the midpoint of the ankles, but the rule is about the
+  # front foot. Half a typical serving stance is added towards the net.
+  foot_forward_margin_m: 0.15
+  # Error of the foot point on the court, in metres (A's foot jitter).
+  foot_sigma_m: 0.10
+
+rules:
+  # The brief: "a ball off the metal mesh is dead". FIP rules differ: after a
+  # legal bounce the ball stays in play off the mesh. We follow the brief.
+  mesh_after_bounce_ends_point: true
+  # FIP: a serve that bounces in the box and then touches the mesh is a
+  # fault. The brief says nothing specific about serves, so FIP applies.
+  serve_mesh_after_bounce_is_fault: true
+
+score:
+  # advantage, golden_point or star_point. Premier Padel plays the FIP star
+  # point from 2026 (advantage at the first two deuces, a deciding point at
+  # the third); check against the broadcast's score graphic.
+  deuce_rule: star_point
+  games_to_win_set: 6
+  tiebreak_at_games: 6
+  tiebreak_points_to_win: 7
+  sets_to_win_match: 2
