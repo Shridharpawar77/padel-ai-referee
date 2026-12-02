@@ -1,23 +1,44 @@
 "use strict";
-// Demo page: a clip with its overlay, the event log as a clickable table, and the scouting panel.
+// Demo page: a clip with the pipeline's overlay, the event table, the minimap and the scouting panel.
 //
-// Data per clip (demo/README.md): data/<clip>/overlay.json, events.json, scouting.json.
-// Frame numbers in those files are SOURCE frames of the original video; the clip
-// starts at clip.first_source_frame. The overlay follows the video with
-// requestVideoFrameCallback: clip frame = round(mediaTime * fps).
+// Data per clip (written by scripts/build_demo.py; formats in demo/README.md):
+//   data/<clip>/overlay.json, events.json, scouting.json.
+// Frame numbers in overlay.json and in events.json's rows count from the clip's first frame
+// (clip frame k = source frame source_start_frame + k). Pixels are source pixels (1920 x 1080);
+// the canvas is drawn at that size and CSS scales it with the video.
 
-const TRAIL_FRAMES = 12;                 // ball positions kept in the trail (0.4 s)
-const MINIMAP_PX_PER_M = 14;             // 10 m x 20 m court -> 140 x 280 px
+// Same rules and layout as the demo video (src/padel/viz/render.py); sizes here are source pixels,
+// 1.5 x the video's 720p pixels.
+const TRAIL_FRAMES = 10;              // ball positions kept in the trail (one third of a second)
+const BADGE_FRAMES = 75;              // an event panel line stays about 2.5 s
+const MAX_BADGES = 4;                 // lines in the event panel
+const RING_FRAMES = 30;               // the ring on a contact or a fitted landing point stays about 1 s
+const SAMPLE_HOLD_FRAMES = 5;         // court and wall samples are every 10 frames: use one up to 5 frames away
+const FLIGHT_HOLD_FRAMES = 15;        // a fitted flight stays drawn half a second after its last frame
+// The event panel: bottom edge just above the sponsor boards, growing upwards with its lines. Of the spots
+// in the video's x 12-380, y 440-620 this lowest one overlapped the fewest players and ball points.
+const PANEL = { left: 18, bottom: 930, minWidth: 534, line: 45, header: 33, pad: 9, font: 30, headerFont: 22 };
+const MINIMAP_PX_PER_M = 20;          // 1.4 x session D's 14 px/m: 10 m x 20 m court -> 200 x 400 px
 const MINIMAP_MARGIN_PX = 10;
+const PLAYER_DOT_PX = 8;              // a player's filled dot (radius)
+const BOUNCE_CROSS_PX = 4;            // a bounce cross's half-width: about half a player dot
+const LANDING_RING_PX = 5;            // a fitted landing point's ring (radius)
+const MAX_BOUNCES_SHOWN = 4;          // the minimap shows the last 4 bounces...
+const BOUNCE_KEEP_FRAMES = 180;       // ...of the last 6 s (29.97 fps)...
+const BOUNCE_FADE_FRAMES = 90;        // ...fading out over the last 3 s of that
 const HEATMAP_PX_PER_CELL = 4;
 const COURT = { width: 10, length: 20, net: 10, serviceNear: 3.05, serviceFar: 16.95 };
-const CALL_ANSWERS = {
-  in_out: ["in", "out"], lands_in_box: ["yes", "no"], below_waist: ["yes", "no"],
-  bounce_behind_line: ["yes", "no"], server_behind_line: ["yes", "no"], serve: ["legal", "fault"],
-};
+const TEAM_COLOURS = { team_A: "#ffb703", team_B: "#8ecae6" };
 const SLOT_COLOURS = { near_left: "#ffd166", near_right: "#06d6a0", far_left: "#ef476f", far_right: "#a78bfa" };
+const BOUNCE_COLOURS = { in: "#2ecc71", out: "#e74c3c", abstain: "#bbbbbb" };
+const BALL_COLOUR = "#ffe600";
+const RAW_BALL_COLOUR = "#ff8c00";
+const WALL_COLOURS = { glass: "rgba(0, 220, 255, 0.8)", mesh: "rgba(255, 0, 200, 0.8)" };
+// The event panel's marker before each line, by the row's kind.
+const KIND_COLOURS = { bounce: "#ff6ec7", hit: BALL_COLOUR, wall: "#00d4ff", serve: "#b388ff", point: "#ffffff",
+                       other: "#9e9e9e" };
 
-const state = { clip: null, frames: new Map(), events: null, scouting: null, currentFrame: null };
+const state = { clip: null, overlay: null, events: null, scouting: null, frame: null, index: null };
 
 function byId(id) {
   return document.getElementById(id);
@@ -31,36 +52,71 @@ async function loadJson(path) {
   return response.json();
 }
 
+// ------------------------------------------------------------------ indexes
+
+// Look-ups by clip frame, built once per clip.
+function buildIndex(overlay) {
+  return {
+    ball: new Map(overlay.ball.map(([frame, x, y, kind]) => [frame, { x, y, kind }])),
+    players: new Map(overlay.players.map((entry) => [entry.frame, entry.players])),
+    court: overlay.court,
+    walls: overlay.walls,
+  };
+}
+
+// The sample nearest a frame, if it is at most SAMPLE_HOLD_FRAMES away (samples sorted by frame).
+function nearestSample(samples, frame) {
+  let best = null;
+  for (const sample of samples) {
+    if (Math.abs(sample.frame - frame) <= SAMPLE_HOLD_FRAMES &&
+        (best === null || Math.abs(sample.frame - frame) < Math.abs(best.frame - frame))) {
+      best = sample;
+    }
+  }
+  return best;
+}
+
 // ------------------------------------------------------------------ frames
+
+function clampFrame(frame) {
+  return Math.min(Math.max(frame, 0), state.clip.n_frames - 1);
+}
 
 // mediaTime (requestVideoFrameCallback) is the shown frame's own timestamp, k / fps: round it.
 function frameFromMediaTime(mediaTime) {
-  return Math.round(mediaTime * state.clip.fps) + state.clip.first_source_frame;
+  return clampFrame(Math.round(mediaTime * state.clip.fps));
 }
 
 // currentTime can be anywhere inside the shown frame's interval [k / fps, (k + 1) / fps): floor it.
-// (Rounding would turn a seek to the middle of frame k into k + 1.)
 function frameFromCurrentTime(currentTime) {
-  return Math.floor(currentTime * state.clip.fps) + state.clip.first_source_frame;
+  return clampFrame(Math.floor(currentTime * state.clip.fps));
 }
 
-function seekToSourceFrame(frame) {
+function seekToFrame(frame) {
   const video = byId("video");
   video.pause();
   // Aim at the middle of the frame, so rounding never lands on its neighbour.
-  video.currentTime = (frame - state.clip.first_source_frame + 0.5) / state.clip.fps;
+  video.currentTime = (clampFrame(frame) + 0.5) / state.clip.fps;
 }
 
-function showFrame(frame) {
-  if (frame === state.currentFrame) {
+function showFrame(frame, force = false) {
+  if (frame === state.frame && !force) {
     return;
   }
-  state.currentFrame = frame;
-  const seconds = (frame / state.clip.fps).toFixed(2);
-  byId("frame-readout").textContent = `frame ${frame} (${seconds} s)`;
+  state.frame = frame;
+  const source = frame + state.clip.source_start_frame;
+  byId("frame-readout").textContent =
+    `clip frame ${frame} / ${state.clip.n_frames - 1} · source frame ${source} · ${(frame / state.clip.fps).toFixed(2)} s`;
+  byId("scrub").value = String(frame);
   drawOverlay(frame);
   drawMinimap(frame);
   highlightRows(frame);
+}
+
+function redraw() {
+  if (state.frame !== null) {
+    showFrame(state.frame, true);
+  }
 }
 
 function startFrameLoop() {
@@ -80,37 +136,194 @@ function startFrameLoop() {
     requestAnimationFrame(tick);
   }
   video.addEventListener("seeked", () => showFrame(frameFromCurrentTime(video.currentTime)));
+  video.addEventListener("play", () => { byId("play").textContent = "Pause"; });
+  video.addEventListener("pause", () => { byId("play").textContent = "Play"; });
 }
 
 // ----------------------------------------------------------------- overlay
+
+function playerColour(player) {
+  const team = player.name ? player.name.slice(0, 6) : "";
+  return TEAM_COLOURS[team] || SLOT_COLOURS[player.slot] || "#ffffff";
+}
+
+function drawCourtOverlay(ctx, frame) {
+  const sample = nearestSample(state.index.court, frame);
+  if (!sample) {
+    return;
+  }
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+  ctx.lineWidth = 3;
+  for (const [x1, y1, x2, y2] of sample.lines) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+}
+
+function drawPolyline(ctx, points, closed) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  if (closed) {
+    ctx.closePath();
+  }
+  ctx.stroke();
+}
+
+function drawWalls(ctx, frame) {
+  const sample = nearestSample(state.index.walls, frame);
+  if (!sample) {
+    return;
+  }
+  ctx.lineWidth = 2;
+  for (const panel of sample.panels) {
+    ctx.strokeStyle = WALL_COLOURS[panel.material];
+    drawPolyline(ctx, panel.px, true);
+  }
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 4;
+  drawPolyline(ctx, sample.net, false);
+}
+
+function drawPlayers(ctx, frame) {
+  ctx.lineWidth = 3;
+  ctx.font = "bold 26px system-ui, sans-serif";
+  for (const player of state.index.players.get(frame) || []) {
+    const [x1, y1, x2, y2] = player.box;
+    const name = player.name || player.slot || "?";
+    ctx.strokeStyle = playerColour(player);
+    ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    // A dark backing: the light team colour is unreadable over the white net tape and the glass.
+    ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+    ctx.fillRect(x1 - 3, y1 - 36, ctx.measureText(name).width + 8, 30);
+    ctx.fillStyle = playerColour(player);
+    ctx.fillText(name, x1, y1 - 12);
+  }
+}
+
+function drawBall(ctx, frame) {
+  for (let back = TRAIL_FRAMES; back >= 0; back -= 1) {
+    const ball = state.index.ball.get(frame - back);
+    if (!ball) {
+      continue;
+    }
+    const colour = ball.kind === "raw" ? RAW_BALL_COLOUR : BALL_COLOUR;
+    ctx.globalAlpha = 1 - back / (TRAIL_FRAMES + 1);
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, back === 0 ? 11 : 6, 0, 2 * Math.PI);
+    if (ball.kind === "interpolated" || ball.kind === "flight") {
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = 3;
+      ctx.stroke();                   // filled-in points are drawn hollow
+    } else {
+      ctx.fillStyle = colour;
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawFlights(ctx, frame) {
+  ctx.strokeStyle = "rgba(120, 255, 120, 0.9)";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([10, 8]);
+  for (const flight of state.overlay.flights || []) {
+    if (flight.first <= frame && frame <= flight.last + FLIGHT_HOLD_FRAMES) {
+      drawPolyline(ctx, flight.points_px, false);
+    }
+  }
+  ctx.setLineDash([]);
+  for (const landing of state.overlay.landings || []) {
+    if (landing.px && landing.frame <= frame && frame < landing.frame + RING_FRAMES) {
+      ctx.strokeStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(landing.px[0], landing.px[1], 14, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+  }
+}
+
+function kindColour(row) {
+  return KIND_COLOURS[row.kind] || KIND_COLOURS.other;
+}
+
+// Rows whose line is in the event panel at this frame: the newest MAX_BADGES, newest first.
+function liveBadges(frame) {
+  return state.events.rows
+    .filter((row) => row.badge && row.frame <= frame && frame < row.frame + BADGE_FRAMES)
+    .reverse()
+    .slice(0, MAX_BADGES);
+}
+
+// The header says once, for every line, that the leanings are uncalibrated.
+function panelHeader() {
+  return state.events.calibrated ? "Event log" : "Event log · leanings uncalibrated";
+}
+
+// The event panel: up to MAX_BADGES lines, newest on top, each after its kind's marker; none when empty.
+function drawEventPanel(ctx, frame) {
+  const live = liveBadges(frame);
+  if (live.length === 0) {
+    return;
+  }
+  ctx.font = `${PANEL.font}px system-ui, sans-serif`;
+  const width = Math.max(PANEL.minWidth, ...live.map((row) => ctx.measureText(row.badge).width + 54));
+  const top = PANEL.bottom - 2 * PANEL.pad - PANEL.header - PANEL.line * live.length;
+  ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+  ctx.fillRect(PANEL.left, top, width, PANEL.bottom - top);
+  ctx.font = `${PANEL.headerFont}px system-ui, sans-serif`;
+  ctx.fillStyle = "#c8c8c8";
+  ctx.fillText(panelHeader(), PANEL.left + 12, top + PANEL.pad + 23);
+  ctx.font = `${PANEL.font}px system-ui, sans-serif`;
+  live.forEach((row, i) => {
+    const slotTop = top + PANEL.pad + PANEL.header + PANEL.line * i;
+    ctx.fillStyle = kindColour(row);
+    ctx.beginPath();
+    ctx.arc(PANEL.left + 21, slotTop + 21, 9, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(row.badge, PANEL.left + 42, slotTop + 32);
+  });
+}
+
+// A ring in the kind's colour at the pixel position of each badged row of the last RING_FRAMES.
+function drawContactRings(ctx, frame) {
+  ctx.lineWidth = 3;
+  for (const row of state.events.rows) {
+    if (row.badge && row.position_px && row.frame <= frame && frame < row.frame + RING_FRAMES) {
+      ctx.strokeStyle = kindColour(row);
+      ctx.beginPath();
+      ctx.arc(row.position_px[0], row.position_px[1], 22, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+  }
+}
 
 function drawOverlay(frame) {
   const canvas = byId("overlay");
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const entry = state.frames.get(frame);
-  if (entry && byId("show-players").checked) {
-    ctx.lineWidth = 3;
-    ctx.font = "28px system-ui, sans-serif";
-    for (const player of entry.players) {
-      const [x1, y1, x2, y2] = player.box;
-      ctx.strokeStyle = ctx.fillStyle = SLOT_COLOURS[player.slot] || "#fff";
-      ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
-      ctx.fillText(player.slot || "?", x1, y1 - 8);
-    }
+  if (byId("show-court").checked) {
+    drawCourtOverlay(ctx, frame);
+  }
+  if (byId("show-walls").checked) {
+    drawWalls(ctx, frame);
+  }
+  if (byId("show-players").checked) {
+    drawPlayers(ctx, frame);
   }
   if (byId("show-ball").checked) {
-    for (let k = TRAIL_FRAMES; k >= 0; k -= 1) {
-      const past = state.frames.get(frame - k);
-      if (past && past.ball) {
-        ctx.fillStyle = `rgba(255, 230, 0, ${1 - k / (TRAIL_FRAMES + 1)})`;
-        ctx.beginPath();
-        ctx.arc(past.ball[0], past.ball[1], k === 0 ? 10 : 6, 0, 2 * Math.PI);
-        ctx.fill();
-      }
-    }
+    drawFlights(ctx, frame);
+    drawBall(ctx, frame);
+  }
+  if (byId("show-badges").checked) {
+    drawContactRings(ctx, frame);
+    drawEventPanel(ctx, frame);
   }
 }
+
+// ----------------------------------------------------------------- minimap
 
 function courtToMinimap(x, y) {
   // Near end (y = 0) at the bottom, as the main camera sees the court.
@@ -118,136 +331,143 @@ function courtToMinimap(x, y) {
           MINIMAP_MARGIN_PX + (COURT.length - y) * MINIMAP_PX_PER_M];
 }
 
-function drawCourtLines(ctx) {
+function drawMinimapCourt(ctx) {
   const lines = [
     [0, 0, COURT.width, 0], [0, COURT.length, COURT.width, COURT.length],
     [0, 0, 0, COURT.length], [COURT.width, 0, COURT.width, COURT.length],
     [0, COURT.serviceNear, COURT.width, COURT.serviceNear], [0, COURT.serviceFar, COURT.width, COURT.serviceFar],
     [COURT.width / 2, COURT.serviceNear, COURT.width / 2, COURT.serviceFar],
   ];
-  ctx.strokeStyle = "#fff";
+  ctx.strokeStyle = "#ffffff";
   ctx.lineWidth = 1;
   for (const [x1, y1, x2, y2] of lines) {
-    ctx.beginPath();
-    ctx.moveTo(...courtToMinimap(x1, y1));
-    ctx.lineTo(...courtToMinimap(x2, y2));
-    ctx.stroke();
+    drawPolyline(ctx, [courtToMinimap(x1, y1), courtToMinimap(x2, y2)], false);
   }
   ctx.lineWidth = 3;
+  drawPolyline(ctx, [courtToMinimap(0, COURT.net), courtToMinimap(COURT.width, COURT.net)], false);
+}
+
+function dot(ctx, [x, y], radius, colour, hollow = false) {
   ctx.beginPath();
-  ctx.moveTo(...courtToMinimap(0, COURT.net));
-  ctx.lineTo(...courtToMinimap(COURT.width, COURT.net));
+  ctx.arc(...courtToMinimap(x, y), radius, 0, 2 * Math.PI);
+  if (hollow) {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = colour;
+    ctx.fill();
+  }
+}
+
+// A small diagonal cross (x) on a court point: the minimap's bounce marker.
+function cross(ctx, [x, y], colour) {
+  const [cx, cy] = courtToMinimap(x, y);
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cx - BOUNCE_CROSS_PX, cy - BOUNCE_CROSS_PX);
+  ctx.lineTo(cx + BOUNCE_CROSS_PX, cy + BOUNCE_CROSS_PX);
+  ctx.moveTo(cx - BOUNCE_CROSS_PX, cy + BOUNCE_CROSS_PX);
+  ctx.lineTo(cx + BOUNCE_CROSS_PX, cy - BOUNCE_CROSS_PX);
   ctx.stroke();
 }
 
-function bounceColour(call) {
-  if (!call || call.decision === "abstain") {
-    return "#bbb";
-  }
-  return call.decision === "in" ? "#2ecc71" : "#e74c3c";
+// The markers shown at a clip frame, each as [item, opacity]: the newest MAX_BOUNCES_SHOWN of those in the
+// last BOUNCE_KEEP_FRAMES, each fading out over its last BOUNCE_FADE_FRAMES, so old bounces leave.
+function recentMarkers(items, frame) {
+  const past = items.filter((item) => frame - BOUNCE_KEEP_FRAMES < item.frame && item.frame <= frame)
+    .sort((a, b) => a.frame - b.frame);
+  return past.slice(-MAX_BOUNCES_SHOWN)
+    .map((item) => [item, Math.min(1, (BOUNCE_KEEP_FRAMES - (frame - item.frame)) / BOUNCE_FADE_FRAMES)]);
 }
 
+// Players now (filled dots; only those the build marked "shown"), then recent bounces (crosses by call)
+// and C3's fitted landing points (rings) on top, so a bounce under a player's dot stays visible.
 function drawMinimap(frame) {
   const canvas = byId("minimap");
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  drawCourtLines(ctx);
-  for (const rally of state.events.rallies) {
-    for (const event of rally.events) {
-      if (event.surface === "floor" && event.court_m && event.frame <= frame) {
-        const inOut = event.calls.find((call) => call.kind === "in_out");
-        ctx.fillStyle = bounceColour(inOut);
-        ctx.beginPath();
-        ctx.arc(...courtToMinimap(event.court_m[0], event.court_m[1]), 4, 0, 2 * Math.PI);
-        ctx.fill();
-      }
+  drawMinimapCourt(ctx);
+  for (const player of state.index.players.get(frame) || []) {
+    if (player.minimap === "shown") {
+      dot(ctx, player.foot_m, PLAYER_DOT_PX, playerColour(player));
     }
   }
-  const entry = state.frames.get(frame);
-  for (const player of entry ? entry.players : []) {
-    if (player.court_m) {
-      ctx.fillStyle = SLOT_COLOURS[player.slot] || "#fff";
-      ctx.beginPath();
-      ctx.arc(...courtToMinimap(player.court_m[0], player.court_m[1]), 6, 0, 2 * Math.PI);
-      ctx.fill();
-    }
+  const bounces = state.events.rows.filter((row) => row.minimap && row.court_m);
+  for (const [row, opacity] of recentMarkers(bounces, frame)) {
+    ctx.globalAlpha = opacity;
+    cross(ctx, row.court_m, BOUNCE_COLOURS[row.minimap]);
   }
+  for (const [landing, opacity] of recentMarkers(state.overlay.landings || [], frame)) {
+    ctx.globalAlpha = opacity;
+    dot(ctx, landing.court_m, LANDING_RING_PX, "#ffffff", true);
+  }
+  ctx.globalAlpha = 1;
 }
 
 // ------------------------------------------------------------ event table
 
-function leaning(call) {
-  if (call.kind === "rally_outcome") {
-    return call.evidence.winner_if_called;
+function describeEvent(row) {
+  if (row.event === "contact") {
+    return `contact: ${row.surface}${row.side ? ` (${row.side})` : ""}`;
   }
-  const answers = CALL_ANSWERS[call.kind];
-  if (!answers) {
-    return null;
-  }
-  return call.p >= 0.5 ? answers[0] : answers[1];
+  return row.event.replace("_", " ");
 }
 
-function describeEvent(event) {
-  const parts = [event.type.replace("_", " ")];
-  if (event.surface) {
-    parts.push(event.surface);
+function whereText(row) {
+  const parts = [];
+  if (row.who) {
+    parts.push(row.who);
   }
-  if (event.side) {
-    parts.push(`(${event.side})`);
-  }
-  if (event.player_slot) {
-    parts.push(event.player_slot);
+  if (row.court_m) {
+    parts.push(`(${row.court_m.map((v) => v.toFixed(1)).join(", ")}) m`);
   }
   return parts.join(" ");
 }
 
-function tableRow(frame, timeS, what, call) {
-  const row = document.createElement("tr");
-  const evidenceFrame = call && call.evidence && call.evidence.frame !== undefined ? call.evidence.frame : frame;
-  row.dataset.frame = evidenceFrame;
-  const cells = [timeS.toFixed(2), String(frame), what, call ? call.kind : "–", "", "", call ? call.reason : ""];
-  if (call && call.decision === "abstain") {
-    const lean = leaning(call);
-    cells[4] = lean ? `abstained (leans ${lean})` : "abstained";
-    cells[5] = `${(100 * call.confidence).toFixed(0)}% (below the bar)`;
-  } else if (call) {
-    cells[4] = call.decision;
-    cells[5] = `${(100 * call.confidence).toFixed(0)}%`;
+function callsCell(row) {
+  const cell = document.createElement("td");
+  for (const call of row.calls) {
+    const line = document.createElement("div");
+    const source = call.point_source === "flight" ? " · landing point from the 3D flight" : "";
+    line.textContent = `${call.kind}: ${call.text}${source}`;
+    line.className = call.decision === "abstain" ? "abstained" : "decided";
+    cell.append(line);
   }
-  cells.forEach((text, i) => {
-    const cell = document.createElement("td");
-    cell.textContent = text;
-    if (i === 4 && call && call.decision === "abstain") {
-      cell.className = "abstained";
-    }
-    row.append(cell);
-  });
-  row.addEventListener("click", () => seekToSourceFrame(evidenceFrame));
-  return row;
+  return cell;
+}
+
+function tableRow(row) {
+  const tr = document.createElement("tr");
+  tr.dataset.frame = String(row.frame);
+  const cells = [(row.frame / state.clip.fps).toFixed(2), `${row.frame} (src ${row.source_frame})`,
+                 describeEvent(row), whereText(row)];
+  for (const text of cells) {
+    const td = document.createElement("td");
+    td.textContent = text;
+    tr.append(td);
+  }
+  tr.append(callsCell(row));
+  const why = document.createElement("td");
+  why.className = "reason";
+  why.textContent = row.calls.map((call) => call.reason).filter(Boolean).join("; ");
+  tr.append(why);
+  tr.addEventListener("click", () => seekToFrame(row.frame));
+  return tr;
 }
 
 function renderEventTable() {
   const body = byId("events").querySelector("tbody");
-  body.replaceChildren();
-  for (const rally of state.events.rallies) {
-    for (const event of rally.events) {
-      if (event.calls.length === 0) {
-        body.append(tableRow(event.frame, event.time_s, describeEvent(event), null));
-      }
-      for (const call of event.calls) {
-        body.append(tableRow(event.frame, event.time_s, describeEvent(event), call));
-      }
-    }
-    if (rally.outcome) {
-      const frame = rally.outcome.evidence.frame !== undefined ? rally.outcome.evidence.frame : rally.end_frame - 1;
-      body.append(tableRow(frame, frame / state.clip.fps, `point (${rally.rally_id})`, rally.outcome));
-    }
-  }
+  body.replaceChildren(...state.events.rows.map(tableRow));
+  byId("events-status").hidden = state.events.status !== "pending";
+  byId("event-json").textContent = JSON.stringify(state.events.rallies, null, 1);
 }
 
 function highlightRows(frame) {
-  for (const row of byId("events").querySelectorAll("tbody tr")) {
-    row.classList.toggle("current", Number(row.dataset.frame) === frame);
+  for (const tr of byId("events").querySelectorAll("tbody tr")) {
+    const start = Number(tr.dataset.frame);
+    tr.classList.toggle("current", start <= frame && frame < start + BADGE_FRAMES);
   }
 }
 
@@ -306,6 +526,7 @@ function heatmapCanvas(heatmap) {
   const canvas = document.createElement("canvas");
   canvas.width = cols * HEATMAP_PX_PER_CELL;
   canvas.height = rows * HEATMAP_PX_PER_CELL;
+  canvas.className = "heatmap";
   canvas.title = `Heatmap (${heatmap.trust}): ${heatmap.reason}`;
   const ctx = canvas.getContext("2d");
   const peak = Math.max(...heatmap.value.flat(), 1e-9);
@@ -321,6 +542,7 @@ function playerCard(name, panel) {
   card.className = "card";
   const title = document.createElement("h3");
   title.textContent = `${name} (${panel.tracked_seconds.toFixed(0)} s tracked)`;
+  title.style.color = playerColour({ name });
   card.append(title, heatmapCanvas(panel.positioning.heatmap_seconds));
   for (const group of ["positioning", "movement", "outcomes"]) {
     for (const [metric, value] of Object.entries(panel[group])) {
@@ -332,47 +554,79 @@ function playerCard(name, panel) {
   return card;
 }
 
-function renderScouting() {
-  const container = byId("scouting");
-  container.replaceChildren();
-  for (const [name, panel] of Object.entries(state.scouting.players)) {
-    container.append(playerCard(name, panel));
-  }
-  const sides = state.scouting.sides;
+function sidesCard(sides) {
   const card = document.createElement("div");
   card.className = "card";
   const title = document.createElement("h3");
   title.textContent = "Points won by court end";
   const value = sides.value;
-  const text = value.points ? `near ${value.near} / far ${value.far} of ${value.points}` : "no points";
+  const text = value.points ? `near ${value.near} / far ${value.far} of ${value.points}` : "no points called yet";
   card.append(title, metricBlock("points by end", { ...sides, value: text }));
-  container.append(card);
+  return card;
+}
+
+function renderScouting() {
+  const container = byId("scouting");
+  container.replaceChildren();
+  if (state.scouting.status === "pending") {
+    byId("scouting-scope").textContent = "Scouting pending: the pipeline has not written its scouting file yet.";
+    return;
+  }
+  byId("scouting-scope").textContent = `Scope: ${state.scouting.scope || "this clip"}.`;
+  for (const [name, panel] of Object.entries(state.scouting.players)) {
+    container.append(playerCard(name, panel));
+  }
+  if (state.scouting.sides) {
+    container.append(sidesCard(state.scouting.sides));
+  }
 }
 
 // ------------------------------------------------------------------- start
+
+function ballNote(overlay) {
+  if (overlay.ball_source === "raw_detections") {
+    return `Ball: raw detections (WASB rank-1 peaks with score ≥ ${overlay.ball_min_score}); no track for this shot.`;
+  }
+  if (overlay.ball_source === null) {
+    return "Ball: no ball data for this shot.";
+  }
+  const flights = (overlay.flights || []).length;
+  return `Ball: tracked (hollow points are filled in, not detected)${flights ? `; ${flights} fitted 3D flights dashed green` : ""}.`;
+}
 
 async function loadClip(clip) {
   const base = `data/${clip.id}/`;
   const [overlay, events, scouting] = await Promise.all(
     ["overlay.json", "events.json", "scouting.json"].map((name) => loadJson(base + name)));
   state.clip = clip;
-  state.frames = new Map(overlay.frames.map((entry) => [entry.frame, entry]));
+  state.overlay = overlay;
+  state.index = buildIndex(overlay);
   state.events = events;
   state.scouting = scouting;
-  state.currentFrame = null;
+  state.frame = null;
   byId("synthetic-banner").hidden = !clip.synthetic;
   const canvas = byId("overlay");
   canvas.width = clip.width;      // draw in source pixels; CSS scales the canvas with the video
   canvas.height = clip.height;
+  byId("scrub").max = String(clip.n_frames - 1);
+  byId("ball-note").textContent = ballNote(overlay);
   byId("video").src = clip.video;
-  byId("event-json").textContent = JSON.stringify(events, null, 1);
+  byId("video").playbackRate = Number(byId("speed").value);
   renderEventTable();
   renderScouting();
-  showFrame(clip.first_source_frame);
+  showFrame(0);
 }
 
-async function init() {
-  const { clips } = await loadJson("data/clips.json");
+function togglePlay() {
+  const video = byId("video");
+  if (video.paused) {
+    video.play();
+  } else {
+    video.pause();
+  }
+}
+
+function wireControls(clips) {
   const picker = byId("clip-picker");
   clips.forEach((clip, i) => {
     const option = document.createElement("option");
@@ -381,18 +635,32 @@ async function init() {
     picker.append(option);
   });
   picker.addEventListener("change", () => loadClip(clips[Number(picker.value)]).catch(showLoadError));
-  for (const id of ["show-ball", "show-players"]) {
-    byId(id).addEventListener("change", () => drawOverlay(state.currentFrame));
+  for (const id of ["show-court", "show-walls", "show-ball", "show-players", "show-badges"]) {
+    byId(id).addEventListener("change", redraw);
   }
-  byId("step-back").addEventListener("click", () => seekToSourceFrame(state.currentFrame - 1));
-  byId("step-forward").addEventListener("click", () => seekToSourceFrame(state.currentFrame + 1));
+  byId("play").addEventListener("click", togglePlay);
+  byId("speed").addEventListener("change", () => { byId("video").playbackRate = Number(byId("speed").value); });
+  byId("step-back").addEventListener("click", () => seekToFrame(state.frame - 1));
+  byId("step-forward").addEventListener("click", () => seekToFrame(state.frame + 1));
+  byId("scrub").addEventListener("input", () => seekToFrame(Number(byId("scrub").value)));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === " " && event.target.tagName !== "SELECT") {
+      event.preventDefault();
+      togglePlay();
+    }
+  });
+}
+
+async function init() {
+  const { clips } = await loadJson("data/clips.json");
+  wireControls(clips);
   await loadClip(clips[0]);
   startFrameLoop();
 }
 
 function showLoadError(error) {
   const banner = document.createElement("p");
-  banner.className = "banner";
+  banner.className = "banner error";
   banner.textContent = `Could not load the demo data (${error.message}). Serve this folder with ` +
     "python -m http.server: opening the file directly blocks fetch.";
   document.body.prepend(banner);

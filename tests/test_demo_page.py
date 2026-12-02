@@ -1,0 +1,78 @@
+"""The demo page (demo/): every file it fetches exists and parses, sizes fit a free static host, and its JS runs.
+
+The JSON files are committed, so they are always checked. The videos are
+not committed (demo/media/ is gitignored): they are checked only after
+scripts/build_demo.py has cut them. The JS check runs demo/app.js in node
+with a fake DOM (tests/js/demo_page.js); no browser is involved.
+"""
+
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from padel.io.event_log import RallyLog
+
+DEMO = Path(__file__).resolve().parents[1] / "demo"
+MAX_FILE_BYTES = 25 * 1000 * 1000       # Cloudflare Pages' free plan: 25 MiB per file
+MAX_FOLDER_BYTES = 100 * 1000 * 1000    # the whole demo/ folder, so any free static host takes it
+NODE = shutil.which("node") or ("/opt/homebrew/bin/node" if Path("/opt/homebrew/bin/node").exists() else None)
+PAGE_FILES = ("overlay.json", "events.json", "scouting.json")   # what app.js fetches per clip
+
+
+def clips() -> list[dict]:
+    return json.loads((DEMO / "data" / "clips.json").read_text())["clips"]
+
+
+def test_index_loads_the_script_and_styles_that_exist():
+    html = (DEMO / "index.html").read_text()
+    for name in re.findall(r'(?:src|href)="([^"]+)"', html):
+        assert (DEMO / name).exists(), name
+
+
+def test_every_clip_file_the_page_fetches_exists_and_parses():
+    assert clips(), "clips.json lists no clip"
+    for clip in clips():
+        for name in PAGE_FILES:
+            data = json.loads((DEMO / "data" / clip["id"] / name).read_text())
+            assert isinstance(data, dict), f"{clip['id']}/{name}"
+        overlay = json.loads((DEMO / "data" / clip["id"] / "overlay.json").read_text())
+        assert overlay["source_start_frame"] == clip["source_start_frame"]
+        frames = [entry[0] for entry in overlay["ball"]] + [entry["frame"] for entry in overlay["players"]]
+        assert all(0 <= frame < clip["n_frames"] for frame in frames), "overlay frames count from the clip start"
+
+
+def test_events_files_are_pending_or_hold_valid_rally_logs():
+    for clip in clips():
+        events = json.loads((DEMO / "data" / clip["id"] / "events.json").read_text())
+        assert events["status"] in ("ready", "pending")
+        for rally in events["rallies"]:
+            assert RallyLog.from_json(json.dumps(rally)).validate() == []
+        for row in events["rows"]:
+            assert 0 <= row["frame"] < clip["n_frames"]
+            assert row["source_frame"] == row["frame"] + clip["source_start_frame"]
+
+
+def test_videos_exist_after_a_build():
+    if not (DEMO / "media").exists():
+        pytest.skip("demo/media/ is not built (videos are not committed); run scripts/build_demo.py")
+    for clip in clips():
+        assert (DEMO / clip["video"]).exists(), clip["video"]
+
+
+def test_sizes_fit_a_free_static_host():
+    files = [p for p in DEMO.rglob("*") if p.is_file()]
+    for path in files:
+        assert path.stat().st_size < MAX_FILE_BYTES, path
+    assert sum(p.stat().st_size for p in files) < MAX_FOLDER_BYTES
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_page_script_runs_on_the_real_data():
+    result = subprocess.run([NODE, str(Path(__file__).parent / "js" / "demo_page.js")],
+                            capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "demo page ok" in result.stdout

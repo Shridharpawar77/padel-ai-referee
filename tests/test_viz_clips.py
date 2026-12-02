@@ -1,0 +1,37 @@
+"""The demo clip rule (padel.viz.clips) on a synthetic shot list."""
+
+from fractions import Fraction
+
+from padel.viz.clips import choose_clips, eligible_shots, is_good_court_fit
+
+FPS = Fraction(30000, 1001)
+BLOCK_FRAMES = 3596      # first frame of the eval block at 120 s: ceil(120 * 30000 / 1001)
+
+
+def shot(shot_id: int, start: int, seconds: float) -> dict:
+    return {"shot_id": shot_id, "start_frame": start, "end_frame": start + round(seconds * float(FPS))}
+
+
+def test_court_verdicts():
+    assert is_good_court_fit("ok") and is_good_court_fit("ok (montage)")
+    assert not is_good_court_fit("not ok") and not is_good_court_fit(None)
+
+
+def test_rule_keeps_dev_live_well_fitted_long_shots_longest_first():
+    shots = [
+        shot(1, 0, 10.0),                     # dev, eligible
+        shot(2, 400, 20.0),                   # dev, eligible, longest
+        shot(3, 1100, 5.0),                   # too short
+        shot(4, 1400, 15.0),                  # not live
+        shot(5, 2000, 15.0),                  # court not ok
+        shot(6, BLOCK_FRAMES - 100, 12.0),    # straddles the 120 s edge
+        shot(7, BLOCK_FRAMES + 10, 30.0),     # eval
+        shot(8, 2500, 12.0),                  # dev, eligible
+    ]
+    live = {1, 2, 3, 5, 6, 7, 8}
+    verdicts = {i: "ok (montage)" for i in range(1, 9)}
+    verdicts[5] = "not ok"
+    eligible = eligible_shots(shots, live, verdicts, FPS)
+    assert [s["shot_id"] for s in eligible] == [2, 8, 1]
+    main, spares = choose_clips(eligible)
+    assert [s["shot_id"] for s in main] == [2, 8, 1] and spares == []

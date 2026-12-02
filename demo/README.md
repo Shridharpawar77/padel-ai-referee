@@ -1,42 +1,85 @@
 # Demo page
 
-A static page: pick a clip, watch it with the overlay (ball trail, player
-boxes with slots, a court minimap), click any call in the event table to jump
-to its evidence frame, and read the scouting panel with its trust flags.
+A static page: pick a clip, watch it with the pipeline's overlay (court
+lines, ball trail, player boxes with names, event badges), follow the
+players and bounces on a court minimap, click any row of the event table to
+jump to its frame, and read the scouting panel with its trust flags.
 Plain HTML, CSS and JavaScript: no build step, no CDN, no framework.
 
-## Run it locally
+**Everything shown is precomputed pipeline output on dev shots. The page
+makes no accuracy claims.** Until the calibration step, every call
+abstains; the page shows which way it leans (its `p`), marked uncalibrated.
+
+## Build and run it locally
+
+From the repo root (the data folder defaults to this repo's `data/`):
 
 ```
-python demo/tools/make_sample.py        # writes demo/data/sample/*.json (synthetic)
-ffmpeg -f lavfi -i "testsrc=size=1920x1080:rate=30000/1001" -t 5 -pix_fmt yuv420p demo/media/sample.mp4
-python -m http.server 8000 --directory demo
+~/.venvs/padel-cv/bin/python scripts/build_demo.py              # C2's outputs only
+~/.venvs/padel-cv/bin/python scripts/build_demo.py --with-c3    # plus C3's 3D flights
+cd demo && ~/.venvs/padel-cv/bin/python -m http.server 8000
 ```
 
-Then open http://localhost:8000. Opening `index.html` as a file does not
-work: browsers block `fetch` from `file://`.
+Then open http://localhost:8000 in Chrome. Opening `index.html` as a file
+does not work: browsers block `fetch` from `file://`.
+
+`build_demo.py` chooses the clips by a fixed rule (`src/padel/viz/clips.py`),
+cuts them to `demo/media/` (720p H.264, gitignored: video is never
+committed) and checks each cut, then writes the JSON files below.
 
 ## Data
 
-`data/clips.json` lists the clips:
+`data/clips.json`: `meta` (the choice rule, the chosen shots and spares,
+the input files and their modification times) and `clips`:
 
 | Field | Meaning |
 | --- | --- |
-| `id` | folder under `data/` with this clip's three JSON files |
-| `video` | path under `demo/` (`media/` is gitignored: video is never committed) |
-| `fps` | the clip's frame rate (29.97 for the Rotterdam source) |
-| `width`, `height` | pixel size the overlay coordinates are in (1920 x 1080) |
-| `first_source_frame` | source frame of the clip's first frame |
-| `synthetic` | true shows a banner: nothing on this clip is model output |
+| `id` | folder under `data/` with this clip's three JSON files (`shot_032`) |
+| `video` | path under `demo/` (`media/` is gitignored) |
+| `fps`, `fps_fraction` | the clip's frame rate (30000/1001) |
+| `width`, `height` | pixel size the overlay coordinates are in (source: 1920 x 1080) |
+| `video_width`, `video_height` | the clip's own size (1280 x 720) |
+| `source_start_frame` | source frame of the clip's first frame |
+| `n_frames` | frames in the clip |
+| `media_check` | ffprobe facts and the first-frame pixel comparison |
 
-Per clip, in `data/<id>/`. All frame numbers are **source** frames of the
-original video; the page converts with `first_source_frame`.
+Per clip, in `data/<id>/`. **Frames count from the clip's first frame**
+(clip frame k is source frame `source_start_frame + k`), except inside the
+rally logs, which keep the pipeline's source frames. Pixels are source
+pixels (1920 x 1080); the canvas is drawn at that size and scaled by CSS.
 
-- `events.json`: `{rallies: [RallyLog...]}` in the event-log format of
-  `src/padel/io/event_log.py` (example: `docs/examples/event_log_example.json`).
-- `overlay.json`: `{fps, frames: [{frame, ball: [x, y] or null,
-  players: [{slot, box: [x1, y1, x2, y2], court_m: [x, y]}]}]}`, pixels at 1920 x 1080.
-- `scouting.json`: the output of `padel.scouting.report.scouting_report`.
+- `overlay.json`: `court` (floor lines per ok court sample, every 10
+  frames: `[x1, y1, x2, y2]` in the order of `court_line_names`), `walls`
+  (net top polyline and every glass and mesh panel outline, per trusted
+  camera sample), `ball` (`[frame, x, y, kind]`, kind `detected`,
+  `interpolated`, `flight` or `raw`), `players` (`{frame, players: [{name,
+  slot, box, foot_m, minimap}]}`), `minimap_counts`, `flights` (`{first,
+  last, points_px}`) and `landings` (`{frame, court_m, px}`), both empty
+  unless built with `--with-c3`.
+  - A player's `minimap` is `shown`, or why the minimap leaves it out:
+    `court_not_ok` (the frame's nearest court sample is flagged not ok),
+    `no_foot_point`, or `third_on_half` (a half held more than 2 players, so
+    the ones whose slot belongs to the other half were hidden).
+    `minimap_counts` says how often each happened in the clip.
+- `events.json`: `status` (`ready` or `pending`), `calibrated`, `rallies`
+  (the rally logs as written by the pipeline, `src/padel/io/event_log.py`
+  format, validated), and `rows`: one per event, with `frame`,
+  `source_frame`, `badge` (its line in the video's event panel, short:
+  "Bounce · abstained, leans IN 1.00"; the panel's header says once that
+  the leanings are uncalibrated), `kind` (`bounce`, `hit`, `wall`, `serve`,
+  `point` or `other`: the line's marker colour), `calls` (each with its
+  full `text`, `leaning`, `leaning_p`), and `minimap` (`in`, `out` or
+  `abstain` for floor contacts).
+
+On the video (page and demo video alike): the event panel on the left just
+above the sponsor boards (up to 4 lines, newest on top, each for 2.5 s),
+and a ring on each contact for 1 s. On the minimap: players as filled dots
+in team colours, floor bounces as small crosses (green in, red out, grey
+abstained) and C3's fitted landing points as rings; only the last 4
+bounces of the last 6 s, fading out over the last 3 s.
+- `scouting.json`: `status`, `scope`, and the output of
+  `padel.scouting.report` (per named player, each metric with its trust
+  flag and reason).
 
 ## Frame sync
 
@@ -44,21 +87,17 @@ The overlay is redrawn on every presented video frame with
 `requestVideoFrameCallback`; the frame is `round(mediaTime * fps)` because
 `mediaTime` is the frame's own timestamp. The fallback (and the `seeked`
 event) uses `floor(currentTime * fps)`, because `currentTime` can be anywhere
-inside a frame. Seeks aim at the middle of the frame.
+inside a frame. Seeks aim at the middle of the frame. The clips are cut so
+that frame k has the timestamp k / fps exactly (`src/padel/viz/media.py`).
 
-## Status
+## Tests
 
-- The sample clip is synthetic: a test pattern, with a made-up rally run
-  through the real rules engine and scouting code.
-- Not yet checked in a browser (written overnight without one). Check in
-  Chrome and Safari: the overlay lines up with the video, row clicks seek,
-  and the frame readout matches the frame shown.
-- `demo/tools/export_clip.py` cuts a real clip (H.264, yuv420p, faststart,
-  1280 px wide: a minute is about 9 MB, under Cloudflare Pages' 25 MiB file
-  limit) and writes its overlay from session A's ball candidates and player
-  tracks. Checked: the clip's first and last frames are the requested source
-  frames. Run from the main folder, for example:
-  `python demo/tools/export_clip.py --id shot012 --shot-id 12 --start 2365 --end 2485 --threshold 0.5`
-  (use the threshold the bake-off picks).
-- Still to do: fill each clip's `events.json` and `scouting.json` from the
-  pipeline's rally logs once they exist (the exporter writes empty ones).
+`tests/test_demo_page.py`: every file the page fetches exists and parses,
+sizes fit a free static host (25 MB per file, 100 MB in total), and
+`app.js` runs on the real data in node with a fake DOM (`tests/js/demo_page.js`).
+Nothing checks the page's looks in a real browser: do that by hand.
+
+## Hosting
+
+See docs/overnight_report_B.md ("Demo"): Cloudflare Pages, direct upload of
+this folder after `build_demo.py` (the videos are under `media/`).

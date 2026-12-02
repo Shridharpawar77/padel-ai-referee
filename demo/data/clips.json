@@ -1,14 +1,216 @@
 {
+ "meta": {
+  "code": {
+   "commit": "4189f9b577363e59e92a2dbed9c59b7cd5335e28",
+   "dirty": false
+  },
+  "created_utc": "2026-12-02T13:17:28Z",
+  "models": [],
+  "rule": "dev live shots (pre-label live, or p_live >= 0.3), with a court fit whose visual verdict in data/derived/court/summary.csv starts with 'ok', at least 6 s long, not straddling a dev/eval block edge; the 3 longest are the clips, the next 3 are spares. Chosen without looking at the ball track, contacts or calls.",
+  "chosen": [
+   {
+    "shot_id": 32,
+    "start_frame": 9159,
+    "end_frame": 10012,
+    "seconds": 28.46,
+    "split": "dev",
+    "court_verdict": "ok (montage)"
+   },
+   {
+    "shot_id": 80,
+    "start_frame": 24402,
+    "end_frame": 25085,
+    "seconds": 22.79,
+    "split": "dev",
+    "court_verdict": "ok (montage)"
+   },
+   {
+    "shot_id": 30,
+    "start_frame": 8491,
+    "end_frame": 9130,
+    "seconds": 21.32,
+    "split": "dev",
+    "court_verdict": "ok (montage)"
+   }
+  ],
+  "spares": [
+   {
+    "shot_id": 2,
+    "start_frame": 453,
+    "end_frame": 1037,
+    "seconds": 19.49,
+    "split": "dev",
+    "court_verdict": "ok (montage)"
+   },
+   {
+    "shot_id": 75,
+    "start_frame": 22840,
+    "end_frame": 23417,
+    "seconds": 19.25,
+    "split": "dev",
+    "court_verdict": "ok (montage)"
+   },
+   {
+    "shot_id": 72,
+    "start_frame": 21790,
+    "end_frame": 22312,
+    "seconds": 17.42,
+    "split": "dev",
+    "court_verdict": "ok (montage)"
+   }
+  ],
+  "eligible_count": 22,
+  "with_c3": true,
+  "inputs": {
+   "shot_032": {
+    "derived/events/identities.json": "2026-12-02T05:44:54Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_032.csv": "2026-12-02T13:12:20Z",
+    "derived/events/flights/shot_032.json": "2026-12-02T13:12:20Z",
+    "derived/court/shot_032.json": "2026-12-01T20:54:21Z",
+    "derived/events/camera/shot_032.json": "2026-12-02T13:10:35Z",
+    "derived/players/shot_032.jsonl": "2026-12-01T22:08:58Z",
+    "derived/events/rallies/shot_032.json": "2026-12-02T13:14:55Z",
+    "derived/events/scouting.json": "2026-12-02T05:45:47Z"
+   },
+   "shot_080": {
+    "derived/events/identities.json": "2026-12-02T05:44:54Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_080.csv": "2026-12-02T13:14:50Z",
+    "derived/events/flights/shot_080.json": "2026-12-02T13:14:50Z",
+    "derived/court/shot_080.json": "2026-12-01T20:55:50Z",
+    "derived/events/camera/shot_080.json": "2026-12-02T13:10:36Z",
+    "derived/players/shot_080.jsonl": "2026-12-01T22:38:48Z",
+    "derived/events/rallies/shot_080.json": "2026-12-02T13:14:56Z",
+    "derived/events/scouting.json": "2026-12-02T05:45:47Z"
+   },
+   "shot_030": {
+    "derived/events/identities.json": "2026-12-02T05:44:54Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_030.csv": "2026-12-02T13:11:43Z",
+    "derived/events/flights/shot_030.json": "2026-12-02T13:11:43Z",
+    "derived/court/shot_030.json": "2026-12-02T12:51:52Z",
+    "derived/events/camera/shot_030.json": "2026-12-02T13:10:35Z",
+    "derived/players/shot_030.jsonl": "2026-12-02T12:55:16Z",
+    "derived/events/rallies/shot_030.json": "2026-12-02T13:14:55Z",
+    "derived/events/scouting.json": "2026-12-02T05:45:47Z"
+   }
+  }
+ },
  "clips": [
   {
-   "id": "sample",
-   "title": "Synthetic sample (test pattern, made-up rally)",
-   "video": "media/sample.mp4",
+   "id": "shot_032",
+   "title": "Rally 1 \u00b7 shot 032 (dev, 28.5 s)",
+   "video": "media/shot_032.mp4",
    "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
    "width": 1920,
    "height": 1080,
-   "first_source_frame": 0,
-   "synthetic": true
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 9159,
+   "n_frames": 853,
+   "shot_id": 32,
+   "split": "dev",
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 853,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 8388148
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 59.191,
+      "-1": 58.987,
+      "0": 2.025,
+      "1": 2.25,
+      "2": 2.519
+     },
+     "best_offset": 0
+    }
+   }
+  },
+  {
+   "id": "shot_080",
+   "title": "Rally 2 \u00b7 shot 080 (dev, 22.8 s)",
+   "video": "media/shot_080.mp4",
+   "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
+   "width": 1920,
+   "height": 1080,
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 24402,
+   "n_frames": 683,
+   "shot_id": 80,
+   "split": "dev",
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 683,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 7290040
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 14.015,
+      "-1": 14.013,
+      "0": 2.33,
+      "1": 2.441,
+      "2": 2.574
+     },
+     "best_offset": 0
+    }
+   }
+  },
+  {
+   "id": "shot_030",
+   "title": "Rally 3 \u00b7 shot 030 (dev, 21.3 s)",
+   "video": "media/shot_030.mp4",
+   "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
+   "width": 1920,
+   "height": 1080,
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 8491,
+   "n_frames": 639,
+   "shot_id": 30,
+   "split": "dev",
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 639,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 6715397
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 34.276,
+      "-1": 18.778,
+      "0": 3.248,
+      "1": 12.215,
+      "2": 12.479
+     },
+     "best_offset": 0
+    }
+   }
   }
  ]
 }

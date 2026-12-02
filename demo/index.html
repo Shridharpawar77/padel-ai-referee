@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Padel AI referee and scouting</title>
+  <title>Padel AI referee and scouting: demo</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,55 +14,93 @@
     </label>
   </header>
 
+  <p class="banner">
+    Precomputed pipeline output on dev shots of the Rotterdam final. <strong>No accuracy is claimed here.</strong>
+    Until the calibration step, every call <em>abstains</em> by design. The page shows which way each call
+    leans (its <code>p</code>), and that leaning is <strong>uncalibrated</strong>.
+  </p>
   <p id="synthetic-banner" class="banner" hidden>
     Synthetic sample: a test pattern with a made-up rally pushed through the real rules engine.
-    Nothing on this clip is model output.
   </p>
 
   <main>
     <section class="player">
       <div class="video-wrap">
-        <video id="video" controls muted playsinline preload="auto"></video>
+        <video id="video" muted playsinline preload="auto"></video>
         <canvas id="overlay"></canvas>
       </div>
       <div class="controls">
-        <span id="frame-readout">frame –</span>
-        <label><input type="checkbox" id="show-ball" checked> ball trail</label>
-        <label><input type="checkbox" id="show-players" checked> players</label>
+        <button id="play" title="play or pause (space)">Play</button>
+        <label>Speed
+          <select id="speed">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+          </select>
+        </label>
         <button id="step-back" title="one frame back">◀ frame</button>
         <button id="step-forward" title="one frame forward">frame ▶</button>
+        <input id="scrub" type="range" min="0" max="0" value="0" step="1" aria-label="clip frame">
+        <span id="frame-readout">frame –</span>
       </div>
+      <div class="controls toggles">
+        <label><input type="checkbox" id="show-court" checked> court lines</label>
+        <label><input type="checkbox" id="show-walls"> walls and net</label>
+        <label><input type="checkbox" id="show-ball" checked> ball</label>
+        <label><input type="checkbox" id="show-players" checked> players</label>
+        <label><input type="checkbox" id="show-badges" checked> event log</label>
+      </div>
+      <p id="ball-note" class="hint"></p>
     </section>
 
-    <aside class="minimap-panel">
-      <h2>Court</h2>
-      <canvas id="minimap" width="160" height="300"></canvas>
-      <p class="hint">Players now; bounces of the selected rally (green in, red out, grey abstained).</p>
+    <aside class="side-panel">
+      <h2>Court (top view)</h2>
+      <canvas id="minimap" width="220" height="420"></canvas>
+      <p class="minimap-legend">● players · ✕ bounces · ○ landing (3D fit)</p>
+      <div class="legend">
+        <h3>Legend</h3>
+        <ul>
+          <li><span class="swatch line"></span> court lines (from the per-shot homography)</li>
+          <li><span class="dot ball"></span> ball, detected</li>
+          <li><span class="dot ball hollow"></span> ball, filled in (interpolated or flight)</li>
+          <li><span class="dot raw"></span> raw detection (no track)</li>
+          <li><span class="swatch team-a"></span> team A (dark kit) <span class="swatch team-b"></span> team B (white kit)</li>
+          <li>Minimap, last 4 bounces of the last 6 s: <span class="cross in">✕</span> in
+            <span class="cross out">✕</span> out <span class="cross abstain">✕</span> abstained</li>
+          <li><span class="dot landing"></span> fitted landing point (3D flight)</li>
+          <li>Event log: <span class="dot kind-bounce"></span> bounce <span class="dot kind-hit"></span> hit
+            <span class="dot kind-wall"></span> wall <span class="dot kind-serve"></span> serve
+            <span class="dot kind-point"></span> point</li>
+          <li><span class="swatch glass"></span> glass <span class="swatch mesh"></span> mesh</li>
+        </ul>
+      </div>
     </aside>
   </main>
 
   <section>
     <h2>Calls and events</h2>
-    <p class="hint">Click a row to jump to its evidence frame. A call below the confidence bar says
-      <em>abstained</em> and shows which way it leaned.</p>
+    <p id="events-status" class="banner" hidden>Calls pending: the pipeline has not written a rally log for this clip yet.</p>
+    <p class="hint">Click a row to jump to its frame. "abstained (leaning IN 0.97, uncalibrated)" means the call did not
+      decide; if forced, it would say IN, with an uncalibrated probability of 0.97.</p>
     <table id="events">
-      <thead><tr><th>Time</th><th>Frame</th><th>Event</th><th>Call</th><th>Decision</th><th>Confidence</th><th>Why</th></tr></thead>
+      <thead><tr><th>Time</th><th>Frame</th><th>Event</th><th>Who / where</th><th>Calls</th><th>Why</th></tr></thead>
       <tbody></tbody>
     </table>
     <details>
-      <summary>JSON event log</summary>
+      <summary>JSON event log (rally logs as the pipeline wrote them; source frames)</summary>
       <pre id="event-json"></pre>
     </details>
   </section>
 
   <section>
     <h2>Scouting</h2>
+    <p id="scouting-scope" class="hint"></p>
     <p class="hint">Every number carries a trust flag: <span class="trust reliable">reliable</span>
       <span class="trust indicative">indicative</span> <span class="trust unreliable">unreliable</span>, with the reason.</p>
     <div id="scouting"></div>
   </section>
 
-  <footer>Results are precomputed. Footage supplied by the client for this assignment.</footer>
+  <footer>Results are precomputed by the pipeline in this repository. Footage: Premier Padel Rotterdam 2026,
+    women's final highlights (beIN SPORTS USA), supplied by the client for this assignment.</footer>
   <script src="app.js"></script>
 </body>
 </html>

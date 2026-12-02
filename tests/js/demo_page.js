@@ -1,0 +1,156 @@
+// Runs demo/app.js in node with a minimal fake DOM, on the real demo/data files, and checks that:
+// - every clip loads, the event table gets one row per event row, and the frame readout is right;
+// - a presented video frame at a contact draws that contact's badge;
+// - clicking a row seeks to the middle of its frame, and the "seeked" frame is that frame;
+// - an events file with status "pending" shows the "Calls pending" banner.
+// Run by tests/test_demo_page.py (needs node; no browser, so nothing here checks how the page looks).
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const assert = require("assert");
+
+const DEMO = path.join(__dirname, "..", "..", "demo");
+const drawnText = [];
+const elements = {};
+let pendingEvents = false;
+
+function context2d() {
+  const noop = () => {};
+  return {
+    clearRect: noop, beginPath: noop, moveTo: noop, lineTo: noop, stroke: noop, closePath: noop, arc: noop,
+    fill: noop, fillRect: noop, strokeRect: noop, setLineDash: noop,
+    fillText(text) { drawnText.push(text); },
+    measureText(text) { return { width: 12 * String(text).length }; },
+  };
+}
+
+function makeElement(tag, id = null) {
+  const el = {
+    tag, id, hidden: false, textContent: "", className: "", value: "", checked: true, src: "", max: "",
+    style: {}, dataset: {}, children: [], listeners: {}, width: 0, height: 0,
+    paused: true, playbackRate: 1, frameCallbacks: [], _time: 0, tagName: tag.toUpperCase(),
+    classList: { toggle(name, on) { el.classes = el.classes || {}; el.classes[name] = on; } },
+    append(...kids) { this.children.push(...kids); },
+    prepend(...kids) { this.children.unshift(...kids); },
+    replaceChildren(...kids) { this.children = kids; },
+    addEventListener(name, fn) { this.listeners[name] = fn; },
+    getContext() { return context2d(); },
+    querySelector(selector) { return selector === "tbody" ? tbody : null; },
+    querySelectorAll(selector) { return selector === "tbody tr" ? tbody.children : []; },
+    requestVideoFrameCallback(fn) { this.frameCallbacks.push(fn); },
+    play() { this.paused = false; }, pause() { this.paused = true; },
+    set currentTime(t) { this._time = t; }, get currentTime() { return this._time; },
+  };
+  return el;
+}
+
+const tbody = makeElement("tbody");
+function element(id) {
+  if (!elements[id]) {
+    elements[id] = makeElement(id === "video" ? "video" : "div", id);
+  }
+  return elements[id];
+}
+element("show-walls").checked = true;   // draw everything in the test, including the optional walls
+
+function fakeFetch(url) {
+  const file = path.join(DEMO, url);
+  if (!fs.existsSync(file)) {
+    return Promise.resolve({ ok: false, status: 404 });
+  }
+  let data = JSON.parse(fs.readFileSync(file, "utf8"));
+  if (pendingEvents && url.endsWith("events.json")) {
+    data = { status: "pending", rallies: [], rows: [], invalid: [] };
+  }
+  return Promise.resolve({ ok: true, json: () => Promise.resolve(data) });
+}
+
+function HTMLVideoElement() {}
+HTMLVideoElement.prototype.requestVideoFrameCallback = () => {};
+const sandbox = {
+  console, JSON, Math, Number, String, Object, Promise, Map, setTimeout, HTMLVideoElement,
+  requestAnimationFrame: () => {},
+  document: {
+    getElementById: element,
+    createElement: (tag) => makeElement(tag),
+    addEventListener() {},
+    body: makeElement("body"),
+  },
+  fetch: fakeFetch,
+};
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(DEMO, "app.js"), "utf8"), sandbox);
+const page = (expression) => vm.runInContext(expression, sandbox);
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+// Present a clip frame, as the browser does when it shows a new video frame.
+function present(frame) {
+  const video = element("video");
+  const callbacks = video.frameCallbacks.splice(0);
+  callbacks.forEach((cb) => cb(0, { mediaTime: frame / page("state.clip.fps") }));
+}
+
+async function checkClip(index) {
+  const picker = element("clip-picker");
+  picker.value = String(index);
+  if (index > 0) {
+    picker.listeners.change();
+  }
+  for (let i = 0; i < 10; i += 1) await flush();
+  const clip = page("state.clip");
+  const rows = page("state.events.rows");
+  assert.strictEqual(tbody.children.length, rows.length, "one table row per event row");
+  assert.match(element("frame-readout").textContent, /^clip frame 0 \/ \d+ · source frame \d+/);
+
+  // A presented frame at the first badge shows that badge.
+  const withBadge = rows.find((row) => row.badge);
+  drawnText.length = 0;
+  present(withBadge.frame);
+  assert.ok(drawnText.includes(withBadge.badge), `badge "${withBadge.badge}" drawn at frame ${withBadge.frame}`);
+  assert.ok(drawnText.includes("Event log · leanings uncalibrated"), "the event panel's header is drawn");
+  const players = page(`state.index.players.get(${withBadge.frame}) || []`);
+  assert.ok(players.every((p) => typeof p.minimap === "string"), "every player has a minimap status from the build");
+  assert.ok(rows.every((row) => !row.badge || typeof row.kind === "string"), "every badged row has a kind");
+  assert.ok(element("frame-readout").textContent.includes(`source frame ${withBadge.frame + clip.source_start_frame}`));
+
+  // Clicking the last row seeks to the middle of its frame; "seeked" then shows exactly that frame.
+  const last = tbody.children[tbody.children.length - 1];
+  last.listeners.click();
+  const frame = Number(last.dataset.frame);
+  assert.ok(Math.abs(element("video").currentTime - (frame + 0.5) / clip.fps) < 1e-9);
+  element("video").listeners.seeked();
+  assert.strictEqual(page("state.frame"), frame);
+  assert.strictEqual(element("events-status").hidden, true);
+  return clip.id;
+}
+
+(async () => {
+  for (let i = 0; i < 10; i += 1) await flush();
+  const clips = JSON.parse(fs.readFileSync(path.join(DEMO, "data", "clips.json"), "utf8")).clips;
+  const seen = [];
+  for (let i = 0; i < clips.length; i += 1) {
+    seen.push(await checkClip(i));
+  }
+  assert.deepStrictEqual(seen, clips.map((clip) => clip.id));
+
+  // The minimap's marker window, as in tests/test_viz_render.py: the last 4 of 6 s, fading over the last 3 s.
+  // (Arrays made inside the vm sandbox have its own prototypes, so compare them as JSON.)
+  const markers = (frame) => page(`recentMarkers([0, 10, 20, 30, 40, 300].map((frame) => ({ frame })), ${frame})`);
+  const frames = (frame) => JSON.stringify(markers(frame).map(([item]) => item.frame));
+  assert.strictEqual(frames(40), "[10,20,30,40]");
+  assert.ok(markers(40).every(([, opacity]) => opacity === 1));
+  assert.ok(Math.abs(markers(145)[0][1] - 0.5) < 1e-9);
+  assert.strictEqual(frames(200), "[30,40]");
+
+  pendingEvents = true;
+  element("clip-picker").listeners.change();
+  for (let i = 0; i < 10; i += 1) await flush();
+  assert.strictEqual(element("events-status").hidden, false, "pending events show the banner");
+  assert.strictEqual(tbody.children.length, 0);
+  present(5);
+  console.log(`demo page ok: ${seen.join(", ")}`);
+})().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
