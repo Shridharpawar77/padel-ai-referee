@@ -39,13 +39,33 @@ PLANES = {"floor": (2, 0.0), "net": (1, NET_Y_M),
 INWARD = {"floor": np.array([0.0, 0.0, 1.0]), "near_back": np.array([0.0, 1.0, 0.0]),
           "far_back": np.array([0.0, -1.0, 0.0]), "left": np.array([1.0, 0.0, 0.0]),
           "right": np.array([-1.0, 0.0, 0.0])}
-MAX_SHIFT_FRAMES = 3.0           # tau stays within the candidate finder's NMS window (+-3 frames)
+# tau lies in the gap between the last detection before the candidate and the
+# first after it (the candidate's own frame is left out: it may belong to
+# either flight). Within the gap no detection changes sides, so the cost is
+# smooth in tau. Bounding tau to +-3 frames around the candidate instead, with
+# the candidate's detection in the fit, left 111 of 282 good dev and eval
+# fits stuck on a whole frame (59 on the bound itself).
+TAU_EDGE_FRAMES = 0.05           # keep tau just inside the gap, off the detections themselves
+# A fitted tau on the edge of its gap says the detection beyond that edge
+# belongs to the other flight (the candidate frame was a frame or two off).
+# Then that detection is moved across and every type refitted, kept only if
+# the best score improves, up to MAX_SPLIT_MOVES times. Before this, 135 of 295
+# good fits ended on a gap edge.
+MAX_SPLIT_MOVES = 3
+EDGE_CLOSE_FRAMES = 0.1          # a tau this close to a gap edge counts as on it
 MIN_SIDE_FRAMES = 3              # detected frames needed on each side of the contact
 MIN_JOINT_FRAMES = 8             # and in total (the same bar as a good single flight)
 JOINT_EVALS = 80                 # least-squares budget per contact type
-# A racket can meet the ball from the floor up to a jumping smash at full
-# stretch: about 3.5 m is the most a ball is struck at.
-MAX_HIT_HEIGHT_M = 3.5
+# A racket can meet the ball from the floor up to a jumping smash: a 1.75 m
+# player's racket centre reaches about 2.5 m standing and 2.9 m jumping, so
+# 3.0 m is the most a ball is struck at.
+MAX_HIT_HEIGHT_M = 3.0
+# A racket or body contact lies within arm, racket and a step of the hitter's
+# feet: 0.7 + 0.45 + 0.35 m, about 1.5 m horizontally. Without this check the
+# free type won by default wherever the plane types failed their physics
+# checks; on 10 dev disagreements with C2 checked by eye it was wrong about 6
+# times (a "racket" 2.5 to 3.3 m up by the far glass with no player in reach).
+HIT_REACH_M = 1.5
 # Score = robust chi-square (cost in units of the 3 px loss scale) + ln(N) per
 # parameter (BIC) - PRIOR_BONUS for the type C2's rules guessed. 2.0 is a
 # likelihood ratio of e: a nudge that decides near-ties, not a verdict.
@@ -143,11 +163,12 @@ def unpack(kind: str, x: np.ndarray) -> tuple[float, np.ndarray, np.ndarray, np.
     return float(x[0]), point_from(kind, x[1:1 + k]), x[1 + k:4 + k], x[4 + k:7 + k]
 
 
-def joint_residuals(kind: str, segment: fl.Segment, candidate_frame: int, hitter_y: float | None = None):
+def joint_residuals(kind: str, segment: fl.Segment, candidate_frame: int, hitter_foot=None):
     """Residual function over a batch of parameter vectors: (B, 2N) pixel differences.
 
-    For a free contact with a hitter's foot y, one more residual: the hit
-    point's distance from it in y, in units of HIT_REACH_SIGMA_M times the loss scale.
+    For a free contact with a hitter's foot point (x, y in m), one more
+    residual: the hit point's distance from it in y, in units of
+    HIT_REACH_SIGMA_M times the loss scale.
     """
     k = len(free_axes_of(kind))
 
@@ -172,18 +193,21 @@ def joint_residuals(kind: str, segment: fl.Segment, candidate_frame: int, hitter
             positions[:, ~before] = fl.trajectory(outgoing, tau_s, times[~before], split=-np.inf)[..., :3]
         values = np.hstack([fl.path_residuals(segment.P, segment.pixels, positions),
                             fl.COURT_PENALTY_PX_PER_M * fl.outside_court_m(positions)])
-        if kind == "free" and hitter_y is not None:
-            prior = (points[:, 1] - hitter_y) / HIT_REACH_SIGMA_M * fl.LOSS_SCALE_PX
+        if kind == "free" and hitter_foot is not None:
+            prior = (points[:, 1] - hitter_foot[1]) / HIT_REACH_SIGMA_M * fl.LOSS_SCALE_PX
             values = np.hstack([values, prior[:, None]])
         return values
     return residual_batch
 
 
-def start_vector(kind: str, segment: fl.Segment, candidate_frame: int, point: np.ndarray) -> np.ndarray | None:
-    """Parameters at tau = 0 with a given contact point: each side's velocity by the drag-free linear solve."""
-    before = segment.frames < candidate_frame
+def start_vector(kind: str, segment: fl.Segment, candidate_frame: int, point: np.ndarray,
+                 split: int) -> np.ndarray | None:
+    """Parameters at tau = 0 with a given contact point: each side's velocity by the drag-free linear solve.
+
+    The first `split` frames of the segment are the incoming flight's.
+    """
     velocities = []
-    for side in (before, ~before):
+    for side in (slice(0, split), slice(split, None)):
         part = fl.Segment(segment.frames[side], segment.pixels[side], segment.P[side], segment.fps)
         state = fl.linear_start(part, float(candidate_frame), fixed_position=point)
         if state is None:
@@ -192,11 +216,11 @@ def start_vector(kind: str, segment: fl.Segment, candidate_frame: int, point: np
     return np.concatenate([[0.0], point[free_axes_of(kind)], velocities[0], velocities[1]])
 
 
-def bounds_for(kind: str) -> tuple[np.ndarray, np.ndarray]:
-    """Optimiser bounds: tau within +-MAX_SHIFT_FRAMES, the point in the search box, loose speeds."""
+def bounds_for(kind: str, tau_range: tuple[float, float]) -> tuple[np.ndarray, np.ndarray]:
+    """Optimiser bounds: tau within tau_range (frames from the candidate), the point in the search box, loose speeds."""
     axes = free_axes_of(kind)
-    low = [-MAX_SHIFT_FRAMES] + [fl.SEARCH_BOX[a][0] for a in axes] + [-fl.SPEED_BOUND_MPS] * 6
-    high = [MAX_SHIFT_FRAMES] + [fl.SEARCH_BOX[a][1] for a in axes] + [fl.SPEED_BOUND_MPS] * 6
+    low = [tau_range[0]] + [fl.SEARCH_BOX[a][0] for a in axes] + [-fl.SPEED_BOUND_MPS] * 6
+    high = [tau_range[1]] + [fl.SEARCH_BOX[a][1] for a in axes] + [fl.SPEED_BOUND_MPS] * 6
     if kind == "free":
         low[3] = 0.0                     # a struck ball is above the floor
     return np.array(low), np.array(high)
@@ -224,7 +248,7 @@ def tangential(v: np.ndarray, normal: np.ndarray) -> float:
     return float(np.linalg.norm(v - (v @ normal) * normal))
 
 
-def physics_problem(kind: str, x: np.ndarray, covariance: np.ndarray) -> str:
+def physics_problem(kind: str, x: np.ndarray, covariance: np.ndarray, hitter_foot=None) -> str:
     """Why this contact is impossible for its type ("" if it is possible), from the parameter vector x.
 
     A passive surface (floor, glass, mesh, net) is approached and left on
@@ -254,17 +278,29 @@ def physics_problem(kind: str, x: np.ndarray, covariance: np.ndarray) -> str:
             return "leaves faster than it arrived"
     if kind == "free" and point[2] > MAX_HIT_HEIGHT_M:
         return "higher than a racket reaches"
+    if kind == "free" and (hitter_foot is None or math.dist(point[:2], hitter_foot) > HIT_REACH_M):
+        return "out of the hitter's reach"
     return ""
 
 
-def fit_type(kind: str, segment: fl.Segment, candidate_frame: int, starts: list[np.ndarray],
-             hitter_y: float | None = None) -> JointFit | None:
-    """The best joint fit of one contact type over its start points; None if no start works."""
-    residual_batch = joint_residuals(kind, segment, candidate_frame, hitter_y)
-    bounds = bounds_for(kind)
+def tau_range_of(segment: fl.Segment, candidate_frame: int, split: int) -> tuple[float, float]:
+    """(lowest, highest) tau in frames from the candidate: the gap between the last incoming detection
+    (the split-th frame) and the first outgoing one."""
+    return (segment.frames[split - 1] - candidate_frame + TAU_EDGE_FRAMES,
+            segment.frames[split] - candidate_frame - TAU_EDGE_FRAMES)
+
+
+def fit_type(kind: str, segment: fl.Segment, candidate_frame: int, starts: list[np.ndarray], split: int,
+             hitter_foot=None) -> JointFit | None:
+    """The best joint fit of one contact type over its start points; None if no start works.
+
+    segment holds the detections of both flights, the first `split` of them incoming.
+    """
+    residual_batch = joint_residuals(kind, segment, candidate_frame, hitter_foot)
+    bounds = bounds_for(kind, tau_range_of(segment, candidate_frame, split))
     best = None
     for point in starts:
-        x0 = start_vector(kind, segment, candidate_frame, point)
+        x0 = start_vector(kind, segment, candidate_frame, point, split)
         if x0 is None:
             continue
         result = fl.robust_fit(residual_batch, x0, bounds, JOINT_EVALS)
@@ -274,7 +310,8 @@ def fit_type(kind: str, segment: fl.Segment, candidate_frame: int, starts: list[
         return None
     tau, point, v_in, v_out = unpack(kind, best.x)
     covariance = fl.covariance_of(best)
-    problem = physics_problem(kind, best.x, covariance) or path_problem(kind, segment, candidate_frame, best.x)
+    problem = physics_problem(kind, best.x, covariance, hitter_foot) or \
+        path_problem(kind, segment, candidate_frame, best.x)
     pixel_values = residual_batch(best.x[None])[0][:2 * len(segment.frames)]
     return JointFit(kind, candidate_frame + tau, point, v_in, v_out, fl.residual_norms(pixel_values), covariance,
                     len(best.x), float(best.cost), not problem, problem)
@@ -347,25 +384,53 @@ def choose(fits: list[JointFit], prior_kind: str | None) -> tuple[JointFit | Non
     return best, {f.kind: round(float(w), 4) for f, w in zip(valid, weights)}
 
 
-def fit_contact(before: fl.Segment, after: fl.Segment, candidate_frame: int, ray, hitter_y: float | None,
+def fit_all_types(both: fl.Segment, candidate_frame: int, split: int, ray, hitter_foot,
+                  prior_kind: str | None) -> tuple[JointFit | None, list[JointFit], dict[str, float]]:
+    """Every plausible type fitted with the first `split` detections incoming: (best, all fits, weights)."""
+    fits = []
+    for kind, points in kinds_and_starts(ray, [] if hitter_foot is None else [hitter_foot[1]]).items():
+        fit = fit_type(kind, both, candidate_frame, points, split, hitter_foot if kind == "free" else None)
+        if fit is not None:
+            fits.append(fit)
+    best, weights = choose(fits, prior_kind)
+    return best, fits, weights
+
+
+def edge_of(fit: JointFit, both: fl.Segment, split: int) -> int:
+    """-1 if the fitted time sits on the early edge of its gap, +1 on the late edge, 0 inside."""
+    if fit.tau_frame - both.frames[split - 1] < TAU_EDGE_FRAMES + EDGE_CLOSE_FRAMES:
+        return -1
+    if both.frames[split] - fit.tau_frame < TAU_EDGE_FRAMES + EDGE_CLOSE_FRAMES:
+        return 1
+    return 0
+
+
+def fit_contact(before: fl.Segment, after: fl.Segment, candidate_frame: int, ray, hitter_foot,
                 prior_kind: str | None) -> tuple[JointFit | None, list[JointFit], dict[str, float]]:
     """Joint fits of every plausible contact type at one candidate: (best, all fits, type weights).
 
     before and after are the detected frames of the two segments that meet
     at the candidate; ray is the viewing ray through the ball at the
-    candidate; hitter_y the foot y (m) of the player nearest the ball, if
-    any; prior_kind the fit type C2's rules guessed (floor, a wall name, net,
+    candidate; hitter_foot the foot point (x, y in m) of the player nearest
+    the ball in the image, if any; prior_kind the fit type C2's rules guessed (floor, a wall name, net,
     free) or None. (None, [], {}) when either side has too few frames.
+    Where the fitted time ends on the edge of its gap, the split between the
+    two flights moves by a detection (MAX_SPLIT_MOVES).
     """
     if len(before.frames) < MIN_SIDE_FRAMES or len(after.frames) < MIN_SIDE_FRAMES or \
             len(before.frames) + len(after.frames) < MIN_JOINT_FRAMES:
         return None, [], {}
     both = fl.Segment(np.concatenate([before.frames, after.frames]), np.vstack([before.pixels, after.pixels]),
                       np.concatenate([before.P, after.P]), before.fps)
-    fits = []
-    for kind, points in kinds_and_starts(ray, [] if hitter_y is None else [hitter_y]).items():
-        fit = fit_type(kind, both, candidate_frame, points, hitter_y if kind == "free" else None)
-        if fit is not None:
-            fits.append(fit)
-    best, weights = choose(fits, prior_kind)
-    return best, fits, weights
+    split = len(before.frames)
+    result = fit_all_types(both, candidate_frame, split, ray, hitter_foot, prior_kind)
+    for _ in range(MAX_SPLIT_MOVES):
+        best = result[0]
+        moved = split + (edge_of(best, both, split) if best is not None else 0)
+        if moved == split or not MIN_SIDE_FRAMES <= moved <= len(both.frames) - MIN_SIDE_FRAMES:
+            break
+        trial = fit_all_types(both, candidate_frame, moved, ray, hitter_foot, prior_kind)
+        if trial[0] is None or trial[0].score(prior_kind) >= best.score(prior_kind):
+            break
+        result, split = trial, moved
+    return result

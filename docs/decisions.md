@@ -313,3 +313,53 @@ Newest last. Dates are local (UTC+4).
   BLAS thread each.** NumPy's default (a thread per core in every process)
   drove the load above 90 on 10 cores and one run past the 10-minute limit;
   3 cores stay free because session D and other work share this Mac.
+- **A contact's fitted time lies in the gap between the detections either
+  side of the candidate**, and the candidate frame's own detection is left
+  out of the joint fit (it may belong to either flight). With a +-3 frame
+  window and that detection inside the fit, 111 of 282 good fits had a time
+  stuck on a whole frame, 59 of them on the window's edge: a detection
+  switching flights as the time crosses it makes the cost jump.
+- **Contacts: C2's candidates and rule types stay; the flight's answer is
+  written beside them and used only where the joint fit is good with a clear
+  type** (`type_source`: "flight" or "rules"). Then the candidate takes the
+  fitted time (rounded, `frame_c2` keeps C2's), the fitted point projected
+  into that frame (`ball_px_c2` keeps C2's pixel), the type by fit (racket
+  becomes player where C2's rules saw a body hit), and for a floor bounce the
+  landing point with its covariance.
+- **A flight's landing point carries the camera model's error too.** Its in/out
+  sigma is the fit's own (from the covariance) plus a 4 px error through the
+  homography at that point (the camera and H differ by 4 to 5 px), times the
+  dev-fitted multiplier. The fit's own sigma alone (a few cm) ignores that
+  error, which does not average out over frames. The calibration's sigma
+  fit sees whichever point each call used.
+- **The hitter is the player whose wrist, lifted into 3D on the plane through
+  their feet, is nearest the fitted hit point**; the foot point decides when
+  no wrist is confident. **wrist_swing** (the nearest player's fastest wrist
+  over +-3 frames, in box heights per frame) and **flight_good** join the
+  learned contact step's features; a missing swing counts as 0 (no swing seen).
+- **`read_track`'s `interpolated` now means "filled in"** (by C2's straight
+  line or by a flight), and it also returns `source`. Every reader used it as
+  "not a detection", which is what a flight-filled point is too.
+- **When a fitted contact time ends on the edge of its gap, the split between
+  the two flights moves by one detection** and every type is refitted, kept
+  only if the best score improves (up to 3 moves). An edge says the detection
+  beyond it belongs to the other flight: the candidate frame was a frame or
+  two off, which is what C2 saw at hits. After the gap bound alone, 135 of 295
+  good fits still ended on an edge. A synthetic floor bounce with the
+  candidate 2 frames late recovers its contact time within half a frame
+  (tests/test_flight.py).
+- **A racket or body contact must be within the hitter's reach**: at most
+  1.5 m horizontally from the foot point of the player nearest the ball in the
+  image (arm 0.7 + racket 0.45 + a step 0.35 m), and at most 3.0 m high (a
+  jumping smash; it was 3.5 m). Without it the free type won by default
+  wherever the plane types failed their physics checks: on 10 dev
+  disagreements with C2 checked by eye (`data/scratch_c3/`, not kept), the fit
+  was clearly right once (shot 34, frame 10101: a forehand C2 called floor)
+  and wrong about 6 times (a "racket" 2.5 to 3.3 m up by the far glass or a
+  side wall with no player in reach). With no valid type, C2's answer stays.
+- **A racket or body fit also needs a confident wrist within 1 m of the hit**
+  (lifted into 3D on the plane through the player's feet). After the reach
+  rule, balls 2.2 to 2.8 m up by the far glass were still typed racket on dev
+  shots 12, 25, 72 and 79, with the players' rackets far below the ball. Far
+  players' wrists are often missing, so some real far hits now fall back to
+  C2's rules (its box test for far players), which is the safe direction.

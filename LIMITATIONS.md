@@ -7,6 +7,33 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-02 (session C3): the flight's contact type is no better than C2's rules where they disagree
+
+- **What:** a joint flight fit types a contact by the plane that explains the
+  frames best (padel.ball.contact_fit). Checked by eye on the 13 dev
+  candidates where a good fit and C2's rules named different surfaces
+  (`data/scratch_c3/disagree2*.jpg` while developing, not kept): the fit looked
+  right about 3 times (for example shot 34, frame 10101, a forehand the rules
+  called floor), the rules about 4 times (shot 80, frame 24752, a far hit the
+  fit put on the far glass; shot 80, frame 24613, a ball by the net the fit put
+  on the near back mesh at 3.8 m, a depth error), and 6 were unclear.
+- **Mitigation:** the flight's answer is used only where it names the same
+  surface family as the rules, or where the rules said "other"; elsewhere the
+  rules' answer stays with a note ("the flight fit says ..."). Before two
+  further rules (the hitter's reach, a wrist near the hit) the free type also
+  won by default wherever the plane types failed their physics checks.
+- **Affects:** 178 of 1,524 candidates use the flight's answer, 1,346 keep the
+  rules'. Not measured against labels.
+- **Status:** open; the reviewed contacts will show which is right more often.
+
+### 2026-12-02 (session C3): most contacts get no good joint fit
+
+- **What:** 219 of 1,626 contacts of the flight stage have a good joint fit
+  (frames explained within 4 px RMS, 80% inliers, a physically valid type with
+  weight 0.8 or more). The rest lack frames on one side (the ball lost at the
+  hit), fit badly, or no type passes the physics checks.
+- **Status:** open; those contacts keep C2's answer.
+
 ### 2026-12-02 (session C3): the mirror test catches few of the glass reflections
 
 - **What:** a candidate is rejected as a reflection only when it sits within

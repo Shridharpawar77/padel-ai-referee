@@ -25,7 +25,7 @@ from fractions import Fraction
 import numpy as np
 
 from padel.events.contact_model import UNTRAINED_P
-from padel.events.in_out import in_out_call
+from padel.events.in_out import COURT_RECT, apply_homography, court_point_call, court_sigma, in_out_call
 from padel.events.rally import rally_outcome
 from padel.events.serve_calls import find_serve, player_in_slot, serve_calls
 from padel.io.derived import nearest_sample
@@ -36,6 +36,11 @@ from padel.io.labels import rally_id_for
 # no rule could place, and the rules read "other" after a bounce as the ball
 # leaving the court, which would end points on noise.
 RULE_TYPES = ("floor", "glass", "mesh", "net", "racket", "player")
+# A landing point from the fitted flight goes through C2's camera, which
+# differs from the floor homography by up to 4 to 5 px (docs/day2_report.md).
+# That error does not average out over the frames of a fit, so it is added
+# (as a pixel error through the homography) to the fit's own uncertainty.
+CAMERA_MODEL_ERROR_PX = 4.0
 
 
 def rally_span(contacts: list[dict], serve: dict | None, deciding_frame: int | None,
@@ -78,13 +83,41 @@ def rule_contacts(contacts: list[dict], start: int) -> list[dict]:
             for c in contacts if c["frame"] >= start and c["type"] in RULE_TYPES]
 
 
-def contact_event(c: dict, event_id: str, fps: Fraction, H, sigma_px: float, threshold: float) -> Event:
-    """A contact as a log event; floor contacts carry their in/out call. Wall contacts' court_m is 3D (x, y, z)."""
-    court = c["wall_point_m"] if c["type"] in ("glass", "mesh") and c["wall_point_m"] else c["ground_m"]
+def landing_sigma_m(c: dict, H, multiplier: float) -> tuple[float, float]:
+    """Sigma (m) in x and y of a flight's landing point: the fit's own, plus the camera model's error."""
+    fit_variance = np.clip(np.diag(np.array(c["landing_cov_m2"])), 0.0, None)
+    pixel = apply_homography(np.linalg.inv(H), tuple(c["landing_m"]))
+    camera_sigma = np.array(court_sigma(H, pixel, CAMERA_MODEL_ERROR_PX))
+    return tuple(float(v) for v in multiplier * np.sqrt(fit_variance + camera_sigma ** 2))
+
+
+def in_out_for(c: dict, H, sigma_px: float, multiplier: float, threshold: float) -> Call:
+    """The in/out call of a floor contact: from the flight's landing point where the flight is used,
+    else from the ball pixel through the homography (C2). The evidence says which."""
+    if c.get("landing_m") is not None:
+        source = {"point_source": "flight", "contact_px": c["ball_px"]}
+        return court_point_call("in_out", c["frame"], tuple(c["landing_m"]), landing_sigma_m(c, H, multiplier),
+                                COURT_RECT, threshold, evidence=source)
+    call = in_out_call(c["frame"], tuple(c["ball_px"]), H, sigma_px, threshold)
+    call.evidence["point_source"] = "homography"
+    return call
+
+
+def event_court_m(c: dict) -> list[float]:
+    """Where the contact was in court metres: the flight's 3D point if used, a wall point, else the ground point."""
+    if c.get("point_m") is not None:
+        return c["point_m"]
+    return c["wall_point_m"] if c["type"] in ("glass", "mesh") and c["wall_point_m"] else c["ground_m"]
+
+
+def contact_event(c: dict, event_id: str, fps: Fraction, H, sigma_px: float, threshold: float,
+                  multiplier: float = 1.0) -> Event:
+    """A contact as a log event; floor contacts carry their in/out call. court_m is 3D for flight and wall points."""
     event = Event(event_id, "contact", c["frame"], round(float(c["frame"] / fps), 3), p=c["p"], surface=c["type"],
-                  side=c["side"], position_px=c["ball_px"], court_m=court, player_slot=c.get("player_slot"))
+                  side=c["side"], position_px=c["ball_px"], court_m=event_court_m(c), player_slot=c.get("player_slot"))
     if c["type"] == "floor":
-        call = in_out_call(c["frame"], tuple(c["ball_px"]), H, sigma_px, threshold)
+        call = in_out_for(c, H, sigma_px, multiplier, threshold)
+        call.evidence["type_source"] = c.get("type_source", "rules")
         event.calls.append(condition_on_event(call, c["p"], threshold))
     return event
 
@@ -127,7 +160,8 @@ def build_rally_log(shot: dict, contacts: list[dict], track: dict, ctx: dict, me
         events.append(serve_event(serve, contacts, ctx, f"{rally_id}_serve"))
     for k, c in enumerate(c for c in contacts if start <= c["frame"] < end):
         H = nearest_sample(c["frame"], *ctx["court"])
-        events.append(contact_event(c, f"{rally_id}_c{k:02d}", fps, H, ctx["sigma_px"], ctx["threshold"]))
+        events.append(contact_event(c, f"{rally_id}_c{k:02d}", fps, H, ctx["sigma_px"], ctx["threshold"],
+                                    ctx.get("sigma_multiplier", 1.0)))
         if bounce and c["frame"] == deciding_frame:
             events[-1].calls.append(bounce)
     events.append(Event(f"{rally_id}_end", "rally_end", end - 1, round(float((end - 1) / fps), 3),

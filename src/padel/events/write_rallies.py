@@ -45,7 +45,8 @@ def shot_context(shot_id: int, calibration: dict) -> dict:
     """Everything build_rally_log needs about one shot besides its contacts and track."""
     return {"fps": video_fps(), "players": load_players(shot_id), "court": load_court_samples(shot_id),
             "cameras": load_cameras(shot_id), "serve_cfg": load_events_config()["serve"],
-            "sigma_px": sigma_px(calibration), "threshold": default_threshold()}
+            "sigma_px": sigma_px(calibration), "threshold": default_threshold(),
+            "sigma_multiplier": calibration.get("sigma_multiplier", 1.0)}
 
 
 def remove_stale_logs(out_dir, written: list[int]) -> None:

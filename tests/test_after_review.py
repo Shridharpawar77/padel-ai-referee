@@ -3,7 +3,9 @@
 The synthetic world: 8 dev shots (6 live, 2 replay) and 1 eval shot, CLIP-like
 features that separate them, a court homography from the synthetic camera,
 and for the live shots a ball that zig-zags (a sharp reversal every 20
-frames). The dev labels mark every other reversal as a real contact.
+frames). One live shot also has a flights file with a good floor fit at
+every reversal, so the flight-based contacts and in/out calls run too. The
+dev labels mark every other reversal as a real contact.
 labels/eval/rallies.json is deliberately not JSON: if the script ever
 opened it, the test would fail.
 """
@@ -64,6 +66,21 @@ def write_world(root: Path) -> None:
         samples = [{"frame": f, "H": H, "ok": True} for f in range(start, end, 10)]
         (derived / "court" / f"shot_{s:03d}.json").write_text(json.dumps({"samples": samples}))
         write_track(derived / "events" / "ball_tracks" / "wasb_tennis" / f"shot_{s:03d}.csv", zigzag(start, end))
+    write_flights(derived, LIVE[0])
+
+
+def write_flights(derived: Path, shot_id: int) -> None:
+    """A flights file (scripts/fit_flights.py's format) with a good floor fit at every reversal of one shot."""
+    start, end = shot_span(shot_id)
+    contacts = [{"candidate_frame": f, "found_by": "c2_candidates", "kind": "floor", "type_by_fit": "floor",
+                 "good": True, "pixels_good": True, "weight": 0.97, "weights": {"floor": 0.97},
+                 "tau_frame": f + 0.3, "point_m": [5.0, 10.0, 0.0], "point_sigma_m": [0.05, 0.1, 0.0],
+                 "point_cov_xy": [[0.0025, 0.0], [0.0, 0.01]], "speed_in_mps": 10.0, "speed_out_mps": 8.0,
+                 "types": {"floor": {"score": 40.0}}}
+                for f in range(start + REVERSAL_EVERY, end, REVERSAL_EVERY)]
+    (derived / "events" / "flights").mkdir(parents=True, exist_ok=True)
+    (derived / "events" / "flights" / f"shot_{shot_id:03d}.json").write_text(
+        json.dumps({"shot_id": shot_id, "contacts": contacts, "reflections": [], "segments": []}))
 
 
 def write_labels(root: Path) -> None:
@@ -109,6 +126,8 @@ def test_after_review_runs_end_to_end_on_dev_only(tmp_path):
     assert {log.shot_id for log in logs} == {*LIVE, EVAL_SHOT}
     assert all(log.validate() == [] and log.meta["calibration"] == "fitted on dev rallies" for log in logs)
     assert any(e.p != 0.5 for log in logs for e in log.contacts())     # the learned step changed the probabilities
+    flight_calls = [e.call("in_out") for log in logs if log.shot_id == LIVE[0] for e in log.contacts() if e.call("in_out")]
+    assert flight_calls and all(c.evidence["point_source"] == "flight" for c in flight_calls)
 
     scores = json.loads((tmp_path / "results" / "eval_dev.json").read_text())
     assert scores["rallies"]["labelled_rallies"] == 4 and scores["contacts"]["labelled"] > 0

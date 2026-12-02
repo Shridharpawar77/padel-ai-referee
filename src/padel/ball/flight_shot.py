@@ -28,6 +28,7 @@ from padel.ball import flight as fl
 from padel.ball import reflections as rf
 from padel.ball import track as tr
 from padel.events.contacts import find_candidates
+from padel.events.flight_contacts import hitter
 from padel.events.shot_contacts import describe
 from padel.io.derived import nearest_sample
 
@@ -55,6 +56,15 @@ BEHIND_WALL_GLASS_SHARE = 0.5
 MIN_SPLIT_SIDE_FRAMES = 4
 MAX_SPLIT_DEPTH = 3
 NEAR_PLAYER_BOX_HEIGHTS = 1.0
+# A fitted racket or body contact also needs a confident wrist of a player,
+# lifted into 3D (padel.events.flight_contacts), within this distance of the
+# fitted point: the ball meets the racket 0.2 to 0.5 m from the wrist, and the
+# lift adds up to about 0.5 m (the arm reaches forward or back of the feet).
+# After the reach rule, balls 2.2 to 2.8 m up by the far glass were still
+# typed racket on dev shots 12, 25, 72 and 79 with the players' rackets far
+# below the ball. Where wrists are missing (often on far players) the type
+# falls to the next valid one, or to C2's rules.
+WRIST_REACH_M = 1.0
 # How far past its last frame an incoming flight is extended to see which
 # surface it meets first (floor or near back glass): half a second.
 FIRST_SURFACE_FRAMES = 15  # a player within one box height of the ball pixel is a possible hitter
@@ -99,7 +109,7 @@ class ContactFit:
     frame: int
     described: dict
     prior_kind: str | None
-    hitter_y: float | None
+    hitter_foot: tuple[float, float] | None
     best: cf.JointFit | None = None
     fits: list = field(default_factory=list)
     weights: dict = field(default_factory=dict)
@@ -247,8 +257,8 @@ def prior_kind_of(described: dict) -> str | None:
     return FIT_TYPE_OF_RULE.get(described["type"])
 
 
-def hitter_y_of(ball_px, players: list[dict]) -> float | None:
-    """Foot y (m) of the player whose box is nearest the ball pixel, within NEAR_PLAYER_BOX_HEIGHTS; else None."""
+def hitter_foot_of(ball_px, players: list[dict]) -> tuple[float, float] | None:
+    """Foot point (x, y in m) of the player whose box is nearest the ball pixel, within NEAR_PLAYER_BOX_HEIGHTS."""
     best = None
     for player in players:
         if player.get("foot_m") is None:
@@ -257,7 +267,7 @@ def hitter_y_of(ball_px, players: list[dict]) -> float | None:
         gap = math.hypot(max(x1 - ball_px[0], 0.0, ball_px[0] - x2), max(y1 - ball_px[1], 0.0, ball_px[1] - y2))
         reach = gap / max(y2 - y1, 1.0)
         if reach <= NEAR_PLAYER_BOX_HEIGHTS and (best is None or reach < best[0]):
-            best = (reach, float(player["foot_m"][1]))
+            best = (reach, (float(player["foot_m"][0]), float(player["foot_m"][1])))
     return None if best is None else best[1]
 
 
@@ -275,27 +285,38 @@ def describe_candidates(track: dict, data: ShotData) -> list[dict]:
 
 def joint_fit_contacts(segments: list[SegmentFit], described: list[dict], track: dict, data: ShotData) -> dict:
     """{cut frame: ContactFit} with a joint fit wherever two segments meet at the cut."""
-    detected = {int(f): xy for f, xy, ok in zip(track["frame"], track["xy"], detected_mask(track))}
     ending = {s.end_cut: s for s in segments if s.end_cut is not None}
     starting = {s.start_cut: s for s in segments if s.start_cut is not None}
     contacts = {}
     for c in described:
         frame = c["frame"]
-        result = ContactFit(frame, c, prior_kind_of(c), hitter_y_of(c["ball_px"], data.players.get(frame, [])))
+        result = ContactFit(frame, c, prior_kind_of(c), hitter_foot_of(c["ball_px"], data.players.get(frame, [])))
         if frame in ending and frame in starting and frame in data.P:
             before, after = ending[frame].segment, starting[frame].segment
-            if frame in detected:            # the contact frame's own detection belongs to the joint fit
-                after = fl.Segment(np.concatenate([[frame], after.frames]), np.vstack([detected[frame], after.pixels]),
-                                   np.concatenate([data.P[frame][None], after.P]), after.fps)
             ray = fl.viewing_ray(data.P[frame], c["ball_px"])
-            result.best, result.fits, result.weights = cf.fit_contact(before, after, frame, ray, result.hitter_y,
+            result.best, result.fits, result.weights = cf.fit_contact(before, after, frame, ray, result.hitter_foot,
                                                                       result.prior_kind)
+            require_wrist(result, data)
             incoming = ending[frame].court
             if incoming is not None and not incoming.weak:
                 result.first_surface = first_surface(incoming, int(before.frames[-1]), data.fps)
             break_floor_glass_tie(result)
         contacts[frame] = result
     return contacts
+
+
+def require_wrist(contact: ContactFit, data: ShotData) -> None:
+    """Refuse a free (racket or body) fit with no confident wrist within WRIST_REACH_M; choose again without it."""
+    free = next((f for f in contact.fits if f.kind == "free" and f.valid), None)
+    if free is None:
+        return
+    frame = int(round(free.tau_frame))
+    camera = nearest_sample(frame, *data.cameras)
+    _, distance, how = hitter(free.point_m, data.players.get(frame, []), camera)
+    if how == "wrist" and distance is not None and distance <= WRIST_REACH_M:
+        return
+    free.valid, free.why_invalid = False, "no wrist near the hit"
+    contact.best, contact.weights = cf.choose(contact.fits, contact.prior_kind)
 
 
 def first_surface(incoming: fl.Flight, last_frame: int, fps: float) -> str | None:

@@ -13,8 +13,8 @@ No labels exist yet, so **nothing below is an accuracy number**. Every
 | --- | --- | --- | --- |
 | 1 | The flight model and fit | done | `src/padel/ball/flight.py`, `contact_fit.py`, `flight_shot.py`; `scripts/fit_flights.py`; `data/derived/events/flights/` (46 shots) |
 | 2 | Reflections | done; few found (7 over 46 shots), see below | `src/padel/ball/reflections.py`, `data/qa/events/c3/reflections_*` |
-| 3 | Better ball track, hits and landing points | in progress | |
-| 4 | Serves | not started | |
+| 3 | Better ball track, hits and landing points | done | `data/derived/events/flight_tracks/`, contacts with `flight` beside C2, `src/padel/events/flight_contacts.py` |
+| 4 | Serves | in progress | |
 | 5 | Wire it in | not started | |
 | 6 | Look at dev shots | not started | |
 | 7 | Report and finish | not started | |

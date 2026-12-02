@@ -28,11 +28,18 @@ SEED = 0
 C_REGULARISATION = 1.0      # sklearn's default; too few reviewed rallies to tune it as well
 MAX_FOLDS = 5
 MIN_PER_CLASS = 3           # below this many real or false candidates, there is nothing to learn from
-CAPS = {"wrist_reach": 3.0, "box_reach": 3.0, "frames_to_next_detection": 10.0, "wall_distance_m": 5.0}
+CAPS = {"wrist_reach": 3.0, "box_reach": 3.0, "frames_to_next_detection": 10.0, "wall_distance_m": 5.0,
+        "wrist_swing": 0.5}
+# A missing value usually takes its cap ("far from anything"); a missing swing
+# means no wrist was seen moving, so it takes 0 instead.
+MISSING = {"wrist_swing": 0.0}
 
+# wrist_swing (session C3): the nearest player's fastest wrist speed over +-3
+# frames, in box heights per frame (a swing is fast). flight_good: a joint
+# flight fit explains the frames around the candidate with a clear type.
 FEATURE_NAMES = ("turn_deg", "down_up_flip", "upward_kick", "x_flip", "log2_speed_ratio", "speed_before_px", "speed_after_px",
                  "wrist_reach", "box_reach", "inside_box", "at_feet", "wall_distance_m", "near_wall", "net_hit", "interpolated",
-                 "frames_to_next_detection", "strength")
+                 "frames_to_next_detection", "strength", "wrist_swing", "flight_good")
 
 
 def feature_vector(c: dict) -> np.ndarray:
@@ -41,9 +48,12 @@ def feature_vector(c: dict) -> np.ndarray:
     for name in FEATURE_NAMES:
         if name == "log2_speed_ratio":
             values.append(math.log2(c["speed_ratio"]))
+        elif name == "flight_good":
+            values.append(float(bool(c.get("flight") and c["flight"].get("good"))))
         elif name in CAPS:
             value = c.get(name)
-            values.append(CAPS[name] if value is None else max(-CAPS[name], min(CAPS[name], float(value))))
+            missing = MISSING.get(name, CAPS[name])
+            values.append(missing if value is None else max(-CAPS[name], min(CAPS[name], float(value))))
         else:
             values.append(float(c[name]))
     return np.array(values, dtype=float)

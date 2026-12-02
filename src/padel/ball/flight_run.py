@@ -129,7 +129,7 @@ def contact_json(c: fs.ContactFit) -> dict:
     """One contact for the JSON: C2's type, the type by fit, the refined time and point, and every type's cost."""
     out = {"candidate_frame": c.frame, "found_by": c.described.get("found_by", "c2_candidates"),
            "rule_type": c.described["type"], "prior_kind": c.prior_kind,
-           "hitter_y_m": None if c.hitter_y is None else round(c.hitter_y, 3), "good": c.good,
+           "hitter_foot_m": None if c.hitter_foot is None else fl.rounded(c.hitter_foot), "good": c.good,
            "pixels_good": c.pixels_good, "weights": c.weights, "first_surface": c.first_surface,
            "decided_by": c.decided_by, "types": {f.kind: joint_json(f) for f in c.fits}}
     if c.best is not None:

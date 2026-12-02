@@ -17,6 +17,7 @@ from padel.evaluation.events import CONTACT_TOLERANCE_FRAMES, match_contacts
 from padel.events.calibration import fit_sigma_multiplier
 from padel.events.contact_model import MIN_PER_CLASS, match_to_labels, train_contact_model
 from padel.events.in_out import COURT_RECT, court_sigma
+from padel.events.rally_builder import landing_sigma_m
 from padel.events.shot_contacts import contacts_path
 from padel.io.derived import load_court_samples, nearest_sample
 from padel.splits import split_for_frame
@@ -61,6 +62,14 @@ def matched_floor_bounces(rally: dict) -> list[tuple[dict, dict]]:
     return [(floors[j], labelled[i]) for i, j in pairs]
 
 
+def call_point_and_sigma(c: dict, H, base_sigma_px: float) -> tuple[tuple[float, float], tuple[float, float]]:
+    """The court point and sigma (m) the in/out call of a floor candidate uses before the multiplier:
+    the flight's landing point where used (padel.events.rally_builder.in_out_for), else the homography's."""
+    if c.get("landing_m") is not None:
+        return tuple(c["landing_m"]), landing_sigma_m(c, H, 1.0)
+    return tuple(c["ground_m"]), court_sigma(H, tuple(c["ball_px"]), base_sigma_px)
+
+
 def fit_sigma(dev_rallies: list[dict], base_sigma_px: float) -> tuple[float | None, str]:
     """(multiplier, note) by log loss on dev in/out labels, or None when there are too few of either answer."""
     frames, points, sigmas, inside = [], [], [], []
@@ -69,8 +78,9 @@ def fit_sigma(dev_rallies: list[dict], base_sigma_px: float) -> tuple[float | No
         for predicted, label in matched_floor_bounces(rally):
             H = nearest_sample(predicted["frame"], court_frames, homographies)
             frames.append(predicted["frame"])
-            points.append(tuple(predicted["ground_m"]))
-            sigmas.append(court_sigma(H, tuple(predicted["ball_px"]), base_sigma_px))
+            point, sigma = call_point_and_sigma(predicted, H, base_sigma_px)
+            points.append(point)
+            sigmas.append(sigma)
             inside.append(label["in_out"] == "in")
     outs = len(inside) - sum(inside)
     if min(sum(inside), outs) < MIN_PER_CLASS:

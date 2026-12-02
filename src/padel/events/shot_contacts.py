@@ -18,6 +18,7 @@ import yaml
 from padel.events import contact_type, contacts
 from padel.events.contact_model import contact_probability
 from padel.events.contacts import find_candidates
+from padel.events.flight_contacts import attach_flights, flights_file
 from padel.io.ball_tracks import read_track
 from padel.io.derived import (REPO_ROOT, events_dir, load_cameras, load_court_samples, load_players, nearest_sample,
                               shot_name)
@@ -34,8 +35,17 @@ def load_calibration(path: Path = CALIBRATION) -> dict:
 
 
 def track_path(shot_id: int, model_name: str) -> Path:
-    """data/derived/events/ball_tracks/<model>/shot_NNN.csv."""
-    return events_dir() / "ball_tracks" / model_name / shot_name(shot_id, ".csv")
+    """The ball track the events stages use: the flight stage's track
+    (data/derived/events/flight_tracks/<model>/shot_NNN.csv: reflections
+    removed, gaps filled from flights) if it exists, else C2's
+    (data/derived/events/ball_tracks/<model>/shot_NNN.csv). which_track says which."""
+    flight = events_dir() / "flight_tracks" / model_name / shot_name(shot_id, ".csv")
+    return flight if flight.exists() else events_dir() / "ball_tracks" / model_name / shot_name(shot_id, ".csv")
+
+
+def which_track(shot_id: int, model_name: str) -> str:
+    """"flight" or "c2": the track track_path returns."""
+    return "flight" if track_path(shot_id, model_name).parent.parent.name == "flight_tracks" else "c2"
 
 
 def contacts_path(shot_id: int) -> Path:
@@ -44,16 +54,18 @@ def contacts_path(shot_id: int) -> Path:
 
 
 def describe(candidate: dict, H, camera, players: list[dict], contact_model: dict | None) -> dict:
-    """Add geometry features, the rule-based type, ambiguity notes and P(real) to one candidate."""
+    """Add geometry features, the rule-based type and ambiguity notes to one candidate (C2's rules)."""
     candidate.update(contact_type.geometry_features(candidate, H, camera, players))
     candidate.update(contact_type.classify(candidate))
     candidate["notes"] = contact_type.ambiguity_notes(candidate)
-    candidate["p"] = round(contact_probability(contact_model, candidate), 4)
     return candidate
 
 
 def shot_contacts(shot_id: int, ball_model: str, contact_model: dict | None) -> list[dict]:
-    """Every described contact candidate of a shot; candidates with no court sample within 1 s are dropped."""
+    """Every described contact candidate of a shot, with the flight evidence beside C2's answer and P(real).
+
+    Candidates with no court sample within 1 s are dropped.
+    """
     track = read_track(track_path(shot_id, ball_model))
     court_frames, homographies = load_court_samples(shot_id)
     camera_frames, cameras = load_cameras(shot_id)
@@ -65,6 +77,10 @@ def shot_contacts(shot_id: int, ball_model: str, contact_model: dict | None) -> 
             continue
         camera = nearest_sample(candidate["frame"], camera_frames, cameras)
         described.append(describe(candidate, H, camera, players.get(candidate["frame"], []), contact_model))
+    described = attach_flights(described, flights_file(shot_id), players,
+                               lambda frame: nearest_sample(frame, camera_frames, cameras))
+    for c in described:
+        c["p"] = round(contact_probability(contact_model, c), 4)
     return described
 
 
@@ -88,7 +104,7 @@ def detect_all(shot_ids: list[int], ball_model: str, contact_model: dict | None)
         found = shot_contacts(shot_id, ball_model, contact_model)
         frames += len(read_track(track_path(shot_id, ball_model))["frame"])
         types.update(c["type"] for c in found)
-        meta = make_meta(ball_model=ball_model, constants=constants(),
+        meta = make_meta(ball_model=ball_model, constants=constants(), track=which_track(shot_id, ball_model),
                          contact_model="trained" if contact_model else "untrained (p = 0.5)")
         contacts_path(shot_id).write_text(json.dumps({"meta": meta, "shot_id": shot_id, "contacts": found}, indent=1) + "\n")
     seconds = time.perf_counter() - started

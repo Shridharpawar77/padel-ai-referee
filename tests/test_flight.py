@@ -89,11 +89,11 @@ def test_a_short_or_straight_segment_is_weak():
     assert fit.weak
 
 
-def joint(rally, hitter_y=None, prior=None):
+def joint(rally, hitter_foot=None, prior=None):
     """The joint fit at the rally's contact, with the candidate frame nearest the true contact."""
     candidate = int(round(rally.contact_frame))
     ray = fl.viewing_ray(camera_matrix(), fl.project(camera_matrix()[None], rally.point[None])[0])
-    return cf.fit_contact(rally.side(True), rally.side(False), candidate, ray, hitter_y, prior)
+    return cf.fit_contact(rally.side(True), rally.side(False), candidate, ray, hitter_foot, prior)
 
 
 def test_floor_bounce_landing_point_and_time():
@@ -115,12 +115,18 @@ def test_far_wall_rebound_lands_on_the_wall():
 
 def test_racket_hit_is_a_free_point_near_the_hitter():
     rally = make_rally(np.array([4.0, 15.0, 2.0, 0.0, -12.0, 1.0]), "free", seed=3, hit_velocity=[0.0, 12.5, 6.0])
-    best, fits, weights = joint(rally, hitter_y=rally.point[1] + 0.3, prior="free")
+    best, fits, weights = joint(rally, hitter_foot=(rally.point[0] + 0.5, rally.point[1] + 0.3), prior="free")
     assert best.kind == "free" and best.good
     assert best.tau_frame == pytest.approx(rally.contact_frame, abs=0.5)
     assert abs(best.point_m[0] - rally.point[0]) < 0.15        # across the image: well seen
     assert abs(best.point_m[2] - rally.point[2]) < 0.3
     assert abs(best.point_m[1] - rally.point[1]) < 0.6         # depth: held by the hitter prior
+
+
+def test_a_racket_hit_out_of_every_player_s_reach_is_refused():
+    rally = make_rally(np.array([4.0, 15.0, 2.0, 0.0, -12.0, 1.0]), "free", seed=3, hit_velocity=[0.0, 12.5, 6.0])
+    _, fits, _ = joint(rally, hitter_foot=(rally.point[0] + 2.5, rally.point[1]), prior="free")
+    assert all(not f.valid for f in fits if f.kind == "free")
 
 
 def test_a_wall_type_is_refused_when_the_ball_does_not_reach_the_wall():
@@ -139,3 +145,16 @@ def test_half_a_field_of_timing_jitter_costs_little():
     jittered = fl.project(P, fl.integrate(start[None], np.zeros(1), shifted_times)[0, :, :3])
     residual = fl.single_residuals(fl.Segment(frames, jittered, P, FPS), 0.0, drag=True, in_court=False)
     assert fl.residual_norms(residual(start[None])[0]).max() < 0.5
+
+
+def test_a_candidate_two_frames_late_still_gets_the_right_contact_time():
+    rally = make_rally(np.array([3.0, 4.0, 1.2, 0.5, 13.0, 1.0]), "floor", seed=6, drop=0)
+    late = int(round(rally.contact_frame)) + 2
+    keep = rally.frames != late
+    frames, pixels, P = rally.frames[keep], rally.pixels[keep], rally.P[keep]
+    before = fl.Segment(frames[frames < late], pixels[frames < late], P[frames < late], FPS)
+    after = fl.Segment(frames[frames > late], pixels[frames > late], P[frames > late], FPS)
+    ray = fl.viewing_ray(camera_matrix(), fl.project(camera_matrix()[None], rally.point[None])[0])
+    best, _, _ = cf.fit_contact(before, after, late, ray, None, None)
+    assert best.kind == "floor"
+    assert best.tau_frame == pytest.approx(rally.contact_frame, abs=0.5)

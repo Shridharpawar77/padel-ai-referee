@@ -45,10 +45,10 @@ def test_without_removes_only_the_rejected_candidates():
     assert kept == {5: [(100.0, 200.0, 0.9)], 6: [(110.0, 190.0, 0.8)]}
 
 
-def test_hitter_y_is_the_nearest_box_within_reach():
+def test_hitter_foot_is_the_nearest_box_within_reach():
     players = [{"box": [100, 100, 150, 250], "foot_m": [2.0, 3.0]}, {"box": [600, 100, 650, 250], "foot_m": [8.0, 4.0]}]
-    assert fs.hitter_y_of((160, 150), players) == 3.0
-    assert fs.hitter_y_of((400, 150), players) is None
+    assert fs.hitter_foot_of((160, 150), players) == (2.0, 3.0)
+    assert fs.hitter_foot_of((400, 150), players) is None
 
 
 def test_first_surface_of_an_incoming_flight():
@@ -56,3 +56,19 @@ def test_first_surface_of_an_incoming_flight():
     assert fs.first_surface(towards_wall, 0, FPS) == "near_back"
     dropping = fl.Flight(0.0, np.array([5.0, 8.0, 0.8, 0.0, -2.0, -3.0]), np.zeros(5), np.zeros((6, 6)))
     assert fs.first_surface(dropping, 0, FPS) == "floor"
+
+
+def test_a_racket_fit_with_no_wrist_near_the_hit_is_refused():
+    from types import SimpleNamespace
+
+    from conftest import broadcast_camera
+    from padel.ball import contact_fit as cf
+
+    free = cf.JointFit("free", 100.2, np.array([2.0, 2.0, 1.2]), np.zeros(3), np.zeros(3), np.zeros(10),
+                       np.zeros((10, 10)), 10, 1.0, True)
+    contact = fs.ContactFit(100, {"type": "racket"}, "free", (2.0, 2.0), free, [free], {"free": 1.0})
+    keypoints = [[0.0, 0.0, 0.0]] * 17                     # no confident wrist
+    players = {100: [{"slot": "near_left", "foot_m": [2.0, 2.0], "kpts": keypoints, "box": [0, 0, 10, 10]}]}
+    data = SimpleNamespace(players=players, cameras=(np.array([100]), [broadcast_camera()]))
+    fs.require_wrist(contact, data)
+    assert not free.valid and contact.best is None and not contact.good

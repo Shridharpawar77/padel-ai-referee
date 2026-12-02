@@ -108,3 +108,13 @@ def in_out_call(frame: int, point_px: tuple[float, float], homography: np.ndarra
                 threshold: float) -> Call:
     """Did the bounce land inside the 10 m x 20 m court?"""
     return position_call("in_out", frame, point_px, homography, sigma_px, COURT_RECT, threshold)
+
+
+def court_point_call(kind: str, frame: int, point_m: tuple[float, float], sigma_m: tuple[float, float],
+                     rect: tuple[float, ...], threshold: float, answers: tuple[str, str] = ("in", "out"),
+                     evidence: dict | None = None) -> Call:
+    """Inside or outside a rectangle for a bounce already in court metres with its sigma (m), e.g. a
+    landing point from the ball's fitted flight (padel.events.flight_contacts)."""
+    evidence = {"frame": frame, "court_m": [round(point_m[0], 3), round(point_m[1], 3)],
+                "sigma_m": [round(sigma_m[0], 3), round(sigma_m[1], 3)], "side": side_of(point_m), **(evidence or {})}
+    return binary_call(kind, p_inside(point_m, sigma_m, rect), answers, threshold, evidence)
