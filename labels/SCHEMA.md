@@ -187,3 +187,34 @@ out, not set to null.
 ```
 
 Every frame must sit in the file's split.
+
+## Written by the review page (session C2, from 3 Dec 2026)
+
+`scripts/review_server.py` writes the same files in the same formats, from
+the browser review of the pipeline's proposals (`review/`). Differences:
+
+- **`meta.model_assisted: true`**, with `meta.proposals_commit` (the code
+  commit that made the proposals) and `meta.plan_seed`. The reviewer
+  confirmed or corrected proposals instead of labelling from scratch; see
+  LIMITATIONS.md for what that means for the scores.
+- **`contacts[].source`**: `"added"` for a contact the reviewer added as a
+  miss, `"serve"` for a serve hit with no confirmed racket contact nearby
+  (added so the serve hit appears in `contacts`, as above). Absent for
+  confirmed proposals.
+- **`end_reason`** is answered with one key per rally (1-8 or `u`), as in
+  the table above.
+- Contact positions (`x`, `y`) of confirmed proposals are the pipeline's
+  ball position; added misses are clicked.
+
+### `labels/eval/ball_review.json`: the ball track checked on random eval frames
+
+Written only by the review page (Part 3). Never read by any training,
+tuning or calibration code.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `frames[].frame` | int | source frame (eval split) |
+| `frames[].shot_id` | int | its shot |
+| `frames[].tracked_px` | [x, y] or null | the tracked ball position shown to the reviewer |
+| `frames[].answer` | `on_ball`, `not_on_ball`, `elsewhere`, `no_ball` | the ring is on the ball; it is not; the ball is visible elsewhere (clicked); no ball visible |
+| `frames[].x`, `frames[].y` | float | the clicked ball, only for `elsewhere` |

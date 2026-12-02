@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Padel review</title>
+  <link rel="stylesheet" href="/review/review.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <button data-part="1">Part 1 · shots</button>
+      <button data-part="2">Part 2 · rallies</button>
+      <button data-part="3">Part 3 · ball (optional)</button>
+    </nav>
+    <span id="progress"></span>
+    <span id="save-status">loading…</span>
+  </header>
+  <div id="error" hidden></div>
+  <main>
+    <section id="part1" hidden>
+      <h2 id="p1-title"></h2>
+      <div id="p1-thumbs" class="thumbs"></div>
+      <p id="p1-info"></p>
+    </section>
+    <section id="part2" hidden>
+      <h2 id="p2-title"></h2>
+      <div id="p2-contact" hidden>
+        <div id="p2-crops" class="crops"></div>
+        <p id="p2-guess"></p>
+      </div>
+      <div id="p2-video-box" hidden>
+        <div class="video-wrap">
+          <video id="video" muted playsinline preload="auto"></video>
+          <canvas id="video-overlay"></canvas>
+        </div>
+        <div id="timeline"><div id="playhead"></div></div>
+        <p id="frame-readout"></p>
+      </div>
+      <p id="p2-question"></p>
+    </section>
+    <section id="part3" hidden>
+      <h2 id="p3-title"></h2>
+      <div class="video-wrap"><img id="p3-image" alt=""><canvas id="p3-overlay"></canvas></div>
+      <p id="p3-question"></p>
+    </section>
+  </main>
+  <footer id="keys"></footer>
+  <script src="/review/review.js"></script>
+</body>
+</html>

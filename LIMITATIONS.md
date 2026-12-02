@@ -295,6 +295,36 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Data caveats
 
+### 2026-12-02: the reviewed labels are model-assisted
+
+- **What:** Thursday's labels come from the browser review (`review/`): the
+  reviewer confirms or corrects the pipeline's proposals rather than
+  labelling from scratch.
+  - **Contacts:** the reviewer sees each proposed contact with the
+    pipeline's guess (type, side, in/out leaning) and answers it. Proposals
+    anchor the answer: a plausible wrong guess is easier to accept than to
+    catch.
+  - **Recall depends on the misses the reviewer adds.** Contacts the
+    pipeline never proposed enter the labels only if the reviewer spots them
+    while the clip plays at half speed. Missed misses inflate the measured
+    contact recall.
+  - **Positions:** confirmed contacts keep the pipeline's ball position;
+    only added misses are clicked. Position errors of confirmed contacts are
+    therefore not measured by these labels.
+  - **Shots:** the shot review shows the pre-label and accepts it with one
+    key, so shot labels can lean towards it (the pre-label is saved with
+    each label, so the acceptance rate can be reported).
+  - **Serve checks** are answered with nothing pre-filled, but the page goes
+    to the pipeline's proposed serve frame first.
+  - **Ball (Part 3):** the reviewer judges the tracked position shown, so it
+    measures the track's precision on the sampled frames; a ball the
+    reviewer does not notice elsewhere is a missed recall error.
+- **Mitigation:** every label file says `model_assisted: true` and names
+  the commit that made the proposals; added misses carry `source: added`.
+  The eval rallies were chosen by a seeded rule before any pipeline output
+  was looked at (`data/review/plan.json`).
+- **Status:** a property of the labels; report it beside every number.
+
 ### 2026-12-02: the shot set is small
 
 - **What:** the clip has 91 shots by our cut rules: 50 in dev blocks, 34 in

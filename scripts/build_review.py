@@ -1,0 +1,86 @@
+"""Prepare Thursday's review: the plan, the pipeline's current proposals, and the media the page shows.
+
+1. Plan (data/review/plan.json): chosen by rule from the shot list and a
+   fixed seed (padel.review.plan), the same every time it is rebuilt.
+2. Unless --no-pipeline: re-run the cheap events stages (ball tracks,
+   cameras, contacts, rally logs) so the proposals match the current code.
+3. Proposals (data/review/proposals.json): contacts, rally spans, serves,
+   tracks (padel.review.proposals).
+4. Media (data/review/media/): 3 thumbnails per shot, a 720p H.264 clip of
+   every Part 2 pool shot (spares included), crops before/at/after every
+   proposed contact, and the Part 3 frames. Every clip's frame timing is
+   checked against ffprobe (media/clip_timing.json).
+
+Usage:
+    python scripts/build_review.py [--no-pipeline]
+"""
+
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+
+from padel.io.derived import (REPO_ROOT, ball_model_name, candidate_live_shot_ids, load_shots, shot_name,
+                              source_video)
+from padel.io.labels import save_json_atomic
+from padel.review import media
+from padel.review.plan import make_plan
+from padel.review.proposals import build_proposals
+
+REVIEW_DIR = REPO_ROOT / "data" / "review"
+MEDIA_DIR = REVIEW_DIR / "media"
+PIPELINE = (["scripts/build_ball_tracks.py"], ["scripts/build_cameras.py", "--no-qa"],
+            ["scripts/detect_contacts.py"], ["scripts/build_rallies.py"])
+
+
+def run_pipeline() -> None:
+    """The events stages, in order, on every candidate live shot."""
+    for command in PIPELINE:
+        subprocess.run([sys.executable, str(REPO_ROOT / command[0]), *command[1:]], check=True, cwd=REPO_ROOT)
+
+
+def build_media(plan: dict, proposals: dict, shots: dict) -> dict:
+    """Thumbnails, clips (cut once), crops (redone every time: contacts change) and Part 3 frames; returns clip timing."""
+    source, timing = source_video(), {}
+    for shot in shots.values():
+        if not (MEDIA_DIR / "thumbs" / f"shot_{shot['shot_id']:03d}_2.jpg").exists():
+            media.thumbnails(source, shot, MEDIA_DIR / "thumbs")
+    for item in plan["part2_order"]:
+        shot = shots[item["shot_id"]]
+        clip = MEDIA_DIR / "clips" / shot_name(shot["shot_id"], ".mp4")
+        if not clip.exists():
+            media.cut_clip(source, shot["start_frame"], shot["end_frame"], clip)
+        timing[shot["shot_id"]] = media.check_clip_timing(clip, shot["end_frame"] - shot["start_frame"])
+        entry = proposals["pool"].get(str(shot["shot_id"]))
+        crops = MEDIA_DIR / "crops" / shot_name(shot["shot_id"], "")
+        for old in crops.glob("*.jpg"):
+            old.unlink()
+        if entry and entry["contacts"]:
+            media.contact_crops(source, shot, entry["contacts"], crops)
+    media.part3_images(source, [row["frame"] for row in plan["part3_frames"]], MEDIA_DIR / "frames")
+    return timing
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--no-pipeline", action="store_true", help="use the current events outputs as they are")
+    args = parser.parse_args()
+    if not args.no_pipeline:
+        run_pipeline()
+    shots = load_shots()
+    plan = make_plan(list(shots.values()), candidate_live_shot_ids())
+    save_json_atomic(REVIEW_DIR / "plan.json", plan)
+    proposals = build_proposals(plan, shots, ball_model_name())
+    timing = build_media(plan, proposals, shots)
+    save_json_atomic(MEDIA_DIR / "clip_timing.json", {str(k): v for k, v in timing.items()})
+    proposals["meta"]["clip_timing_ok"] = all(t["ok"] for t in timing.values())
+    save_json_atomic(REVIEW_DIR / "proposals.json", proposals)
+    bad = [k for k, t in timing.items() if not t["ok"]]
+    print(f"plan: {len(plan['part2_order'])} pool shots {plan['pool_sizes']}, {len(plan['part3_frames'])} Part 3 frames")
+    print(f"clips: {len(timing)}, frame timing ok on all: {not bad} {bad if bad else ''}")
+    print("now: python scripts/review_server.py   and open http://localhost:8001")
+
+
+if __name__ == "__main__":
+    main()

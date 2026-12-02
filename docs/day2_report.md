@@ -13,7 +13,7 @@ Failures and assumptions: `LIMITATIONS.md`.
 | 2 | Camera model and the court's walls | done | `data/derived/events/camera/` (46 shots), `camera_summary.csv`, `data/qa/events/camera_montage.jpg` |
 | 3 | Contacts: detection, type and surface | done | `data/derived/events/contacts/` (46 shots, 1,473 candidates), `data/qa/events/contacts_shot_*` |
 | 4 | Rally logs and calls | done | `data/derived/events/rallies/` (46 logs), `scripts/after_review.py` (tested end to end), `docs/results/speed.md` |
-| 5 | The review page for Thursday | not started | |
+| 5 | The review page for Thursday | done; logic tested in node with a fake DOM, not yet opened in Chrome | `review/`, `scripts/review_server.py`, `scripts/build_review.py`, `data/review/` |
 | 6 | Player identity for scouting | not started | |
 | 7 | Report and finish | not started | |
 
@@ -98,3 +98,19 @@ What still looks wrong (by eye):
 - Speed (Apple M4): the events stages add about 0.4 ms per frame; end to end
   over the timed stages is 4.2 fps, dominated by pose (8 fps, CPU) and
   player detection (11.7 fps, MPS). Table: docs/results/speed.md.
+
+### Item 5, review page: what was checked (and what was not)
+
+- `scripts/build_review.py` ran end to end: plan (44 pool shots: 20 eval,
+  24 dev; 38 of them have pipeline output), proposals, 273 thumbnails, 44
+  clips at 720p, contact crops, 100 Part 3 frames. ffprobe's frame times
+  match the page's mapping (frame = round(mediaTime x 30000/1001) + clip
+  start) on all 44 clips, within a quarter frame.
+- The server was started in dry-run mode on the real data: page, script,
+  state (437 KB), byte-range video requests (206), a refused `../` path, and
+  one answer saved to a temporary folder (nothing written under labels/).
+- The page's logic ran in node against a fake DOM (tests/js/review_flow.js):
+  a whole review by key presses, checking every answer posted. What that
+  cannot check: layout, real video seeking and requestVideoFrameCallback
+  timing in Chrome, clicks landing on the right pixel. Those are the manual
+  checks below.

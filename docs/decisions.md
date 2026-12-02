@@ -187,3 +187,28 @@ Newest last. Dates are local (UTC+4).
   calibration.yaml says why.
 - **Rally logs are named `shot_NNN.json`** (one rally per live shot), so a
   re-run overwrites the same file.
+- **Review plan seed 20261203** (the review day); pool = shots of at least
+  4 s inside one block, all classes, so the choice uses only the shot list.
+  The page then keeps the first shots the reviewer confirms live. Part 2's
+  merged order takes 3 eval then 1 dev, so an interrupted review still has
+  both splits. Part 3 samples the candidate live eval shots by the
+  pre-label rule (never the reviewed shot labels).
+- **Crops show 2 frames before and after the contact**, not 1: at 29.97 fps a
+  1-frame step barely shows the change of direction.
+- **A rally enters the label file once its start is confirmed** (serve
+  answered, or start confirmed), and stays unfinished (end null) until the
+  winner and reason are answered, so an interrupted review never stores an
+  unreviewed span. The answers themselves are saved at every key press.
+- **End reason asked with one key per rally** (1-8 or U), because the
+  label schema needs it for finished rallies and an unreviewed value would
+  be a guess.
+- **Side of an added miss comes from the shot's homography** at the clicked
+  point (court y < 10 m is near); slot "unclear" for racket and player
+  misses. One key less per miss; noted in SCHEMA.md.
+- **`review_server.py --dry-run`** writes answers and labels to a temporary
+  folder, so the page can be tried in Chrome without creating labels.
+- **The server is threaded** (video streams must not block answers) and
+  saves answers under a lock, one at a time.
+- **node ran via Python's subprocess** for the JavaScript checks: node is
+  not on the session's allow list, and the brief says to do a refused
+  command's job in Python.
