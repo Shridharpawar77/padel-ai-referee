@@ -274,3 +274,42 @@ Newest last. Dates are local (UTC+4).
   cut is a contact "found by the flight". On dev shot 30 this found the serve
   hit at frame 8571 that C2's candidate finder missed (the ball was lost for
   6 frames at the racket).
+- **Reflections: the mirror test runs only on flights trusted in 3D** (a good
+  single fit, or a joint fit that is good with a clear type), and only in
+  frames where (1) the fitted path is on a detected ball (a candidate within
+  6 px of it), (2) the ball is within 3 m of the glass, and (3) the mirror
+  image lies at least 18 px from the ball. Each guard came from a false
+  rejection on dev shots: the real ball sitting on its own mirror image next
+  to the far glass (shots 2 and 77), the real ball rejected where the path was
+  25 px off near a contact (shot 12, frame 2512), and a spot on the far wall
+  taken as the mirror of a ball 18 m away (shot 75). Relaxing the trust rule
+  (mirroring flights whose contact type is unclear) added no reflection on 11
+  dev shots, so it was not done.
+- **The near back glass never shows the ball's reflection to this camera**:
+  the camera stands behind it, and light from the ball reflects off it back
+  into the court. The brief asked to mirror through both back walls; the
+  side test (camera and ball on the court side of the wall) drops the near
+  one by geometry, and a test checks it.
+- **Behind-wall flights are tested but none were found.** With the court
+  penalty an in-court flight explains a reflection's pixels about as well as
+  the mirrored flight behind the wall (depth is weak), so the rule (fit 1.5
+  times better behind a glass wall, and at least half its frames mapping back
+  to a visible glass panel) never fired on this clip.
+- **The flight stage owns a second ball track** (`flight_tracks/<model>/`):
+  reflections removed, C2's Viterbi re-run, gaps of up to 10 frames filled
+  from a flight that fits the pixels well (`source: flight`), C2's
+  straight-line fill elsewhere. C2's own track stays untouched as the
+  baseline. The contact stage reads the flight track if it exists and records
+  which one it used (`meta.track`).
+- **Gap filling needs only a flight that fits the pixels**, even when its
+  contact type is unclear: every type that fits draws the same image path.
+  3D answers (landing points, wall points, hit heights, mirror tests) need
+  the type to be clear too.
+- **Floor or near back glass: the joint fit's score first, then the plane the
+  incoming flight meets first.** When both fit validly and neither reaches
+  weight 0.8, the incoming segment's own fit (if its depth is determined) is
+  extended for up to 15 frames; the first plane it crosses decides.
+- **The flight stage runs one process per shot on all but 3 cores, with one
+  BLAS thread each.** NumPy's default (a thread per core in every process)
+  drove the load above 90 on 10 cores and one run past the 10-minute limit;
+  3 cores stay free because session D and other work share this Mac.

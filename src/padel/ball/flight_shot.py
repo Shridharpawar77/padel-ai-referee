@@ -54,7 +54,10 @@ BEHIND_WALL_GLASS_SHARE = 0.5
 # MAX_SPLIT_DEPTH times; the new cut is a contact "found by the flight".
 MIN_SPLIT_SIDE_FRAMES = 4
 MAX_SPLIT_DEPTH = 3
-NEAR_PLAYER_BOX_HEIGHTS = 1.0  # a player within one box height of the ball pixel is a possible hitter
+NEAR_PLAYER_BOX_HEIGHTS = 1.0
+# How far past its last frame an incoming flight is extended to see which
+# surface it meets first (floor or near back glass): half a second.
+FIRST_SURFACE_FRAMES = 15  # a player within one box height of the ball pixel is a possible hitter
 FIT_TYPE_OF_RULE = {"floor": "floor", "racket": "free", "player": "free", "net": "net"}
 FLIGHT = "flight"
 
@@ -100,6 +103,8 @@ class ContactFit:
     best: cf.JointFit | None = None
     fits: list = field(default_factory=list)
     weights: dict = field(default_factory=dict)
+    first_surface: str | None = None          # where the incoming flight, extended, meets a surface first
+    decided_by: str = "score"                 # "score", or "first_surface" for a floor / near-glass tie
 
     @property
     def weight(self) -> float:
@@ -108,8 +113,9 @@ class ContactFit:
 
     @property
     def good(self) -> bool:
-        """The joint fit explains the frames well and its type is clear."""
-        return bool(self.best and self.best.good and self.weight >= TYPE_SURE_WEIGHT)
+        """The joint fit explains the frames well and its type is clear (by score, or by the first surface)."""
+        sure = self.weight >= TYPE_SURE_WEIGHT or self.decided_by == "first_surface"
+        return bool(self.best and self.best.good and sure)
 
     @property
     def pixels_good(self) -> bool:
@@ -284,8 +290,39 @@ def joint_fit_contacts(segments: list[SegmentFit], described: list[dict], track:
             ray = fl.viewing_ray(data.P[frame], c["ball_px"])
             result.best, result.fits, result.weights = cf.fit_contact(before, after, frame, ray, result.hitter_y,
                                                                       result.prior_kind)
+            incoming = ending[frame].court
+            if incoming is not None and not incoming.weak:
+                result.first_surface = first_surface(incoming, int(before.frames[-1]), data.fps)
+            break_floor_glass_tie(result)
         contacts[frame] = result
     return contacts
+
+
+def first_surface(incoming: fl.Flight, last_frame: int, fps: float) -> str | None:
+    """The surface the incoming flight, extended past its last frame, meets first: "floor", a wall's name,
+    or None if it meets none within FIRST_SURFACE_FRAMES."""
+    frames = last_frame + np.arange(1, FIRST_SURFACE_FRAMES + 1)
+    positions = incoming.states_at(frames, fps)[:, :3]
+    for x, y, z in positions:
+        crossed = {"floor": z <= 0.0, "near_back": y <= 0.0, "far_back": y >= fl.LENGTH_M,
+                   "left": x <= 0.0, "right": x >= fl.WIDTH_M}
+        hit = [surface for surface, yes in crossed.items() if yes]
+        if hit:
+            return hit[0] if len(hit) == 1 else None          # two at once: a corner, no answer
+    return None
+
+
+def break_floor_glass_tie(contact: ContactFit) -> None:
+    """Floor or near back glass, when the joint fits cannot tell (brief: by the plane the flight meets first).
+
+    Only when both types fit validly, neither reaches TYPE_SURE_WEIGHT, and
+    the incoming flight (fitted alone, depth determined) meets one of them first.
+    """
+    tied = {"floor", "near_back"} <= set(contact.weights) and contact.weight < TYPE_SURE_WEIGHT
+    if not tied or contact.first_surface not in ("floor", "near_back"):
+        return
+    contact.best = next(f for f in contact.fits if f.kind == contact.first_surface and f.valid)
+    contact.decided_by = "first_surface"
 
 
 def contact_flight(contact: ContactFit, outgoing: bool) -> fl.Flight:

@@ -45,10 +45,12 @@ AIR_DENSITY_KGM3 = 1.20
 # 10% of Cd moves a 20 m/s ball by about 4 cm over 0.5 s.
 DRAG_COEFFICIENT = 0.55
 DRAG_PER_M = AIR_DENSITY_KGM3 * DRAG_COEFFICIENT * math.pi * (BALL_DIAMETER_M / 2) ** 2 / (2 * BALL_MASS_KG)
-# RK4 step: 4 steps per frame at 29.97 fps. The drag time scale is
-# 1 / (k |v|), about 1.7 s at 30 m/s, so this step is tiny against it; the
-# test compares it with a 32 times finer step (under 1 mm over 1 s).
-MAX_STEP_S = 1.0 / 120.0
+# RK4 step: 2 steps per frame at 29.97 fps (each detection's quarter-frame
+# window adds its own end points). The drag time scale is 1 / (k |v|), about
+# 1.7 s at 30 m/s, so this step is about 100 times shorter; the test compares
+# it with a 32 times finer step (under 1 mm over 1 s). 1/120 s gave the same
+# fits at twice the cost (the integration is most of the stage's time).
+MAX_STEP_S = 1.0 / 60.0
 
 # ------------------------------------------------------------------ the fit
 LOSS_SCALE_PX = 3.0          # soft L1 scale: about the ball's blur radius and the heatmap's 3.75 px cell
@@ -94,7 +96,7 @@ GOOD_INLIER_SHARE = 0.8
 # ------------------------------------------------------------------ integration
 def acceleration(velocity: np.ndarray) -> np.ndarray:
     """(B, 3) accelerations (m/s^2) for (B, 3) velocities (m/s): gravity plus quadratic drag."""
-    speed = np.linalg.norm(velocity, axis=-1, keepdims=True)
+    speed = np.sqrt(np.einsum("bi,bi->b", velocity, velocity))[:, None]
     return GRAVITY_MPS2 - DRAG_PER_M * speed * velocity
 
 

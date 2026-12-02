@@ -7,6 +7,26 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-02 (session C3): the mirror test catches few of the glass reflections
+
+- **What:** a candidate is rejected as a reflection only when it sits within
+  6 px of the mirror image of a flight trusted in 3D, in a frame where that
+  flight is on a detected ball within 3 m of the glass (padel.ball.reflections).
+  Few segments have such a flight, so over all 46 live shots only a handful of
+  candidates are rejected (see docs/day2_report_C3.md for the count), and the
+  reflections seen tracked in C2's QA videos are mostly not caught.
+- **Seen on dev shots (by eye, not measured):** shot 12, frame 2511: a striped
+  ball image on the left glass exactly at the mirror point, a convincing
+  reflection. Before the guards, real balls were rejected as their own
+  reflections (shots 2, 12, 77) and a far-wall spot was taken for the mirror
+  of a ball 18 m away (shot 75); the guards removed those.
+- **Not found:** no segment fitted clearly better behind a glass wall than in
+  the court (the behind-wall rule never fired): with one camera, an in-court
+  flight explains a reflection's pixels about as well.
+- **Affects:** tracks that follow a reflection, and the contacts and calls
+  built on them.
+- **Status:** open. Counts per shot: `data/qa/events/c3/reflections_per_shot.csv`.
+
 ### 2026-12-02 (session C3): one camera barely sees the ball's depth along a flight
 
 - **What:** a flight fitted to one segment of the 2D track (padel.ball.flight)
@@ -451,6 +471,34 @@ Each entry says what happens, the evidence, what it affects, and its status.
   confidences.
 
 ## Assumptions
+
+### 2026-12-02 (session C3): the serve rule needs a seen self-bounce and a low hit, and the waist check rests on one camera
+
+- **What:** a serve is proposed only when a floor bounce behind the service
+  line, within 1.5 m of the server's feet, from a slowly arriving ball (under
+  8 m/s by the flight, or 0.15 box heights per frame in the image), is
+  followed by a racket contact by that player from behind the service line,
+  with the ball at most 0.3 m above their hips (padel.events.serve_calls).
+  Otherwise the rally starts mid-point and its log says so.
+- **The waist check is in metres:** the ball's height at the hit comes from
+  the fitted flight where it is used; otherwise from its camera ray cut by
+  the vertical plane across the court through the server's foot point. The
+  hip height is the hip keypoints lifted onto that same plane. Both rest on
+  one camera (C2's) and on the hips and the ball being level with the feet
+  along the court; sigma 0.15 m for a lifted ball, 0.08 m for the hips.
+- **Affects:** serves that are not seen whole (the shot starts after the
+  bounce, or the bounce is missed) are not proposed; the review's serve step
+  then only asks to confirm "no serve visible".
+- **Status:** by design; Thursday's reviewed serves will measure it.
+
+### 2026-12-02 (session C3): the hitter is found by a wrist lifted onto the plane through the player's feet
+
+- **What:** for a racket contact from a good flight fit, the hitter is the
+  player whose wrist keypoint, lifted into 3D onto the vertical plane across
+  the court through their foot point, is nearest the fitted hit point
+  (padel.events.flight_contacts). An arm reaching forward or back by 0.7 m
+  moves the lifted wrist's height by about 0.15 m.
+- **Status:** by design.
 
 ### 2026-12-02 (session C3): the ball's flight is gravity plus quadratic drag, with no spin
 

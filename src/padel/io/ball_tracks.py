@@ -2,7 +2,8 @@
 
 One row per frame of the shot: frame, visible (0 or 1), x, y (source px,
 1920x1080), score (the chosen heatmap peak; empty when interpolated or no
-ball), source ("detected", "interpolated", or empty when no ball).
+ball), source ("detected", "interpolated", "flight" in the flight stage's
+tracks, or empty when no ball).
 """
 
 from __future__ import annotations
@@ -30,7 +31,8 @@ def write_track(path: Path, rows: list[dict]) -> None:
 
 def read_track(path: Path) -> dict[str, np.ndarray]:
     """Arrays over the shot's frames: frame (int), xy (N, 2; NaN = no ball), score (NaN if none),
-    interpolated (bool)."""
+    interpolated (bool: filled in, by C2's straight line or, in the flight stage's
+    tracks, by a fitted flight; not a detection) and source (str)."""
     with Path(path).open(newline="") as f:
         rows = list(csv.DictReader(f))
     visible = [row["visible"] == "1" for row in rows]
@@ -39,5 +41,6 @@ def read_track(path: Path) -> dict[str, np.ndarray]:
         "xy": np.array([[float(row["x"]), float(row["y"])] if v else [np.nan, np.nan]
                         for row, v in zip(rows, visible)], dtype=float).reshape(-1, 2),
         "score": np.array([float(row["score"]) if row["score"] else np.nan for row in rows]),
-        "interpolated": np.array([row["source"] == "interpolated" for row in rows], dtype=bool),
+        "interpolated": np.array([row["source"] in ("interpolated", "flight") for row in rows], dtype=bool),
+        "source": np.array([row["source"] for row in rows], dtype=object),
     }

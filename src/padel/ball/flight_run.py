@@ -87,8 +87,12 @@ def rounded_reflection(r: dict, data: fs.ShotData) -> dict:
     """A rejected candidate for the JSON, with the vanishing-point check where the ball's pixel is known."""
     out = {k: (round(v, 2) if isinstance(v, float) else v) for k, v in r.items()}
     if "ball_px" in r and r["frame"] in data.P:
-        angle = rf.line_angle_deg(data.P[r["frame"]], r["wall"], r["ball_px"], (r["x"], r["y"]))
-        out["vanishing_line_angle_deg"] = None if angle is None else round(angle, 2)
+        # The mirror test places the reflection on the line from the fitted ball to the vanishing point
+        # by construction; the detected ball gives a check that does not lean on the fit.
+        for key, ball in (("vanishing_line_angle_deg", r["ball_px"]),
+                          ("vanishing_line_angle_detected_deg", r["detected_ball_px"])):
+            angle = rf.line_angle_deg(data.P[r["frame"]], r["wall"], ball, (r["x"], r["y"]))
+            out[key] = None if angle is None else round(angle, 2)
     return out
 
 
@@ -126,7 +130,8 @@ def contact_json(c: fs.ContactFit) -> dict:
     out = {"candidate_frame": c.frame, "found_by": c.described.get("found_by", "c2_candidates"),
            "rule_type": c.described["type"], "prior_kind": c.prior_kind,
            "hitter_y_m": None if c.hitter_y is None else round(c.hitter_y, 3), "good": c.good,
-           "pixels_good": c.pixels_good, "weights": c.weights, "types": {f.kind: joint_json(f) for f in c.fits}}
+           "pixels_good": c.pixels_good, "weights": c.weights, "first_surface": c.first_surface,
+           "decided_by": c.decided_by, "types": {f.kind: joint_json(f) for f in c.fits}}
     if c.best is not None:
         best = c.best
         out.update(kind=best.kind, type_by_fit=type_by_fit(best), weight=round(c.weight, 4),

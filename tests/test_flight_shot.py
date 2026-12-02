@@ -49,3 +49,10 @@ def test_hitter_y_is_the_nearest_box_within_reach():
     players = [{"box": [100, 100, 150, 250], "foot_m": [2.0, 3.0]}, {"box": [600, 100, 650, 250], "foot_m": [8.0, 4.0]}]
     assert fs.hitter_y_of((160, 150), players) == 3.0
     assert fs.hitter_y_of((400, 150), players) is None
+
+
+def test_first_surface_of_an_incoming_flight():
+    towards_wall = fl.Flight(0.0, np.array([5.0, 1.0, 1.2, 0.0, -12.0, 0.0]), np.zeros(5), np.zeros((6, 6)))
+    assert fs.first_surface(towards_wall, 0, FPS) == "near_back"
+    dropping = fl.Flight(0.0, np.array([5.0, 8.0, 0.8, 0.0, -2.0, -3.0]), np.zeros(5), np.zeros((6, 6)))
+    assert fs.first_surface(dropping, 0, FPS) == "floor"

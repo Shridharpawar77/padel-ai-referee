@@ -9,7 +9,8 @@ plane) projects, provided that
 - the reflection point, where the camera's line to the mirror image crosses
   the wall, lies on a glass panel (mesh does not mirror).
 A ball candidate (rank 1 to 3) within MIRROR_RADIUS_PX of such a projected
-mirror image, and not on the ball itself, is a reflection.
+mirror image, and not on the ball itself, is a reflection, in frames where
+the ball itself is seen on the fitted path and is near the glass.
 
 The image line through the ball and its mirror image runs through the
 vanishing point of the wall's normal (the 3D line between them is parallel
@@ -38,6 +39,12 @@ BALL_RADIUS_PX = 6.0
 # and 77 (frame 23727) the ball beside the far glass was rejected as its own
 # reflection before this rule.
 MIN_SEPARATION_PX = 3 * MIRROR_RADIUS_PX
+# Only a ball near the glass leaves a reflection the detector picks up: glass
+# reflects a few percent of the light, and the mirror image sits as far
+# behind the wall as the ball is in front of it, so it is smaller and fainter
+# the further the ball is. On dev shot 75 (frame 22988) a spot on the far wall
+# was flagged as the mirror of a ball 18 m from the glass before this rule.
+MAX_WALL_DISTANCE_M = 3.0
 WALL_NORMALS = {"near_back": np.array([0.0, 1.0, 0.0]), "far_back": np.array([0.0, 1.0, 0.0]),
                 "left": np.array([1.0, 0.0, 0.0]), "right": np.array([1.0, 0.0, 0.0])}
 
@@ -84,30 +91,57 @@ def mirror_pixels(path: np.ndarray, P: np.ndarray, wall: str) -> list[tuple[np.n
     return found
 
 
+def ball_seen_on_path(candidates: list, ball_px: np.ndarray) -> bool:
+    """Is some candidate within the fit's inlier distance of the flight's ball? Then the path is on the ball here.
+
+    Where the fitted path is off the real ball (near a contact, say), the
+    mirror image is misplaced too, and the real ball can sit on it (dev shot
+    12, frame 2512, before this rule).
+    """
+    return any(math.hypot(x - ball_px[0], y - ball_px[1]) <= fl.INLIER_PX for x, y, _ in candidates)
+
+
+def nearest_peak(candidates: list, pixel: np.ndarray) -> np.ndarray:
+    """The candidate pixel nearest a point (the detected ball, when the path is on it)."""
+    return np.array(min(candidates, key=lambda c: math.hypot(c[0] - pixel[0], c[1] - pixel[1]))[:2])
+
+
+def wall_distance_m(point: np.ndarray, wall: str) -> float:
+    """Distance (m) from a point to a wall's plane."""
+    axis, value, _ = walls.WALL_PLANES[wall]
+    return abs(float(point[axis]) - value)
+
+
 def reflections_of(frames: np.ndarray, path: np.ndarray, P: np.ndarray, candidates: dict[int, list]) -> list[dict]:
     """Candidates that sit on the ball's mirror image in a glass panel, over the frames of one flight.
 
-    candidates: {frame: [(x, y, score), ...]} (rank order). Returns one dict
-    per reflection: frame, rank, pixel, score, wall, panel, distance to the
-    mirror image, and the ball's own projected pixel.
+    candidates: {frame: [(x, y, score), ...]} (rank order). A frame is tested
+    only if the ball itself is seen on the path, lies within MAX_WALL_DISTANCE_M
+    of the wall, and its mirror image is at least MIN_SEPARATION_PX from it.
+    Returns one dict per reflection: frame, rank, pixel, score, wall, panel,
+    distance to the mirror image, and the ball's own projected pixel.
     """
     ball_pixels = fl.project(P, path)
     found = []
     for wall in WALL_NORMALS:
         for i, hit in enumerate(mirror_pixels(path, P, wall)):
-            if hit is None:
+            peaks = candidates.get(int(frames[i]), [])
+            if hit is None or wall_distance_m(path[i], wall) > MAX_WALL_DISTANCE_M or \
+                    not ball_seen_on_path(peaks, ball_pixels[i]):
                 continue
             mirror_px, panel = hit
             if math.hypot(*(mirror_px - ball_pixels[i])) < MIN_SEPARATION_PX:
                 continue
-            for rank, (x, y, score) in enumerate(candidates.get(int(frames[i]), []), start=1):
+            for rank, (x, y, score) in enumerate(peaks, start=1):
                 to_mirror = math.hypot(x - mirror_px[0], y - mirror_px[1])
                 to_ball = math.hypot(x - ball_pixels[i][0], y - ball_pixels[i][1])
                 if to_mirror <= MIRROR_RADIUS_PX and to_ball > BALL_RADIUS_PX:
                     found.append({"frame": int(frames[i]), "rank": rank, "x": x, "y": y, "score": score,
                                   "wall": wall, "panel_along_m": list(panel.along), "panel_height_m": list(panel.height),
                                   "mirror_px": fl.rounded(mirror_px, 1), "distance_px": round(to_mirror, 2),
-                                  "ball_px": fl.rounded(ball_pixels[i], 1)})
+                                  "ball_px": fl.rounded(ball_pixels[i], 1),
+                                  "detected_ball_px": fl.rounded(nearest_peak(peaks, ball_pixels[i]), 1),
+                                  "ball_to_wall_m": round(wall_distance_m(path[i], wall), 2)})
     return found
 
 
