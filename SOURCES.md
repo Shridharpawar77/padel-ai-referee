@@ -94,7 +94,7 @@ https://doi.org/10.1016/j.dib.2026.112546.
 
 | What | Link | Licence | How we use it |
 |---|---|---|---|
-| FIP Rules of Padel | https://www.padelfip.com/wp-content/uploads/2025/12/FIP_Rules-of-Padel.pdf | All rights reserved (FIP) | Read only, as the reference for serve rules, lets and the mesh rule where the brief is silent (session B's rules engine). Not redistributed. |
+| FIP Rules of Padel | https://www.padelfip.com/wp-content/uploads/2025/12/FIP_Rules-of-Padel.pdf | All rights reserved (FIP) | Read only, as the reference for serve rules, lets and the mesh rule where the brief is silent (session B's rules engine), and (2026-12-02, session C2) for the enclosure and net dimensions in `configs/court.yaml` ("Enclosure": back walls 3 m wall + 1 m fence; side walls Variant 1, stepped; "The net": 0.88 m centre, 0.92 m ends). Not redistributed. |
 
 ## Command-line tools
 
@@ -102,6 +102,7 @@ https://doi.org/10.1016/j.dib.2026.112546.
 |---|---|---|
 | ffmpeg / ffprobe (Homebrew build) | GPL-3.0+ for this build (built with --enable-gpl --enable-version3) | Merging the download, probing it, cutting the smoke clip; scaling frames for TransNetV2; generating the demo page's placeholder test video (`-f lavfi -i testsrc`, not committed) |
 | Node.js | MIT | JavaScript runtime that yt-dlp needs for YouTube |
+| pypdf 5.1.0 (Python) | BSD-3-Clause | Installed into a scratch folder (`data/tmp_c2/pylib`, not the venv, not in requirements.txt) once, only to extract the text of the FIP rules PDF on 2026-12-02. Not a project dependency. |
 
 ## Checked but not used yet
 

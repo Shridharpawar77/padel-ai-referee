@@ -7,6 +7,23 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-02: the camera is wrong when the broadcast view changes within a shot
+
+- **What:** at the end of dev shot 30 (frames 9071 to 9121) the view widens.
+  The floor homography still fits the painted lines, but the recovered focal
+  length falls to 1,800 to 2,150 px (shot median 2,700) and the projected net
+  top lands 20 to 30 px (at 720p) below the tape, so heights there are
+  wrong. Shot 25, frame 7669 is similar (floor reprojection 38 px).
+- **Tried:** fixing the camera's position to the clip median (a fixed mount
+  that only pans, tilts and zooms) and fitting only f and the rotation. That
+  made these frames worse (over 100 px off on the floor) and broke a zoomed-in
+  sample that was right (shot 41), so the views are not a pure zoom from one
+  spot. Dropped.
+- **Mitigation:** a camera sample is marked not ok when its floor
+  reprojection exceeds 10 px or its f is more than 15% from the shot median;
+  later stages skip 3D answers there. 33 of 2,446 samples are flagged.
+- **Status:** open.
+
 ### 2026-12-02: the ball track can follow a second ball or lose the ball at hits
 
 - **What:** seen by eye on dev shots 30, 32 and 80
@@ -334,6 +351,37 @@ Each entry says what happens, the evidence, what it affects, and its status.
   confidences.
 
 ## Assumptions
+
+### 2026-12-02: the 3D camera is recovered from the floor homography alone
+
+- **What:** `padel.court.camera` turns each homography sample into a pinhole
+  camera (focal length, rotation, position), then refines it by least
+  squares so the camera's floor image matches H.
+- **Assumes:** square pixels, zero skew, the principal point at the image
+  centre and no lens distortion. With these, the refined camera still differs
+  from H by about 4 to 5 px at the worst point of a 1 m floor grid (median
+  over shots); H has one more degree of freedom than this camera.
+- **Checked by eye, not measured:** the projected net top lands on the white
+  net tape and the projected glass tops on the real ones on shot 12 at full
+  resolution, and on all 46 main-camera shots at montage size
+  (`data/qa/events/camera_montage.jpg`).
+- **Affects:** everything 3D: which wall panel a contact sits on (glass or
+  mesh) and the ball height at the serve. Heights are only as good as f.
+- **Status:** by design; samples that disagree are flagged (next entry).
+
+### 2026-12-02: the wall layout is the FIP stepped layout, not measured on this court
+
+- **What:** `configs/court.yaml` models the back walls as 3 m glass plus 1 m
+  mesh and the side walls as FIP "Variant 1": glass 3 m high for 2 m from
+  each back wall, then 2 m high for 2 m, mesh above, and a mesh fence 4 m
+  high for the first 7 m from each end and 3 m high in the central 6 m.
+- **Checked:** the glass tops and corner edges line up on the frames. The
+  1 m mesh above the back glass is hard to see on this broadcast (the corner
+  posts do rise above the glass), and the doors in the side fence near the
+  net are not modelled.
+- **Affects:** the glass or mesh answer for a wall contact near a panel edge
+  (the contact stage reports the distance to the nearest edge).
+- **Status:** open; Premier Padel's panoramic court may differ in detail.
 
 ### 2026-12-02: the ball model was chosen without labels
 

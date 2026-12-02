@@ -52,3 +52,35 @@ lines:
   far_back_wall: {from: far_left_corner, to: far_right_corner, painted: false}
   left_side_wall: {from: near_left_corner, to: far_left_corner, painted: false}
   right_side_wall: {from: near_right_corner, to: far_right_corner, painted: false}
+
+# ---------------------------------------------------------------- 3D structure
+# The enclosure, for the camera model (src/padel/court/camera.py) and the
+# wall-contact surface (src/padel/court/walls.py). Source: FIP Rules of Padel
+# (https://www.padelfip.com/wp-content/uploads/2025/12/FIP_Rules-of-Padel.pdf),
+# "Enclosure": back walls 4 m high, the first 3 m wall (glass here) and the
+# last 1 m metallic fence; side walls "Variant 1" (stepped): from each back
+# wall a 3 m high x 2 m long step, then a 2 m high x 2 m long step, and
+# "metallic fencing ... up to 3 meters in the center 6 meters and up to 4
+# meters at both ends". So the side fence is 4 m high for the first 7 m from
+# each back wall and 3 m high in the central 6 m. Access openings (doors) in
+# the side fence near the net are not modelled: a ball through them is not a
+# wall contact. Checked against the Rotterdam frames in
+# data/qa/events/camera/ (item 2 of docs/day2_report.md).
+walls:
+  back:
+    glass_height_m: 3.0
+    total_height_m: 4.0
+  # Side-wall sections from a back wall towards the net; mirrored at the
+  # other end. Lengths add up to 7 m; the central section fills the 6 m between.
+  side_sections_from_back:
+    - {length_m: 2.0, glass_height_m: 3.0, total_height_m: 4.0}
+    - {length_m: 2.0, glass_height_m: 2.0, total_height_m: 4.0}
+    - {length_m: 3.0, glass_height_m: 0.0, total_height_m: 4.0}
+  side_centre:
+    glass_height_m: 0.0
+    total_height_m: 3.0
+
+# FIP "The net": 10 m long, 0.88 m high at the centre, 0.92 m at the ends.
+net:
+  centre_height_m: 0.88
+  post_height_m: 0.92

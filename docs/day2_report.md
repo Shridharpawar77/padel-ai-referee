@@ -10,7 +10,7 @@ Failures and assumptions: `LIMITATIONS.md`.
 | --- | --- | --- | --- |
 | 0 | Small fixes from last night | done | CLAUDE.md edits, `ball/scoring.py` docstring |
 | 1 | Ball tracks from the candidates | done | `data/derived/events/ball_tracks/wasb_tennis/` (46 shots), `data/qa/events/ball_track_*` |
-| 2 | Camera model and the court's walls | not started | |
+| 2 | Camera model and the court's walls | done | `data/derived/events/camera/` (46 shots), `camera_summary.csv`, `data/qa/events/camera_montage.jpg` |
 | 3 | Contacts: detection, type and surface | not started | |
 | 4 | Rally logs and calls | not started | |
 | 5 | The review page for Thursday | not started | |
@@ -32,3 +32,20 @@ Failures and assumptions: `LIMITATIONS.md`.
 - After lowering NO_BALL_SCORE from 0.2 to 0.15, 5 strong rank-1 frames are
   still left out on these three shots (8719; 24480, 24831, 24879, 24909): a
   real ball seen strongly in one frame between weak ones.
+
+### Item 2, camera: what I saw
+
+- Shot 12 at full resolution: the projected net top sits on the white net
+  tape, the near back glass top (z = 3 m) on its dark top rail (501 vs 505
+  px), the far glass top within about 4 px, corner edges on the posts. So
+  the focal length (about 2,730 px) is right there.
+- All 46 main-camera shots agree: f median 2,700 to 2,760 px, camera at
+  about (4.9, -17.5, 8.2) m, i.e. centred, 17.5 m behind the near baseline and
+  8.2 m up. Montage: net top on the tape in every tile.
+- Fails where the view changes inside a shot (dev shot 30 from frame 9071;
+  shot 25 frame 7669): the floor still fits but f drops to 1,800-2,150 px and
+  the net top projects 20-30 px below the tape. Fixing the camera position
+  made it worse. 33 of 2,446 samples flagged not ok (f more than 15% off the
+  shot median, or floor reprojection over 10 px).
+- The 1 m mesh above the back glass is barely visible on this broadcast; the
+  side-fence doors are not modelled.

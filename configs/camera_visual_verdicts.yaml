@@ -1,0 +1,34 @@
+# Visual verdicts on the recovered cameras (scripts/build_cameras.py), checked by eye on
+# 2026-12-02 in data/qa/events/camera_montage.jpg and the per-shot images in
+# data/qa/events/camera/. The test of the camera (and so of its focal length):
+# the projected net top (yellow) on the white net tape, and the projected glass
+# tops and corner edges on the real ones. Shots not listed: "ok (montage)", the
+# net top on the tape and the box on the glass at montage size.
+#
+# Shared notes for every shot:
+# - The 1 m mesh above the back glass is hard to see on this broadcast (thin
+#   netting in front of the crowd); the corner posts do rise above the glass,
+#   consistent with the FIP layout, but the mesh's top edge was not seen.
+# - The side-wall doors near the net are not modelled.
+
+12:
+  verdict: ok
+  note: >-
+    checked at full resolution: net top on the white tape, near back glass top (z = 3 m)
+    on its dark top rail (501 vs 505 px), far glass top within about 4 px, corner edges on the posts
+30:
+  verdict: ok, end of shot flagged
+  note: >-
+    frames 9071-9121 change view (f 1,800-2,150 px); the floor still fits but the net
+    top projects 20-30 px below the tape; those samples are marked not ok
+25:
+  verdict: ok, one sample flagged
+  note: frame 7669 (f 1,970 px, floor reprojection 38 px) is wrong and marked not ok
+41:
+  verdict: ok
+  note: >-
+    zoomed-in samples (f about 3,040 px) checked at frame 11875: net top on the tape,
+    far glass top on the glass
+21:
+  verdict: not checked
+  note: 19-frame shot; 2 samples only, too short to judge in the montage

@@ -137,3 +137,16 @@ Newest last. Dates are local (UTC+4).
   (stationary things like a logo, not a ball in play). 0.2 left out 41 of
   3,959 strong dev peaks, 0.15 left out 21; 0.1 let 11 stationary runs in
   against 2. Neither proxy is accuracy.
+- **Camera: closed form, then least squares.** The closed-form camera (f from
+  the two rotation constraints, R made orthonormal by SVD) moved the floor's
+  image by up to about 25 px against H; refining f, R and t on a 1 m floor
+  grid brought that to about 4 to 5 px. Principal point fixed at the image
+  centre (no way to estimate it from one plane).
+- **A fixed camera position was tried and dropped.** Fixing the centre to the
+  clip median and fitting only f and R made the changed-view frames worse
+  and broke a good zoomed-in sample (shot 41). Instead, samples whose f is
+  more than 15% from the shot median, or whose floor reprojection exceeds
+  10 px, are marked not ok and skipped for 3D answers.
+- **Walls follow FIP Variant 1 (stepped sides)**, the layout the brief
+  describes. The FIP PDF's text was extracted with pypdf from a scratch
+  folder (the web fetcher could not read it); SOURCES.md records both.
