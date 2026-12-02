@@ -1,14 +1,114 @@
 {
+ "meta": {
+  "code": {
+   "commit": "595645c244aa6b468444334615a2eddd831bcec2",
+   "dirty": true
+  },
+  "created_utc": "2026-12-02T08:12:19Z",
+  "models": [],
+  "rule": "dev live shots (pre-label live, or p_live >= 0.3), with a court fit whose visual verdict in data/derived/court/summary.csv starts with 'ok', at least 6 s long, not straddling a dev/eval block edge; the 3 longest are the clips, the next 3 are spares. Chosen without looking at the ball track, contacts or calls.",
+  "chosen": [
+   {
+    "shot_id": 32,
+    "start_frame": 9159,
+    "end_frame": 10012,
+    "seconds": 28.46,
+    "split": "dev",
+    "court_verdict": "ok (montage)"
+   },
+   {
+    "shot_id": 80,
+    "start_frame": 24402,
+    "end_frame": 25085,
+    "seconds": 22.79,
+    "split": "dev",
+    "court_verdict": "ok (montage)"
+   },
+   {
+    "shot_id": 30,
+    "start_frame": 8491,
+    "end_frame": 9130,
+    "seconds": 21.32,
+    "split": "dev",
+    "court_verdict": "ok (montage)"
+   }
+  ],
+  "spares": [
+   {
+    "shot_id": 2,
+    "start_frame": 453,
+    "end_frame": 1037,
+    "seconds": 19.49,
+    "split": "dev",
+    "court_verdict": "ok (montage)"
+   },
+   {
+    "shot_id": 75,
+    "start_frame": 22840,
+    "end_frame": 23417,
+    "seconds": 19.25,
+    "split": "dev",
+    "court_verdict": "ok (montage)"
+   },
+   {
+    "shot_id": 72,
+    "start_frame": 21790,
+    "end_frame": 22312,
+    "seconds": 17.42,
+    "split": "dev",
+    "court_verdict": "ok (montage)"
+   }
+  ],
+  "eligible_count": 22
+ },
  "clips": [
   {
-   "id": "sample",
-   "title": "Synthetic sample (test pattern, made-up rally)",
-   "video": "media/sample.mp4",
+   "id": "shot_032",
+   "title": "Rally 1 \u00b7 shot 032 (dev, 28.5 s)",
+   "video": "media/shot_032.mp4",
    "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
    "width": 1920,
    "height": 1080,
-   "first_source_frame": 0,
-   "synthetic": true
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 9159,
+   "n_frames": 853,
+   "shot_id": 32,
+   "split": "dev",
+   "synthetic": false
+  },
+  {
+   "id": "shot_080",
+   "title": "Rally 2 \u00b7 shot 080 (dev, 22.8 s)",
+   "video": "media/shot_080.mp4",
+   "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
+   "width": 1920,
+   "height": 1080,
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 24402,
+   "n_frames": 683,
+   "shot_id": 80,
+   "split": "dev",
+   "synthetic": false
+  },
+  {
+   "id": "shot_030",
+   "title": "Rally 3 \u00b7 shot 030 (dev, 21.3 s)",
+   "video": "media/shot_030.mp4",
+   "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
+   "width": 1920,
+   "height": 1080,
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 8491,
+   "n_frames": 639,
+   "shot_id": 30,
+   "split": "dev",
+   "synthetic": false
   }
  ]
 }
