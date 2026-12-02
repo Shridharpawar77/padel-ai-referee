@@ -7,6 +7,108 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-02 (session C4): far-side floor bounces are still mostly missing
+
+- **What:** on dev rally logs, far floor contacts went from 44 to 48 (near:
+  84). The rally-structure search (padel.events.far_bounces) found 4 far
+  bounces on dev rallies (1 on eval, 2 on straddling shots). Of the 45 dev
+  windows that needed one (a far hit with no far floor contact before it and
+  no volley seen), 19 never show the ball on the far floor in the image: the
+  floor point runs out to 40-57 m and back, lobs the far player took in the
+  air, so mostly no bounce is missing there; in most others the track has
+  no detection at the bounce (the ball lost near the far floor or against
+  the far glass), or the window's far hit is false.
+- **Evidence:** `data/qa/events/c4/counts_per_half.csv`, `topview_dev.jpg`,
+  `far_bounces_dev.jpg`; dev examples in docs/day2_report_C4.md.
+- **Affects:** far in/out calls and far double bounces stay rare; the review
+  has to add most far bounces.
+- **Status:** open. The search runs for the far half only.
+
+### 2026-12-02 (session C4): the rally-structure windows rest on unreliable hits
+
+- **What:** each window ends at a far hit by C2's rules, and C2 over-counts
+  far hits (145 against 42 near on dev, before C4). A false far hit makes a
+  window where no bounce is due (dev shot 80, frames 24816-24848: the "hit"
+  at 24848 is a still false point); a missed near hit merges two exchanges
+  (the window then starts at the earlier far hit). Hits within 15 frames are
+  merged as one swing.
+- **Affects:** which windows are searched; a false window can only add a
+  bounce where the kick also passes (5 to 30 m/s, rising after).
+- **Status:** open.
+
+### 2026-12-02 (session C4): near floor contacts are duplicated
+
+- **What:** 23 of the 84 near floor contacts on dev rallies sit within 8
+  frames of another near floor contact on the same half (for example dev
+  shot 32, frames 9372, 9376 and 9380). A ball cannot bounce twice in a
+  quarter of a second; these are the near back glass and the floor typed
+  alike (C2's note) or two candidates on one bounce.
+- **Affects:** the near/far balance (the near count is inflated as well as
+  the far count being short), near in/out calls, double-bounce outcomes.
+- **Status:** open.
+
+### 2026-12-02 (session C4): far floor points cluster on and beyond the far baseline
+
+- **What:** the top views show many far floor contacts at y 19.5 to 21 m
+  (dev shots 11, 34, 50, 58, 72). A ball a frame from its bounce is above the
+  floor and maps beyond it; a far back-glass contact typed floor maps there
+  too. One of C4's own bounces (dev shot 80, frame 24798, y 20.05 m) may be
+  the glass contact right after a deep bounce: there both fall inside one
+  3-frame window.
+- **Affects:** far in/out calls near the baseline, the most common far bounce.
+- **Status:** open; their sigma is honest about the frame error (one frame
+  of image speed), not about the glass/floor confusion.
+
+### 2026-12-02 (session C4): shot 32's real serve is no longer proposed
+
+- **What:** C3 proposed dev shot 32's serve (hit 9227). It was found because
+  the old track jumped to a fixed false spot (1124, 145) three frames after
+  the hit, which made the ball seem to turn at 9227. C4 removes fixed spots;
+  the real ball after the serve has only weak, broken detections (runs of 2
+  frames), so no hit candidate exists and the serve is missed.
+- **Affects:** dev shot 32 (a demo clip) now logs "no serve seen".
+- **Status:** open; the review adds it.
+
+### 2026-12-02 (session C4): serve self-bounces are often seen only from the bounce on
+
+- **What:** before a serve the ball is in the server's hand or falling
+  beside the body, and the track often starts at the bounce itself, rising
+  (dev shot 32 from 9216, shot 27 from 8083). No candidate is found at the
+  bounce (C2's windows need 3 frames before it), so the serve rule has no
+  self-bounce.
+- **Affects:** serve proposals (13 of 46 shots after C4).
+- **Status:** open.
+
+### 2026-12-02 (session C4): a false detection on the net band is not removed
+
+- **What:** dev shot 32, frames 9736-9737: a white spot on the net's bottom
+  band (score 0.48) beat the real ball 35 px away (0.32). It fires in 3
+  frames of the shot, so it is not a fixed spot.
+- **Status:** open; a rule against the net band would drop real balls crossing it.
+
+### 2026-12-02 (session C4): the still-point rules drop some real balls
+
+- **What:** fixed spots and isolated still runs are removed from the track
+  (padel.ball.track). On dev 183 of 6,103 detections went; of 16 removed
+  runs checked by eye, one (dev shot 32, frame 9481) looked like a slow real
+  ball, and others were real balls held or resting (in a hand, at the net),
+  which are not in play.
+- **Status:** accepted; the rules are narrow on purpose (runs next to a jump
+  are kept).
+
+### 2026-12-02 (session C4): the court-jump check needs a still picture and trusts the first sample
+
+- **What:** padel.court.jumps flags a fit whose court lines move by more than
+  20 px (median over the landmarks) while the image moves by at most 4 px.
+  A wrong fit during a pan or zoom is not caught, and the first ok sample of
+  a shot is the first anchor, so a shot that starts with a wrong fit would
+  flag the right ones after it. The players of a changed shot need
+  `scripts/run_players_assign.py` again (pose), which `build_review.py`
+  does not run.
+- **Evidence:** over the 46 live shots it flagged dev shot 30 (9071-9121) and
+  shot 25 (7669) only; `data/qa/events/c4/court_jumps/`.
+- **Status:** accepted for this clip.
+
 ### 2026-12-02 (session C3): a floor bounce and a racket contact further along the same ray fit the pixels alike
 
 - **What:** the brief's sanity check, "bounce heights from the free fits should
@@ -513,6 +615,41 @@ Each entry says what happens, the evidence, what it affects, and its status.
   confidences.
 
 ## Assumptions
+
+### 2026-12-02 (session C4): one far floor bounce before every far hit unless volleyed
+
+- **What:** padel.events.rally_structure assumes the padel rule that the
+  ball touches the receiving side's floor once before the receiver hits it,
+  unless volleyed; a volley is assumed when the receiver stands nearer the
+  net than the far service line (by 0.5 m) or C3's hit is at least 1.8 m
+  high. Players behind the line who volley (overheads on lobs) are not
+  caught by the position test; most of them show as windows where the ball
+  never reaches the far floor in the image, and nothing is added there.
+- **Affects:** where far bounces are searched.
+
+### 2026-12-02 (session C4): the far kick reads the image's vertical speed as the ball's vertical speed
+
+- **What:** padel.events.far_bounces divides the change of the image's
+  vertical velocity by the camera's pixels per metre of height at the floor
+  point. That assumes the ball is at its floor point at the bounce frame
+  (true at a bounce) and that the ball's speed along the court changes
+  little at a floor bounce, so the image kick comes from the vertical flip.
+- **Affects:** the kick's size in m/s (accepted at 5 to 30 m/s).
+
+### 2026-12-02 (session C4): a rally-structure bounce may be a frame off
+
+- **What:** its in/out call adds the ball's image speed times one frame to the
+  pixel sigma, in quadrature with the configured 4 px (about 0.5 m along the
+  court on the far half).
+- **Affects:** those in/out calls abstain more.
+
+### 2026-12-02 (session C4): the side walls close the court
+
+- **What:** padel.events.enclosure assumes the FIP enclosure: a floor point
+  more than 2 sigma beyond a side wall's line is a contact on that wall, its
+  material from the panel where the image ray meets the wall (FIP stepped
+  layout, not measured on this court).
+- **Affects:** 9 dev contacts changed from floor to glass or mesh.
 
 ### 2026-12-02 (session C3): the serve rule needs a seen self-bounce and a low hit, and the waist check rests on one camera
 
