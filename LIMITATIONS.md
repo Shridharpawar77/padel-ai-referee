@@ -422,6 +422,21 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Assumptions
 
+### 2026-12-02: player names rest on shirt colour and on partners keeping their sides
+
+- **What:** `padel.scouting.identity` puts each shot's near and far pairs
+  into two teams by torso colour (k-means over all shots, seed 0) and names
+  partners by their own side of the court (for the far team, court-x right
+  is their left).
+- **Assumes:** the two teams wear clearly different shirts all match (true
+  here: dark against white), and partners keep their sides (drive and
+  backhand), as pros mostly do. A switch for one point, or a player who
+  covers the middle, is misnamed for that shot.
+- **Not measured:** no identity labels; the naming confidence is a margin
+  through a sigmoid, not calibrated. Every scouting metric is therefore
+  capped at "indicative".
+- **Status:** by design; mapping team_A/team_B to the players' names is manual.
+
 ### 2026-12-02: one live shot is one rally
 
 - **What:** every live shot gives one rally candidate, because the

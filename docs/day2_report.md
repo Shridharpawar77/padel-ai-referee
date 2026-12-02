@@ -14,7 +14,7 @@ Failures and assumptions: `LIMITATIONS.md`.
 | 3 | Contacts: detection, type and surface | done | `data/derived/events/contacts/` (46 shots, 1,473 candidates), `data/qa/events/contacts_shot_*` |
 | 4 | Rally logs and calls | done | `data/derived/events/rallies/` (46 logs), `scripts/after_review.py` (tested end to end), `docs/results/speed.md` |
 | 5 | The review page for Thursday | done; logic tested in node with a fake DOM, not yet opened in Chrome | `review/`, `scripts/review_server.py`, `scripts/build_review.py`, `data/review/` |
-| 6 | Player identity for scouting | not started | |
+| 6 | Player identity for scouting | done | `data/derived/events/identities.json`, `scouting.json`, `data/qa/events/identities_montage.jpg` |
 | 7 | Report and finish | not started | |
 
 ## Notes as I go (folded into the sections below at the end)
@@ -114,3 +114,17 @@ What still looks wrong (by eye):
   cannot check: layout, real video seeking and requestVideoFrameCallback
   timing in Chrome, clicks landing on the right pixel. Those are the manual
   checks below.
+
+### Item 6, identity and scouting: what I saw (no metric)
+
+- Torso colours fall into two clean clusters across the 46 live shots: a dark
+  kit (CIELAB L* about 49, team_A) and a white kit (L* about 165, team_B),
+  with a median scatter of 10. In the montage every shot's near and far
+  pairs split dark/white as expected; the naming confidence (uncalibrated)
+  is about 1.0 everywhere.
+- Partners are named by side (team_X_left / _right, from the player's own
+  view); whether partners really keep their sides was not checked.
+- Each named player has about 600 s of tracked live play inside the rally
+  spans; distance covered 78 to 94 m/min. Every metric is capped at
+  "indicative" (identity unchecked); outcome counts are empty because every
+  rally outcome abstains before the review.

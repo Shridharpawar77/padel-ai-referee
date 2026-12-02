@@ -212,3 +212,15 @@ Newest last. Dates are local (UTC+4).
 - **node ran via Python's subprocess** for the JavaScript checks: node is
   not on the session's allow list, and the brief says to do a refused
   command's job in Python.
+- **Teams by pair colour, not by single players.** The two players at one
+  end of a shot are always partners, so each end's median torso colour is
+  one sample, and a shot's assignment chooses the cheaper of the two ways
+  round. This uses the doubles structure instead of trusting four separate
+  colour votes.
+- **team_A is the darker kit** (lower CIELAB L*), so the names do not flip
+  between runs.
+- **Slots named with confidence under 0.8 count as "unknown"** in the
+  scouting report rather than being credited to someone. (None fell under
+  it today.)
+- **Every scouting metric is capped at "indicative"**, with the identity
+  assumption as the reason, on top of session B's own flags.
