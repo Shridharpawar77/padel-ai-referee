@@ -1,6 +1,6 @@
 # Demo report, session D2 (changes to the demo)
 
-Wednesday 2 Dec 2026, 16:27 to about 17:40 (UTC+4). Branch `demo-d`, worktree
+Wednesday 2 Dec 2026, 16:27 to 17:22 (UTC+4). Branch `demo-d`, worktree
 `~/Computer_vision_test-D`. Brief: `docs/overnight-D2.md`; session D's ground
 rules (`~/padel-overnight/overnight-D.md`) still hold. Session D's report is
 `docs/demo_report.md`.
