@@ -1,0 +1,96 @@
+"""Fit the ball's flight in 3D between contacts for every live shot (padel.ball.flight_run).
+
+Reads C2's ball tracks (scripts/build_ball_tracks.py), the raw top-3 ball
+candidates, the cameras (scripts/build_cameras.py), court samples and
+players. Writes, per shot,
+- data/derived/events/flights/shot_NNN.json: segments with their fits,
+  contacts with their joint fits (type by fit, refined time, 3D point and
+  the cost of every type), and the rejected reflections;
+- data/derived/events/flight_tracks/<model>/shot_NNN.csv: the track after
+  reflections are removed, gaps filled from flights where they fit;
+and flights/run.json with the stage's speed. Shots run in parallel, one
+process per CPU core (the fits are pure NumPy and SciPy on the CPU).
+
+Usage:
+    python scripts/fit_flights.py [--shots 30 32] [--workers 8]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import time
+from collections import Counter
+from multiprocessing import Pool
+
+from padel.ball import flight, contact_fit, flight_shot, reflections
+from padel.ball.flight_run import flight_track_path, flights_path, load_shot, process_shot
+from padel.io.ball_tracks import write_track
+from padel.io.derived import ball_model_name, candidate_live_shot_ids, events_dir
+from padel.io.meta import make_meta
+
+CONSTANTS = {flight: ("DRAG_PER_M", "DRAG_COEFFICIENT", "MAX_STEP_S", "LOSS_SCALE_PX", "INLIER_PX",
+                      "TIME_TOLERANCE_FRAMES", "MAX_SPEED_MPS", "MAX_HEIGHT_M", "COURT_MARGIN_M", "START_DEPTHS",
+                      "MIN_GOOD_FRAMES", "STRAIGHT_MAX_PX", "MAX_POSITION_SIGMA_M", "COURT_PENALTY_PX_PER_M",
+                      "GOOD_RMS_PX", "GOOD_INLIER_SHARE"),
+             contact_fit: ("MAX_SHIFT_FRAMES", "MIN_SIDE_FRAMES", "MIN_JOINT_FRAMES", "MAX_HIT_HEIGHT_M",
+                           "PRIOR_BONUS", "PHYSICS_SIGMAS", "HIT_REACH_SIGMA_M"),
+             flight_shot: ("MIN_FIT_FRAMES", "MAX_GAP_IN_SEGMENT", "MAX_FLIGHT_FILL_FRAMES", "TYPE_SURE_WEIGHT",
+                           "BEHIND_WALL_RMS_RATIO", "BEHIND_WALL_GLASS_SHARE", "MIN_SPLIT_SIDE_FRAMES",
+                           "MAX_SPLIT_DEPTH"),
+             reflections: ("MIRROR_RADIUS_PX", "BALL_RADIUS_PX", "MIN_SEPARATION_PX")}
+
+
+def constants() -> dict:
+    """Every threshold of the flight stage, for the output meta."""
+    return {name: getattr(module, name) for module, names in CONSTANTS.items() for name in names}
+
+
+def run_one(job: tuple[int, str]) -> dict | None:
+    """Fit one shot and write its two files; returns its counts, or None without a track or court fit."""
+    shot_id, model = job
+    data = load_shot(shot_id, model)
+    if data is None:
+        return None
+    started = time.perf_counter()
+    body, rows, _ = process_shot(data)
+    seconds = time.perf_counter() - started
+    body = {"meta": make_meta(ball_model=model, constants=constants()), **body}
+    flights_path(shot_id).parent.mkdir(parents=True, exist_ok=True)
+    flights_path(shot_id).write_text(json.dumps(body, indent=1) + "\n")
+    write_track(flight_track_path(shot_id, model), rows)
+    return {"shot_id": shot_id, "frames": len(rows), "seconds": round(seconds, 2),
+            "reflections": len(body["reflections"]), "contacts": len(body["contacts"]),
+            "joint_good": body["second_pass"]["joint_good"], "sources": body["track_sources"]}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--shots", type=int, nargs="*")
+    parser.add_argument("--workers", type=int, default=os.cpu_count())
+    args = parser.parse_args()
+    model = ball_model_name()
+    jobs = [(shot_id, model) for shot_id in (args.shots or candidate_live_shot_ids())]
+    started = time.perf_counter()
+    with Pool(args.workers) as pool:
+        done = [r for r in pool.map(run_one, jobs, chunksize=1) if r is not None]
+    seconds = time.perf_counter() - started
+    frames = sum(r["frames"] for r in done)
+    sources = Counter()
+    for r in done:
+        sources.update(r["sources"])
+    run = {"meta": make_meta(ball_model=model, constants=constants()),
+           "device": f"cpu ({args.workers} processes)", "frames": frames, "seconds": round(seconds, 2),
+           "fps": round(frames / seconds, 1) if seconds else None,
+           "cpu_seconds": round(sum(r["seconds"] for r in done), 1), "track_sources": dict(sources), "shots": done}
+    out = events_dir() / "flights" / "run.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(run, indent=1) + "\n")
+    print(f"{len(done)} shots, {frames} frames in {seconds:.1f} s ({run['fps']} fps on {args.workers} processes); "
+          f"reflections {sum(r['reflections'] for r in done)}; good joint fits {sum(r['joint_good'] for r in done)} "
+          f"of {sum(r['contacts'] for r in done)} contacts; track sources {dict(sources)}")
+
+
+if __name__ == "__main__":
+    main()

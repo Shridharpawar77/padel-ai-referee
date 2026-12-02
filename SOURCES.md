@@ -3,7 +3,7 @@
 Every video, dataset, repository, weight file and package this project uses,
 with its link and licence. Add an entry before using anything new.
 
-Last updated 2026-12-02 (session C2: FIP enclosure dimensions, pypdf, Node.js test use, ffmpeg review clips). Licences were checked against each project's own
+Last updated 2026-12-02 (session C3: FIP ball size and mass, the tennis-ball drag coefficient; session C2: FIP enclosure dimensions, pypdf, Node.js test use, ffmpeg review clips). Licences were checked against each project's own
 LICENSE file or package metadata on that date.
 
 ## Footage
@@ -95,6 +95,8 @@ https://doi.org/10.1016/j.dib.2026.112546.
 | What | Link | Licence | How we use it |
 |---|---|---|---|
 | FIP Rules of Padel | https://www.padelfip.com/wp-content/uploads/2025/12/FIP_Rules-of-Padel.pdf | All rights reserved (FIP) | Read only, as the reference for serve rules, lets and the mesh rule where the brief is silent (session B's rules engine), and (2026-12-02, session C2) for the enclosure and net dimensions in `configs/court.yaml` ("Enclosure": back walls 3 m wall + 1 m fence; side walls Variant 1, stepped; "The net": 0.88 m centre, 0.92 m ends). Not redistributed. |
+| FIP Ball Certification Process (and FIP padel ball approval documents) | https://www.padelfip.com/wp-content/uploads/2025/12/FIP_Ball_Certification_Process_EN_GB_actualizado.pdf | All rights reserved (FIP) | Read only (2026-12-02, session C3): the ball's diameter (6.35 to 6.77 cm) and mass (56.0 to 59.4 g), whose midpoints set the air-drag constant in `src/padel/ball/flight.py`. The figures were read from a web search of the FIP documents, not from the PDF itself; the FIP rules and approval documents give the same ranges. |
+| Cross, R. and Lindsey, C. (2014), "Measurements of drag and lift on tennis balls in flight", Sports Engineering 17(2), 89-96, doi:10.1007/s12283-013-0144-9 | https://link.springer.com/article/10.1007/s12283-013-0144-9 | Journal article (cited, not redistributed) | Read only (2026-12-02, session C3), via its abstract: tennis balls in flight have a drag coefficient of 0.507 +- 0.024, independent of speed and spin. Our felt padel ball uses the brief's 0.55 (`src/padel/ball/flight.py`), between this and higher wind-tunnel values. |
 
 ## Command-line tools
 

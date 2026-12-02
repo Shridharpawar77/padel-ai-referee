@@ -224,3 +224,53 @@ Newest last. Dates are local (UTC+4).
   it today.)
 - **Every scouting metric is capped at "indicative"**, with the identity
   assumption as the reason, on top of session B's own flags.
+
+## 2026-12-02, session C3 (the ball's flight in 3D)
+
+- **Drag constant from the FIP ball and the brief's Cd.** k = rho Cd A / (2 m)
+  with the FIP midpoints (6.56 cm, 57.7 g), dry air at 20 C (1.20 kg/m3) and
+  Cd 0.55: k = 0.0193 per metre. Cross and Lindsey (2014) measured 0.507 on
+  tennis balls in flight; 0.55 is the brief's value and sits between that and
+  wind-tunnel values. Spin (Magnus) is left out: it shows up as a worse fit,
+  not as a wrong contact type.
+- **RK4 at 4 steps per frame (1/120 s).** The drag time scale is about 1.7 s at
+  30 m/s, so this is far finer than needed; a test checks it against a step
+  32 times finer (under 1 mm over 1 s).
+- **Cameras per frame are interpolated only between neighbouring trusted
+  samples** (linear f and centre, shortest-arc rotation), held for up to 5
+  frames where a neighbour is missing, and absent otherwise. A flagged sample
+  is never bridged: the view may have changed there.
+- **Residuals tolerate a quarter frame of timing either way.** The broadcast
+  was interlaced: a fast ball often shows one copy per field, half a frame
+  apart (dev shot 30, frames 8573-8574), and the detector picks either. A
+  residual is the distance from the detection to the projected path within
+  +-0.25 frame of its frame. +-0.5 frame was tried first and left the speed
+  along the path almost free on synthetic flights.
+- **Single-camera depth is weak, and the fit says so instead of hiding it.**
+  On synthetic flights with 1.5 px noise, fits as good in pixels as the true
+  state were metres off in depth (sigma 2 to 6 m from the covariance). So:
+  (1) a court fit pays 30 px per metre outside the court box (10 cm costs one
+  3 px loss scale), which picks an in-court flight among equally good ones;
+  (2) a segment whose start position has a standard deviation over 1 m is
+  "weak" and keeps C2's 2D answer; (3) the 3D answers come from the joint
+  fits at contacts, where a floor or wall plane fixes the depth.
+- **Starts: closed-form drag-free (DLT) plus 8 depths along the first ray.**
+  The closed form alone sometimes puts the ball behind the camera (a ball
+  moving along the line of sight), so the depth sweep is not optional.
+- **Physics checks on a joint fit are judged against its covariance.** A
+  floor, wall or net contact must be approached and left on its own side and
+  give no energy back (restitution at most 1, no speed-up along the surface).
+  The fitted velocity towards the camera is poorly seen (off by up to half on
+  synthetic bounces), so a check fails only when broken by more than 2
+  standard deviations. Fixed tolerances (30% plus 1 m/s) rejected true
+  synthetic bounces.
+- **Type choice: robust chi-square + ln(N) per parameter (BIC), minus 2 for
+  C2's rule type.** Type weights exp(-score/2), normalised, are an approximate
+  posterior; a type is used only at weight 0.8 or more. A free (racket) point
+  gets a soft prior: its court y within 0.75 m (1 sigma) of the nearest
+  player's foot y. Without it a synthetic racket hit came out 3 m off in depth.
+- **Segments that one flight cannot explain are split** (up to 3 times),
+  where two drag-free flights fit best, each side keeping 4 frames. The new
+  cut is a contact "found by the flight". On dev shot 30 this found the serve
+  hit at frame 8571 that C2's candidate finder missed (the ball was lost for
+  6 frames at the racket).

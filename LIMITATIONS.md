@@ -7,6 +7,36 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-02 (session C3): one camera barely sees the ball's depth along a flight
+
+- **What:** a flight fitted to one segment of the 2D track (padel.ball.flight)
+  explains its pixels to 1 to 2 px whatever its depth along the camera's line
+  of sight, within metres. On synthetic flights with 1.5 px noise, fits as
+  good in pixels as the true state were 2 to 6 m off in depth, and the fitted
+  speed towards or away from the camera was off by up to half.
+- **Mitigation:** the covariance reports it (`sigma_position_max_m`); a
+  segment whose start position is uncertain by more than 1 m is "weak" and
+  keeps C2's 2D answer; the court fit prefers flights inside the court; and
+  the 3D answers (landing points, wall points, hit heights) come from joint
+  fits at contacts, where the floor or wall plane fixes the depth.
+- **Affects:** ball speeds (only the speed across the image is reliable),
+  any 3D answer from a segment without a good contact fit, and the mirror
+  test for reflections (it uses only flights trusted in 3D).
+- **Status:** open, by the physics of one view. A second camera would fix it.
+
+### 2026-12-02 (session C3): the ball's time within a frame is uncertain by half a frame (interlacing)
+
+- **What:** a fast ball often appears as two or three striped copies, one per
+  interlaced field, half a frame apart (dev shot 30, frames 8573 and 8574),
+  and the detector picks either copy. Consecutive steps of the 2D track
+  alternate between short and long (for example 17, 48, 15, 10, 39 px on
+  shot 30, frames 8572-8581), which no smooth flight can follow exactly.
+- **Mitigation:** each detection's residual is its distance to the projected
+  path within a quarter frame either side of its frame (TIME_TOLERANCE_FRAMES).
+- **Affects:** contact times (a fitted contact time is good to about a
+  quarter frame at best), speeds along the path.
+- **Status:** open; deinterlacing the source before detection was not tried.
+
 ### 2026-12-02: before the review, every call abstains
 
 - **What:** contact probabilities are 0.5 until the learned step is
@@ -421,6 +451,27 @@ Each entry says what happens, the evidence, what it affects, and its status.
   confidences.
 
 ## Assumptions
+
+### 2026-12-02 (session C3): the ball's flight is gravity plus quadratic drag, with no spin
+
+- **What:** `padel.ball.flight` models a flight as a = g - k |v| v with k from
+  the FIP ball's size and mass midpoints, air at 20 C and Cd 0.55 (SOURCES.md).
+  Spin (the Magnus force) and wind are left out, and the court is taken as
+  flat at z = 0 with vertical walls (configs/court.yaml).
+- **Effect:** a topspin or slice shot bends by up to tens of centimetres over
+  a long flight; that shows as a worse fit (the segment may then be split or
+  left to C2's answer), not as a wrong surface.
+- **Status:** by design.
+
+### 2026-12-02 (session C3): every 3D ball position rests on one camera and C2's camera model
+
+- **What:** contact points, landing points and ball heights come from fitting
+  physics to one camera's pixels through C2's per-frame pinhole camera
+  (padel.court.camera), interpolated between its 10-frame samples. Any error
+  in that camera (focal length, the fixed principal point) moves every 3D
+  answer. Where a camera sample is flagged, the frames around it have no
+  camera and no 3D answer.
+- **Status:** by design; checked by eye on synthetic data only (tests/test_flight.py).
 
 ### 2026-12-02: player names rest on shirt colour and on partners keeping their sides
 
