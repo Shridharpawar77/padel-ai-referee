@@ -32,7 +32,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from padel.court import fit
+from padel.court import fit, jumps
 from padel.court.model import model_lines, sample_segment
 from padel.io.meta import make_meta
 from padel.io.video import iter_frames, read_frame
@@ -104,6 +104,21 @@ def fit_shot(video: Path, shot: dict, references: list[tuple[str, np.ndarray]]) 
                         "line_err_px": None if H is None else round(error, 3), "ok": ok, "start": start})
         previous = H if ok else previous   # only a good fit is carried forward
     return samples
+
+
+def check_jumps(video: Path, samples: list[dict]) -> list[dict]:
+    """The samples after padel.court.jumps: a fit whose lines jump while the picture stays still falls
+    back to the last consistent sample's H and is flagged (session C4). Reads the ok samples' frames."""
+    wanted = {s["frame"] for s in samples if s["ok"]}
+    if not wanted:
+        return samples
+    frames = {index: frame for index, frame in iter_frames(video, min(wanted), max(wanted) + 1) if index in wanted}
+    return jumps.check_samples(samples, frames)
+
+
+def jump_constants() -> dict:
+    """The jump check's thresholds, for the court files' meta."""
+    return {"still_px": jumps.STILL_PX, "jump_px": jumps.JUMP_PX, "measure": "median landmark move"}
 
 
 def shot_method(samples: list[dict]) -> str:
@@ -186,9 +201,9 @@ def main() -> None:
             doc = json.loads(path.read_text())
             rows.append(summary_row(shot, doc["samples"], doc["method"]))
             continue
-        samples = fit_shot(video, shot, references)
+        samples = check_jumps(video, fit_shot(video, shot, references))
         method = shot_method(samples)
-        meta = make_meta(sample_step=SAMPLE_STEP, ok_line_error_px=fit.OK_LINE_ERROR_PX,
+        meta = make_meta(sample_step=SAMPLE_STEP, ok_line_error_px=fit.OK_LINE_ERROR_PX, jump_check=jump_constants(),
                          automatic_reference_frame=reference_frame,
                          n_click_references=sum(name == "click_reference" for name, _ in references))
         doc = {"meta": meta, "shot_id": shot["shot_id"], "method": method, "samples": samples}

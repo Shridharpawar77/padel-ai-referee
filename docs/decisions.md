@@ -449,3 +449,29 @@ Newest last. Dates are local (UTC+4).
 - **`detect_all` takes the dev sigma multiplier** (default 1.0), so the
   side-wall test uses the same pixel error as the in/out calls once
   `after_review.py` has fitted it.
+- **A court sample whose lines jump while the picture stays still falls back
+  to the last consistent sample** (`padel.court.jumps`, run by
+  `scripts/fit_court.py` on new fits and by `scripts/check_court_jumps.py`
+  on the existing files, without refitting: refitting is slow and
+  `summary.csv` holds hand-entered verdicts that `fit_court.py` would blank).
+  The lines' move is the median distance between the 14 court landmarks as
+  the two homographies draw them (the median: good fits of a still camera
+  differ by up to 15 px at one corner, often behind a player); the
+  picture's move is the anchor's landmarks carried by a similarity fitted
+  with RANSAC to optical flow on corners, with the scorebug and channel logo
+  masked. Still: at most 4 px; jump: more than 20 px (good fits differ by 0
+  to 4 px, one pair by 12 px; the wrong fits by 64 to 68 px). A flagged
+  sample keeps its fit as `H_fit` and a `jump` record. Over the 46 live
+  shots it flags shot 30 frames 9071-9121 and shot 25 frame 7669, both dev,
+  the two C2 had already doubted (it blamed a view change); the QA images
+  show the fallback on the painted lines.
+- **The comparison is with the last consistent sample, not the previous
+  one**, so a run of wrong fits that agree with each other (shot 30) is
+  caught as a whole.
+- **Shots 25 and 30 were re-run from the camera on**: cameras (all 46, since
+  `build_cameras.py --shots` rewrites `camera_summary.csv` with only those
+  shots), the player assignment with pose (their old files kept in
+  `data/derived/players_c4_before/`; 20 and 215 foot points changed, all
+  inside the flagged spans), ball tracks, flights, then contacts and rally
+  logs for every shot. The camera verdict notes for 25 and 30 now say what
+  C4 found.
