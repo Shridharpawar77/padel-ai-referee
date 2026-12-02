@@ -1,10 +1,10 @@
 {
  "meta": {
   "code": {
-   "commit": "08af9eeeca1af3c0e0aaacb0a17e30750537180a",
-   "dirty": true
+   "commit": "4189f9b577363e59e92a2dbed9c59b7cd5335e28",
+   "dirty": false
   },
-  "created_utc": "2026-12-02T09:32:49Z",
+  "created_utc": "2026-12-02T13:17:28Z",
   "models": [],
   "rule": "dev live shots (pre-label live, or p_live >= 0.3), with a court fit whose visual verdict in data/derived/court/summary.csv starts with 'ok', at least 6 s long, not straddling a dev/eval block edge; the 3 longest are the clips, the next 3 are spares. Chosen without looking at the ball track, contacts or calls.",
   "chosen": [
@@ -64,32 +64,32 @@
   "inputs": {
    "shot_032": {
     "derived/events/identities.json": "2026-12-02T05:44:54Z",
-    "derived/events/flight_tracks/wasb_tennis/shot_032.csv": "2026-12-02T09:18:58Z",
-    "derived/events/flights/shot_032.json": "2026-12-02T09:18:58Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_032.csv": "2026-12-02T13:12:20Z",
+    "derived/events/flights/shot_032.json": "2026-12-02T13:12:20Z",
     "derived/court/shot_032.json": "2026-12-01T20:54:21Z",
-    "derived/events/camera/shot_032.json": "2026-12-02T09:16:45Z",
+    "derived/events/camera/shot_032.json": "2026-12-02T13:10:35Z",
     "derived/players/shot_032.jsonl": "2026-12-01T22:08:58Z",
-    "derived/events/rallies/shot_032.json": "2026-12-02T09:22:27Z",
+    "derived/events/rallies/shot_032.json": "2026-12-02T13:14:55Z",
     "derived/events/scouting.json": "2026-12-02T05:45:47Z"
    },
    "shot_080": {
     "derived/events/identities.json": "2026-12-02T05:44:54Z",
-    "derived/events/flight_tracks/wasb_tennis/shot_080.csv": "2026-12-02T09:22:21Z",
-    "derived/events/flights/shot_080.json": "2026-12-02T09:22:21Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_080.csv": "2026-12-02T13:14:50Z",
+    "derived/events/flights/shot_080.json": "2026-12-02T13:14:50Z",
     "derived/court/shot_080.json": "2026-12-01T20:55:50Z",
-    "derived/events/camera/shot_080.json": "2026-12-02T09:16:46Z",
+    "derived/events/camera/shot_080.json": "2026-12-02T13:10:36Z",
     "derived/players/shot_080.jsonl": "2026-12-01T22:38:48Z",
-    "derived/events/rallies/shot_080.json": "2026-12-02T09:22:29Z",
+    "derived/events/rallies/shot_080.json": "2026-12-02T13:14:56Z",
     "derived/events/scouting.json": "2026-12-02T05:45:47Z"
    },
    "shot_030": {
     "derived/events/identities.json": "2026-12-02T05:44:54Z",
-    "derived/events/flight_tracks/wasb_tennis/shot_030.csv": "2026-12-02T09:17:53Z",
-    "derived/events/flights/shot_030.json": "2026-12-02T09:17:53Z",
-    "derived/court/shot_030.json": "2026-12-01T20:55:54Z",
-    "derived/events/camera/shot_030.json": "2026-12-02T09:16:45Z",
-    "derived/players/shot_030.jsonl": "2026-12-01T22:07:10Z",
-    "derived/events/rallies/shot_030.json": "2026-12-02T09:22:27Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_030.csv": "2026-12-02T13:11:43Z",
+    "derived/events/flights/shot_030.json": "2026-12-02T13:11:43Z",
+    "derived/court/shot_030.json": "2026-12-02T12:51:52Z",
+    "derived/events/camera/shot_030.json": "2026-12-02T13:10:35Z",
+    "derived/players/shot_030.jsonl": "2026-12-02T12:55:16Z",
+    "derived/events/rallies/shot_030.json": "2026-12-02T13:14:55Z",
     "derived/events/scouting.json": "2026-12-02T05:45:47Z"
    }
   }
