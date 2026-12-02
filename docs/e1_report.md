@@ -10,9 +10,9 @@ Decisions with reasons: `docs/decisions.md`, section "2026-12-02, session E1".
 | --- | --- | --- | --- |
 | 1 | Merge the demo (1) | done: `git merge demo-d`, no conflict; 380 tests pass, 1 skipped | merge commit |
 | 2 | Physical rules and serve calls (1b) | done; contacts and rallies re-run for all 46 live shots (one process each, about 3 s per stage); 392 tests pass | `src/padel/events/physical_rules.py`, `serve.py`, `serve_calls.py`; counts below |
-| 3 | Learned type step, code only (2) | not started | |
-| 4 | Scorer readiness (3) | not started | |
-| 5 | Bounce funnel, code only (4) | not started | |
+| 3 | Learned type step, code only (2) | done; tested end to end in after_review's synthetic test (two types, the step is used there) and by unit tests; not run on real labels | `src/padel/events/type_model.py`, `review_fit.fit_type_model`, `scripts/after_review.py` |
+| 4 | Scorer readiness (3) | done on synthetic data; not run on dev (no labels yet) and not frozen | `src/padel/evaluation/rally_scores.py`, `scripts/score_eval.py` (`--rallies`, `--shots-pred`) |
+| 5 | Bounce funnel, code only (4) | done on synthetic data | `src/padel/evaluation/bounce_funnel.py`, `scripts/bounce_funnel.py` |
 | 6 | Rally-stats line (6) | not started | |
 | 7 | Speed history (3b) | not started | |
 | 8 | README, download, SOURCES (7) | not started | |
