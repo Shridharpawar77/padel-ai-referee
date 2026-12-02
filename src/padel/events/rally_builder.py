@@ -162,7 +162,8 @@ def serve_event(serve: dict, contacts: list[dict], ctx: dict, event_id: str) -> 
     server = player_in_slot(players, serve["player_slot"])
     H = nearest_sample(serve["frame"], *ctx["court"])
     multiplier = ctx.get("sigma_multiplier", 1.0)
-    checks, verdict = serve_calls(serve, contacts, server, H, ctx["serve_cfg"], ctx["sigma_px"],
+    camera = nearest_sample(serve["frame"], *ctx["cameras"])
+    checks, verdict = serve_calls(serve, contacts, server, H, camera, ctx["serve_cfg"], ctx["sigma_px"],
                                   lambda c: landing_sigma_m(c, nearest_sample(c["frame"], *ctx["court"]), multiplier),
                                   ctx["threshold"])
     image_call = image_waist_call(serve, server, ctx["serve_cfg"], ctx["threshold"])

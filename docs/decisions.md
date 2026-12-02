@@ -521,3 +521,81 @@ Newest last. Dates are local (UTC+4).
   before the serve" was tried on the serve list and dropped: hits between
   points (players returning the ball to the server) are real hits, and the
   window would have been chosen to fit 4 dev cases.
+
+## 2026-12-02, session E1 (label-free parts of session E's list, during the review)
+
+- **Merged `demo-d` into main with a plain `git merge`** (no conflict: the
+  branch changes only demo/, src/padel/viz/, its own scripts, tests and
+  reports). 380 tests passed after the merge.
+- **One bounce at a time, one swing at a time: greedy suppression, best
+  first, not whole runs** (`padel.events.physical_rules`). The rule is "two
+  floor contacts under 12 frames apart, with no hit between, are not both
+  bounces"; a floor contact is retyped only when a better one lies within 12
+  frames of it. Retyping a whole chain of close contacts (each under 12 frames
+  from the next) would also remove contacts 12 or more frames from the kept
+  one, which the rule does not say: a ball can bounce twice 0.5 s apart (a
+  double bounce, the end of a point). The cost: D2's run on dev shot 80
+  (24613, 24617, 24622, 24626) keeps two, 24613 (far) and 24626 (near), 13
+  frames apart. On dev shot 30, 8886 and 8895 both stay because C3's flight
+  found a racket hit at 8894 between them, and the rule keeps both sides of a
+  hit. Swings use the same suppression with 15 frames, per half.
+- **Which contact the rules keep:** for bounces, a good flight fit's floor,
+  then a rally-structure bounce, then C2's candidate strength; for swings, a
+  good flight fit's hit, then the fastest wrist swing (a missing swing counts
+  as 0, as in the learned contact step), then strength; for net touches, the
+  flight, then strength. Retyped contacts become "other" with
+  `type_source: "physical rule"` and a `physical_rule` record (rule, old type,
+  old source, kept frame), and lose any floor or 3D point, so session E can
+  count how many were real from the review's answers.
+- **Swings first, then net touches, then bounces,** so a merged second frame
+  of a swing no longer counts as a hit between two floor contacts.
+- **The rules run in the contact stage after the far-bounce search and the
+  side-wall retype,** as session E's brief says, so the learned contact step
+  trains on the cleaned candidates. P(real) does not depend on the type, so
+  it is computed before them.
+- **A retyped contact is never a serve's self-bounce.** The serve finder
+  counts an "other" with an upward kick as a bounce; after the swing merge
+  the second frame of dev shot 59's serve swing (17513) became that
+  "bounce" and the serve was lost. A retyped contact is a frame of a kept
+  hit or bounce, not an event of its own.
+- **No height veto. Why not decide floor or air in 3D?** Floor contacts are
+  never retyped by the flight's fitted height. C3 found real bounces fitted
+  0.14 to 1.37 m up (LIMITATIONS.md, C3: "a floor bounce and a racket contact
+  further along the same ray fit the pixels alike"): one camera cannot pin
+  the ball's depth along its line of sight, so a floor bounce and a point in
+  the air further along the same ray draw the same pixels. A height read
+  from a single view is the depth error in disguise; a veto on it would
+  remove real bounces. The floor or air question is answered where depth is
+  fixed: the joint fit at a contact, where the floor plane itself fixes the
+  depth, and the physical rules above, which use only time.
+- **A serve check nobody saw is left out of the serve's p, and makes the
+  serve abstain with the reason "not seen: ..."** (`padel.events.serve`).
+  Multiplying in 0.5 for an unseen check made every serve whose bounce went
+  unseen lean FAULT (0.98 and 0.99, D2). A check is "not seen" when it had
+  nothing to judge (no serve bounce, no pre-serve bounce, no foot point, no
+  hips); a check that saw something and is unsure stays a normal abstention.
+  One exception, kept from B: a seen check that confidently fails still makes
+  a fault, because one failed check is a fault whatever the unseen ones say.
+  With nothing seen at all, p is 0.5.
+- **The server's front foot is now judged by itself, through the camera.**
+  On the two dev serves that leaned NO (shot 30, 8570: 0.96; shot 80, 24430:
+  0.86) I looked at the frames with the service line projected (scratch, not
+  kept). The projected line lies on the painted line, and the side is right.
+  At the hit the planted back foot is about half a metre behind the line on
+  both; the stepping front foot is on the line, sliding (shot 30), or in the
+  air over it (shot 80). So neither server is clearly in front of the line.
+  The bug was the foot point: the ankle midpoint goes through the floor
+  homography, but the ankle is about 8 cm above the floor, and from a camera
+  17 m behind the near baseline and 8 m up that moves it about 0.2 m towards
+  the net (away from the net for a far server). Now the two ankles are placed
+  by the camera on the plane 8 cm up, the one nearer the net is the front
+  foot, and the shoe's reach past the ankle (0.10 m) is added, with sigma
+  0.12 m (configs/events.yaml says why). Shot 30 now leans NO at 0.72, shot 80
+  at 0.87 (its front ankle is lifted in the step): both abstain even if the
+  serve is real. Without a camera or both ankles, B's midpoint call is used.
+- **The serve's box still comes from the slot, not from where the server
+  stands.** On dev shot 9 the server (slot far_right) stands at x 4.6 m at
+  the serve and the landing at (9.04, 8.28) m is called out of the box
+  (near_left). Slots are fixed per track for the whole shot, ordered by x.
+  Not changed tonight: one case, and the review's serve answers will say
+  whether the landing or the box is wrong. Left for session E to check.

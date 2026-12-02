@@ -7,6 +7,35 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-02 (session E1): the one-bounce and one-swing rules keep one by a rank, and leave longer runs
+
+- **What:** two floor contacts under 12 frames apart with no hit between, or
+  two hits by one team under 15 frames apart with nothing on the other half
+  between, are not both kept (padel.events.physical_rules). The kept one is
+  chosen by a rank (flight fit, then rally structure or wrist swing, then
+  candidate strength), which can pick the wrong frame of a pair. A run longer
+  than the window can keep two: dev shot 80 keeps 24613 (far) and 24626
+  (near), 13 frames apart, of D2's four-contact run along one flight. A hit
+  between two floor contacts keeps both (dev shot 30, 8886 and 8895, with
+  C3's racket hit at 8894).
+- **Evidence:** on the 25 dev rally logs, floor contacts near 76 to 52 and
+  far 45 to 35, hits near 43 to 38 and far 137 to 87 (docs/e1_report.md).
+  These are counts, not accuracy.
+- **Affects:** bounce and hit counts, in/out calls, the serve finder (dev
+  shot 77's serve, found before through a rising-ball "bounce" at 23595, is no
+  longer proposed: the rule keeps the flight's floor at 23591, where the ball
+  arrives too fast for the self-bounce test).
+- **Status:** open; the review's answers say how many retyped contacts were real.
+
+### 2026-12-02 (session E1): a server's lifted front foot is judged as if it stood on the floor
+
+- **What:** the serve's front foot is the ankle nearer the net, placed by the
+  camera on a plane 8 cm above the floor. A foot lifted in the step into the
+  serve maps further from the camera than it is. On dev shot 80 (24430) the
+  front foot is in the air over the service line at the hit and the call
+  leans NO at 0.87; one camera cannot tell a raised foot from a planted one.
+- **Status:** open; it abstains at the 0.9 bar.
+
 ### 2026-12-02 (session C4): far-side floor bounces are still mostly missing
 
 - **What:** on dev rally logs, far floor contacts went from 44 to 48 (near:
@@ -615,6 +644,26 @@ Each entry says what happens, the evidence, what it affects, and its status.
   confidences.
 
 ## Assumptions
+
+### 2026-12-02 (session E1): the server's ankles are 8 cm above the floor, and the shoe reaches 10 cm past the ankle
+
+- **What:** the server-behind-the-line call places each ankle keypoint by the
+  camera on the plane z = 0.08 m and adds 0.10 m towards the net for the
+  shoe (configs/events.yaml, padel.events.serve_calls). Both are typical
+  adult values, not measured on these players. Through the floor homography
+  alone the ankle maps about 0.2 m towards the net for a near server, which
+  made both dev serves lean NO (0.96 and 0.86).
+- **Affects:** server_behind_line only. The serve finder's own "behind the
+  service line at the self-bounce" test still uses the foot point through
+  the homography.
+
+### 2026-12-02 (session E1): the serve's target box comes from the server's slot
+
+- **What:** the diagonal box is chosen from the server's slot (left or right
+  by x order within the team, fixed for the whole shot), not from where the
+  server stands at the serve. On dev shot 9 the far_right server stands at
+  x 4.6 m and the landing at (9.04, 8.28) m is called out of the near-left box.
+- **Status:** open; the review's serve answers will show whether it matters.
 
 ### 2026-12-02 (session C4): one far floor bounce before every far hit unless volleyed
 

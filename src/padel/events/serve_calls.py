@@ -34,9 +34,10 @@ from padel.court.camera import Camera, intersect_plane
 from padel.events.decision import binary_call
 from padel.events.in_out import (FAR_SERVICE_Y_M, NEAR_SERVICE_Y_M, SERVICE_BOXES, court_point_call, court_sigma,
                                  diagonal_box, normal_cdf)
-from padel.events.serve import (COCO_LEFT_HIP, COCO_RIGHT_HIP, bounce_behind_line_call, below_waist_call,
-                                lands_in_box_call, serve_verdict, server_behind_line_call)
-from padel.io.event_log import ABSTAIN, Call
+from padel.events.serve import (COCO_LEFT_HIP, COCO_RIGHT_HIP, behind_line_probability, bounce_behind_line_call,
+                                below_waist_call, lands_in_box_call, not_seen_call, serve_verdict,
+                                server_behind_line_call)
+from padel.io.event_log import Call
 
 # The server bounces the ball and strikes it within about 1.5 s (FIP: the ball
 # must be bounced before the serve); look that far back for the bounce.
@@ -70,6 +71,7 @@ LOW_HIT_MARGIN_M = 0.3
 CAMERA_LIFT_SIGMA_M = 0.15
 HIP_HEIGHT_SIGMA_M = 0.08
 MIN_KEYPOINT_SCORE = 0.3        # the same bar as the ankles and wrists
+COCO_LEFT_ANKLE, COCO_RIGHT_ANKLE = 15, 16
 
 
 def player_in_slot(players: list[dict], slot: str | None) -> dict | None:
@@ -154,7 +156,14 @@ def beside_the_feet(ball_px, server: dict) -> bool:
 
 def looks_like_a_bounce(c: dict) -> bool:
     """A floor contact, or a candidate C2's rules could not place ("other") with the bounce signature
-    (the vertical image velocity flips or kicks upwards): near a far wall the rules miss bounces."""
+    (the vertical image velocity flips or kicks upwards): near a far wall the rules miss bounces.
+
+    A contact a physical rule retyped (padel.events.physical_rules) is a second
+    frame of a kept hit or bounce, never a bounce of its own: without this, the
+    merged frames of a serve's swing became its "self-bounce" (dev shot 59, 17513).
+    """
+    if c.get("physical_rule"):
+        return False
     return c["type"] == "floor" or (c["type"] == "other" and (c.get("down_up_flip") or c.get("upward_kick")))
 
 
@@ -205,6 +214,45 @@ def find_serve(contacts: list[dict], players_by_frame: dict, camera_at) -> tuple
     return None, reasons or ["no racket contact"]
 
 
+def ankle_court_points(server: dict | None, camera: Camera | None, ankle_height_m: float) -> list[list[float]]:
+    """Court (x, y) in metres of each confident ankle, its camera ray met with the plane z = ankle_height_m.
+
+    ASSUMPTION (LIMITATIONS.md): the foot is on the floor. A foot lifted in
+    the step into the serve maps further from the camera than it stands.
+    """
+    if server is None or camera is None or not server.get("kpts"):
+        return []
+    points = []
+    for k in (COCO_LEFT_ANKLE, COCO_RIGHT_ANKLE):
+        if server["kpts"][k][2] >= MIN_KEYPOINT_SCORE:
+            origin, direction = camera.ray(server["kpts"][k][:2])
+            point = intersect_plane(origin, direction, np.array([0.0, 0.0, 1.0]), ankle_height_m)
+            if point is not None:
+                points.append([round(float(point[0]), 3), round(float(point[1]), 3)])
+    return points
+
+
+def server_behind_line_3d(frame: int, server: dict | None, camera: Camera | None, end: str, cfg: dict,
+                          threshold: float) -> Call:
+    """FIP: both feet behind the service line at the serve. Judged by the front foot itself: the ankle
+    nearer the net, placed by the camera (ankle_court_points), plus the shoe's reach past the ankle.
+
+    Without a camera or both ankles' keypoints, B's call on the ankle midpoint
+    through the floor homography (padel.events.serve.server_behind_line_call).
+    """
+    ankles = ankle_court_points(server, camera, cfg["ankle_height_m"])
+    if len(ankles) < 2:
+        return server_behind_line_call(frame, server.get("foot_m") if server else None, end, cfg, threshold)
+    towards_net = 1.0 if end == "near" else -1.0
+    front = max(ankles, key=lambda point: towards_net * point[1])
+    front_y = front[1] + towards_net * cfg["toe_ahead_of_ankle_m"]
+    evidence = {"frame": frame, "ankles_m": ankles, "front_ankle_m": front, "front_foot_y_m": round(front_y, 3),
+                "sigma_m": cfg["front_foot_sigma_m"], "method": "camera: front ankle",
+                "assumption": "the feet are on the floor; one camera"}
+    p = behind_line_probability(front_y, cfg["front_foot_sigma_m"], end)
+    return binary_call("server_behind_line", p, ("yes", "no"), threshold, evidence)
+
+
 def below_waist_3d(serve: dict, threshold: float) -> Call:
     """P(the ball is at or below the hips at the hit), from the heights in metres (see the ASSUMPTION)."""
     sigma = math.hypot(CAMERA_LIFT_SIGMA_M, HIP_HEIGHT_SIGMA_M)
@@ -232,7 +280,7 @@ def first_bounce_beyond_net(contacts: list[dict], serve: dict, end: str) -> dict
 def landing_call(landing: dict | None, serve: dict, H, sigma_px: float, sigma_m_of, threshold: float) -> Call:
     """lands_in_box: from the flight's landing point where used, else B's homography call."""
     if landing is None:
-        return Call("lands_in_box", ABSTAIN, 0.5, 0.5, {"frame": serve["frame"]}, "serve bounce not seen")
+        return not_seen_call("lands_in_box", serve["frame"], "serve bounce not seen")
     if landing.get("landing_m") is None:
         return lands_in_box_call(landing["frame"], tuple(landing["ball_px"]), H, sigma_px, serve["player_slot"],
                                  threshold)
@@ -242,11 +290,12 @@ def landing_call(landing: dict | None, serve: dict, H, sigma_px: float, sigma_m_
                             evidence={"box": box, "point_source": "flight"})
 
 
-def serve_calls(serve: dict, contacts: list[dict], server: dict | None, H, cfg: dict, sigma_px: float,
-                sigma_m_of, threshold: float) -> tuple[dict[str, Call], Call]:
+def serve_calls(serve: dict, contacts: list[dict], server: dict | None, H, camera: Camera | None, cfg: dict,
+                sigma_px: float, sigma_m_of, threshold: float) -> tuple[dict[str, Call], Call]:
     """The four check calls and the verdict for a proposed serve.
 
-    sigma_m_of(contact) gives a flight landing point's sigma (m) in x and y.
+    camera is the trusted camera at the serve (or None); sigma_m_of(contact)
+    gives a flight landing point's sigma (m) in x and y.
     """
     frame, slot = serve["frame"], serve["player_slot"]
     end = slot.split("_")[0]
@@ -256,8 +305,7 @@ def serve_calls(serve: dict, contacts: list[dict], server: dict | None, H, cfg: 
     sigma_y = sigma_m_of(bounce)[1] if bounce.get("landing_m") is not None else \
         court_sigma(H, tuple(bounce["ball_px"]), sigma_px)[1]
     checks["bounce_behind_line"] = bounce_behind_line_call(bounce["frame"], point, sigma_y, end, threshold)
-    checks["server_behind_line"] = server_behind_line_call(frame, server.get("foot_m") if server else None, end,
-                                                           cfg, threshold)
+    checks["server_behind_line"] = server_behind_line_3d(frame, server, camera, end, cfg, threshold)
     landing = first_bounce_beyond_net(contacts, serve, end)
     checks["lands_in_box"] = landing_call(landing, serve, H, sigma_px, sigma_m_of, threshold)
     between = [c for c in contacts if frame < c["frame"] < (landing["frame"] if landing else frame)]

@@ -15,13 +15,14 @@ from pathlib import Path
 
 import yaml
 
-from padel.events import contact_type, contacts, far_bounces, rally_structure
+from padel.events import contact_type, contacts, far_bounces, physical_rules, rally_structure
 from padel.events.contact_model import contact_probability
 from padel.events.contacts import find_candidates
 from padel.events.decision import load_events_config
 from padel.events.enclosure import retype_outside_floor
 from padel.events.far_bounces import add_far_bounces
 from padel.events.flight_contacts import attach_flights, flights_file
+from padel.events.physical_rules import apply_physical_rules
 from padel.events.rally_structure import far_windows, floor_y_of_track
 from padel.io.ball_tracks import read_track
 from padel.io.derived import (REPO_ROOT, events_dir, load_cameras, load_court_samples, load_players, nearest_sample,
@@ -66,10 +67,12 @@ def describe(candidate: dict, H, camera, players: list[dict], contact_model: dic
 
 
 def shot_contacts(shot_id: int, ball_model: str, contact_model: dict | None,
-                  sigma_px: float) -> tuple[list[dict], list[dict]]:
+                  sigma_px: float) -> tuple[list[dict], list[dict], dict]:
     """Every described contact candidate of a shot, with the flight evidence beside C2's answer, the far
     bounces the rally's structure adds (padel.events.far_bounces), floor contacts beyond a side wall
-    retyped (padel.events.enclosure), and P(real); plus the far-bounce search report.
+    retyped (padel.events.enclosure), the physical rules applied (padel.events.physical_rules: one
+    bounce and one swing at a time), and P(real); plus the far-bounce search report and the counts
+    the physical rules retyped.
 
     sigma_px is the bounce pixel's error for position calls (configured, times the dev multiplier).
     Candidates with no court sample within 1 s are dropped.
@@ -95,7 +98,7 @@ def shot_contacts(shot_id: int, ball_model: str, contact_model: dict | None,
     for c in described:
         retype_outside_floor(c, homography_at(c["frame"]), camera_at(c["frame"]), sigma_px)
         c["p"] = round(contact_probability(contact_model, c), 4)
-    return described, report
+    return described, report, apply_physical_rules(described)
 
 
 def constants() -> dict:
@@ -107,8 +110,9 @@ def constants() -> dict:
              rally_structure: ("NEAR_SURE_MARGIN_M", "HIT_CLUSTER_FRAMES", "MIN_WINDOW_FRAMES", "VOLLEY_LINE_MARGIN_M",
                                "VOLLEY_HIT_HEIGHT_M"),
              far_bounces: ("FLOOR_MARGIN_M", "NET_CLEAR_M", "HIT_GUARD_FRAMES", "NEAR_PLAYER_PAD", "MIN_RISE_PX",
-                           "X_REVERSAL_PX", "MIN_KICK_MPS", "MAX_KICK_MPS", "BOUNCE_FRAME_SIGMA")}
-    prefix = {far_bounces: "far_bounces.", rally_structure: "rally_structure."}
+                           "X_REVERSAL_PX", "MIN_KICK_MPS", "MAX_KICK_MPS", "BOUNCE_FRAME_SIGMA"),
+             physical_rules: ("ONE_BOUNCE_FRAMES", "ONE_SWING_FRAMES", "ONE_NET_FRAMES")}
+    prefix = {far_bounces: "far_bounces.", rally_structure: "rally_structure.", physical_rules: "physical_rules."}
     return {prefix.get(module, "") + name: getattr(module, name) for module, keys in names.items() for name in keys}
 
 
@@ -125,12 +129,13 @@ def detect_all(shot_ids: list[int], ball_model: str, contact_model: dict | None,
     for shot_id in shot_ids:
         if not track_path(shot_id, ball_model).exists():
             continue
-        found, far_search = shot_contacts(shot_id, ball_model, contact_model, sigma_px)
+        found, far_search, rules = shot_contacts(shot_id, ball_model, contact_model, sigma_px)
         frames += len(read_track(track_path(shot_id, ball_model))["frame"])
         types.update(c["type"] for c in found)
         meta = make_meta(ball_model=ball_model, constants=constants(), track=which_track(shot_id, ball_model),
                          contact_model="trained" if contact_model else "untrained (p = 0.5)")
-        body = {"meta": meta, "shot_id": shot_id, "contacts": found, "far_bounce_search": far_search}
+        body = {"meta": meta, "shot_id": shot_id, "contacts": found, "far_bounce_search": far_search,
+                "physical_rules": rules}
         contacts_path(shot_id).write_text(json.dumps(body, indent=1) + "\n")
     seconds = time.perf_counter() - started
     run = {"meta": make_meta(), "device": "cpu", "frames": frames, "seconds": round(seconds, 2),

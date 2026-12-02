@@ -5,8 +5,10 @@
 3. server_behind_line: the server's front foot is behind the service line at the hit.
 4. lands_in_box: the first bounce is in the diagonal service box (in_out.py).
 
-The serve is legal if all four checks pass, a fault if any check is a
-confident fail, and abstained otherwise. Two FIP rules on top: a serve that
+The serve is legal if all four checks pass, a fault if any check it saw is
+a confident fail, and abstained otherwise; a check with nothing to judge it
+on (no bounce seen, no foot point, no hips) is "not seen" and makes the
+serve abstain. Two FIP rules on top: a serve that
 touches the net and lands in the box is a let (replayed); a serve that
 bounces in the box and then touches the metal mesh is a fault.
 
@@ -32,6 +34,16 @@ COCO_LEFT_HIP, COCO_RIGHT_HIP = 11, 12
 CHECKS = ("below_waist", "bounce_behind_line", "server_behind_line", "lands_in_box")
 
 
+def not_seen_call(kind: str, frame: int, reason: str) -> Call:
+    """A check with nothing to judge it on: abstains at p 0.5, marked unseen so the verdict leaves it out."""
+    return Call(kind, ABSTAIN, 0.5, 0.5, {"frame": frame, "seen": False}, reason)
+
+
+def is_seen(call: Call) -> bool:
+    """False for a check made by not_seen_call."""
+    return call.evidence.get("seen", True)
+
+
 def hip_height_px(keypoints: list | None, min_score: float) -> float | None:
     """Mean image y of the hip keypoints scoring at least min_score, or None."""
     if keypoints is None:
@@ -47,7 +59,9 @@ def below_waist_call(frame: int, ball_px: tuple[float, float], keypoints: list |
     evidence = {"frame": frame, "contact_px": [round(ball_px[0], 1), round(ball_px[1], 1)],
                 "assumption": "ball and hips at a similar depth"}
     if hip_y is None:
-        return Call("below_waist", ABSTAIN, 0.5, 0.5, evidence, "no hip keypoints above the score bar")
+        call = not_seen_call("below_waist", frame, "no hip keypoints above the score bar")
+        call.evidence.update(evidence)
+        return call
     sigma = math.hypot(cfg["ball_sigma_px"], cfg["hip_sigma_px"])
     evidence["hip_y_px"] = round(hip_y, 1)
     return binary_call("below_waist", normal_cdf((ball_px[1] - hip_y) / sigma), ("yes", "no"), threshold, evidence)
@@ -64,7 +78,7 @@ def bounce_behind_line_call(frame: int, bounce_m: tuple[float, float] | None, si
                             server_end: str, threshold: float) -> Call:
     """The server's own bounce before the hit, behind the service line. Abstains if it was not seen."""
     if bounce_m is None:
-        return Call("bounce_behind_line", ABSTAIN, 0.5, 0.5, {"frame": frame}, "pre-serve bounce not seen")
+        return not_seen_call("bounce_behind_line", frame, "pre-serve bounce not seen")
     evidence = {"frame": frame, "court_m": [round(bounce_m[0], 3), round(bounce_m[1], 3)],
                 "sigma_m": round(sigma_y_m, 3)}
     p = behind_line_probability(bounce_m[1], sigma_y_m, server_end)
@@ -79,7 +93,7 @@ def server_behind_line_call(frame: int, foot_m: tuple[float, float] | None, serv
     foot_forward_margin_m closer to the net (an assumption in configs/events.yaml).
     """
     if foot_m is None:
-        return Call("server_behind_line", ABSTAIN, 0.5, 0.5, {"frame": frame}, "server's foot point not on the court")
+        return not_seen_call("server_behind_line", frame, "server's foot point not on the court")
     towards_net = cfg["foot_forward_margin_m"] if server_end == "near" else -cfg["foot_forward_margin_m"]
     front_y = foot_m[1] + towards_net
     evidence = {"frame": frame, "court_m": [round(foot_m[0], 3), round(foot_m[1], 3)],
@@ -102,19 +116,30 @@ def serve_verdict(frame: int, checks: dict[str, Call], touched_net: bool, mesh_a
                   mesh_is_fault: bool = True) -> Call:
     """legal, fault, let or abstain for the serve hit at `frame`, from the four check calls.
 
-    p is P(legal) = product of the four P(yes) (the checks are treated as
-    independent). A fault's confidence is that of its most confident failed
-    check; a legal serve's is the product of the four confidences.
+    p is P(legal) = the product of the seen checks' P(yes) (the checks are
+    treated as independent), 0.5 if none was seen. A check nobody saw is left
+    out of p rather than counted as 0.5: multiplying in 0.5 made every serve
+    whose bounce went unseen lean FAULT (0.98 and 0.99 on the two serves the
+    demo showed, docs/demo_report_D2.md). A fault needs a seen check that
+    confidently fails, and its confidence is that check's (one failed check
+    is a fault whatever the others say). Otherwise an unseen check makes the
+    serve abstain, with the reason ("not seen: lands in box"). A legal
+    serve's confidence is the product of the four confidences.
     """
-    failed = [c for c in checks.values() if c.decision == "no"]
+    unseen = [name for name in CHECKS if name not in checks or not is_seen(checks[name])]
+    seen = [call for name, call in checks.items() if name not in unseen]
+    failed = [c for c in seen if c.decision == "no"]
     evidence = {"frame": frame, "checks": {name: call.decision for name, call in checks.items()},
-                "touched_net": touched_net, "mesh_after_bounce": mesh_after_bounce}
-    p_legal = float(np.prod([c.p for c in checks.values()]))
+                "not_seen": unseen, "touched_net": touched_net, "mesh_after_bounce": mesh_after_bounce}
+    p_legal = float(np.prod([c.p for c in seen])) if seen else 0.5
     if failed:
         worst = max(failed, key=lambda c: c.confidence)
         return Call("serve", "fault", p_legal, worst.confidence, evidence, f"failed: {[c.kind for c in failed]}")
-    if any(c.decision == ABSTAIN for c in checks.values()) or set(checks) != set(CHECKS):
-        unsure = [name for name in CHECKS if name not in checks or checks[name].decision == ABSTAIN]
+    if unseen:
+        return Call("serve", ABSTAIN, p_legal, 0.0, evidence,
+                    "not seen: " + ", ".join(name.replace("_", " ") for name in unseen))
+    if any(c.decision == ABSTAIN for c in seen):
+        unsure = [c.kind for c in seen if c.decision == ABSTAIN]
         return Call("serve", ABSTAIN, p_legal, 0.0, evidence, f"checks not decided: {unsure}")
     confidence = float(np.prod([c.confidence for c in checks.values()]))
     if mesh_after_bounce and mesh_is_fault:

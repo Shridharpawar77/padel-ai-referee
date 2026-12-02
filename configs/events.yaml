@@ -38,6 +38,20 @@ serve:
   foot_forward_margin_m: 0.15
   # Error of the foot point on the court, in metres (A's foot jitter).
   foot_sigma_m: 0.10
+  # With a camera (session E1) the front foot is judged by itself: the ankle
+  # nearer the net, its ray met with a plane ankle_height_m above the floor
+  # (padel.events.serve_calls). Through the floor homography an ankle maps
+  # beyond the foot, away from the camera: about 0.2 m towards the net for a
+  # near server (camera about 17 m behind the near baseline and 8 m up, dev
+  # shots 30 and 80) and away from the net for a far one.
+  ankle_height_m: 0.08
+  # The shoe reaches past the ankle towards the net: about 0.05 m with the
+  # foot side-on, 0.18 m with it pointing at the net; a serving front foot
+  # is in between.
+  toe_ahead_of_ankle_m: 0.10
+  # One ankle's error on the court (A's 0.10 m foot jitter) and the foot's
+  # unknown turn (+-0.06 m on the toe): hypot(0.10, 0.06).
+  front_foot_sigma_m: 0.12
 
 rules:
   # The brief: "a ball off the metal mesh is dead". FIP rules differ: after a
