@@ -475,3 +475,24 @@ Newest last. Dates are local (UTC+4).
   inside the flagged spans), ball tracks, flights, then contacts and rally
   logs for every shot. The camera verdict notes for 25 and 30 now say what
   C4 found.
+- **Still false points are removed in the ball track stage, and the Viterbi
+  re-run without them** (`padel.ball.track`; C3's second pass uses the same
+  function, so its track gets it too). Two rules, each from a dev case:
+  (1) a fixed spot, peaks within 4 px in at least 10 frames of a shot, is
+  never the ball (shot 32: a peak at (1121, 147) in 19 frames; a spot near
+  (840, 115) recurs on many shots); (2) an isolated still run, at least 3
+  detections with every step at most 9 px and no ball on either side, is
+  dropped (shot 32, frames 9875-9878 and 9882-9884). A version that also
+  dropped still runs next to a jump was tried and abandoned: it removed a
+  slow real ball between two false points (shot 32, 9783-9788) and a
+  serve's ball rising beside the server (shot 11, 1974-1981). "Still" alone
+  is not a cue: the real ball is nearly still at a lob's top and when it
+  comes straight back off the far glass. On dev the tracks lost 183 of
+  6,103 detections (3%); of 16 removed runs checked by eye, 15 were heads,
+  graphics, the far wall or held or resting balls, and one (shot 32, frame
+  9481) looked like a slow real ball.
+- **The net-band detection on shot 32, frame 9736, is not fixed**: a white
+  spot on the net's bottom band scored 0.48 while the real ball 35 px away,
+  slow just after the near player's hit, scored 0.32. It fires in 3 frames
+  of the shot, not a fixed spot; a rule against the net band would drop real
+  balls crossing it.

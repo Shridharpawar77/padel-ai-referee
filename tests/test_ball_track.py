@@ -91,8 +91,9 @@ def test_bounce_is_kept_through_the_turn():
 def test_jump_beyond_the_limit_goes_through_no_ball():
     # Two tracks 600 px apart, back to back: they cannot be one ball, so the path
     # must pass through "no ball" for one frame (9 or 10) between them.
-    candidates = {f: [(100.0 + f, 500.0, 0.9)] for f in range(0, 10)}
-    candidates.update({f: [(700.0 + f, 500.0, 0.9)] for f in range(10, 20)})
+    # Each moves 15 px per frame: a ball, not a still point (track.STILL_STEP_PX).
+    candidates = {f: [(100.0 + 15 * f, 500.0, 0.9)] for f in range(0, 10)}
+    candidates.update({f: [(900.0 + 15 * f, 500.0, 0.9)] for f in range(10, 20)})
     choice = track.viterbi(list(range(20)), candidates, LIMIT_PX)
     assert [f for f in range(20) if choice[f] is None] in ([9], [10])
     rows = track.build_track(0, 20, candidates, LIMIT_PX)
@@ -116,3 +117,22 @@ def test_csv_round_trip(tmp_path):
     assert loaded["interpolated"].tolist().count(True) == 1
     assert np.isnan(loaded["xy"][-1, 0])           # frames 112-114 have no candidate
     assert loaded["xy"][0] == pytest.approx(truth[100], abs=0.01)
+
+
+def test_a_fixed_spot_is_never_the_ball():
+    truth = parabola(30)
+    candidates = {f: [(x, y, 0.6)] for f, (x, y) in truth.items()}
+    for frame in range(100, 130, 2):              # a logo the model fires on in 15 frames, stronger than the ball
+        candidates[frame] = [(1500.0, 120.0, 0.9)] + candidates[frame]
+    rows = track.build_track(100, 130, candidates, LIMIT_PX)
+    assert all(abs(r["x"] - 1500.0) > 1 for r in rows if r["visible"])
+
+
+def test_an_isolated_still_run_is_dropped_but_a_slow_ball_is_kept():
+    candidates = {f: [(800.0 + (f % 2), 300.0, 0.9)] for f in range(10, 16)}          # appears still, vanishes
+    slow = {f: [(400.0 + 4.0 * f, 500.0 - 30.0 + 0.5 * (f - 40) ** 2, 0.9)] for f in range(30, 50)}
+    rows = track.build_track(0, 60, {**candidates, **slow}, LIMIT_PX)
+    seen = {r["frame"] for r in rows if r["visible"] and r["source"] == track.DETECTED}
+    assert not seen & set(range(10, 16))
+    assert set(range(30, 50)) <= seen
+

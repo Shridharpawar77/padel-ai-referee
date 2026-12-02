@@ -56,6 +56,30 @@ MOTION_WEIGHT = 1.0
 MIN_RUN_FRAMES = 3      # plan: drop isolated runs shorter than 3 frames
 MAX_GAP_FRAMES = 5      # plan: fill gaps of up to 5 frames (0.17 s) by interpolation
 
+# Still false points (session C4). The model fires on things that do not fly:
+# a ball in a hand, a logo, a racket at rest, a spot on the net tape.
+# 1. A fixed spot: peaks within FIXED_SPOT_PX of each other in at least
+#    FIXED_SPOT_FRAMES frames of a shot. A flying ball crosses a 4 px spot in
+#    a frame or two; dev shot 32 had a peak at (1121, 147) in 19 frames.
+FIXED_SPOT_PX = 4.0
+FIXED_SPOT_FRAMES = 10
+# 2. An isolated still run: at least STILL_MIN_FRAMES detections, each step
+#    at most STILL_STEP_PX, with no ball in the frame before and after. A
+#    real ball is nearly still in the image only at the top of a lob or when
+#    it flies along the camera's line of sight, and then it slows into the
+#    spot and out of it (dev shot 32 at the far glass, frames 9759-9764;
+#    shot 80 at a lob's top, 24734-24740); it does not appear still from
+#    nowhere and vanish while still (dev shot 32, frames 9875-9878 and
+#    9882-9884, beside a player while the ball was mid-court). Runs next to
+#    a jump were tried and dropped: a slow real ball between two false
+#    points (shot 32, frames 9783-9788) and a serve's ball rising beside the
+#    server before the hit (shot 11, frames 1974-1981) were removed. Held
+#    objects jitter by up to about 8 px per frame (shot 32, frame 9875 to
+#    9876), so the step bar sits just above that.
+STILL_STEP_PX = 9.0
+STILL_MIN_FRAMES = 3
+MAX_STILL_PASSES = 3    # the Viterbi is re-run without the still points this many times at most
+
 DETECTED, INTERPOLATED = "detected", "interpolated"
 
 
@@ -150,19 +174,60 @@ def fill_gaps(xy: np.ndarray, limit_px: float, max_gap: int = MAX_GAP_FRAMES) ->
     return filled
 
 
+def fixed_spot_peaks(candidates: dict[int, list]) -> set[tuple[int, int]]:
+    """(frame, peak index) of every peak at a fixed spot: peaks within FIXED_SPOT_PX in FIXED_SPOT_FRAMES frames."""
+    peaks = [(frame, k, x, y) for frame, found in candidates.items() for k, (x, y, _) in enumerate(found)]
+    if not peaks:
+        return set()
+    points = np.array([(x, y) for _, _, x, y in peaks])
+    frames = np.array([frame for frame, _, _, _ in peaks])
+    fixed = set()
+    for (frame, k, x, y) in peaks:
+        near = np.hypot(points[:, 0] - x, points[:, 1] - y) <= FIXED_SPOT_PX
+        if len(np.unique(frames[near])) >= FIXED_SPOT_FRAMES:
+            fixed.add((frame, k))
+    return fixed
+
+
+def still_runs(xy: np.ndarray) -> list[tuple[int, int]]:
+    """(start, end exclusive) index spans of isolated still runs: a whole run of detections, between frames
+    with no ball, at least STILL_MIN_FRAMES long, every step at most STILL_STEP_PX."""
+    found = []
+    for start, end in runs(~np.isnan(xy[:, 0])):
+        steps = np.linalg.norm(np.diff(xy[start:end], axis=0), axis=1)
+        if end - start >= STILL_MIN_FRAMES and np.all(steps <= STILL_STEP_PX):
+            found.append((start, end))
+    return found
+
+
+def choose_points(frames: list[int], candidates: dict[int, list], limit_px: float) -> tuple[np.ndarray, list]:
+    """The Viterbi's points (N, 2; NaN = no ball) and scores, with still false points removed and the
+    Viterbi re-run without them (fixed spots first, then still runs, up to MAX_STILL_PASSES times)."""
+    drop = fixed_spot_peaks(candidates)
+    for _ in range(MAX_STILL_PASSES + 1):
+        kept = {f: [c for k, c in enumerate(found) if (f, k) not in drop] for f, found in candidates.items()}
+        choice = viterbi(frames, kept, limit_px)
+        xy, scores = np.full((len(frames), 2), np.nan), [None] * len(frames)
+        for i, frame in enumerate(frames):
+            if choice[frame] is not None:
+                x, y, score = kept[frame][choice[frame]]
+                xy[i], scores[i] = (x, y), score
+        still = still_runs(xy)
+        if not still:
+            break
+        for start, end in still:
+            for i in range(start, end):
+                drop.add((frames[i], candidates[frames[i]].index(kept[frames[i]][choice[frames[i]]])))
+    return xy, scores
+
+
 def build_track(start_frame: int, end_frame: int, candidates: dict[int, list], limit_px: float) -> list[dict]:
     """One row per frame of [start_frame, end_frame): frame, visible, x, y, score, source.
 
     score is the chosen peak's heatmap score; None for interpolated and empty frames.
     """
     frames = list(range(start_frame, end_frame))
-    choice = viterbi(frames, candidates, limit_px)
-    xy = np.full((len(frames), 2), np.nan)
-    scores = [None] * len(frames)
-    for i, frame in enumerate(frames):
-        if choice[frame] is not None:
-            x, y, score = candidates[frame][choice[frame]]
-            xy[i], scores[i] = (x, y), score
+    xy, scores = choose_points(frames, candidates, limit_px)
     xy = drop_short_runs(xy)
     interpolated = fill_gaps(xy, limit_px)
     rows = []
