@@ -9,7 +9,7 @@
 
 const TRAIL_FRAMES = 10;              // ball positions kept in the trail (one third of a second)
 const BADGE_FRAMES = 30;              // a badge stays on the video for about 1 s
-const MAX_BADGES = 5;                 // badges shown at once, newest first
+const MAX_BADGES = 3;                 // badges shown at once: three lines fit over the sponsor boards
 const SAMPLE_HOLD_FRAMES = 5;         // court and wall samples are every 10 frames: use one up to 5 frames away
 const FLIGHT_HOLD_FRAMES = 15;        // a fitted flight stays drawn half a second after its last frame
 const MINIMAP_PX_PER_M = 14;          // 10 m x 20 m court -> 140 x 280 px
@@ -176,9 +176,14 @@ function drawPlayers(ctx, frame) {
   ctx.font = "bold 26px system-ui, sans-serif";
   for (const player of state.index.players.get(frame) || []) {
     const [x1, y1, x2, y2] = player.box;
-    ctx.strokeStyle = ctx.fillStyle = playerColour(player);
+    const name = player.name || player.slot || "?";
+    ctx.strokeStyle = playerColour(player);
     ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
-    ctx.fillText(player.name || player.slot || "?", x1, y1 - 8);
+    // A dark backing: the light team colour is unreadable over the white net tape and the glass.
+    ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+    ctx.fillRect(x1 - 3, y1 - 36, ctx.measureText(name).width + 8, 30);
+    ctx.fillStyle = playerColour(player);
+    ctx.fillText(name, x1, y1 - 12);
   }
 }
 
@@ -239,19 +244,21 @@ function liveBadges(frame) {
     .slice(0, MAX_BADGES);
 }
 
+// Badges stack upwards from the bottom-left corner, newest at the bottom: there they cover
+// the sponsor boards below the near glass, not the court or the scorebug (as in the video).
 function drawBadges(ctx, frame) {
   ctx.font = "26px system-ui, sans-serif";
   liveBadges(frame).forEach((row, i) => {
     const age = (frame - row.frame) / BADGE_FRAMES;
     ctx.globalAlpha = age < 0.66 ? 1 : 1 - (age - 0.66) / 0.34;    // fade out over the last third
-    const y = 40 + i * 44;
+    const y = state.clip.height - 50 - i * 42;
     const width = ctx.measureText(row.badge).width + 36;
     ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
-    ctx.fillRect(20, y, width, 36);
+    ctx.fillRect(12, y, width, 36);
     ctx.fillStyle = badgeColour(row);
-    ctx.fillRect(20, y, 8, 36);
+    ctx.fillRect(12, y, 8, 36);
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(row.badge, 40, y + 27);
+    ctx.fillText(row.badge, 32, y + 27);
     if (row.position_px) {
       ctx.strokeStyle = badgeColour(row);
       ctx.lineWidth = 3;

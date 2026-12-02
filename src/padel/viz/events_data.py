@@ -43,9 +43,11 @@ def leaning(call: Call) -> tuple[str | None, float]:
     if call.kind == "rally_outcome":
         return f"{call.evidence.get('winner_if_called', '?')} wins", call.p
     answers = CALL_ANSWERS.get(call.kind)
-    if answers is None:
+    # p = 0.5 on a two-way call is what the rules write when they saw nothing
+    # (e.g. "serve bounce not seen"): there is no leaning to show.
+    if answers is None or call.p == 0.5:
         return None, call.p
-    return (answers[0], call.p) if call.p >= 0.5 else (answers[1], 1.0 - call.p)
+    return (answers[0], call.p) if call.p > 0.5 else (answers[1], 1.0 - call.p)
 
 
 def call_text(call: Call, calibrated: bool) -> str:
@@ -54,8 +56,7 @@ def call_text(call: Call, calibrated: bool) -> str:
     if call.decision != ABSTAIN:
         return f"{call.decision.upper()} {call.confidence:.2f}" + ("" if calibrated else " (uncalibrated)")
     answer, p = leaning(call)
-    # p = 0.5 on a two-way call is what the rules write when they saw nothing (e.g. "serve bounce not seen").
-    if answer is None or (call.kind in CALL_ANSWERS and call.p == 0.5):
+    if answer is None:
         return f"abstained (no leaning, p {call.p:.2f}{mark})"
     return f"abstained (leaning {answer.upper()} {p:.2f}{mark})"
 
@@ -111,10 +112,14 @@ def event_row(event: Event, source_start: int, names: dict[str, str], calibrated
 
 
 def outcome_frame(log: RallyLog) -> int:
-    """Where the outcome is shown: the frame the rules decided at, else the rally's last frame."""
-    evidence = log.outcome.evidence
-    frame = evidence.get("rules_deciding_frame", evidence.get("frame", log.end_frame - 1))
-    return min(max(int(frame), log.start_frame), log.end_frame - 1)
+    """Where the outcome is shown: the rally's last frame, when the point is over for the viewer.
+
+    Not the rules' deciding frame: C2's rules can decide early and be
+    overruled because play goes on (shot 80 decided at clip frame 211 of
+    683), and a "Point" badge in mid-rally misleads. The deciding frame stays
+    in the call's evidence and reason.
+    """
+    return log.end_frame - 1
 
 
 def outcome_row(log: RallyLog, source_start: int, fps: float, calibrated: bool) -> dict:

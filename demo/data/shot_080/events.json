@@ -1,10 +1,10 @@
 {
  "meta": {
   "code": {
-   "commit": "96b7c364dbcf7613609c9cac6f4216b37665e92b",
+   "commit": "1c8aa112dc1cd39860d0d6bf6fc5954caa435637",
    "dirty": true
   },
-  "created_utc": "2026-12-02T08:20:22Z",
+  "created_utc": "2026-12-02T08:35:15Z",
   "models": [],
   "inputs": {
    "derived/events/identities.json": "2026-12-02T05:44:54Z",
@@ -1332,7 +1332,7 @@
      "decision": "abstain",
      "p": 0.5,
      "confidence": 0.25,
-     "leaning": "yes",
+     "leaning": null,
      "leaning_p": 0.5,
      "text": "abstained (no leaning, p 0.50, uncalibrated)",
      "reason": "pre-serve bounce not seen"
@@ -1461,35 +1461,6 @@
      "leaning_p": 1.0,
      "text": "abstained (leaning IN 1.00, uncalibrated)",
      "reason": "leans in, but the event itself has p 0.50"
-    }
-   ]
-  },
-  {
-   "frame": 211,
-   "source_frame": 24613,
-   "time_s": 821.254,
-   "event": "outcome",
-   "surface": null,
-   "side": null,
-   "who": null,
-   "position_px": [
-    1275.2,
-    380.7
-   ],
-   "court_m": null,
-   "event_p": null,
-   "badge": "Point \u00b7 abstained (leaning NEAR WINS 0.25, uncalibrated)",
-   "minimap": null,
-   "calls": [
-    {
-     "kind": "rally_outcome",
-     "decision": "abstain",
-     "p": 0.25,
-     "confidence": 0.0,
-     "leaning": "near wins",
-     "leaning_p": 0.25,
-     "text": "abstained (leaning NEAR WINS 0.25, uncalibrated)",
-     "reason": "play continues after frame 24613, which the rules read as point-ending"
     }
    ]
   },
@@ -2432,6 +2403,35 @@
    "badge": null,
    "minimap": null,
    "calls": []
+  },
+  {
+   "frame": 672,
+   "source_frame": 25074,
+   "time_s": 836.636,
+   "event": "outcome",
+   "surface": null,
+   "side": null,
+   "who": null,
+   "position_px": [
+    1275.2,
+    380.7
+   ],
+   "court_m": null,
+   "event_p": null,
+   "badge": "Point \u00b7 abstained (leaning NEAR WINS 0.25, uncalibrated)",
+   "minimap": null,
+   "calls": [
+    {
+     "kind": "rally_outcome",
+     "decision": "abstain",
+     "p": 0.25,
+     "confidence": 0.0,
+     "leaning": "near wins",
+     "leaning_p": 0.25,
+     "text": "abstained (leaning NEAR WINS 0.25, uncalibrated)",
+     "reason": "play continues after frame 24613, which the rules read as point-ending"
+    }
+   ]
   }
  ],
  "invalid": []

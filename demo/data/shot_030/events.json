@@ -1,10 +1,10 @@
 {
  "meta": {
   "code": {
-   "commit": "96b7c364dbcf7613609c9cac6f4216b37665e92b",
+   "commit": "1c8aa112dc1cd39860d0d6bf6fc5954caa435637",
    "dirty": true
   },
-  "created_utc": "2026-12-02T08:20:28Z",
+  "created_utc": "2026-12-02T08:35:18Z",
   "models": [],
   "inputs": {
    "derived/events/identities.json": "2026-12-02T05:44:54Z",
@@ -889,7 +889,7 @@
      "decision": "abstain",
      "p": 0.5,
      "confidence": 0.25,
-     "leaning": "yes",
+     "leaning": null,
      "leaning_p": 0.5,
      "text": "abstained (no leaning, p 0.50, uncalibrated)",
      "reason": "pre-serve bounce not seen"
@@ -909,7 +909,7 @@
      "decision": "abstain",
      "p": 0.5,
      "confidence": 0.25,
-     "leaning": "yes",
+     "leaning": null,
      "leaning_p": 0.5,
      "text": "abstained (no leaning, p 0.50, uncalibrated)",
      "reason": "serve bounce not seen"
@@ -967,35 +967,6 @@
    "badge": "Hit \u00b7 team_A_left",
    "minimap": null,
    "calls": []
-  },
-  {
-   "frame": 57,
-   "source_frame": 8548,
-   "time_s": 285.218,
-   "event": "outcome",
-   "surface": null,
-   "side": null,
-   "who": null,
-   "position_px": [
-    757.9,
-    628.2
-   ],
-   "court_m": null,
-   "event_p": null,
-   "badge": "Point \u00b7 abstained (leaning FAR WINS 0.25, uncalibrated)",
-   "minimap": null,
-   "calls": [
-    {
-     "kind": "rally_outcome",
-     "decision": "abstain",
-     "p": 0.25,
-     "confidence": 0.0,
-     "leaning": "far wins",
-     "leaning_p": 0.25,
-     "text": "abstained (leaning FAR WINS 0.25, uncalibrated)",
-     "reason": "play continues after frame 8548, which the rules read as point-ending"
-    }
-   ]
   },
   {
    "frame": 61,
@@ -1533,6 +1504,35 @@
    "badge": null,
    "minimap": null,
    "calls": []
+  },
+  {
+   "frame": 614,
+   "source_frame": 9105,
+   "time_s": 303.803,
+   "event": "outcome",
+   "surface": null,
+   "side": null,
+   "who": null,
+   "position_px": [
+    757.9,
+    628.2
+   ],
+   "court_m": null,
+   "event_p": null,
+   "badge": "Point \u00b7 abstained (leaning FAR WINS 0.25, uncalibrated)",
+   "minimap": null,
+   "calls": [
+    {
+     "kind": "rally_outcome",
+     "decision": "abstain",
+     "p": 0.25,
+     "confidence": 0.0,
+     "leaning": "far wins",
+     "leaning_p": 0.25,
+     "text": "abstained (leaning FAR WINS 0.25, uncalibrated)",
+     "reason": "play continues after frame 8548, which the rules read as point-ending"
+    }
+   ]
   }
  ],
  "invalid": []

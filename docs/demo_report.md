@@ -14,7 +14,7 @@ video show each call's leaning (its `p`), marked uncalibrated.
 | 1 | Choose the demo clips | done | `demo/data/clips.json`, `src/padel/viz/clips.py` |
 | 2 | Clips and overlay data | done (first version, from C2's outputs) | `scripts/build_demo.py`, `src/padel/viz/{media,overlay_data,events_data,inputs}.py`, `demo/data/shot_*/`, `demo/media/shot_*.mp4` (not committed) |
 | 3 | The live page on real data | done; JS run in node on the real data, **not yet opened in a real browser** (Chrome needs an approval nobody could give) | `demo/index.html`, `demo/app.js`, `demo/style.css`, `demo/README.md`, `tests/test_demo_page.py`, `tests/js/demo_page.js` |
-| 4 | The demo video | not started | |
+| 4 | The demo video | done (first version, from C2's outputs) | `src/padel/viz/render.py`, `scripts/render_demo_video.py`, `tests/test_viz_render.py`, `demo/media/demo_reel.mp4` and `demo/media/rendered/` (not committed), `demo/qa/` (not committed) |
 | 5 | Refresh when C3 finishes | not started | |
 | 6 | Report and finish | not started | |
 
@@ -125,6 +125,69 @@ click seeks to the middle of its frame and the `seeked` frame equals it, and
 a pending events file shows the banner. It does not check how anything
 looks. The OpenCV render (item 4) draws the same data, and its stills are
 how I checked the drawing.
+
+## 4. The demo video
+
+`scripts/render_demo_video.py` draws the page's overlays with OpenCV onto
+the 720p clips (source pixels × 2/3), writes one rendered MP4 per clip to
+`demo/media/rendered/`, and writes the reel `demo/media/demo_reel.mp4`:
+a 1 s title card ("Rally 1 of 3 · shot 032", the source frames, and the
+no-accuracy and uncalibrated caveats) before each rendered clip.
+
+On every frame:
+- a top strip: "Shot 032 | dev | frame 9249 (clip 90) | pipeline output,
+  no accuracy claim | calls uncalibrated";
+- court lines, ball and trail, player boxes with names, and badges with a
+  ring on each contact (as on the page);
+- the minimap on the right edge, beside the right glass; the legend bottom
+  right, over the sponsor boards.
+
+**Render speed:** 24.5 to 29.4 fps over the 2,175 frames (two runs; C3 was
+running on the same Mac). That counts decoding, drawing and two H.264
+encodes (the clip and the reel). About 75 s of footage takes about 80 s.
+
+**Sizes:** reel 21.4 MB (CRF 25), rendered clips 6.2 to 8.2 MB, cut clips
+6.7 to 8.4 MB. demo/ in total is about 70 MB, under 100 MB.
+
+**Checked by eye** (stills in `demo/qa/`, 3 per clip, at the first bounce,
+the middle and the last racket hit):
+- Court lines lie on the painted lines on every still, except shot 30 after
+  source frame 9071 (a court-fit error; see the pipeline mistakes below).
+- No label leaves the frame. The scorebug and the channel logo stay
+  uncovered.
+- **Frame sync** (`demo/qa/sync_check*.jpg`): crops of the raw clip at clip
+  frames k−1, k and k+1 around the tracked ball of frame k, at 12
+  fast-moving detected frames. In 8 of the 9 crops where a ball is visible,
+  it sits under the cross at k and is displaced along its path at k−1 and
+  k+1, so the overlay is neither early nor late. The ninth (shot 30, clip
+  frame 523) is closer at k+1, which is that detection being one frame of
+  motion off, not the overlay. The other 3 crops show the track on no ball
+  (see below).
+- **Fixed after the first look:**
+  - team B's light-blue names were unreadable over the white net tape, so
+    names now have a dark backing (video and page);
+  - the outcome badge "Point · ..." appeared in mid-rally (shot 80, clip
+    frame 211), at the frame where C2's rules first decided and were then
+    overruled because play went on. It now shows at the rally's last
+    frame.
+
+## Pipeline mistakes seen on these clips
+
+Seen by eye on dev shots while checking the overlays. These are examples
+for the next pipeline round, not a measurement. Frames are source frames,
+with the clip frame in brackets; pixels are source pixels.
+
+| Shot | Frames | What the overlay shows | Likely stage |
+| --- | --- | --- | --- |
+| 30 | 9071 to the end, 9129 (clip 580–638) | The court homography jumps 86–97 px at 9071–9081 and stays wrong to the end of the shot, though every sample is marked ok (line error 0.0–0.4 px). The drawn far baseline is about 55 px below the painted one (`demo/qa/look_shot_030_0600_lines.jpg`: green = sample at 9051, on the lines; red = sample at 9091, off). **The camera did not move**: C2's report blames a view change here, but the earlier homography still fits the frame. Every metre value after 9071 (foot points, bounce points, camera) is affected. | court fit (session A) |
+| 80 | serve: about 24424–24436 (clip 22–34); pipeline: 24563 (clip 161) | The real serve is by the near-right player (team_B_right), underhand, around clip 22–34 (`demo/qa/look_shot_080_serve_strip.jpg`). The pipeline's serve event is 4.5 s later, on a far-side groundstroke by team_A_right, so the rally starts late and the real serve is missed. | serve rule (C2's known issue; C3 item 4) |
+| 80 | 24416 (clip 14) | The track sits on the near-right player's raised racket at about (1092, 566). The real ball, held before the serve, is about 80 px lower, near (1056, 683) (`demo/qa/look_shot_080_0014.jpg`). | ball track |
+| 32 | 9875–9884 (clip 716–725) | The track sits on two static points by the far-left player (about (1180, 272), then (1121, 147)) while the real ball is mid-court near (1265, 578) heading to team_B_right. The result is a false "Hit · team_A_left" at 9878 (`demo/qa/shot_032_0719.jpg`). | ball track, then contacts |
+| 32 | 9736 (clip 577) | A detected track point at (1182, 493), on the net tape, with no ball visible at 9735–9737 (`demo/qa/sync_check.jpg`, 4th row). | ball detection |
+| 80 | 24664 (clip 262) | Two or three yellow blobs in a vertical line next to a glass edge, the track on one of them at (1452, 176): probably the ball and its reflection, the problem C3's mirror test targets (`demo/qa/sync_check_2.jpg`, 1st row). | reflections (C3 item 2) |
+| 32, 30 | 9262 (clip 103), 9670 (clip 511), 8676 (clip 185) | Floor bounces placed outside the side walls: x = 10.49 m, −0.02 m and −0.27 m. These are the only in/out calls that lean OUT (1.00, 0.71, 1.00). A floor bounce cannot land outside the enclosure, so these are probably side-wall contacts typed floor. | contact type |
+| all | everywhere | Contacts are dense: 41, 48 and 27 rows in 28, 23 and 21 s, a third of them "other". On screen that is a badge almost every second. | contact candidates |
+| all | the in/out calls | Of the 24 in/out calls on the three clips, 20 lean IN at 1.00 and 1 at 0.85; the 3 OUT ones are above. Every one abstains: the event's p of 0.5 (no learned contact step yet) caps the confidence. That is by design until calibration. | calls (expected) |
 
 ## Decisions
 

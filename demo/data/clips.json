@@ -1,10 +1,10 @@
 {
  "meta": {
   "code": {
-   "commit": "96b7c364dbcf7613609c9cac6f4216b37665e92b",
+   "commit": "1c8aa112dc1cd39860d0d6bf6fc5954caa435637",
    "dirty": true
   },
-  "created_utc": "2026-12-02T08:20:29Z",
+  "created_utc": "2026-12-02T08:35:18Z",
   "models": [],
   "rule": "dev live shots (pre-label live, or p_live >= 0.3), with a court fit whose visual verdict in data/derived/court/summary.csv starts with 'ok', at least 6 s long, not straddling a dev/eval block edge; the 3 longest are the clips, the next 3 are spares. Chosen without looking at the ball track, contacts or calls.",
   "chosen": [

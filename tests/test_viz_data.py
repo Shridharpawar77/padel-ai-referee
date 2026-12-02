@@ -98,6 +98,7 @@ def test_leaning_and_call_text():
     assert call_text(in_out, calibrated=False) == "abstained (leaning IN 0.97, uncalibrated)"
     assert leaning(log.events[5].calls[0]) == ("out", pytest.approx(0.96))
     assert call_text(log.events[5].calls[0], calibrated=True) == "OUT 0.96"
+    assert leaning(log.events[1].calls[0]) == (None, 0.5)
     assert call_text(log.events[1].calls[0], calibrated=False) == "abstained (no leaning, p 0.50, uncalibrated)"
     assert leaning(log.outcome) == ("far wins", 0.25)
 
@@ -119,11 +120,12 @@ def test_events_adapter_rows_frames_and_minimap_classes():
     events = build_events(parse_logs(data), source_start=1000, fps=30.0, names={})
     assert events["status"] == "ready" and events["invalid"] == [] and events["calibrated"] is False
     rows = events["rows"]
-    assert [r["frame"] for r in rows] == [2, 2, 2, 10, 15, 20, 20, 30]
+    assert [r["frame"] for r in rows] == [2, 2, 2, 10, 15, 20, 30, 30]
     assert [r["source_frame"] for r in rows][:2] == [1002, 1002]
     assert [r["minimap"] for r in rows if r["minimap"]] == ["abstain", "out"]
-    outcome = next(r for r in rows if r["event"] == "outcome")
-    assert outcome["frame"] == 20 and outcome["badge"].startswith("Point · abstained (leaning FAR WINS 0.25")
+    outcome = rows[-1]
+    assert outcome["event"] == "outcome" and outcome["frame"] == 30     # the rally's last frame, after rally_end
+    assert outcome["badge"].startswith("Point · abstained (leaning FAR WINS 0.25")
     assert events["rallies"][0]["rally_id"] == "r"
 
 
