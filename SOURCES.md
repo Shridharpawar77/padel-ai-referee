@@ -3,7 +3,7 @@
 Every video, dataset, repository, weight file and package this project uses,
 with its link and licence. Add an entry before using anything new.
 
-Last updated 2026-12-02 (session C3: FIP ball size and mass, the tennis-ball drag coefficient; session C2: FIP enclosure dimensions, pypdf, Node.js test use, ffmpeg review clips). Licences were checked against each project's own
+Last updated 2026-12-02 (session E1: huggingface_hub used directly by scripts/download.py, the footage question resolved by the brief, the Kuwait 2026 window; session C3: FIP ball size and mass, the tennis-ball drag coefficient; session C2: FIP enclosure dimensions, pypdf, Node.js test use, ffmpeg review clips). Licences were checked against each project's own
 LICENSE file or package metadata on that date.
 
 ## Footage
@@ -12,10 +12,9 @@ LICENSE file or package metadata on that date.
 |---|---|---|---|
 | Premier Padel Rotterdam 2026, women's final highlights (beIN SPORTS USA, 15:29) | https://www.youtube.com/watch?v=MO6ZyevAtdU | Standard YouTube licence. All rights reserved by the rights holders (beIN SPORTS, Premier Padel). | Downloaded by `scripts/download_data.py` to `data/raw/` (gitignored) for non-commercial research and evaluation in this case study. Never committed or redistributed. Format 270 + 140-7: 1920x1080 H.264 at 29.97 fps, original English AAC audio. |
 
-Open question: the public live page will show this footage, or overlays on it.
-That is redistribution and needs a decision before the page goes live (for
-example short clips under fair-use-style terms, or a link to YouTube with
-overlays synced to it).
+The client who set the assignment supplied this clip, so the live page may
+show it with overlays (CLAUDE.md, "Footage rights"); the page says it was
+supplied for this assignment. Any other footage needs its own entry here.
 
 ## Datasets
 
@@ -89,6 +88,7 @@ https://doi.org/10.1016/j.dib.2026.112546.
 | scenedetect (PySceneDetect; fallback shot detector, not used unless TransNetV2 fails) | 0.7.3 | BSD-3-Clause |
 | av (PyAV; fallback decoder, not used by default) | 17.1.0 | BSD-3-Clause |
 | setuptools (build backend for the editable install of `src/padel`) | >=64 | MIT |
+| huggingface_hub (pulled in by open_clip_torch; `scripts/download.py` calls it directly to fetch the CLIP weights into `weights/open_clip/`) | 2.5.0 | Apache-2.0 |
 
 ## Reference documents
 
