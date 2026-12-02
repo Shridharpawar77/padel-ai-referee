@@ -64,7 +64,8 @@ def markdown(found: list[dict]) -> str:
     lines += [f"| {stage} | | | | not measured | {why} |" for stage, why in NOT_TIMED]
     lines += ["", f"**End to end over the timed stages: {1 / seconds_per_frame:.1f} fps** "
               f"({1000 * seconds_per_frame:.0f} ms per frame), dominated by pose and player detection. "
-              "Shot detection and the court fit are not included (not timed).", ""]
+              "Shot detection and the court fit are not included (not timed).", "",
+              "How the speed changed session by session: docs/results/speed_history.md.", ""]
     return "\n".join(lines)
 
 

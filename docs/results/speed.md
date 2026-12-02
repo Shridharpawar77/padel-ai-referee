@@ -16,3 +16,5 @@ Machine: Apple M4 (16 GB), macOS; MPS = Apple GPU through PyTorch. Frames are so
 | Court homography fit | | | | not measured | not recorded per run; session A's report gives about 3 minutes for the 50 candidate shots (25,652 frames), roughly 140 fps |
 
 **End to end over the timed stages: 4.0 fps** (250 ms per frame), dominated by pose and player detection. Shot detection and the court fit are not included (not timed).
+
+How the speed changed session by session: docs/results/speed_history.md.
