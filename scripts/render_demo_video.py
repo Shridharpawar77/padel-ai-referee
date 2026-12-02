@@ -21,7 +21,7 @@ from pathlib import Path
 import cv2
 
 from padel.io.video import iter_frames
-from padel.viz.render import TITLE_CARD_FRAMES, VideoWriter, draw_frame, index_overlay, title_card
+from padel.viz.render import NET_Y, TITLE_CARD_FRAMES, VideoWriter, draw_frame, index_overlay, title_card
 
 REPO = Path(__file__).resolve().parents[1]
 DEMO = REPO / "demo"
@@ -37,14 +37,17 @@ def strip_text(clip: dict, frame: int) -> str:
 
 
 def still_frames(rows: list[dict], n_frames: int) -> list[int]:
-    """Three frames to look at: the first floor bounce, the middle, and the last racket hit (else quarter points).
+    """Three frames to look at: the first far-half floor bounce (else the first bounce), the middle, and the
+    last racket hit (else quarter points).
 
-    The bounce and the hit are taken at their own frame, so the badge's ring
-    can be checked against the ball for being a frame early or late.
+    The far bounce checks that the minimap shows bounces on the far half
+    (session C4's work). The bounce and the hit are taken at their own frame,
+    so the ring can be checked against the ball for being a frame early or late.
     """
-    bounces = [r["frame"] for r in rows if r.get("minimap")]
+    bounces = [r for r in rows if r.get("minimap")]
+    far = [r["frame"] for r in bounces if r.get("court_m") and r["court_m"][1] >= NET_Y]
     hits = [r["frame"] for r in rows if r.get("surface") == "racket"]
-    first = bounces[0] if bounces else n_frames // 4
+    first = far[0] if far else (bounces[0]["frame"] if bounces else n_frames // 4)
     last = hits[-1] if hits else 3 * n_frames // 4
     return sorted({first, n_frames // 2, last})
 
