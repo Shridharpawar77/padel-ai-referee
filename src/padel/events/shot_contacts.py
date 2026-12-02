@@ -15,13 +15,15 @@ from pathlib import Path
 
 import yaml
 
-from padel.events import contact_type, contacts
+from padel.events import contact_type, contacts, far_bounces, rally_structure
 from padel.events.contact_model import contact_probability
 from padel.events.contacts import find_candidates
+from padel.events.far_bounces import add_far_bounces
 from padel.events.flight_contacts import attach_flights, flights_file
+from padel.events.rally_structure import far_windows, floor_y_of_track
 from padel.io.ball_tracks import read_track
 from padel.io.derived import (REPO_ROOT, events_dir, load_cameras, load_court_samples, load_players, nearest_sample,
-                              shot_name)
+                              shot_name, video_fps)
 from padel.io.meta import make_meta
 
 CALIBRATION = REPO_ROOT / "configs" / "calibration.yaml"
@@ -61,27 +63,33 @@ def describe(candidate: dict, H, camera, players: list[dict], contact_model: dic
     return candidate
 
 
-def shot_contacts(shot_id: int, ball_model: str, contact_model: dict | None) -> list[dict]:
-    """Every described contact candidate of a shot, with the flight evidence beside C2's answer and P(real).
+def shot_contacts(shot_id: int, ball_model: str, contact_model: dict | None) -> tuple[list[dict], list[dict]]:
+    """Every described contact candidate of a shot, with the flight evidence beside C2's answer, the far
+    bounces the rally's structure adds (padel.events.far_bounces), and P(real); plus the far-bounce search report.
 
     Candidates with no court sample within 1 s are dropped.
     """
     track = read_track(track_path(shot_id, ball_model))
-    court_frames, homographies = load_court_samples(shot_id)
+    court = load_court_samples(shot_id)
     camera_frames, cameras = load_cameras(shot_id)
     players = load_players(shot_id)
+    homography_at = lambda frame: nearest_sample(frame, *court)
+    camera_at = lambda frame: nearest_sample(frame, camera_frames, cameras)
     described = []
     for candidate in find_candidates(track):
-        H = nearest_sample(candidate["frame"], court_frames, homographies)
+        H = homography_at(candidate["frame"])
         if H is None:
             continue
-        camera = nearest_sample(candidate["frame"], camera_frames, cameras)
-        described.append(describe(candidate, H, camera, players.get(candidate["frame"], []), contact_model))
-    described = attach_flights(described, flights_file(shot_id), players,
-                               lambda frame: nearest_sample(frame, camera_frames, cameras))
+        described.append(describe(candidate, H, camera_at(candidate["frame"]), players.get(candidate["frame"], []),
+                                  contact_model))
+    described = attach_flights(described, flights_file(shot_id), players, camera_at)
+    windows = far_windows(described, track, floor_y_of_track(track, homography_at), players)
+    described, report = add_far_bounces(
+        described, windows, track, homography_at, camera_at, players, float(video_fps()),
+        lambda c: describe(c, homography_at(c["frame"]), camera_at(c["frame"]), players.get(c["frame"], []), None))
     for c in described:
         c["p"] = round(contact_probability(contact_model, c), 4)
-    return described
+    return described, report
 
 
 def constants() -> dict:
@@ -89,8 +97,13 @@ def constants() -> dict:
     names = {contacts: ("WINDOW_FRAMES", "NMS_FRAMES", "MIN_SPEED_PX", "TURN_MIN_DEG", "FLIP_MIN_VY_PX",
                         "SPEED_RATIO_MIN", "JUMP_MIN_SPEED_PX", "GRAVITY_DV_MAX_PX", "KICK_MIN_PX"),
              contact_type: ("RACKET_REACH", "RACKET_BOX_REACH", "WALL_NEAR_M", "FLOOR_MARGIN_M", "NET_MARGIN_M",
-                            "NEAR_GLASS_AMBIGUOUS_Y_M", "FEET_BAND", "MIN_KEYPOINT_SCORE")}
-    return {name: getattr(module, name) for module, keys in names.items() for name in keys}
+                            "NEAR_GLASS_AMBIGUOUS_Y_M", "FEET_BAND", "MIN_KEYPOINT_SCORE"),
+             rally_structure: ("NEAR_SURE_MARGIN_M", "HIT_CLUSTER_FRAMES", "MIN_WINDOW_FRAMES", "VOLLEY_LINE_MARGIN_M",
+                               "VOLLEY_HIT_HEIGHT_M"),
+             far_bounces: ("FLOOR_MARGIN_M", "NET_CLEAR_M", "HIT_GUARD_FRAMES", "NEAR_PLAYER_PAD", "MIN_RISE_PX",
+                           "X_REVERSAL_PX", "MIN_KICK_MPS", "MAX_KICK_MPS", "BOUNCE_FRAME_SIGMA")}
+    prefix = {far_bounces: "far_bounces.", rally_structure: "rally_structure."}
+    return {prefix.get(module, "") + name: getattr(module, name) for module, keys in names.items() for name in keys}
 
 
 def detect_all(shot_ids: list[int], ball_model: str, contact_model: dict | None) -> dict:
@@ -101,12 +114,13 @@ def detect_all(shot_ids: list[int], ball_model: str, contact_model: dict | None)
     for shot_id in shot_ids:
         if not track_path(shot_id, ball_model).exists():
             continue
-        found = shot_contacts(shot_id, ball_model, contact_model)
+        found, far_search = shot_contacts(shot_id, ball_model, contact_model)
         frames += len(read_track(track_path(shot_id, ball_model))["frame"])
         types.update(c["type"] for c in found)
         meta = make_meta(ball_model=ball_model, constants=constants(), track=which_track(shot_id, ball_model),
                          contact_model="trained" if contact_model else "untrained (p = 0.5)")
-        contacts_path(shot_id).write_text(json.dumps({"meta": meta, "shot_id": shot_id, "contacts": found}, indent=1) + "\n")
+        body = {"meta": meta, "shot_id": shot_id, "contacts": found, "far_bounce_search": far_search}
+        contacts_path(shot_id).write_text(json.dumps(body, indent=1) + "\n")
     seconds = time.perf_counter() - started
     run = {"meta": make_meta(), "device": "cpu", "frames": frames, "seconds": round(seconds, 2),
            "fps": round(frames / seconds, 1) if seconds else None, "types": dict(types)}

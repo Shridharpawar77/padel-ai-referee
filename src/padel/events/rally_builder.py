@@ -92,6 +92,16 @@ def landing_sigma_m(c: dict, H, multiplier: float) -> tuple[float, float]:
     return tuple(float(v) for v in multiplier * np.sqrt(fit_variance + camera_sigma ** 2))
 
 
+def contact_sigma_px(c: dict, sigma_px: float, multiplier: float) -> float:
+    """Pixel sigma of a bounce pixel: the configured one, plus (in quadrature) the contact's own extra error.
+
+    A far bounce found from the rally's structure (padel.events.far_bounces)
+    may be a frame off, so its pixel carries the ball's image speed times
+    that frame error as well.
+    """
+    return float(np.hypot(sigma_px, multiplier * c.get("extra_sigma_px", 0.0)))
+
+
 def in_out_for(c: dict, H, sigma_px: float, multiplier: float, threshold: float) -> Call:
     """The in/out call of a floor contact: from the flight's landing point where the flight is used,
     else from the ball pixel through the homography (C2). The evidence says which."""
@@ -99,8 +109,11 @@ def in_out_for(c: dict, H, sigma_px: float, multiplier: float, threshold: float)
         source = {"point_source": "flight", "contact_px": c["ball_px"]}
         return court_point_call("in_out", c["frame"], tuple(c["landing_m"]), landing_sigma_m(c, H, multiplier),
                                 COURT_RECT, threshold, evidence=source)
-    call = in_out_call(c["frame"], tuple(c["ball_px"]), H, sigma_px, threshold)
+    call = in_out_call(c["frame"], tuple(c["ball_px"]), H, contact_sigma_px(c, sigma_px, multiplier), threshold)
     call.evidence["point_source"] = "homography"
+    if c.get("rally_structure"):
+        call.evidence["found_by"] = "rally structure"
+        call.evidence["extra_sigma_px"] = c["extra_sigma_px"]
     return call
 
 

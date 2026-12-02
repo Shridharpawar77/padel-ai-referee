@@ -384,3 +384,52 @@ Newest last. Dates are local (UTC+4).
 - **The serve's landing is its first floor contact on the receivers' side**
   (beyond the net), before any other hit, using the flight's landing point
   where it is used.
+
+## 2026-12-02, session C4 (far-side bounces, fixes from the demo)
+
+- **Far-bounce windows are anchored on the far team's hits, not on near
+  events alone.** Bounding the ball's far visits by moments it is certainly
+  on the near half gave 48 visits over 23 dev shots, because the near side's
+  ball is lost so often (shot 80: one visit ran 7 s across several
+  exchanges). Every far hit (one per swing: hits within 15 frames merged,
+  the last kept) closes a window that opens at the previous far hit or at
+  the last certain near moment, whichever is later: 86 windows on dev.
+- **"Certainly on the near half" uses the floor homography one way only.** A
+  ball in the air maps further from the camera than it is, never nearer, so
+  a floor point 0.5 m short of the net is a ball over the near half; a floor
+  point beyond the net says nothing.
+- **Volleys: the receiver in front of the far service line (by 0.5 m), or a
+  C3 hit at least 1.8 m high.** 19 of 86 dev windows.
+- **The far cue is an upward kick in metres per second**, not pixels: the
+  change of the image's vertical velocity (C2's 3-frame windows) divided by
+  the camera's vertical scale at the floor point. The best frames of windows
+  with no visible bounce scored -3.4 to 2.0 m/s; the far bounces seen on dev
+  5.7 to 12.6 m/s. Bounds 5 to 30 m/s; a 35.7 m/s kick at a far player's
+  swing (shot 79, frame 24110) is a racket, not a floor.
+- **The ball must rise after the bounce frame (image vy below -1 px/frame).**
+  Without it a ball heading for the near side that slowed its fall in the
+  image scored 6.3 m/s (shot 58, frame 16930).
+- **Excluded frames:** within 4 frames of any hit, inside a near player's box
+  grown by 0.35 box heights (a near volley at the net kicks the ball upwards
+  and its floor point lies on the far half), floor points short of
+  net + 0.5 m or outside the court by more than 0.3 m, and a reversal across
+  the image (a side wall).
+- **An accepted bounce retypes a C2 "other" within 3 frames, or a glass or
+  mesh call on the same frame (+-1); a wall call 2 to 3 frames later is kept
+  and the bounce added beside it** (floor, then back glass, is the usual
+  sequence). A type chosen by a good C3 flight fit is never overruled.
+- **Its in/out sigma adds the ball's image speed times one frame** (the
+  bounce frame is the best of a window and may be a frame off; the broadcast
+  is interlaced), in quadrature with the configured 4 px, before the
+  homography's Jacobian. At about 10 px/frame on the far half that is about
+  0.5 m along the court.
+- **Route (i) of the brief (C3's floor fit at C2's other or far-glass
+  candidates) was checked and not used:** of 223 far other/glass/mesh
+  candidates on dev, 116 have no joint fit at all (too few detections each
+  side), 86 never tried floor (the ray meets the floor outside the court),
+  12 had an invalid floor fit, and 2 had a valid one. A rule on 2 cases
+  cannot be set on dev.
+- **The search runs only for the far half.** The brief targets the far gap;
+  the near half has its own ambiguity (floor against near back glass) and
+  23 of its 84 dev floor contacts already sit within 8 frames of another
+  near floor contact, so adding near bounces would add duplicates.
