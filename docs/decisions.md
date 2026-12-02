@@ -150,3 +150,16 @@ Newest last. Dates are local (UTC+4).
 - **Walls follow FIP Variant 1 (stepped sides)**, the layout the brief
   describes. The FIP PDF's text was extracted with pypdf from a scratch
   folder (the web fetcher could not read it); SOURCES.md records both.
+- **Contact types by rules first, a learned step later.** With no labels,
+  the rules give the review page its guesses; the logistic regression
+  (Platt-scaled on out-of-fold scores) is trained by `after_review.py` on
+  reviewed dev rallies and gives P(real contact). It predicts whether a
+  candidate is a contact, not its type: with one review session there will
+  be too few glass, mesh or net contacts per type to fit a type model.
+- **Untrained contact probability is 0.5,** so every call resting on
+  contacts abstains until the review. Any other number would be invented.
+- **Racket by a box test only for far players** (their wrist keypoints are
+  unreliable at about 120 px tall); near players use the wrist test only.
+- **The near back glass is not separated from the floor.** From behind the
+  near back wall the two look alike; the floor call carries a note instead
+  of a guess.

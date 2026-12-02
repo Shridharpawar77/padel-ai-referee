@@ -11,7 +11,7 @@ Failures and assumptions: `LIMITATIONS.md`.
 | 0 | Small fixes from last night | done | CLAUDE.md edits, `ball/scoring.py` docstring |
 | 1 | Ball tracks from the candidates | done | `data/derived/events/ball_tracks/wasb_tennis/` (46 shots), `data/qa/events/ball_track_*` |
 | 2 | Camera model and the court's walls | done | `data/derived/events/camera/` (46 shots), `camera_summary.csv`, `data/qa/events/camera_montage.jpg` |
-| 3 | Contacts: detection, type and surface | not started | |
+| 3 | Contacts: detection, type and surface | done | `data/derived/events/contacts/` (46 shots, 1,473 candidates), `data/qa/events/contacts_shot_*` |
 | 4 | Rally logs and calls | not started | |
 | 5 | The review page for Thursday | not started | |
 | 6 | Player identity for scouting | not started | |
@@ -49,3 +49,34 @@ Failures and assumptions: `LIMITATIONS.md`.
   shot median, or floor reprojection over 10 px).
 - The 1 m mesh above the back glass is barely visible on this broadcast; the
   side-fence doors are not modelled.
+
+### Item 3, contacts: what I saw on dev shots 30, 32 and 80 (no metric)
+
+Rule changes made from these sheets, each recorded beside its constant:
+- Floor bounces of a ball moving away from the camera show no down-to-up
+  flip in the image (the ball already moves up the image): added the
+  "upward kick" test (image vy drops by 2 px/frame or more). Shot 30.
+- A wrist reach of 0.45 box heights called floor bounces beside a standing
+  player "racket" (shot 30, frames 8554, 8807): now 0.35, and never for a
+  ball at the player's feet.
+- Far players' wrist keypoints are unreliable (a smashing player's "wrists"
+  at hip height, shot 32, frames 9538, 9582), so far racket hits came out as
+  "other": added a box test for far players only (within half a box height,
+  upper half). Restricted to far players because, for near players, it called
+  balls off the side glass "racket" (shot 80, 24641, 24646).
+- Slow balls near the far glass doubled their image speed by noise (shot 80,
+  24735-24744): the speed-jump test now needs 6 px/frame on the faster side.
+- Gravity alone turns a slow lob's image path by 40 degrees over the window:
+  a small downward velocity change (under 3 px/frame) is no longer a contact.
+
+What still looks wrong (by eye):
+- Many "other" candidates are real contacts that no rule claims: side-glass
+  contacts with no x reversal in the image (shot 32, 9658), hits where the
+  player is outside the crop of the box test, lobs leaving the frame.
+- Rally-to-rally gaps: the ball is often lost right at the hit (item 1), so
+  the hit becomes a candidate 2-3 frames off, or none.
+- Near back glass versus floor: by position alone they cannot be told apart
+  on this camera (both give an upward kick); floor calls within 6 m of the
+  near back wall carry the note "could be the near back glass".
+- Probability: every candidate has p = 0.5 until the learned step is trained
+  on Thursday's reviewed dev rallies (scripts/after_review.py).

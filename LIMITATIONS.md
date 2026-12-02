@@ -7,6 +7,26 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-02: contact types come from hand-set rules, tuned by eye on three dev shots
+
+- **What:** `padel.events.contact_type` types each candidate with rules
+  (racket, player, net, wall, floor, other). The thresholds were set by
+  looking at the candidates of dev shots 30, 32 and 80 only
+  (`data/qa/events/contacts_shot_*.jpg`); no labels exist yet.
+- **Seen failing (by eye):** side-glass contacts with no x reversal in the
+  image are typed "other" (shot 32, frame 9658); hits where the ball is lost
+  at the racket are missed or found 2 to 3 frames off; about a third of all
+  candidates are "other".
+- **Ambiguous by geometry:** a contact on the near back glass and a floor
+  bounce look the same from this camera (both kick the ball up the image,
+  and an airborne ball in front of the near glass maps into the court), so
+  floor calls within 6 m of the near back wall carry a note. Wall contacts
+  within 0.3 m of a panel edge, or at a corner, carry a note too.
+- **Confidence:** every contact has p = 0.5 until the learned step is
+  trained on reviewed dev rallies, so every call that rests on contacts
+  (the rally outcome) abstains until then.
+- **Status:** open; Thursday's review labels measure it.
+
 ### 2026-12-02: the camera is wrong when the broadcast view changes within a shot
 
 - **What:** at the end of dev shot 30 (frames 9071 to 9121) the view widens.
@@ -351,6 +371,28 @@ Each entry says what happens, the evidence, what it affects, and its status.
   confidences.
 
 ## Assumptions
+
+### 2026-12-02: wall contacts: the wall is chosen from the image trajectory
+
+- **What:** an x reversal of the image velocity means a side wall; a
+  downward kick on the far half the far back wall; an upward kick on the
+  near half the near back wall. The contact's 3D point is where the image
+  ray meets that wall's plane, and its panel gives glass or mesh.
+- **Assumes:** the camera axes roughly line up with the court's (true for
+  the main camera: x across the image, y up the image), and the wall
+  geometry of `configs/court.yaml`. A ball reversing in x for another reason
+  (a racket hit near a side wall) is taken as a wall contact unless a player
+  rule claims it first.
+- **Status:** by design.
+
+### 2026-12-02: gravity is assumed to bend the image path by under 3 px/frame
+
+- **What:** a contact candidate needs more than gravity can explain: a
+  downward velocity change under 3 px/frame over the 3-frame window is
+  ignored. That bound is right for the far half (about 2.3 px/frame); near
+  the camera gravity reaches about 4.6 px/frame, so a slow near-side lob top
+  can still become a candidate.
+- **Status:** by design.
 
 ### 2026-12-02: the 3D camera is recovered from the floor homography alone
 
