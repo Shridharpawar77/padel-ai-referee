@@ -1,10 +1,17 @@
-"""Build the demo page's data: choose the clips, and write demo/data/clips.json.
+"""Build the demo page's data: choose the clips, cut them, and write each clip's overlay, events and scouting.
 
 Reads the pipeline's outputs under --data (default: this repo's data/) and
-never writes there. Writes only inside demo/.
+never writes there. Writes only inside demo/:
+- demo/media/shot_NNN.mp4: the 720p clips (gitignored);
+- demo/data/clips.json: the clip list, the choice rule and the cut checks;
+- demo/data/shot_NNN/{overlay,events,scouting}.json.
+
+Without --with-c3 it uses C2's outputs only (ball track, rally logs, camera,
+identities, scouting). With --with-c3 it also uses C3's flight-filled ball
+track and fitted flights, where they exist.
 
 Usage:
-    python scripts/build_demo.py [--data /path/to/data]
+    python scripts/build_demo.py [--data /path/to/data] [--with-c3] [--recut]
 """
 
 from __future__ import annotations
@@ -12,20 +19,26 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from padel.io.derived import candidate_live_shot_ids, set_derived_dir, shots_file, video_fps
+from padel.io.derived import (ball_model_name, candidate_live_shot_ids, load_cameras, load_court_samples,
+                              load_players, set_derived_dir, shot_name, shots_file, video_fps)
 from padel.io.labels import save_json_atomic
 from padel.io.meta import make_meta
+from padel.viz import overlay_data as od
 from padel.viz.clips import RULE_TEXT, choose_clips, eligible_shots, read_court_verdicts
+from padel.viz.events_data import build_events, parse_logs
+from padel.viz.inputs import InputLog, read_ball, read_json, read_names
+from padel.viz.media import check_first_frame, cut_clip, probe_clip
 
 REPO = Path(__file__).resolve().parents[1]
 DEMO = REPO / "demo"
 SOURCE_SIZE_PX = (1920, 1080)       # overlay coordinates stay in source pixels (CLAUDE.md)
 CLIP_SIZE_PX = (1280, 720)          # the cut clips' size
+MAX_FILE_BYTES = 25 * 1000 * 1000   # a free static host's per-file limit (Cloudflare Pages: 25 MiB)
 
 
 def clip_entry(shot: dict, rank: int, fps) -> dict:
     """One clips.json entry: what the page needs to play a clip and line up its overlay."""
-    clip_id = f"shot_{shot['shot_id']:03d}"
+    clip_id = shot_name(shot["shot_id"], "")
     return {
         "id": clip_id,
         "title": f"Rally {rank} · shot {shot['shot_id']:03d} ({shot['split']}, {shot['seconds']:.1f} s)",
@@ -44,18 +57,99 @@ def clip_entry(shot: dict, rank: int, fps) -> dict:
     }
 
 
+def cut_and_check(video: Path, clip: dict, fps, recut: bool) -> dict:
+    """Cut the clip if needed, then check it: ffprobe facts and the first-frame pixel comparison."""
+    out = DEMO / clip["video"]
+    if recut or not out.exists():
+        cut_clip(video, clip["source_start_frame"], clip["source_start_frame"] + clip["n_frames"], fps, out)
+    probe = probe_clip(out)
+    first = check_first_frame(out, video, clip["source_start_frame"])
+    ok = (probe["r_frame_rate"] == clip["fps_fraction"] and probe["frames"] == clip["n_frames"]
+          and probe["start_time_s"] == 0.0 and first["best_offset"] == 0 and probe["size_bytes"] < MAX_FILE_BYTES)
+    if not ok:
+        raise RuntimeError(f"{out}: the cut check failed: {probe} {first}")
+    return {"ffprobe": probe, "first_frame": first}
+
+
+def build_overlay(clip: dict, derived: Path, with_c3: bool, log: InputLog) -> dict:
+    """overlay.json for one clip (see padel.viz.overlay_data)."""
+    shot_id, start, n = clip["shot_id"], clip["source_start_frame"], clip["n_frames"]
+    events_dir = derived / "events"
+    court_frames, homographies = load_court_samples(shot_id)
+    cam_frames, cameras = load_cameras(shot_id)
+    names = read_names(events_dir, shot_id, log)
+    ball_source, ball = read_ball(derived, ball_model_name(), shot_id, with_c3, log)
+    ball_points = (od.ball_from_track(ball, start, n) if ball_source == "track"
+                   else od.ball_from_candidates(ball, start, n) if ball_source else [])
+    flights = read_json(events_dir / "flights" / shot_name(shot_id, ".json"), log) if with_c3 else None
+    for path in (derived / "court" / shot_name(shot_id, ".json"), events_dir / "camera" / shot_name(shot_id, ".json"),
+                 derived / "players" / shot_name(shot_id, ".jsonl")):
+        if path.exists():
+            log.note(path)
+    return {
+        "fps": clip["fps"], "source_start_frame": start, "n_frames": n, "width": clip["width"],
+        "height": clip["height"], "court_line_names": list(od.model_lines()),
+        "court": od.court_samples(court_frames, homographies, start, n),
+        "walls": od.wall_samples(cam_frames, cameras, start, n),
+        "ball_source": ball_source, "ball_min_score": od.RAW_BALL_MIN_SCORE if ball_source == "raw_detections" else None,
+        "ball": ball_points,
+        "players": od.player_frames(load_players(shot_id), names, start, n),
+        "flights": od.flight_curves(flights, cam_frames, cameras, start, clip["fps"]) if flights else [],
+        "landings": od.fitted_landings(flights, cam_frames, cameras, start) if flights else [],
+    }
+
+
+def build_scouting(derived: Path, log: InputLog) -> dict:
+    """scouting.json: C2's match-wide scouting with its trust flags, or "pending" without it."""
+    data = read_json(derived / "events" / "scouting.json", log)
+    if data is None:
+        return {"status": "pending", "players": {}}
+    scope = ("all live shots of the highlights package (dev and eval), not only this clip; "
+             "highlights show a selection of points, not the whole match")
+    return {"status": "ready", "scope": scope, **data}
+
+
+def build_clip(clip: dict, derived: Path, with_c3: bool) -> dict:
+    """Write one clip's three JSON files; returns the inputs it read (path -> modification time)."""
+    log = InputLog(derived.parent)
+    overlay = build_overlay(clip, derived, with_c3, log)
+    names = read_names(derived / "events", clip["shot_id"], log)
+    rally_file = read_json(derived / "events" / "rallies" / shot_name(clip["shot_id"], ".json"), log)
+    events = build_events(parse_logs(rally_file) if rally_file else None, clip["source_start_frame"],
+                          clip["fps"], names)
+    scouting = build_scouting(derived, log)
+    out = DEMO / "data" / clip["id"]
+    meta = make_meta(inputs=log.files, with_c3=with_c3)
+    save_json_atomic(out / "overlay.json", {"meta": meta, **overlay})
+    save_json_atomic(out / "events.json", {"meta": meta, "source_start_frame": clip["source_start_frame"],
+                                           "fps": clip["fps"], **events})
+    save_json_atomic(out / "scouting.json", {"meta": meta, **scouting})
+    return log.files
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--data", type=Path, default=REPO / "data", help="the pipeline's data folder (read only)")
+    parser.add_argument("--with-c3", action="store_true", help="also use C3's flight-filled track and flights")
+    parser.add_argument("--recut", action="store_true", help="cut the clips again even if they exist")
     args = parser.parse_args()
-    set_derived_dir(args.data / "derived")
+    derived = args.data / "derived"
+    set_derived_dir(derived)
 
     fps = video_fps()
-    verdicts = read_court_verdicts(args.data / "derived" / "court" / "summary.csv")
+    verdicts = read_court_verdicts(derived / "court" / "summary.csv")
     eligible = eligible_shots(shots_file()["shots"], set(candidate_live_shot_ids()), verdicts, fps)
     main_clips, spares = choose_clips(eligible)
     clips = [clip_entry(shot, rank, fps) for rank, shot in enumerate(main_clips, start=1)]
-    meta = make_meta(rule=RULE_TEXT, chosen=main_clips, spares=spares, eligible_count=len(eligible))
+    inputs = {}
+    for clip in clips:
+        clip["media_check"] = cut_and_check(args.data / "raw" / Path(shots_file()["video"]).name, clip, fps,
+                                            args.recut)
+        inputs[clip["id"]] = build_clip(clip, derived, args.with_c3)
+        print(f"{clip['id']}: {clip['media_check']['ffprobe']['size_bytes'] / 1e6:.1f} MB, "
+              f"first frame offset {clip['media_check']['first_frame']['best_offset']}")
+    meta = make_meta(rule=RULE_TEXT, chosen=main_clips, spares=spares, eligible_count=len(eligible),
+                     with_c3=args.with_c3, inputs=inputs)
     save_json_atomic(DEMO / "data" / "clips.json", {"meta": meta, "clips": clips})
     print("clips:", [c["id"] for c in clips], "spares:", [s["shot_id"] for s in spares])
 

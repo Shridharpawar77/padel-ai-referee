@@ -1,0 +1,163 @@
+"""The per-clip event data the demo page and video show: demo/data/<clip>/events.json.
+
+Built from C2's rally logs (padel.io.event_log format, validated here). The
+logs themselves are kept as they are (source frames), for the page's "JSON
+event log" view. Beside them, `rows` holds one display row per event with:
+- the clip frame (0 = the clip's first frame) and the source frame;
+- a short badge for the video ("Bounce · IN 0.94", "Wall · glass",
+  "Hit · team_A_left", "Bounce · abstained (leaning IN 1.00, uncalibrated)");
+- each call's text, its leaning and whether it is calibrated.
+
+Until calibration, every call abstains by design. A call's `p` still says
+which way it leans (the probability of the first-named answer: in, yes,
+legal; for a rally outcome, of the stated winner), so the leaning is shown
+beside "abstained", marked uncalibrated.
+"""
+
+from __future__ import annotations
+
+import json
+
+from padel.io.event_log import ABSTAIN, Call, Event, RallyLog
+
+# The two answers of each yes/no call, first-named first (p is the first one's probability).
+CALL_ANSWERS = {
+    "in_out": ("in", "out"), "lands_in_box": ("yes", "no"), "below_waist": ("yes", "no"),
+    "bounce_behind_line": ("yes", "no"), "server_behind_line": ("yes", "no"), "serve": ("legal", "fault"),
+}
+WALL_SURFACES = ("glass", "mesh")
+# The words the badge starts with, by contact surface.
+SURFACE_WORDS = {"floor": "Bounce", "glass": "Wall", "mesh": "Wall", "net": "Net", "racket": "Hit",
+                 "player": "Body", "other": "Contact"}
+# rally meta "calibration" says "not calibrated (...)" until after_review.py fits it on dev.
+NOT_CALIBRATED_PREFIX = "not calibrated"
+
+
+def is_calibrated(meta: dict) -> bool:
+    """True once the rally log's calls come from a calibration fitted on dev rallies."""
+    return not str(meta.get("calibration", NOT_CALIBRATED_PREFIX)).startswith(NOT_CALIBRATED_PREFIX)
+
+
+def leaning(call: Call) -> tuple[str | None, float]:
+    """(the answer the call leans to, that answer's probability); (None, p) for an unknown kind."""
+    if call.kind == "rally_outcome":
+        return f"{call.evidence.get('winner_if_called', '?')} wins", call.p
+    answers = CALL_ANSWERS.get(call.kind)
+    if answers is None:
+        return None, call.p
+    return (answers[0], call.p) if call.p >= 0.5 else (answers[1], 1.0 - call.p)
+
+
+def call_text(call: Call, calibrated: bool) -> str:
+    """"IN 0.94" for a decision (its confidence), "abstained (leaning IN 1.00, uncalibrated)" for an abstention."""
+    mark = "" if calibrated else ", uncalibrated"
+    if call.decision != ABSTAIN:
+        return f"{call.decision.upper()} {call.confidence:.2f}" + ("" if calibrated else " (uncalibrated)")
+    answer, p = leaning(call)
+    # p = 0.5 on a two-way call is what the rules write when they saw nothing (e.g. "serve bounce not seen").
+    if answer is None or (call.kind in CALL_ANSWERS and call.p == 0.5):
+        return f"abstained (no leaning, p {call.p:.2f}{mark})"
+    return f"abstained (leaning {answer.upper()} {p:.2f}{mark})"
+
+
+def who(slot: str | None, names: dict[str, str]) -> str | None:
+    """A player's display name: C2's identity for the slot, else the slot in words ("near left")."""
+    if slot is None:
+        return None
+    return names.get(slot, slot.replace("_", " "))
+
+
+def badge_text(event: Event, names: dict[str, str], calibrated: bool) -> str | None:
+    """The video badge for a contact or the serve; None for rally start and end."""
+    if event.type == "serve":
+        verdict = event.call("serve")
+        return "Serve · " + (call_text(verdict, calibrated) if verdict else "no verdict")
+    if event.type != "contact":
+        return None
+    word = SURFACE_WORDS.get(event.surface, "Contact")
+    if event.surface == "floor":
+        in_out = event.call("in_out")
+        return f"{word} · " + (call_text(in_out, calibrated) if in_out else "no in/out call")
+    if event.surface in WALL_SURFACES:
+        return f"{word} · {event.surface}"
+    if event.surface in ("racket", "player"):
+        return f"{word} · {who(event.player_slot, names) or 'unknown player'}"
+    return word if event.surface == "net" else f"{word} · {event.surface}"
+
+
+def minimap_class(event: Event) -> str | None:
+    """For a floor contact: "in", "out" or "abstain" (the minimap colour); None otherwise."""
+    if event.type != "contact" or event.surface != "floor":
+        return None
+    in_out = event.call("in_out")
+    return in_out.decision if in_out is not None else ABSTAIN
+
+
+def call_entry(call: Call, calibrated: bool) -> dict:
+    """One call for the page's table: kind, decision, p, confidence, leaning, text and reason."""
+    answer, p_lean = leaning(call)
+    return {"kind": call.kind, "decision": call.decision, "p": round(call.p, 4),
+            "confidence": round(call.confidence, 4), "leaning": answer, "leaning_p": round(p_lean, 4),
+            "text": call_text(call, calibrated), "reason": call.reason}
+
+
+def event_row(event: Event, source_start: int, names: dict[str, str], calibrated: bool) -> dict:
+    """One display row for an event: clip and source frame, what happened, badge and calls."""
+    return {"frame": event.frame - source_start, "source_frame": event.frame, "time_s": event.time_s,
+            "event": event.type, "surface": event.surface, "side": event.side,
+            "who": who(event.player_slot, names), "position_px": event.position_px, "court_m": event.court_m,
+            "event_p": round(event.p, 4), "badge": badge_text(event, names, calibrated),
+            "minimap": minimap_class(event), "calls": [call_entry(c, calibrated) for c in event.calls]}
+
+
+def outcome_frame(log: RallyLog) -> int:
+    """Where the outcome is shown: the frame the rules decided at, else the rally's last frame."""
+    evidence = log.outcome.evidence
+    frame = evidence.get("rules_deciding_frame", evidence.get("frame", log.end_frame - 1))
+    return min(max(int(frame), log.start_frame), log.end_frame - 1)
+
+
+def outcome_row(log: RallyLog, source_start: int, fps: float, calibrated: bool) -> dict:
+    """The rally outcome as a display row, at outcome_frame."""
+    frame = outcome_frame(log)
+    return {"frame": frame - source_start, "source_frame": frame, "time_s": round(frame / fps, 3),
+            "event": "outcome", "surface": None, "side": None, "who": None,
+            "position_px": log.outcome.evidence.get("contact_px"), "court_m": None, "event_p": None,
+            "badge": "Point · " + call_text(log.outcome, calibrated), "minimap": None,
+            "calls": [call_entry(log.outcome, calibrated)]}
+
+
+def rows_of_log(log: RallyLog, source_start: int, fps: float, names: dict[str, str]) -> list[dict]:
+    """Every event of one rally log as display rows, then its outcome, in frame order."""
+    calibrated = is_calibrated(log.meta)
+    rows = [event_row(event, source_start, names, calibrated) for event in log.events]
+    if log.outcome is not None:
+        rows.append(outcome_row(log, source_start, fps, calibrated))
+    # A stable sort keeps each frame's events in the log's order, with the outcome after them.
+    return sorted(rows, key=lambda row: row["frame"])
+
+
+def parse_logs(data: dict) -> list[RallyLog]:
+    """Rally logs from one rally file: a single log (C2's layout) or {"rallies": [...]}."""
+    raw = data["rallies"] if "rallies" in data else [data]
+    return [RallyLog.from_json(json.dumps(r)) for r in raw]
+
+
+def build_events(logs: list[RallyLog] | None, source_start: int, fps: float, names: dict[str, str]) -> dict:
+    """events.json: status "ready" with the valid logs and their rows, or "pending" without logs.
+
+    source_start: the clip's first source frame; fps: the source frame rate.
+    A log that fails event_log validation is left out and its problems listed.
+    """
+    if logs is None:
+        return {"status": "pending", "calibrated": False, "rallies": [], "rows": [], "invalid": []}
+    valid, invalid = [], []
+    for log in logs:
+        problems = log.validate()
+        if problems:
+            invalid.append({"rally_id": log.rally_id, "problems": problems})
+        else:
+            valid.append(log)
+    rows = [row for log in valid for row in rows_of_log(log, source_start, fps, names)]
+    return {"status": "ready", "calibrated": bool(valid) and all(is_calibrated(log.meta) for log in valid),
+            "rallies": [json.loads(log.to_json()) for log in valid], "rows": rows, "invalid": invalid}

@@ -1,10 +1,10 @@
 {
  "meta": {
   "code": {
-   "commit": "595645c244aa6b468444334615a2eddd831bcec2",
+   "commit": "96b7c364dbcf7613609c9cac6f4216b37665e92b",
    "dirty": true
   },
-  "created_utc": "2026-12-02T08:12:19Z",
+  "created_utc": "2026-12-02T08:20:29Z",
   "models": [],
   "rule": "dev live shots (pre-label live, or p_live >= 0.3), with a court fit whose visual verdict in data/derived/court/summary.csv starts with 'ok', at least 6 s long, not straddling a dev/eval block edge; the 3 longest are the clips, the next 3 are spares. Chosen without looking at the ball track, contacts or calls.",
   "chosen": [
@@ -59,7 +59,37 @@
     "court_verdict": "ok (montage)"
    }
   ],
-  "eligible_count": 22
+  "eligible_count": 22,
+  "with_c3": false,
+  "inputs": {
+   "shot_032": {
+    "derived/events/identities.json": "2026-12-02T05:44:54Z",
+    "derived/events/ball_tracks/wasb_tennis/shot_032.csv": "2026-12-02T05:48:31Z",
+    "derived/court/shot_032.json": "2026-12-01T20:54:21Z",
+    "derived/events/camera/shot_032.json": "2026-12-02T05:47:43Z",
+    "derived/players/shot_032.jsonl": "2026-12-01T22:08:58Z",
+    "derived/events/rallies/shot_032.json": "2026-12-02T05:47:50Z",
+    "derived/events/scouting.json": "2026-12-02T05:45:47Z"
+   },
+   "shot_080": {
+    "derived/events/identities.json": "2026-12-02T05:44:54Z",
+    "derived/events/ball_tracks/wasb_tennis/shot_080.csv": "2026-12-02T05:48:31Z",
+    "derived/court/shot_080.json": "2026-12-01T20:55:50Z",
+    "derived/events/camera/shot_080.json": "2026-12-02T05:47:45Z",
+    "derived/players/shot_080.jsonl": "2026-12-01T22:38:48Z",
+    "derived/events/rallies/shot_080.json": "2026-12-02T05:47:51Z",
+    "derived/events/scouting.json": "2026-12-02T05:45:47Z"
+   },
+   "shot_030": {
+    "derived/events/identities.json": "2026-12-02T05:44:54Z",
+    "derived/events/ball_tracks/wasb_tennis/shot_030.csv": "2026-12-02T05:48:31Z",
+    "derived/court/shot_030.json": "2026-12-01T20:55:54Z",
+    "derived/events/camera/shot_030.json": "2026-12-02T05:47:43Z",
+    "derived/players/shot_030.jsonl": "2026-12-01T22:07:10Z",
+    "derived/events/rallies/shot_030.json": "2026-12-02T05:47:49Z",
+    "derived/events/scouting.json": "2026-12-02T05:45:47Z"
+   }
+  }
  },
  "clips": [
   {
@@ -76,7 +106,30 @@
    "n_frames": 853,
    "shot_id": 32,
    "split": "dev",
-   "synthetic": false
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 853,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 8388148
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 59.191,
+      "-1": 58.987,
+      "0": 2.025,
+      "1": 2.25,
+      "2": 2.519
+     },
+     "best_offset": 0
+    }
+   }
   },
   {
    "id": "shot_080",
@@ -92,7 +145,30 @@
    "n_frames": 683,
    "shot_id": 80,
    "split": "dev",
-   "synthetic": false
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 683,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 7290040
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 14.015,
+      "-1": 14.013,
+      "0": 2.33,
+      "1": 2.441,
+      "2": 2.574
+     },
+     "best_offset": 0
+    }
+   }
   },
   {
    "id": "shot_030",
@@ -108,7 +184,30 @@
    "n_frames": 639,
    "shot_id": 30,
    "split": "dev",
-   "synthetic": false
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 639,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 6715397
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 34.276,
+      "-1": 18.778,
+      "0": 3.248,
+      "1": 12.215,
+      "2": 12.479
+     },
+     "best_offset": 0
+    }
+   }
   }
  ]
 }

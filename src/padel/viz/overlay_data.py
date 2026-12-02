@@ -1,0 +1,195 @@
+"""The per-clip overlay data the demo page and the demo video draw: demo/data/<clip>/overlay.json.
+
+Every frame number in the output counts from the clip's first frame (clip
+frame k is source frame source_start_frame + k). Every pixel is in source
+video pixels (1920x1080, CLAUDE.md); the page scales its canvas with the
+video, and the renderer scales by 2/3 for 720p.
+
+Inputs (all read only):
+- court lines: the shot's court samples (image px -> court m homographies,
+  every 10 frames, `ok` ones only), inverted to put the floor lines of
+  configs/court.yaml into the image;
+- ball: C2's (or C3's flight-filled) track CSV, else WASB's raw rank-1 peaks;
+- players: session A's players file, named by C2's identities when present;
+- walls and net top: C2's per-sample cameras, when present;
+- flights and fitted landing points: C3's flights file, when present.
+"""
+
+from __future__ import annotations
+
+import csv
+from pathlib import Path
+
+import numpy as np
+
+from padel.ball.flight import Flight
+from padel.court.camera import Camera
+from padel.court.camera_frames import projection_matrices
+from padel.court.model import apply_homography, model_lines
+from padel.court.walls import net_top_points, panel_corners, panels
+
+# Raw WASB peaks shown when a shot has no track: WASB's own detection
+# threshold on its heatmap (0.5). Not tuned: the bake-off has not run yet.
+RAW_BALL_MIN_SCORE = 0.5
+PIXEL_DIGITS = 1        # 0.1 px: far below the ball's own blur, keeps the JSON small
+METRE_DIGITS = 2        # 1 cm
+
+
+def clip_frame(source_frame: int, source_start: int) -> int:
+    """Clip frame index (0 = the clip's first frame) of a source frame."""
+    return int(source_frame) - int(source_start)
+
+
+def round_list(values, digits: int) -> list[float]:
+    """Rounded plain floats, for JSON."""
+    return [round(float(v), digits) for v in np.asarray(values, dtype=float).ravel()]
+
+
+def court_lines_px(image_to_court: np.ndarray) -> list[list[float]]:
+    """Each floor line of configs/court.yaml in image pixels, as [x1, y1, x2, y2].
+
+    The sample's homography maps image -> court, so its inverse maps court ->
+    image. A homography keeps straight lines straight, so the two projected
+    end points are enough.
+    """
+    court_to_image = np.linalg.inv(image_to_court)
+    lines = []
+    for start, end in model_lines().values():
+        ends = apply_homography(court_to_image, np.array([start, end], dtype=float))
+        lines.append(round_list(ends, PIXEL_DIGITS))
+    return lines
+
+
+def court_samples(frames: np.ndarray, homographies: list[np.ndarray], source_start: int, n_frames: int) -> list[dict]:
+    """[{frame: clip frame, lines: [[x1, y1, x2, y2], ...]}] for every ok court sample inside the clip."""
+    out = []
+    for frame, H in zip(frames, homographies):
+        k = clip_frame(frame, source_start)
+        if 0 <= k < n_frames:
+            out.append({"frame": k, "lines": court_lines_px(H)})
+    return out
+
+
+def read_track_rows(path: Path) -> list[dict]:
+    """A track CSV's rows as dicts (keeps the `source` column: detected, interpolated, flight or empty)."""
+    with Path(path).open(newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def ball_from_track(rows: list[dict], source_start: int, n_frames: int) -> list[list]:
+    """[[clip frame, x, y, kind], ...] for the track's visible frames; kind is detected, interpolated or flight."""
+    points = []
+    for row in rows:
+        k = clip_frame(int(row["frame"]), source_start)
+        if row["visible"] == "1" and 0 <= k < n_frames:
+            points.append([k, round(float(row["x"]), PIXEL_DIGITS), round(float(row["y"]), PIXEL_DIGITS),
+                           row["source"] or "detected"])
+    return points
+
+
+def ball_from_candidates(candidates: dict[int, list[dict]], source_start: int, n_frames: int,
+                         min_score: float = RAW_BALL_MIN_SCORE) -> list[list]:
+    """The fallback without a track: [[clip frame, x, y, "raw"], ...] for rank-1 peaks with score >= min_score."""
+    points = []
+    for frame in sorted(candidates):
+        k = clip_frame(frame, source_start)
+        best = candidates[frame][0] if candidates[frame] else None
+        if best is not None and best["score"] >= min_score and 0 <= k < n_frames:
+            points.append([k, round(best["x"], PIXEL_DIGITS), round(best["y"], PIXEL_DIGITS), "raw"])
+    return points
+
+
+def player_entries(players: list[dict], names: dict[str, str]) -> list[dict]:
+    """One frame's players: name (C2's identity, else the slot), slot, box (px) and foot point (m)."""
+    out = []
+    for player in players:
+        slot = player.get("slot")
+        foot = player.get("foot_m")
+        out.append({"name": names.get(slot, slot), "slot": slot, "box": round_list(player["box"], PIXEL_DIGITS),
+                    "foot_m": round_list(foot, METRE_DIGITS) if foot is not None else None})
+    return out
+
+
+def player_frames(players_by_frame: dict[int, list[dict]], names: dict[str, str], source_start: int,
+                  n_frames: int) -> list[dict]:
+    """[{frame: clip frame, players: [...]}] for every clip frame with players (keypoints left out)."""
+    out = []
+    for frame in sorted(players_by_frame):
+        k = clip_frame(frame, source_start)
+        if 0 <= k < n_frames and players_by_frame[frame]:
+            out.append({"frame": k, "players": player_entries(players_by_frame[frame], names)})
+    return out
+
+
+def wall_sample(camera: Camera) -> dict:
+    """The net top (polyline) and every glass and mesh panel outline, projected through one camera (px)."""
+    return {"net": [round_list(p, PIXEL_DIGITS) for p in camera.project(net_top_points())],
+            "panels": [{"material": panel.material, "wall": panel.wall,
+                        "px": [round_list(p, PIXEL_DIGITS) for p in camera.project(panel_corners(panel))]}
+                       for panel in panels()]}
+
+
+def wall_samples(frames: np.ndarray, cameras: list[Camera], source_start: int, n_frames: int) -> list[dict]:
+    """[{frame: clip frame, net, panels}] for every trusted camera sample inside the clip."""
+    out = []
+    for frame, camera in zip(frames, cameras):
+        k = clip_frame(frame, source_start)
+        if 0 <= k < n_frames:
+            out.append({"frame": k, **wall_sample(camera)})
+    return out
+
+
+def good_segments(flights: dict) -> list[dict]:
+    """C3's segments whose single fit is good (in the court, not weak, and explaining its frames)."""
+    return [s for s in flights.get("segments", []) if s.get("fit") and s["fit"].get("good")]
+
+
+def flight_curve(segment: dict, P_by_frame: dict[int, np.ndarray], fps: float) -> tuple[list[int], np.ndarray]:
+    """A good segment's fitted 3D path, projected at each of its frames that has a camera: (frames, (N, 2) px)."""
+    fit = segment["fit"]
+    flight = Flight(t0_frame=fit["t0_frame"], state=np.array(fit["position_m"] + fit["velocity_mps"], dtype=float),
+                    residuals_px=np.zeros(1), covariance=np.zeros((6, 6)))
+    frames = [f for f in range(segment["first_frame"], segment["last_frame"] + 1) if f in P_by_frame]
+    if not frames:
+        return [], np.zeros((0, 2))
+    positions = flight.states_at(frames, fps)[:, :3]
+    pixels = [project_point(P_by_frame[f], p) for f, p in zip(frames, positions)]
+    return frames, np.array(pixels)
+
+
+def project_point(P: np.ndarray, point_m) -> np.ndarray:
+    """One court point (m) through a 3x4 projection matrix -> (x, y) px."""
+    h = P @ np.append(np.asarray(point_m, dtype=float), 1.0)
+    return h[:2] / h[2]
+
+
+def flight_curves(flights: dict, cam_frames: np.ndarray, cameras: list[Camera], source_start: int,
+                  fps: float) -> list[dict]:
+    """[{first, last (clip frames), points_px, speed_mps, rms_px}] for each good C3 flight segment."""
+    out = []
+    for segment in good_segments(flights):
+        wanted = list(range(segment["first_frame"], segment["last_frame"] + 1))
+        P_by_frame = projection_matrices(wanted, cam_frames, cameras)
+        frames, pixels = flight_curve(segment, P_by_frame, fps)
+        if frames:
+            out.append({"first": clip_frame(frames[0], source_start), "last": clip_frame(frames[-1], source_start),
+                        "points_px": [round_list(p, PIXEL_DIGITS) for p in pixels],
+                        "speed_mps": segment["fit"]["speed_mps"], "rms_px": segment["fit"]["rms_px"]})
+    return out
+
+
+def fitted_landings(flights: dict, cam_frames: np.ndarray, cameras: list[Camera], source_start: int) -> list[dict]:
+    """[{frame (clip), court_m [x, y], sigma_m, px}] for C3's good contacts whose joint fit says floor.
+
+    px is the landing point through the camera at that frame (None without one).
+    """
+    out = []
+    for contact in flights.get("contacts", []):
+        if contact.get("good") and contact.get("type_by_fit") == "floor" and contact.get("point_m"):
+            frame = int(round(contact["tau_frame"]))
+            P = projection_matrices([frame], cam_frames, cameras).get(frame)
+            px = round_list(project_point(P, contact["point_m"]), PIXEL_DIGITS) if P is not None else None
+            out.append({"frame": clip_frame(frame, source_start),
+                        "court_m": round_list(contact["point_m"][:2], METRE_DIGITS),
+                        "sigma_m": round_list(contact.get("point_sigma_m", [])[:2], METRE_DIGITS), "px": px})
+    return out
