@@ -69,10 +69,16 @@ pixels (1920 x 1080); the canvas is drawn at that size and scaled by CSS.
   the leanings are uncalibrated), `kind` (`bounce`, `hit`, `wall`, `serve`,
   `point` or `other`: the line's marker colour), `calls` (each with its
   full `text`, `leaning`, `leaning_p`), and `minimap` (`in`, `out` or
-  `abstain` for floor contacts).
+  `abstain` for floor contacts); and `rally_stats`: `fps` and per rally its
+  number, `start` and `end` clip frames, and `steps` (after each racket hit
+  or floor bounce: `frame`, `hits` per team `A`, `B`, `?`, and `bounces`
+  `near` and `far` so far). Built before session E1 added it, an
+  events.json has no `rally_stats`, and the page then draws no stats line.
 
 On the video (page and demo video alike): the event panel on the left just
-above the sponsor boards (up to 4 lines, newest on top, each for 2.5 s),
+above the sponsor boards, with the rally-stats line under its header inside
+a rally ("Rally 1 · 0:12 · hits A 4, B 3 · bounces 4 near, 2 far") and up
+to 4 event lines, newest on top, each for 2.5 s,
 and a ring on each contact for 1 s. On the minimap: players as filled dots
 in team colours, floor bounces as small crosses (green in, red out, grey
 abstained) and C3's fitted landing points as rings; only the last 4
