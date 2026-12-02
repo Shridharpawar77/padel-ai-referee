@@ -2,9 +2,10 @@
 
 1. Plan (data/review/plan.json): chosen by rule from the shot list and a
    fixed seed (padel.review.plan), the same every time it is rebuilt.
-2. Unless --no-pipeline: re-run the events stages (ball tracks, cameras,
-   the ball's flight in 3D, contacts, rally logs) so the proposals match the
-   current code. The flight stage is the slow one (about 10 minutes on this Mac).
+2. Unless --no-pipeline: re-run the events stages (the court-jump check,
+   ball tracks, cameras, the ball's flight in 3D, contacts with the far
+   bounces from the rally's structure, rally logs) so the proposals match
+   the current code. The flight stage is the slow one (4 to 10 minutes on this Mac).
 3. Proposals (data/review/proposals.json): contacts, rally spans, serves,
    tracks (padel.review.proposals).
 4. Media (data/review/media/): 3 thumbnails per shot, a 720p H.264 clip of
@@ -31,7 +32,11 @@ from padel.review.proposals import build_proposals
 
 REVIEW_DIR = REPO_ROOT / "data" / "review"
 MEDIA_DIR = REVIEW_DIR / "media"
-PIPELINE = (["scripts/build_ball_tracks.py"], ["scripts/build_cameras.py", "--no-qa"],
+# check_court_jumps (session C4) first: it can change a court file, and every later stage reads the court.
+# It prints the shots it changed; their players need scripts/run_players_assign.py again (pose, minutes per
+# shot), which this script does not run. The far-bounce search and the side-wall retype run inside
+# detect_contacts.
+PIPELINE = (["scripts/check_court_jumps.py"], ["scripts/build_ball_tracks.py"], ["scripts/build_cameras.py", "--no-qa"],
             ["scripts/fit_flights.py"], ["scripts/detect_contacts.py"], ["scripts/build_rallies.py"])
 
 
