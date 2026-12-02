@@ -163,3 +163,27 @@ Newest last. Dates are local (UTC+4).
 - **The near back glass is not separated from the floor.** From behind the
   near back wall the two look alike; the floor call carries a note instead
   of a guess.
+- **An ending followed by a racket contact is overruled.** If the rules
+  read a contact as point-ending but the ball is hit again later, play went
+  on; the outcome abstains (keeping the rules' frame and leaning in its
+  evidence) and the rally runs to the last contact. Without this, a single
+  noisy contact cut most rallies after two contacts.
+- **Calls are conditioned on their event:** confidence times the event's p.
+  A confident "fault" on a serve that may not be a serve is the worst kind of
+  output for a referee aid.
+- **`after_review.py` processes the shots the dev-trained classifier calls
+  live and that have perception data.** The pipeline's live filter is the
+  classifier (CLAUDE.md: only live shots go further); shots it calls live
+  without ball, court and player data are skipped and counted. Stale logs of
+  shots no longer called live are deleted so the scorer cannot read them.
+- **The shot labels file holds both splits; `after_review.py` drops every
+  non-dev entry on load** and trains and thresholds on dev only. It does
+  not score the classifier on eval (B's `train_shot_classifier.py` does
+  that; run it separately, with the pipeline frozen, if wanted).
+- **The sigma multiplier is fitted only with at least 3 in and 3 out dev
+  bounces.** Padel bounces are nearly all "in" (walls enclose the court); a
+  log-loss fit on in-only labels pushes sigma to its smallest value, which
+  would make every later call overconfident. Below the bar it stays 1.0 and
+  calibration.yaml says why.
+- **Rally logs are named `shot_NNN.json`** (one rally per live shot), so a
+  re-run overwrites the same file.

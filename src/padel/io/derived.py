@@ -19,12 +19,14 @@ from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
+import yaml
 
 from padel.court.camera import Camera
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DERIVED = REPO_ROOT / "data" / "derived"
-EVENTS_DIR = DERIVED / "events"
+# The folder every stage reads from and writes to. Tests and
+# scripts/after_review.py's test point it at a temporary folder.
+_derived_dir = REPO_ROOT / "data" / "derived"
 # Session A's rule for candidate live shots until reviewed shot labels exist:
 # pre-label live, or p_live at least 0.3 (a low bar, so few live shots are lost).
 LIVE_MIN_P = 0.3
@@ -33,43 +35,69 @@ LIVE_MIN_P = 0.3
 MAX_SAMPLE_GAP_FRAMES = 30
 
 
+def derived_dir() -> Path:
+    """data/derived, or the folder set by set_derived_dir."""
+    return _derived_dir
+
+
+def events_dir() -> Path:
+    """data/derived/events: everything the events stages write."""
+    return _derived_dir / "events"
+
+
+def set_derived_dir(path: Path) -> None:
+    """Point every reader and writer of the events stages at another derived folder."""
+    global _derived_dir
+    _derived_dir = Path(path)
+
+
 def shot_name(shot_id: int, suffix: str) -> str:
     """shot_002.csv for (2, ".csv")."""
     return f"shot_{shot_id:03d}{suffix}"
 
 
-def load_shots(path: Path = DERIVED / "shots.json") -> dict[int, dict]:
+def ball_model_name() -> str:
+    """The ball model chosen in configs/ball.yaml (its candidates feed every events stage)."""
+    return yaml.safe_load((REPO_ROOT / "configs" / "ball.yaml").read_text())["model"]
+
+
+def shots_file() -> dict:
+    """shots.json as a dict."""
+    return json.loads((derived_dir() / "shots.json").read_text())
+
+
+def load_shots() -> dict[int, dict]:
     """{shot_id: shot} from shots.json (start_frame, end_frame exclusive, start_s, end_s)."""
-    return {shot["shot_id"]: shot for shot in json.loads(Path(path).read_text())["shots"]}
+    return {shot["shot_id"]: shot for shot in shots_file()["shots"]}
 
 
-def video_fps(path: Path = DERIVED / "shots.json") -> Fraction:
+def video_fps() -> Fraction:
     """The source video's exact frame rate, as recorded in shots.json ("30000/1001")."""
-    return Fraction(json.loads(Path(path).read_text())["fps"])
+    return Fraction(shots_file()["fps"])
 
 
-def source_video(path: Path = DERIVED / "shots.json") -> Path:
+def source_video() -> Path:
     """Absolute path of the source video named in shots.json."""
-    return REPO_ROOT / json.loads(Path(path).read_text())["video"]
+    return REPO_ROOT / shots_file()["video"]
 
 
-def candidate_live_shot_ids(path: Path = DERIVED / "shot_prelabels.json") -> list[int]:
+def candidate_live_shot_ids() -> list[int]:
     """Shots whose pre-label is live or whose p_live is at least LIVE_MIN_P (session A's rule)."""
-    prelabels = json.loads(Path(path).read_text())["shots"]
+    prelabels = json.loads((derived_dir() / "shot_prelabels.json").read_text())["shots"]
     return sorted(p["shot_id"] for p in prelabels if p["prelabel"] == "live" or p["p_live"] >= LIVE_MIN_P)
 
 
-def load_court_samples(shot_id: int, court_dir: Path = DERIVED / "court") -> tuple[np.ndarray, list[np.ndarray]]:
+def load_court_samples(shot_id: int) -> tuple[np.ndarray, list[np.ndarray]]:
     """Frames and homographies (image px -> court m) of a shot's ok court samples; empty if none."""
-    path = court_dir / shot_name(shot_id, ".json")
+    path = derived_dir() / "court" / shot_name(shot_id, ".json")
     samples = json.loads(path.read_text())["samples"] if path.exists() else []
     good = [s for s in samples if s["ok"]]
     return np.array([s["frame"] for s in good], dtype=int), [np.array(s["H"], dtype=float) for s in good]
 
 
-def load_cameras(shot_id: int, camera_dir: Path = EVENTS_DIR / "camera") -> tuple[np.ndarray, list[Camera]]:
+def load_cameras(shot_id: int) -> tuple[np.ndarray, list[Camera]]:
     """Frames and cameras of a shot's ok camera samples (scripts/build_cameras.py); empty if none."""
-    path = camera_dir / shot_name(shot_id, ".json")
+    path = events_dir() / "camera" / shot_name(shot_id, ".json")
     samples = json.loads(path.read_text())["samples"] if path.exists() else []
     good = [s for s in samples if s["ok"]]
     cameras = [Camera(s["f_px"], np.array(s["R"]), np.array(s["t"])) for s in good]
@@ -84,9 +112,9 @@ def nearest_sample(frame: int, frames: np.ndarray, items: list, max_gap: int = M
     return items[k] if abs(int(frames[k]) - frame) <= max_gap else None
 
 
-def load_players(shot_id: int, players_dir: Path = DERIVED / "players") -> dict[int, list[dict]]:
+def load_players(shot_id: int) -> dict[int, list[dict]]:
     """{frame: [player, ...]} from a shot's player file; empty if the file is missing."""
-    path = players_dir / shot_name(shot_id, ".jsonl")
+    path = derived_dir() / "players" / shot_name(shot_id, ".jsonl")
     if not path.exists():
         return {}
     entries = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]

@@ -1,0 +1,101 @@
+"""Rally logs from contacts (padel.events.rally_builder), on a synthetic rally seen by a synthetic camera."""
+
+from fractions import Fraction
+
+import numpy as np
+import pytest
+
+from conftest import broadcast_camera, image_to_court_of
+from padel.events.decision import load_events_config
+from padel.events.rally_builder import build_rally_log, condition_on_event, overrule_if_play_continues
+from padel.io.event_log import ABSTAIN, Call
+
+CAMERA = broadcast_camera()
+H = image_to_court_of(CAMERA)
+
+
+def contact(frame: int, kind: str, point_m, side, p: float = 1.0, slot=None) -> dict:
+    """A described contact whose ball pixel is the camera's image of a 3D point."""
+    ball = CAMERA.project(np.array([point_m], dtype=float))[0]
+    return {"frame": frame, "type": kind, "side": side, "p": p, "ball_px": [float(ball[0]), float(ball[1])],
+            "ground_m": [point_m[0], point_m[1]], "wall_point_m": None, "player_slot": slot}
+
+
+def server_frames(frames) -> dict:
+    """The near-right server standing behind the service line, hips at 1.0 m, at every frame."""
+    foot = (7.0, 1.0)
+    hip = CAMERA.project(np.array([[foot[0], foot[1], 1.0]]))[0]
+    keypoints = [[0.0, 0.0, 0.0]] * 17
+    keypoints[11] = keypoints[12] = [float(hip[0]), float(hip[1]), 0.9]
+    player = {"slot": "near_right", "foot_m": list(foot), "kpts": keypoints, "box": [0, 0, 1, 1]}
+    return {f: [player] for f in frames}
+
+
+def context() -> dict:
+    """fps, players, court and camera samples every 10 frames, settings as in configs/events.yaml."""
+    samples = np.arange(0, 400, 10)
+    return {"fps": Fraction(30000, 1001), "players": server_frames(range(0, 400)),
+            "court": (samples, [H] * len(samples)), "cameras": (samples, [CAMERA] * len(samples)),
+            "serve_cfg": load_events_config()["serve"], "sigma_px": 4.0, "threshold": 0.9}
+
+
+def rally_contacts(p: float) -> list[dict]:
+    """Serve from near right (ball at 0.8 m), bounce in the far-left box, far return, near bounce twice."""
+    return [contact(80, "floor", (7.0, 1.2, 0.0), "near", p),
+            contact(100, "racket", (7.0, 1.0, 0.8), "near", p, "near_right"),
+            contact(130, "floor", (2.5, 14.0, 0.0), "far", p),
+            contact(160, "racket", (2.0, 18.0, 1.0), "far", p, "far_left"),
+            contact(200, "floor", (4.0, 6.0, 0.0), "near", p),
+            contact(230, "floor", (4.5, 3.0, 0.0), "near", p)]
+
+
+def track(first: int = 60, last: int = 260) -> dict:
+    frames = np.arange(first, last)
+    return {"frame": frames, "xy": np.ones((len(frames), 2)), "interpolated": np.zeros(len(frames), bool)}
+
+
+def test_confident_rally_is_called_and_validates():
+    log = build_rally_log({"shot_id": 3}, rally_contacts(1.0), track(), context(), {"code_commit": "test"})
+    assert log.validate() == []
+    assert (log.start_frame, log.end_frame) == (100, 231)          # serve hit .. second near bounce
+    assert log.outcome.decision == "far" and log.outcome.evidence["end_reason"] == "double_bounce"
+    assert not log.meta["starts_mid_rally"] and not log.meta["cut_before_end"]
+    serve = log.serve()
+    assert {c.kind: c.decision for c in serve.calls} == {
+        "below_waist": "yes", "bounce_behind_line": "yes", "server_behind_line": "yes", "lands_in_box": "yes",
+        "serve": "legal"}
+    floor_calls = [e.call("in_out").decision for e in log.contacts() if e.surface == "floor"]
+    assert floor_calls == ["in", "in", "in"]
+    last = log.contacts()[-1]
+    assert last.call("double_bounce").decision == "yes"
+    assert serve.calls[0].evidence["ball_height_m_camera"] == pytest.approx(0.8, abs=0.01)
+
+
+def test_uncertain_contacts_make_every_call_abstain_but_keep_the_leaning():
+    log = build_rally_log({"shot_id": 3}, rally_contacts(0.5), track(), context(), {"code_commit": "test"})
+    assert log.validate() == []
+    assert log.outcome.decision == ABSTAIN and log.outcome.evidence["winner_if_called"] == "far"
+    in_out = log.contacts()[1].call("in_out")
+    assert in_out.decision == ABSTAIN and in_out.p > 0.99 and in_out.evidence["p_event"] == 0.5
+
+
+def test_play_after_a_point_ending_contact_overrules_it():
+    contacts = rally_contacts(1.0)
+    contacts.append(contact(250, "racket", (4.0, 2.0, 1.0), "near", 1.0, "near_right"))
+    log = build_rally_log({"shot_id": 3}, contacts, track(60, 300), context(), {"code_commit": "test"})
+    assert log.outcome.decision == ABSTAIN and log.outcome.evidence["rules_deciding_frame"] == 230
+    assert log.end_frame == 251 and log.meta["cut_before_end"]
+
+
+def test_no_serve_starts_mid_rally_at_the_first_ball_frame():
+    contacts = rally_contacts(1.0)[2:]
+    log = build_rally_log({"shot_id": 3}, contacts, track(120, 260), context(), {"code_commit": "test"})
+    assert log.meta["starts_mid_rally"] and log.start_frame == 120 and log.serve() is None
+
+
+def test_condition_on_event_scales_confidence():
+    call = Call("in_out", "in", 0.99, 0.99, {"frame": 5})
+    assert condition_on_event(call, 1.0, 0.9).decision == "in"
+    weak = condition_on_event(call, 0.6, 0.9)
+    assert weak.decision == ABSTAIN and weak.confidence == pytest.approx(0.594)
+    assert overrule_if_play_continues(Call("rally_outcome", ABSTAIN, 0.0, 0.0, {}), []).decision == ABSTAIN

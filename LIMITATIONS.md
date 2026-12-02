@@ -7,6 +7,26 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-02: before the review, every call abstains
+
+- **What:** contact probabilities are 0.5 until the learned step is
+  trained on reviewed dev rallies, and every call is conditioned on its
+  event being real (confidence times the event's p), so no call reaches the
+  0.9 bar: all 43 serve verdicts and checks, all 251 in/out calls and every
+  rally outcome abstain in today's logs. Each keeps its leaning (p and the
+  evidence).
+- **Affects:** the live page and any number reported before
+  `scripts/after_review.py` has run.
+- **Status:** expected; the review fixes the probabilities.
+
+### 2026-12-02: the serve rule fires on back-court hits
+
+- **What:** the serve is the first racket contact by a player whose foot
+  point is behind their service line (the plan's rule). When a shot joins a
+  rally under way, the first back-court groundstroke passes this test, so 43
+  of 46 shots get a "serve".
+- **Status:** open; the review's serve answers (and S for no serve) measure it.
+
 ### 2026-12-02: contact types come from hand-set rules, tuned by eye on three dev shots
 
 - **What:** `padel.events.contact_type` types each candidate with rules
@@ -371,6 +391,32 @@ Each entry says what happens, the evidence, what it affects, and its status.
   confidences.
 
 ## Assumptions
+
+### 2026-12-02: one live shot is one rally
+
+- **What:** every live shot gives one rally candidate, because the
+  highlights editor cuts between points. A shot holding two points (a missed
+  cut, like shot 50's dissolve) gives one long rally.
+- **Status:** by design for highlights; wrong for full-match footage.
+
+### 2026-12-02: the ball height at the serve assumes the ball is level with the server's feet
+
+- **What:** the serve event's below_waist call carries
+  `ball_height_m_camera`: where the camera ray through the ball meets the
+  vertical plane across the court through the server's foot point. A ball
+  struck 0.5 m in front of or behind the feet moves that height by about 0.1
+  to 0.2 m on this camera. Evidence only; the waist decision is session B's
+  image-space comparison with the hips.
+- **Status:** by design; stated in `src/padel/events/serve_calls.py`.
+
+### 2026-12-02: a call is no more certain than the event it is about
+
+- **What:** each call's confidence is multiplied by its event's detection
+  probability (in/out by the floor contact's p, the serve checks by the
+  serve contact's p). This treats "the event is real" and "the answer is
+  right given the event" as independent, and p stays the answer's
+  probability given a real event (what the scorer's calibration measures).
+- **Status:** by design.
 
 ### 2026-12-02: wall contacts: the wall is chosen from the image trajectory
 

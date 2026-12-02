@@ -22,7 +22,7 @@ import numpy as np
 
 from padel.io.ball_candidates import read_candidates
 from padel.io.ball_tracks import read_track
-from padel.io.derived import DERIVED, EVENTS_DIR, REPO_ROOT, load_shots, shot_name, source_video, video_fps
+from padel.io.derived import derived_dir, events_dir, REPO_ROOT, load_shots, shot_name, source_video, video_fps
 from padel.io.h264 import H264Writer
 from padel.io.video import iter_frames, read_frame
 from padel.qa import GREEN, QA_SIZE, RED, YELLOW, caption, crop, longest_dev_shots, montage, to_qa
@@ -125,7 +125,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--shots", type=int, nargs="*")
     args = parser.parse_args()
-    track_dir = EVENTS_DIR / "ball_tracks" / "wasb_tennis"
+    track_dir = events_dir() / "ball_tracks" / "wasb_tennis"
     tracked = sorted(int(p.stem.split("_")[1]) for p in track_dir.glob("shot_*.csv"))
     shots = load_shots()
     QA_DIR.mkdir(parents=True, exist_ok=True)
@@ -134,7 +134,7 @@ def main() -> None:
         if split_for_span(shot["start_frame"], shot["end_frame"]) != "dev":
             raise SystemExit(f"shot {shot_id} is not a dev shot; QA for tuning looks at dev shots only")
         track = read_track(track_dir / shot_name(shot_id, ".csv"))
-        candidates = read_candidates(DERIVED / "ball" / "wasb_tennis" / shot_name(shot_id, ".csv"))
+        candidates = read_candidates(derived_dir() / "ball" / "wasb_tennis" / shot_name(shot_id, ".csv"))
         trail_video(shot, track, candidates)
         print(shot_id, disagreement_sheet(shot, track, candidates))
 

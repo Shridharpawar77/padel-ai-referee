@@ -12,7 +12,7 @@ Failures and assumptions: `LIMITATIONS.md`.
 | 1 | Ball tracks from the candidates | done | `data/derived/events/ball_tracks/wasb_tennis/` (46 shots), `data/qa/events/ball_track_*` |
 | 2 | Camera model and the court's walls | done | `data/derived/events/camera/` (46 shots), `camera_summary.csv`, `data/qa/events/camera_montage.jpg` |
 | 3 | Contacts: detection, type and surface | done | `data/derived/events/contacts/` (46 shots, 1,473 candidates), `data/qa/events/contacts_shot_*` |
-| 4 | Rally logs and calls | not started | |
+| 4 | Rally logs and calls | done | `data/derived/events/rallies/` (46 logs), `scripts/after_review.py` (tested end to end), `docs/results/speed.md` |
 | 5 | The review page for Thursday | not started | |
 | 6 | Player identity for scouting | not started | |
 | 7 | Report and finish | not started | |
@@ -80,3 +80,21 @@ What still looks wrong (by eye):
   near back wall carry the note "could be the near back glass".
 - Probability: every candidate has p = 0.5 until the learned step is trained
   on Thursday's reviewed dev rallies (scripts/after_review.py).
+
+### Item 4, rally logs: what I saw (no metric)
+
+- First version: the rules ended most rallies after 2 contacts (a noisy
+  contact read as point-ending), which would have cut every later contact
+  out of the log and the review. Now an ending is overruled when a racket
+  contact follows it; the outcome abstains and keeps the rules' leaning.
+- First version: serve checks made confident "fault" calls (below_waist
+  "no" at p 0.0) on serves whose own detection is a coin flip. Now every
+  call's confidence is multiplied by its event's p. Before the review every
+  call abstains (43 serves, 251 in/out calls, every outcome), with the
+  leaning kept in p and in the evidence.
+- A "serve" is found in 43 of 46 shots: the rule (first racket contact by a
+  player behind their service line) also fires on back-court groundstrokes
+  when a shot joins a rally under way.
+- Speed (Apple M4): the events stages add about 0.4 ms per frame; end to end
+  over the timed stages is 4.2 fps, dominated by pose (8 fps, CPU) and
+  player detection (11.7 fps, MPS). Table: docs/results/speed.md.

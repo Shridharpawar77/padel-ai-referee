@@ -1,0 +1,137 @@
+"""One rally log per live shot: span, serve, contacts with their calls, and the rally outcome.
+
+In a highlights package the editor cuts between points, so every live shot
+is one rally candidate.
+- Start: the serve (the first racket contact by a player behind their
+  service line, padel.events.serve_calls), else the first frame with a ball
+  (the shot joins a rally already under way: starts_mid_rally).
+- End: one past the contact the rules say ends the point; if no contact
+  decides it, one past the last contact (or the last ball frame), and the
+  rally is marked cut_before_end. If racket contacts follow the contact the
+  rules read as point-ending, play went on, so that reading is overruled:
+  the outcome abstains and the rally runs to the last contact.
+- Every call about an event is conditioned on the event being real: its
+  confidence is multiplied by the event's p (a call about a contact that
+  may not exist is no more certain than the contact).
+Calls go through session B's rules engine: in/out per floor bounce, the
+serve's four checks and verdict, the outcome, and a double-bounce call on
+the deciding bounce when that is how the point ended.
+"""
+
+from __future__ import annotations
+
+from fractions import Fraction
+
+import numpy as np
+
+from padel.events.contact_model import UNTRAINED_P
+from padel.events.in_out import in_out_call
+from padel.events.rally import rally_outcome
+from padel.events.serve_calls import find_serve, player_in_slot, serve_calls
+from padel.io.derived import nearest_sample
+from padel.io.event_log import ABSTAIN, Call, Event, RallyLog
+from padel.io.labels import rally_id_for
+
+# Contacts typed "other" are left out of the rules: they are mostly candidates
+# no rule could place, and the rules read "other" after a bounce as the ball
+# leaving the court, which would end points on noise.
+RULE_TYPES = ("floor", "glass", "mesh", "net", "racket", "player")
+
+
+def rally_span(contacts: list[dict], serve: dict | None, deciding_frame: int | None,
+               track: dict) -> tuple[int, int, bool, bool]:
+    """(start, end exclusive, starts_mid_rally, cut_before_end) for one shot."""
+    visible = track["frame"][~np.isnan(track["xy"][:, 0])]
+    first, last = (int(visible[0]), int(visible[-1])) if len(visible) else (int(track["frame"][0]), int(track["frame"][-1]))
+    start = serve["frame"] if serve else first
+    if deciding_frame is not None:
+        return start, deciding_frame + 1, serve is None, False
+    later = [c["frame"] for c in contacts if c["frame"] >= start]
+    return start, max(later[-1] if later else last, start) + 1, serve is None, True
+
+
+def overrule_if_play_continues(outcome: Call, contacts: list[dict]) -> Call:
+    """Abstain when a racket contact follows the contact the rules read as point-ending: play went on."""
+    frame = outcome.evidence.get("frame")
+    if frame is None or not any(c["type"] == "racket" and c["frame"] > frame for c in contacts):
+        return outcome
+    evidence = {k: v for k, v in outcome.evidence.items() if k != "frame"}
+    evidence["rules_deciding_frame"] = frame
+    return Call("rally_outcome", ABSTAIN, outcome.p, 0.0, evidence,
+                f"play continues after frame {frame}, which the rules read as point-ending")
+
+
+def condition_on_event(call: Call, p_event: float, threshold: float) -> Call:
+    """A call about an event is right only if the event is real: its confidence times the event's p."""
+    confidence = call.confidence * p_event
+    evidence = {**call.evidence, "confidence_if_event_real": round(call.confidence, 4), "p_event": p_event}
+    if call.decision == ABSTAIN or confidence >= threshold:
+        return Call(call.kind, call.decision, call.p, confidence, evidence, call.reason)
+    return Call(call.kind, ABSTAIN, call.p, confidence, evidence,
+                f"leans {call.decision}, but the event itself has p {p_event:.2f}")
+
+
+def rule_contacts(contacts: list[dict], start: int) -> list[dict]:
+    """The contacts the rules engine judges: from the start, typed, with their probability."""
+    return [{"frame": c["frame"], "type": c["type"], "side": c["side"], "p": c["p"],
+             "x": c["ball_px"][0], "y": c["ball_px"][1]}
+            for c in contacts if c["frame"] >= start and c["type"] in RULE_TYPES]
+
+
+def contact_event(c: dict, event_id: str, fps: Fraction, H, sigma_px: float, threshold: float) -> Event:
+    """A contact as a log event; floor contacts carry their in/out call. Wall contacts' court_m is 3D (x, y, z)."""
+    court = c["wall_point_m"] if c["type"] in ("glass", "mesh") and c["wall_point_m"] else c["ground_m"]
+    event = Event(event_id, "contact", c["frame"], round(float(c["frame"] / fps), 3), p=c["p"], surface=c["type"],
+                  side=c["side"], position_px=c["ball_px"], court_m=court, player_slot=c.get("player_slot"))
+    if c["type"] == "floor":
+        call = in_out_call(c["frame"], tuple(c["ball_px"]), H, sigma_px, threshold)
+        event.calls.append(condition_on_event(call, c["p"], threshold))
+    return event
+
+
+def double_bounce_call(outcome: Call) -> Call | None:
+    """The outcome restated as a double-bounce call on the deciding bounce, when that ended the point."""
+    if outcome.evidence.get("end_reason") != "double_bounce":
+        return None
+    decision = "yes" if outcome.decision != ABSTAIN else ABSTAIN
+    return Call("double_bounce", decision, outcome.p, outcome.confidence, dict(outcome.evidence), outcome.reason)
+
+
+def serve_event(serve: dict, contacts: list[dict], ctx: dict, event_id: str) -> Event:
+    """The serve event: the four checks and the verdict as calls, the server as the player."""
+    players = ctx["players"].get(serve["frame"], [])
+    server = player_in_slot(players, serve["player_slot"])
+    camera = nearest_sample(serve["frame"], *ctx["cameras"])
+    H = nearest_sample(serve["frame"], *ctx["court"])
+    checks, verdict, _ = serve_calls(serve, contacts, server, H, camera, ctx["serve_cfg"], ctx["sigma_px"],
+                                     ctx["threshold"])
+    calls = [condition_on_event(call, serve["p"], ctx["threshold"]) for call in [*checks.values(), verdict]]
+    return Event(event_id, "serve", serve["frame"], round(float(serve["frame"] / ctx["fps"]), 3), p=serve["p"],
+                 position_px=serve["ball_px"], player_slot=serve["player_slot"], calls=calls)
+
+
+def build_rally_log(shot: dict, contacts: list[dict], track: dict, ctx: dict, meta: dict) -> RallyLog:
+    """The rally log of one live shot. ctx: fps, players by frame, court and camera samples
+    as (frames, items), serve config, sigma_px and the abstain threshold."""
+    serve = find_serve(contacts, ctx["players"])
+    start_guess = serve["frame"] if serve else int(track["frame"][0])
+    outcome = overrule_if_play_continues(rally_outcome(rule_contacts(contacts, start_guess), ctx["threshold"]),
+                                         [c for c in contacts if c["frame"] >= start_guess])
+    deciding_frame = outcome.evidence.get("frame")
+    start, end, mid_rally, cut = rally_span(contacts, serve, deciding_frame, track)
+    rally_id, fps = rally_id_for(start), ctx["fps"]
+    bounce = double_bounce_call(outcome)
+    events = [Event(f"{rally_id}_start", "rally_start", start, round(float(start / fps), 3),
+                    p=serve["p"] if serve else UNTRAINED_P)]
+    if serve:
+        events.append(serve_event(serve, contacts, ctx, f"{rally_id}_serve"))
+    for k, c in enumerate(c for c in contacts if start <= c["frame"] < end):
+        H = nearest_sample(c["frame"], *ctx["court"])
+        events.append(contact_event(c, f"{rally_id}_c{k:02d}", fps, H, ctx["sigma_px"], ctx["threshold"]))
+        if bounce and c["frame"] == deciding_frame:
+            events[-1].calls.append(bounce)
+    events.append(Event(f"{rally_id}_end", "rally_end", end - 1, round(float((end - 1) / fps), 3),
+                        p=outcome.p if deciding_frame is not None else UNTRAINED_P))
+    log_meta = {**meta, "starts_mid_rally": mid_rally, "cut_before_end": cut}
+    return RallyLog(log_meta, rally_id, shot["shot_id"], start, end, round(float(start / fps), 3),
+                    round(float(end / fps), 3), sorted(events, key=lambda e: e.frame), outcome)

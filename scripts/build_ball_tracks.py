@@ -23,7 +23,7 @@ import yaml
 from padel.ball import track
 from padel.io.ball_candidates import read_candidates
 from padel.io.ball_tracks import write_track
-from padel.io.derived import (DERIVED, EVENTS_DIR, REPO_ROOT, candidate_live_shot_ids, load_court_samples,
+from padel.io.derived import (derived_dir, events_dir, REPO_ROOT, candidate_live_shot_ids, load_court_samples,
                               load_shots, shot_name, video_fps)
 from padel.io.meta import make_meta
 
@@ -57,10 +57,10 @@ def main() -> None:
     args = parser.parse_args()
 
     model, fps, shots = ball_model(), video_fps(), load_shots()
-    out_dir = EVENTS_DIR / "ball_tracks" / model
+    out_dir = events_dir() / "ball_tracks" / model
     started, summaries, skipped = time.perf_counter(), {}, []
     for shot_id in args.shots or candidate_live_shot_ids():
-        summary = track_shot(shots[shot_id], DERIVED / "ball" / model / shot_name(shot_id, ".csv"),
+        summary = track_shot(shots[shot_id], derived_dir() / "ball" / model / shot_name(shot_id, ".csv"),
                              out_dir / shot_name(shot_id, ".csv"), fps)
         if summary is None:
             skipped.append(shot_id)

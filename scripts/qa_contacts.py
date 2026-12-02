@@ -20,7 +20,7 @@ import cv2
 import numpy as np
 
 from padel.io.ball_tracks import read_track
-from padel.io.derived import EVENTS_DIR, REPO_ROOT, load_shots, shot_name, source_video, video_fps
+from padel.io.derived import events_dir, REPO_ROOT, load_shots, shot_name, source_video, video_fps
 from padel.io.h264 import H264Writer
 from padel.io.video import iter_frames, read_frame
 from padel.qa import (CYAN, GREEN, MAGENTA, ORANGE, QA_SIZE, RED, WHITE, YELLOW, caption, crop, longest_dev_shots,
@@ -75,7 +75,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--shots", type=int, nargs="*")
     args = parser.parse_args()
-    contact_dir = EVENTS_DIR / "contacts"
+    contact_dir = events_dir() / "contacts"
     available = sorted(int(p.stem.split("_")[1]) for p in contact_dir.glob("shot_*.json"))
     shots = load_shots()
     for shot_id in args.shots or longest_dev_shots(available, 3):
@@ -88,7 +88,7 @@ def main() -> None:
             sheet = montage(rows[start:start + 24], 2)
             cv2.imwrite(str(QA_DIR / f"contacts_{shot_name(shot_id, '')}_{start // 24}.jpg"), sheet,
                         [cv2.IMWRITE_JPEG_QUALITY, 85])
-        contact_video(shot, found, read_track(EVENTS_DIR / "ball_tracks" / "wasb_tennis" / shot_name(shot_id, ".csv")))
+        contact_video(shot, found, read_track(events_dir() / "ball_tracks" / "wasb_tennis" / shot_name(shot_id, ".csv")))
         print(shot_id, len(found), "candidates")
 
 

@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import time
 
 import cv2
 import numpy as np
@@ -27,14 +28,14 @@ import yaml
 from padel.court import walls
 from padel.court.camera import Camera, camera_from_homography, floor_reprojection_px
 from padel.court.model import model_lines
-from padel.io.derived import (EVENTS_DIR, REPO_ROOT, candidate_live_shot_ids, load_court_samples, load_shots,
+from padel.io.derived import (events_dir, REPO_ROOT, candidate_live_shot_ids, load_court_samples, load_shots,
                               shot_name, source_video)
 from padel.io.meta import make_meta
 from padel.io.video import read_frame
 from padel.qa import CYAN, MAGENTA, QA_SIZE, WHITE, YELLOW, caption, montage, to_qa
 from padel.splits import split_for_span
 
-CAMERA_DIR = EVENTS_DIR / "camera"
+CAMERA_DIR = events_dir() / "camera"
 QA_DIR = REPO_ROOT / "data" / "qa" / "events" / "camera"
 VERDICTS = REPO_ROOT / "configs" / "camera_visual_verdicts.yaml"
 LINE_SAMPLES = 40          # points per projected segment, so long lines bend correctly near the frame edge
@@ -120,12 +121,15 @@ def main() -> None:
     shots, verdicts = load_shots(), yaml.safe_load(VERDICTS.read_text()) if VERDICTS.exists() else {}
     CAMERA_DIR.mkdir(parents=True, exist_ok=True)
     QA_DIR.mkdir(parents=True, exist_ok=True)
-    rows, tiles = [], []
+    rows, tiles, fit_seconds, frames_covered = [], [], 0.0, 0
     for shot_id in args.shots or candidate_live_shot_ids():
         frames, homographies = load_court_samples(shot_id)
         if not homographies:
             continue
+        started = time.perf_counter()
         records = [camera_record(int(frame), H) for frame, H in zip(frames, homographies)]
+        fit_seconds += time.perf_counter() - started
+        frames_covered += shots[shot_id]["end_frame"] - shots[shot_id]["start_frame"]
         mark_ok(records)
         out = {"meta": make_meta(assumptions="square pixels, zero skew, principal point at the image centre, "
                                              "no lens distortion", max_floor_reproj_px=MAX_FLOOR_REPROJ_PX,
@@ -139,11 +143,14 @@ def main() -> None:
     if tiles:
         cv2.imwrite(str(QA_DIR.parent / "camera_montage.jpg"), montage(tiles, MONTAGE_COLUMNS),
                     [cv2.IMWRITE_JPEG_QUALITY, 80])
-    with (EVENTS_DIR / "camera_summary.csv").open("w", newline="") as f:
+    with (events_dir() / "camera_summary.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    print(f"{len(rows)} shots; wrote {CAMERA_DIR} and {EVENTS_DIR / 'camera_summary.csv'}")
+    run = {"meta": make_meta(), "device": "cpu", "frames": frames_covered, "seconds": round(fit_seconds, 2),
+           "fps": round(frames_covered / fit_seconds, 1), "fps_note": "camera fits only (one per 10-frame court sample)"}
+    (CAMERA_DIR / "run.json").write_text(json.dumps(run, indent=1) + "\n")
+    print(f"{len(rows)} shots; wrote {CAMERA_DIR} and {events_dir() / 'camera_summary.csv'}")
 
 
 if __name__ == "__main__":
