@@ -11,22 +11,27 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 from collections import Counter
 from pathlib import Path
 
 import numpy as np
 
+from padel.io.derived import add_data_argument, derived_dir, set_data_dir
 from padel.io.meta import make_meta
 from padel.shots import prelabel
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DERIVED = REPO_ROOT / "data" / "derived"
 CLIP_CACHE = REPO_ROOT / "weights" / "open_clip"
 
 
 def main() -> None:
-    features = np.load(DERIVED / "shot_features.npz")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    add_data_argument(parser)
+    args = parser.parse_args()
+    set_data_dir(args.data)
+    features = np.load(derived_dir() / "shot_features.npz")
     model, _, tokenizer = prelabel.load_clip(str(CLIP_CACHE))
     class_embeddings = prelabel.class_text_embeddings(model, tokenizer)
     logit_scale = float(model.logit_scale.exp())
@@ -47,7 +52,7 @@ def main() -> None:
                      still_motion_ratio=prelabel.STILL_MOTION_RATIO,
                      main_camera_live_bonus=prelabel.MAIN_CAMERA_LIVE_BONUS,
                      slow_motion_replay_bonus=prelabel.SLOW_MOTION_REPLAY_BONUS)
-    (DERIVED / "shot_prelabels.json").write_text(json.dumps({"meta": meta, "shots": shots}, indent=1) + "\n")
+    (derived_dir() / "shot_prelabels.json").write_text(json.dumps({"meta": meta, "shots": shots}, indent=1) + "\n")
     print(Counter(s["prelabel"] for s in shots))
 
 

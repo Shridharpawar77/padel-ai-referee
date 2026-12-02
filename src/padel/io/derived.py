@@ -51,6 +51,31 @@ def set_derived_dir(path: Path) -> None:
     _derived_dir = Path(path)
 
 
+# The data folder of one video's run: its derived/ outputs and qa/ images.
+# The default is the repo's data/ (the Rotterdam run); scripts/run_video.py
+# points every stage at another one with --data.
+DEFAULT_DATA_DIR = REPO_ROOT / "data"
+_qa_dir = DEFAULT_DATA_DIR / "qa"
+
+
+def qa_dir() -> Path:
+    """data/qa, or <data>/qa after set_data_dir."""
+    return _qa_dir
+
+
+def set_data_dir(path: Path) -> None:
+    """Point every stage at another data folder: <path>/derived and <path>/qa."""
+    global _qa_dir
+    set_derived_dir(Path(path) / "derived")
+    _qa_dir = Path(path) / "qa"
+
+
+def add_data_argument(parser) -> None:
+    """The --data argument of every pipeline stage script (default data/: today's Rotterdam run)."""
+    parser.add_argument("--data", type=Path, default=DEFAULT_DATA_DIR,
+                        help="the run's data folder, holding derived/ and qa/ (default: data/)")
+
+
 def shot_name(shot_id: int, suffix: str) -> str:
     """shot_002.csv for (2, ".csv")."""
     return f"shot_{shot_id:03d}{suffix}"

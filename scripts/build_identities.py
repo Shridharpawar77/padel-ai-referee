@@ -12,22 +12,27 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 import time
 
 import cv2
 import numpy as np
 
-from padel.io.derived import (REPO_ROOT, candidate_live_shot_ids, events_dir, load_court_samples, load_players,
-                              load_shots, source_video)
+from padel.io.derived import (add_data_argument, candidate_live_shot_ids, events_dir, load_court_samples,
+                              load_players, load_shots, qa_dir, set_data_dir, source_video)
 from padel.io.meta import make_meta
 from padel.io.video import iter_frames
 from padel.qa import caption, montage
 from padel.scouting import identity
 
-QA_PATH = REPO_ROOT / "data" / "qa" / "events" / "identities_montage.jpg"
 TILE = (64, 128)                 # width, height of one player crop in the montage
 SHOTS_PER_ROW = 2
+
+
+def montage_path() -> Path:
+    """data/qa/events/identities_montage.jpg (or under --data)."""
+    return qa_dir() / "events" / "identities_montage.jpg"
 
 
 def shot_samples(shot: dict, players: dict) -> tuple[dict[str, list[np.ndarray]], dict[str, np.ndarray]]:
@@ -57,6 +62,10 @@ def qa_row(shot_id: int, crops: dict, names: dict, confidence: float) -> np.ndar
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    add_data_argument(parser)
+    args = parser.parse_args()
+    set_data_dir(args.data)
     started = time.perf_counter()
     shots = load_shots()
     live = [s for s in candidate_live_shot_ids() if load_court_samples(s)[1]]
@@ -82,8 +91,8 @@ def main() -> None:
     (events_dir() / "identities.json").write_text(json.dumps(out, indent=1) + "\n")
     pairs_of_rows = [np.hstack(rows[i:i + SHOTS_PER_ROW]) if len(rows[i:i + SHOTS_PER_ROW]) == SHOTS_PER_ROW
                      else np.hstack([rows[i], np.zeros_like(rows[i])]) for i in range(0, len(rows), SHOTS_PER_ROW)]
-    QA_PATH.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(QA_PATH), montage(pairs_of_rows, 1), [cv2.IMWRITE_JPEG_QUALITY, 85])
+    montage_path().parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(montage_path()), montage(pairs_of_rows, 1), [cv2.IMWRITE_JPEG_QUALITY, 85])
     print(f"{len(result)} shots named in {out['seconds']} s; centres {out['team_centres_lab']}, spread {spread:.1f}")
 
 

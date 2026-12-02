@@ -12,6 +12,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import os
 
 # Must be set before torch is imported: MPS ops that are missing run on the CPU instead of failing.
@@ -25,23 +26,27 @@ from pathlib import Path  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
+from padel.io.derived import add_data_argument, derived_dir, set_data_dir
 from padel.io.meta import make_meta, model_entry  # noqa: E402
 from padel.io.video import iter_frames  # noqa: E402
 from padel.players import detect  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DERIVED = REPO_ROOT / "data" / "derived"
-OUT_DIR = DERIVED / "players" / "raw"
 LIVE_MIN_P = 0.3            # same candidate live shots as the ball runs
 CHECK_FRAMES = 10           # frames for the MPS-against-CPU check
 MPS_MAX_BOX_DIFF_PX = 1.0   # largest allowed box-corner difference between MPS and CPU
 torch.manual_seed(0)
 
 
+def raw_dir() -> Path:
+    """data/derived/players/raw (or under --data): detections and tracks before the court constraint."""
+    return derived_dir() / "players" / "raw"
+
+
 def candidate_shots() -> list[dict]:
     """Candidate live shots (pre-label live or p_live >= 0.3), highest p_live first."""
-    shots = {s["shot_id"]: s for s in json.loads((DERIVED / "shots.json").read_text())["shots"]}
-    prelabels = json.loads((DERIVED / "shot_prelabels.json").read_text())["shots"]
+    shots = {s["shot_id"]: s for s in json.loads((derived_dir() / "shots.json").read_text())["shots"]}
+    prelabels = json.loads((derived_dir() / "shot_prelabels.json").read_text())["shots"]
     live = [p for p in prelabels if p["prelabel"] == "live" or p["p_live"] >= LIVE_MIN_P]
     return [shots[p["shot_id"]] for p in sorted(live, key=lambda p: -p["p_live"])]
 
@@ -67,27 +72,31 @@ def pick_device(video: Path, shot: dict) -> tuple[str, dict]:
 
 
 def main() -> None:
-    shots_doc = json.loads((DERIVED / "shots.json").read_text())
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    add_data_argument(parser)
+    args = parser.parse_args()
+    set_data_dir(args.data)
+    shots_doc = json.loads((derived_dir() / "shots.json").read_text())
     video, fps = REPO_ROOT / shots_doc["video"], Fraction(shots_doc["fps"])
-    todo = [s for s in candidate_shots() if not (OUT_DIR / f"shot_{s['shot_id']:03d}.jsonl").exists()]
+    todo = [s for s in candidate_shots() if not (raw_dir() / f"shot_{s['shot_id']:03d}.jsonl").exists()]
     print(f"{len(todo)} shots to do", flush=True)
     if not todo:
         return
     device, check = pick_device(video, todo[0])
     print("device", device, check, flush=True)
     model = detect.load_detector(device)
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    raw_dir().mkdir(parents=True, exist_ok=True)
     for shot in todo:
         started = time.time()
         rows = detect.track_shot(model, video, shot["start_frame"], shot["end_frame"], float(fps))
         seconds = time.time() - started
-        path = OUT_DIR / f"shot_{shot['shot_id']:03d}.jsonl"
+        path = raw_dir() / f"shot_{shot['shot_id']:03d}.jsonl"
         temporary = path.with_suffix(".jsonl.tmp")
         temporary.write_text("".join(json.dumps(r) + "\n" for r in rows))
         os.replace(temporary, path)   # the file exists only once the shot is complete
-        with (OUT_DIR / "timing.jsonl").open("a") as f:
+        with (raw_dir() / "timing.jsonl").open("a") as f:
             f.write(json.dumps({"shot_id": shot["shot_id"], "frames": len(rows), "seconds": round(seconds, 2)}) + "\n")
-        timings = [json.loads(line) for line in (OUT_DIR / "timing.jsonl").read_text().splitlines()]
+        timings = [json.loads(line) for line in (raw_dir() / "timing.jsonl").read_text().splitlines()]
         frames, total = sum(t["frames"] for t in timings), sum(t["seconds"] for t in timings)
         run = {"meta": make_meta([model_entry("RF-DETR Small (COCO)", "rfdetr 1.12.1", detect.WEIGHTS)]),
                "device": device, "device_check": check,
@@ -95,7 +104,7 @@ def main() -> None:
                           f"high confidence {detect.HIGH_CONFIDENCE_THRESHOLD}, lost after {detect.LOST_TRACK_FRAMES})",
                "detection_threshold": detect.DETECTION_THRESHOLD, "shots": len(timings), "frames": frames,
                "seconds": round(total, 1), "fps": round(frames / total, 2)}
-        (OUT_DIR / "run.json").write_text(json.dumps(run, indent=1) + "\n")
+        (raw_dir() / "run.json").write_text(json.dumps(run, indent=1) + "\n")
         print(f"shot {shot['shot_id']}: {len(rows)} frames in {seconds:.0f} s ({len(rows) / seconds:.1f} fps)",
               flush=True)
 

@@ -21,6 +21,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -29,12 +30,12 @@ import numpy as np
 import torch
 from PIL import Image
 
+from padel.io.derived import add_data_argument, derived_dir, set_data_dir
 from padel.io.meta import make_meta, model_entry
 from padel.io.video import read_frame
 from padel.shots import prelabel
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DERIVED = REPO_ROOT / "data" / "derived"
 CLIP_CACHE = REPO_ROOT / "weights" / "open_clip"
 CLIP_POSITIONS = (0.25, 0.50, 0.75)   # where in each shot the CLIP frames are taken
 torch.manual_seed(0)
@@ -63,9 +64,13 @@ def shot_motion(differences: np.ndarray, shot: dict) -> float:
 
 
 def main() -> None:
-    shots_doc = json.loads((DERIVED / "shots.json").read_text())
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    add_data_argument(parser)
+    args = parser.parse_args()
+    set_data_dir(args.data)
+    shots_doc = json.loads((derived_dir() / "shots.json").read_text())
     shots, video = shots_doc["shots"], REPO_ROOT / shots_doc["video"]
-    differences = np.load(DERIVED / "frame_diffs.npy")
+    differences = np.load(derived_dir() / "frame_diffs.npy")
     model, preprocess, tokenizer = prelabel.load_clip(str(CLIP_CACHE))
 
     clip = np.stack([embed_shot(model, preprocess, video, s) for s in shots])
@@ -83,7 +88,7 @@ def main() -> None:
                      clip_positions=CLIP_POSITIONS, main_cluster=int(main_cluster), clusters=table,
                      main_camera_min_cosine=prelabel.MAIN_CAMERA_MIN_COSINE,
                      main_camera_motion_median=float(np.median(motion_raw[main_camera])))
-    np.savez(DERIVED / "shot_features.npz", shot_id=np.array([s["shot_id"] for s in shots]), clip=clip,
+    np.savez(derived_dir() / "shot_features.npz", shot_id=np.array([s["shot_id"] for s in shots]), clip=clip,
              motion=motion, motion_raw=motion_raw, main_camera=main_camera, cluster=cluster,
              meta=np.array(json.dumps(meta)))
     print(f"{len(shots)} shots, {int(main_camera.sum())} main-camera; motion ratio quartiles "

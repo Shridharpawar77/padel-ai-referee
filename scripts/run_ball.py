@@ -38,11 +38,11 @@ import torch  # noqa: E402
 
 from padel.ball import tracknetv3, wasb  # noqa: E402
 from padel.io.ball_candidates import candidate_rows, write_candidates  # noqa: E402
+from padel.io.derived import add_data_argument, derived_dir, set_data_dir
 from padel.io.meta import make_meta, model_entry  # noqa: E402
 from padel.io.video import iter_frames, video_info  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DERIVED = REPO_ROOT / "data" / "derived"
 WEIGHTS = {"wasb_tennis": REPO_ROOT / "weights" / "wasb" / "wasb_tennis_best.pth.tar",
            "tracknetv3": REPO_ROOT / "weights" / "tracknetv3" / "TrackNet_best.pt"}
 VERSIONS = {"wasb_tennis": "WASB-SBDT 923462c, HRNet, tennis weights",
@@ -55,11 +55,11 @@ torch.manual_seed(0)
 
 def shot_list(which: str) -> list[dict]:
     """Shots to process, in order: the stretch shots, or candidate live shots by p_live."""
-    shots = {s["shot_id"]: s for s in json.loads((DERIVED / "shots.json").read_text())["shots"]}
+    shots = {s["shot_id"]: s for s in json.loads((derived_dir() / "shots.json").read_text())["shots"]}
     if which == "stretches":
-        stretches = json.loads((DERIVED / "bakeoff_stretches.json").read_text())["stretches"]
+        stretches = json.loads((derived_dir() / "bakeoff_stretches.json").read_text())["stretches"]
         return [shots[s["shot_id"]] for s in stretches]
-    prelabels = json.loads((DERIVED / "shot_prelabels.json").read_text())["shots"]
+    prelabels = json.loads((derived_dir() / "shot_prelabels.json").read_text())["shots"]
     live = [p for p in prelabels if p["prelabel"] == "live" or p["p_live"] >= LIVE_MIN_P]
     return [shots[p["shot_id"]] for p in sorted(live, key=lambda p: -p["p_live"])]
 
@@ -134,11 +134,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", choices=sorted(WEIGHTS), required=True)
     parser.add_argument("--shots", choices=["stretches", "live"], required=True)
+    add_data_argument(parser)
     args = parser.parse_args()
+    set_data_dir(args.data)
 
-    video = REPO_ROOT / json.loads((DERIVED / "shots.json").read_text())["video"]
+    video = REPO_ROOT / json.loads((derived_dir() / "shots.json").read_text())["video"]
     info = video_info(video)
-    out_dir = DERIVED / "ball" / args.model
+    out_dir = derived_dir() / "ball" / args.model
     todo = [s for s in shot_list(args.shots) if not (out_dir / f"shot_{s['shot_id']:03d}.csv").exists()]
     print(f"{args.model}: {len(todo)} shots to do", flush=True)
     if not todo:

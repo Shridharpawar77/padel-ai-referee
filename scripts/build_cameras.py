@@ -28,15 +28,13 @@ import yaml
 from padel.court import walls
 from padel.court.camera import Camera, camera_from_homography, floor_reprojection_px
 from padel.court.model import model_lines
-from padel.io.derived import (events_dir, REPO_ROOT, candidate_live_shot_ids, load_court_samples, load_shots,
-                              shot_name, source_video)
+from padel.io.derived import (REPO_ROOT, add_data_argument, candidate_live_shot_ids, events_dir, load_court_samples,
+                              load_shots, qa_dir, set_data_dir, shot_name, source_video)
 from padel.io.meta import make_meta
 from padel.io.video import read_frame
 from padel.qa import CYAN, MAGENTA, QA_SIZE, WHITE, YELLOW, caption, montage, to_qa
 from padel.splits import split_for_span
 
-CAMERA_DIR = events_dir() / "camera"
-QA_DIR = REPO_ROOT / "data" / "qa" / "events" / "camera"
 VERDICTS = REPO_ROOT / "configs" / "camera_visual_verdicts.yaml"
 LINE_SAMPLES = 40          # points per projected segment, so long lines bend correctly near the frame edge
 # A sample's camera is trusted for 3D work (wall contacts, ball height) only if
@@ -49,6 +47,16 @@ MAX_FLOOR_REPROJ_PX = 10.0
 MAX_F_DEVIATION = 0.15
 MONTAGE_TILE = (480, 270)
 MONTAGE_COLUMNS = 6
+
+
+def camera_dir() -> Path:
+    """data/derived/events/camera (or under --data)."""
+    return events_dir() / "camera"
+
+
+def camera_qa_dir() -> Path:
+    """data/qa/events/camera (or under --data)."""
+    return qa_dir() / "events" / "camera"
 
 
 def camera_record(frame: int, H: np.ndarray) -> dict:
@@ -95,7 +103,7 @@ def qa_image(shot: dict, record: dict) -> np.ndarray:
     draw_court(image, camera_of(record))
     caption(image, f"shot {shot['shot_id']} frame {record['frame']} f {record['f_px']:.0f}px  white floor, yellow net "
                    f"top, cyan glass, magenta mesh")
-    cv2.imwrite(str(QA_DIR / shot_name(shot["shot_id"], ".jpg")), image, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    cv2.imwrite(str(camera_qa_dir() / shot_name(shot["shot_id"], ".jpg")), image, [cv2.IMWRITE_JPEG_QUALITY, 85])
     return image
 
 
@@ -117,10 +125,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--shots", type=int, nargs="*")
     parser.add_argument("--no-qa", action="store_true", help="skip the QA images (summary and cameras only)")
+    # The verdicts are keyed by the Rotterdam video's shot ids: another video's shots have none.
+    parser.add_argument("--no-verdicts", action="store_true", help="ignore configs/camera_visual_verdicts.yaml")
+    add_data_argument(parser)
     args = parser.parse_args()
-    shots, verdicts = load_shots(), yaml.safe_load(VERDICTS.read_text()) if VERDICTS.exists() else {}
-    CAMERA_DIR.mkdir(parents=True, exist_ok=True)
-    QA_DIR.mkdir(parents=True, exist_ok=True)
+    set_data_dir(args.data)
+    use_verdicts = VERDICTS.exists() and not args.no_verdicts
+    shots, verdicts = load_shots(), yaml.safe_load(VERDICTS.read_text()) if use_verdicts else {}
+    camera_dir().mkdir(parents=True, exist_ok=True)
+    camera_qa_dir().mkdir(parents=True, exist_ok=True)
     rows, tiles, fit_seconds, frames_covered = [], [], 0.0, 0
     for shot_id in args.shots or candidate_live_shot_ids():
         frames, homographies = load_court_samples(shot_id)
@@ -135,13 +148,13 @@ def main() -> None:
                                              "no lens distortion", max_floor_reproj_px=MAX_FLOOR_REPROJ_PX,
                                  max_f_deviation=MAX_F_DEVIATION),
                "shot_id": shot_id, "samples": records}
-        (CAMERA_DIR / shot_name(shot_id, ".json")).write_text(json.dumps(out, indent=1) + "\n")
+        (camera_dir() / shot_name(shot_id, ".json")).write_text(json.dumps(out, indent=1) + "\n")
         rows.append(summary_row(shots[shot_id], records, verdicts))
         if not args.no_qa:
             image = qa_image(shots[shot_id], records[len(records) // 2])
             tiles.append(cv2.resize(image, MONTAGE_TILE, interpolation=cv2.INTER_AREA))
     if tiles:
-        cv2.imwrite(str(QA_DIR.parent / "camera_montage.jpg"), montage(tiles, MONTAGE_COLUMNS),
+        cv2.imwrite(str(camera_qa_dir().parent / "camera_montage.jpg"), montage(tiles, MONTAGE_COLUMNS),
                     [cv2.IMWRITE_JPEG_QUALITY, 80])
     with (events_dir() / "camera_summary.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
@@ -149,8 +162,8 @@ def main() -> None:
         writer.writerows(rows)
     run = {"meta": make_meta(), "device": "cpu", "frames": frames_covered, "seconds": round(fit_seconds, 2),
            "fps": round(frames_covered / fit_seconds, 1), "fps_note": "camera fits only (one per 10-frame court sample)"}
-    (CAMERA_DIR / "run.json").write_text(json.dumps(run, indent=1) + "\n")
-    print(f"{len(rows)} shots; wrote {CAMERA_DIR} and {events_dir() / 'camera_summary.csv'}")
+    (camera_dir() / "run.json").write_text(json.dumps(run, indent=1) + "\n")
+    print(f"{len(rows)} shots; wrote {camera_dir()} and {events_dir() / 'camera_summary.csv'}")
 
 
 if __name__ == "__main__":

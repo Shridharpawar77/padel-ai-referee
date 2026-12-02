@@ -15,13 +15,15 @@ import argparse
 
 from padel.events.shot_contacts import load_calibration
 from padel.events.write_rallies import write_all
-from padel.io.derived import ball_model_name, candidate_live_shot_ids
+from padel.io.derived import add_data_argument, ball_model_name, candidate_live_shot_ids, set_data_dir
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--shots", type=int, nargs="*")
+    add_data_argument(parser)
     args = parser.parse_args()
+    set_data_dir(args.data)
     run = write_all(args.shots or candidate_live_shot_ids(), ball_model_name(), load_calibration(),
                     remove_stale=not args.shots)
     print(f"{run['rally_logs']} rally logs, {run['frames']} frames in {run['seconds']} s")

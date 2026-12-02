@@ -25,6 +25,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 from pathlib import Path
@@ -34,14 +35,12 @@ import numpy as np
 
 from padel.court import fit, jumps
 from padel.court.model import model_lines, sample_segment
+from padel.io.derived import add_data_argument, derived_dir, qa_dir, set_data_dir
 from padel.io.meta import make_meta
 from padel.io.video import iter_frames, read_frame
 from padel.splits import split_for_frame
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DERIVED = REPO_ROOT / "data" / "derived"
-OUT_DIR = DERIVED / "court"
-QA_DIR = REPO_ROOT / "data" / "qa"
 CLICKS = REPO_ROOT / "labels" / "dev" / "court_points.json"
 SAMPLE_STEP = 10              # plan: a homography sample every 10 frames
 LIVE_MIN_P = 0.3              # same candidate live shots as the ball and player runs
@@ -52,10 +51,15 @@ MONTAGE_TILE = (320, 180)
 MONTAGE_COLUMNS = 6
 
 
+def court_dir() -> Path:
+    """data/derived/court (or under --data): the court samples and summary.csv."""
+    return derived_dir() / "court"
+
+
 def candidate_shots() -> list[dict]:
     """Candidate live shots (pre-label live or p_live >= 0.3), highest p_live first, with main_camera."""
-    shots = {s["shot_id"]: s for s in json.loads((DERIVED / "shots.json").read_text())["shots"]}
-    prelabels = json.loads((DERIVED / "shot_prelabels.json").read_text())["shots"]
+    shots = {s["shot_id"]: s for s in json.loads((derived_dir() / "shots.json").read_text())["shots"]}
+    prelabels = json.loads((derived_dir() / "shot_prelabels.json").read_text())["shots"]
     live = [p for p in prelabels if p["prelabel"] == "live" or p["p_live"] >= LIVE_MIN_P]
     return [dict(shots[p["shot_id"]], main_camera=p["main_camera"], p_live=p["p_live"])
             for p in sorted(live, key=lambda p: -p["p_live"])]
@@ -155,11 +159,11 @@ def qa_image(video: Path, shot: dict, samples: list[dict]) -> np.ndarray:
 
 def write_montage(shot_ids: list[int]) -> None:
     """All shots' QA images as one montage, data/qa/court_montage.jpg."""
-    tiles = [cv2.resize(cv2.imread(str(QA_DIR / "court" / f"shot_{i:03d}.jpg")), MONTAGE_TILE) for i in shot_ids]
+    tiles = [cv2.resize(cv2.imread(str(qa_dir() / "court" / f"shot_{i:03d}.jpg")), MONTAGE_TILE) for i in shot_ids]
     while len(tiles) % MONTAGE_COLUMNS:
         tiles.append(np.zeros_like(tiles[0]))
     rows = [np.hstack(tiles[i:i + MONTAGE_COLUMNS]) for i in range(0, len(tiles), MONTAGE_COLUMNS)]
-    cv2.imwrite(str(QA_DIR / "court_montage.jpg"), np.vstack(rows))
+    cv2.imwrite(str(qa_dir() / "court_montage.jpg"), np.vstack(rows))
 
 
 def save_click_frames(video: Path, shots: list[dict], split: str, out: Path) -> None:
@@ -187,16 +191,24 @@ def summary_row(shot: dict, samples: list[dict], method: str) -> dict:
 
 
 def main() -> None:
-    video = REPO_ROOT / json.loads((DERIVED / "shots.json").read_text())["video"]
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    # The clicked references are frames of the Rotterdam video: another video must not use them.
+    parser.add_argument("--no-click-references", action="store_true",
+                        help="ignore labels/dev/court_points.json (for any video but the Rotterdam one)")
+    add_data_argument(parser)
+    args = parser.parse_args()
+    set_data_dir(args.data)
+    video = REPO_ROOT / json.loads((derived_dir() / "shots.json").read_text())["video"]
     shots = candidate_shots()
     automatic, reference_frame = automatic_reference(video, shots)
+    clicked = [] if args.no_click_references else click_references()
     references = ([("auto_reference", automatic)] if automatic is not None else []) + \
-                 [("click_reference", H) for H in click_references()]
-    (QA_DIR / "court").mkdir(parents=True, exist_ok=True)
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+                 [("click_reference", H) for H in clicked]
+    (qa_dir() / "court").mkdir(parents=True, exist_ok=True)
+    court_dir().mkdir(parents=True, exist_ok=True)
     rows = []
     for shot in shots:
-        path = OUT_DIR / f"shot_{shot['shot_id']:03d}.json"
+        path = court_dir() / f"shot_{shot['shot_id']:03d}.json"
         if path.exists():   # resumable: keep finished shots
             doc = json.loads(path.read_text())
             rows.append(summary_row(shot, doc["samples"], doc["method"]))
@@ -208,17 +220,17 @@ def main() -> None:
                          n_click_references=sum(name == "click_reference" for name, _ in references))
         doc = {"meta": meta, "shot_id": shot["shot_id"], "method": method, "samples": samples}
         path.write_text(json.dumps(doc) + "\n")
-        cv2.imwrite(str(QA_DIR / "court" / f"shot_{shot['shot_id']:03d}.jpg"), qa_image(video, shot, samples))
+        cv2.imwrite(str(qa_dir() / "court" / f"shot_{shot['shot_id']:03d}.jpg"), qa_image(video, shot, samples))
         rows.append(summary_row(shot, samples, method))
         print(f"shot {shot['shot_id']}: {method}, ok {rows[-1]['ok_share']:.0%}, "
               f"median err {rows[-1]['median_line_err_px']} px", flush=True)
-    with (OUT_DIR / "summary.csv").open("w", newline="") as f:
+    with (court_dir() / "summary.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(sorted(rows, key=lambda r: r["shot_id"]))
     write_montage(sorted(s["shot_id"] for s in shots))
-    save_click_frames(video, shots, "dev", QA_DIR / "court_ref_frames")
-    save_click_frames(video, shots, "eval", QA_DIR / "court_eval_frames")
+    save_click_frames(video, shots, "dev", qa_dir() / "court_ref_frames")
+    save_click_frames(video, shots, "eval", qa_dir() / "court_eval_frames")
 
 
 if __name__ == "__main__":

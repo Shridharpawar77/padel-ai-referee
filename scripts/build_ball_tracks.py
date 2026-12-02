@@ -22,8 +22,8 @@ import numpy as np
 from padel.ball import track
 from padel.io.ball_candidates import read_candidates
 from padel.io.ball_tracks import write_track
-from padel.io.derived import (ball_model_name, candidate_live_shot_ids, derived_dir, events_dir, load_court_samples,
-                              load_shots, shot_name, video_fps)
+from padel.io.derived import (add_data_argument, ball_model_name, candidate_live_shot_ids, derived_dir, events_dir,
+                              load_court_samples, load_shots, set_data_dir, shot_name, video_fps)
 from padel.io.meta import make_meta
 
 def track_shot(shot: dict, candidates_path: Path, out_path: Path, fps) -> dict | None:
@@ -45,7 +45,9 @@ def track_shot(shot: dict, candidates_path: Path, out_path: Path, fps) -> dict |
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--shots", type=int, nargs="*", help="shot ids (default: every candidate live shot)")
+    add_data_argument(parser)
     args = parser.parse_args()
+    set_data_dir(args.data)
 
     model, fps, shots = ball_model_name(), video_fps(), load_shots()
     out_dir = events_dir() / "ball_tracks" / model

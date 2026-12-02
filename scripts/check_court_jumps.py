@@ -31,10 +31,14 @@ from fit_court import check_jumps, jump_constants  # noqa: E402  (session A's co
 
 from padel.court import fit  # noqa: E402
 from padel.court.model import model_lines, sample_segment  # noqa: E402
-from padel.io.derived import candidate_live_shot_ids, derived_dir, source_video  # noqa: E402
+from padel.io.derived import (add_data_argument, candidate_live_shot_ids, derived_dir, qa_dir,  # noqa: E402
+                              set_data_dir, source_video)
 from padel.io.video import read_frame  # noqa: E402
 
-QA_DIR = Path("data/qa/events/c4/court_jumps")
+
+def jump_qa_dir() -> Path:
+    """data/qa/events/c4/court_jumps (or under --data): the rejected and fallback fits drawn."""
+    return qa_dir() / "events" / "c4" / "court_jumps"
 
 
 def draw_lines(image: np.ndarray, H: np.ndarray, colour: tuple[int, int, int]) -> None:
@@ -54,14 +58,16 @@ def qa_image(shot_id: int, sample: dict) -> None:
     text = (f"shot {shot_id} f{sample['frame']}: lines moved {jump['lines_moved_px']} px, picture "
             f"{jump['picture_moved_px']} px; red rejected, green = sample {jump['fallback_frame']}")
     cv2.putText(image, text, (12, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
-    QA_DIR.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(QA_DIR / f"shot_{shot_id:03d}_{sample['frame']:05d}.jpg"), image)
+    jump_qa_dir().mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(jump_qa_dir() / f"shot_{shot_id:03d}_{sample['frame']:05d}.jpg"), image)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--shots", type=int, nargs="*")
+    add_data_argument(parser)
     args = parser.parse_args()
+    set_data_dir(args.data)
     changed = []
     for shot_id in args.shots or candidate_live_shot_ids():
         path = derived_dir() / "court" / f"shot_{shot_id:03d}.json"

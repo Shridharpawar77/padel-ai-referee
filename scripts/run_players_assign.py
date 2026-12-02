@@ -23,6 +23,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import time
@@ -30,6 +31,7 @@ from pathlib import Path
 
 import numpy as np
 
+from padel.io.derived import add_data_argument, derived_dir, set_data_dir
 from padel.io.meta import make_meta, model_entry
 from padel.io.video import iter_frames
 from padel.players import court_filter as cf
@@ -38,14 +40,21 @@ from padel.players.assign import (MAX_H_GAP_FRAMES, homography_at, select_player
 from padel.players.pose import RTMPOSE_ONNX, estimate_pose, load_pose
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DERIVED = REPO_ROOT / "data" / "derived"
-RAW_DIR = DERIVED / "players" / "raw"
-OUT_DIR = DERIVED / "players"
+
+
+def raw_dir() -> Path:
+    """data/derived/players/raw (or under --data): scripts/run_players_detect.py's output."""
+    return derived_dir() / "players" / "raw"
+
+
+def players_dir() -> Path:
+    """data/derived/players (or under --data): players on the court, with slots and pose."""
+    return derived_dir() / "players"
 
 
 def court_samples(shot_id: int) -> tuple[np.ndarray, list[np.ndarray]]:
     """Frames and homographies of the shot's good court samples (empty if none or no file)."""
-    path = DERIVED / "court" / f"shot_{shot_id:03d}.json"
+    path = derived_dir() / "court" / f"shot_{shot_id:03d}.json"
     samples = json.loads(path.read_text())["samples"] if path.exists() else []
     good = [s for s in samples if s["ok"]]
     return np.array([s["frame"] for s in good]), [np.array(s["H"]) for s in good]
@@ -53,7 +62,7 @@ def court_samples(shot_id: int) -> tuple[np.ndarray, list[np.ndarray]]:
 
 def assign_shot(video: Path, shot_id: int, pose) -> tuple[list[dict], dict]:
     """Contract lines for one shot and its summary flags."""
-    rows = [json.loads(line) for line in (RAW_DIR / f"shot_{shot_id:03d}.jsonl").read_text().splitlines()]
+    rows = [json.loads(line) for line in (raw_dir() / f"shot_{shot_id:03d}.jsonl").read_text().splitlines()]
     frames, homographies = court_samples(shot_id)
     no_homography = len(frames) == 0
     if no_homography:
@@ -78,18 +87,22 @@ def assign_shot(video: Path, shot_id: int, pose) -> tuple[list[dict], dict]:
 
 
 def main() -> None:
-    video = REPO_ROOT / json.loads((DERIVED / "shots.json").read_text())["video"]
-    summary_path = OUT_DIR / "summary.json"
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    add_data_argument(parser)
+    args = parser.parse_args()
+    set_data_dir(args.data)
+    video = REPO_ROOT / json.loads((derived_dir() / "shots.json").read_text())["video"]
+    summary_path = players_dir() / "summary.json"
     summaries = json.loads(summary_path.read_text()) if summary_path.exists() else {}
-    done = sorted(int(p.stem.split("_")[1]) for p in RAW_DIR.glob("shot_*.jsonl"))
-    todo = [s for s in done if not (OUT_DIR / f"shot_{s:03d}.jsonl").exists()]
+    done = sorted(int(p.stem.split("_")[1]) for p in raw_dir().glob("shot_*.jsonl"))
+    todo = [s for s in done if not (players_dir() / f"shot_{s:03d}.jsonl").exists()]
     print(f"{len(todo)} shots to do", flush=True)
     pose = load_pose()
     for shot_id in todo:
         started = time.time()
         lines, summary = assign_shot(video, shot_id, pose)
         summary["seconds"] = round(time.time() - started, 1)
-        path = OUT_DIR / f"shot_{shot_id:03d}.jsonl"
+        path = players_dir() / f"shot_{shot_id:03d}.jsonl"
         temporary = path.with_suffix(".jsonl.tmp")
         temporary.write_text("".join(json.dumps(line) + "\n" for line in lines))
         os.replace(temporary, path)
@@ -105,7 +118,7 @@ def main() -> None:
            "device": "cpu (onnxruntime)", "frames": frames, "seconds": round(seconds, 1),
            "fps": round(frames / seconds, 2) if seconds else None,
            "fps_note": "court filter, slots and pose for up to 4 players per frame, end to end"}
-    (OUT_DIR / "run.json").write_text(json.dumps(run, indent=1) + "\n")
+    (players_dir() / "run.json").write_text(json.dumps(run, indent=1) + "\n")
 
 
 def player_record(person: dict, slot: str | None, keypoints: np.ndarray, H: np.ndarray | None) -> dict:

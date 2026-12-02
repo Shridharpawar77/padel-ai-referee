@@ -14,9 +14,10 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 
-from padel.io.derived import derived_dir, events_dir, shot_name, video_fps
+from padel.io.derived import add_data_argument, derived_dir, events_dir, set_data_dir, shot_name, video_fps
 from padel.io.event_log import RallyLog
 from padel.io.meta import make_meta
 from padel.scouting.outcomes import rally_from_log
@@ -53,6 +54,10 @@ def cap_trust(node) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    add_data_argument(parser)
+    args = parser.parse_args()
+    set_data_dir(args.data)
     cfg = load_scouting_config()
     identities = json.loads((events_dir() / "identities.json").read_text())
     segments, rallies = [], []

@@ -25,17 +25,26 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from padel.io.derived import add_data_argument, derived_dir, set_data_dir
 from padel.io.meta import make_meta, model_entry
 from padel.io.video import frame_to_seconds, iter_frames, video_info
 from padel.shots import boundaries
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VIDEO = REPO_ROOT / "data" / "raw" / "MO6ZyevAtdU.mp4"
-OUT_DIR = REPO_ROOT / "data" / "derived"
 SHEET_FRAMES = 6            # thumbnails per contact sheet, first to last frame of the shot
 SHEET_COLUMNS = 3
 THUMB_SIZE = (320, 180)     # width, height in pixels
 CAPTION_HEIGHT = 28         # pixels
+
+
+def video_name(video: Path) -> str:
+    """The video as shots.json names it: relative to the repo when inside it, else absolute.
+
+    padel.io.derived.source_video joins it to the repo root, which leaves an absolute path as it is.
+    """
+    video = video.resolve()
+    return str(video.relative_to(REPO_ROOT)) if video.is_relative_to(REPO_ROOT) else str(video)
 
 
 def build_shots(found: list[dict], fps) -> list[dict]:
@@ -48,7 +57,7 @@ def build_shots(found: list[dict], fps) -> list[dict]:
 
 def transition_probabilities(video: Path, n_frames: int) -> tuple[np.ndarray, float | None]:
     """TransNetV2 probabilities from the cache, or computed now (with the seconds it took)."""
-    cache = OUT_DIR / "shot_transition_probs.npy"
+    cache = derived_dir() / "shot_transition_probs.npy"
     if cache.exists():
         return np.load(cache), None
     started = time.time()
@@ -62,7 +71,7 @@ def transition_probabilities(video: Path, n_frames: int) -> tuple[np.ndarray, fl
 
 def frame_differences(video: Path) -> np.ndarray:
     """Per-frame grey differences from the cache, or computed now."""
-    cache = OUT_DIR / "frame_diffs.npy"
+    cache = derived_dir() / "frame_diffs.npy"
     if not cache.exists():
         np.save(cache, boundaries.frame_differences(video))
     return np.load(cache)
@@ -104,10 +113,12 @@ def contact_sheet(shot: dict, thumbs: dict[int, np.ndarray]) -> np.ndarray:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--video", type=Path, default=DEFAULT_VIDEO)
+    add_data_argument(parser)
     args = parser.parse_args()
+    set_data_dir(args.data)
 
     info = video_info(args.video)
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    derived_dir().mkdir(parents=True, exist_ok=True)
     probabilities, seconds = transition_probabilities(args.video, info.n_frames)
     differences = frame_differences(args.video)
     shots = build_shots(boundaries.shots_from_both_rules(probabilities, differences), info.fps)
@@ -119,9 +130,9 @@ def main() -> None:
     meta = make_meta([model_entry("TransNetV2 (transnetv2-pytorch port)", "1.0.5", boundaries.weights_path())],
                      cut_rules=rules, device="cpu",
                      transnetv2_seconds=None if seconds is None else round(seconds, 1))
-    result = {"meta": meta, "video": str(args.video.relative_to(REPO_ROOT)),
+    result = {"meta": meta, "video": video_name(args.video),
               "fps": f"{info.fps.numerator}/{info.fps.denominator}", "n_frames": info.n_frames, "shots": shots}
-    (OUT_DIR / "shots.json").write_text(json.dumps(result, indent=1) + "\n")
+    (derived_dir() / "shots.json").write_text(json.dumps(result, indent=1) + "\n")
 
     lengths = [s["end_s"] - s["start_s"] for s in shots]
     by_rule = {r: sum(s["cut_rule"] == r for s in shots) for r in ("transnetv2", "diff_spike", "both")}
@@ -129,7 +140,7 @@ def main() -> None:
     print(f"{len(shots)} shots; cuts by rule {by_rule}; shortest {min(lengths):.2f} s, "
           f"longest {max(lengths):.1f} s; {in_no_shot} frames in no shot")
 
-    sheet_dir = OUT_DIR / "shot_sheets"
+    sheet_dir = derived_dir() / "shot_sheets"
     sheet_dir.mkdir(exist_ok=True)
     thumbs = collect_thumbnails(args.video, {i for s in shots for i in sheet_frame_indices(s)})
     for shot in shots:

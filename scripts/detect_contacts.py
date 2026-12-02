@@ -17,13 +17,15 @@ from __future__ import annotations
 import argparse
 
 from padel.events.shot_contacts import detect_all, load_calibration
-from padel.io.derived import ball_model_name, candidate_live_shot_ids
+from padel.io.derived import add_data_argument, ball_model_name, candidate_live_shot_ids, set_data_dir
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--shots", type=int, nargs="*")
+    add_data_argument(parser)
     args = parser.parse_args()
+    set_data_dir(args.data)
     calibration = load_calibration()
     run = detect_all(args.shots or candidate_live_shot_ids(), ball_model_name(), calibration.get("contact_model"),
                      calibration.get("sigma_multiplier", 1.0), calibration.get("type_model"))

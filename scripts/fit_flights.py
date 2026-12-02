@@ -35,7 +35,8 @@ from multiprocessing import Pool  # noqa: E402
 from padel.ball import contact_fit, flight, flight_shot, reflections  # noqa: E402
 from padel.ball.flight_run import flight_track_path, flights_path, load_shot, process_shot  # noqa: E402
 from padel.io.ball_tracks import write_track  # noqa: E402
-from padel.io.derived import ball_model_name, candidate_live_shot_ids, events_dir  # noqa: E402
+from padel.io.derived import (add_data_argument, ball_model_name, candidate_live_shot_ids, events_dir,  # noqa: E402
+                              set_data_dir)
 from padel.io.meta import make_meta  # noqa: E402
 
 # Leave a few cores free: another session may be working on this Mac.
@@ -80,11 +81,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--shots", type=int, nargs="*")
     parser.add_argument("--workers", type=int, default=DEFAULT_WORKERS)
+    add_data_argument(parser)
     args = parser.parse_args()
+    set_data_dir(args.data)
     model = ball_model_name()
     jobs = [(shot_id, model) for shot_id in (args.shots or candidate_live_shot_ids())]
     started = time.perf_counter()
-    with Pool(args.workers) as pool:
+    # Each worker process starts with the default data folder: point it at this run's too.
+    with Pool(args.workers, initializer=set_data_dir, initargs=(args.data,)) as pool:
         done = [r for r in pool.map(run_one, jobs, chunksize=1) if r is not None]
     seconds = time.perf_counter() - started
     frames = sum(r["frames"] for r in done)
