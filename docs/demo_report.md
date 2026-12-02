@@ -15,7 +15,7 @@ video show each call's leaning (its `p`), marked uncalibrated.
 | 2 | Clips and overlay data | done (first version, from C2's outputs) | `scripts/build_demo.py`, `src/padel/viz/{media,overlay_data,events_data,inputs}.py`, `demo/data/shot_*/`, `demo/media/shot_*.mp4` (not committed) |
 | 3 | The live page on real data | done; JS run in node on the real data, **not yet opened in a real browser** (Chrome needs an approval nobody could give) | `demo/index.html`, `demo/app.js`, `demo/style.css`, `demo/README.md`, `tests/test_demo_page.py`, `tests/js/demo_page.js` |
 | 4 | The demo video | done (first version, from C2's outputs) | `src/padel/viz/render.py`, `scripts/render_demo_video.py`, `tests/test_viz_render.py`, `demo/media/demo_reel.mp4` and `demo/media/rendered/` (not committed), `demo/qa/` (not committed) |
-| 5 | Refresh when C3 finishes | waiting for `C3.done` (checks every 10 min from 13:00, for up to 6 h) | |
+| 5 | Refresh when C3 finishes | waiting for `C3.done` since 12:36, for up to 6 h (until 18:36) | |
 | 6 | Report and finish | draft written; finished after item 5 | this file |
 
 ## How to watch it
@@ -304,6 +304,13 @@ with the clip frame in brackets; pixels are source pixels.
   limit of a free static host.
 - **Badges: at most 3 at once, newest at the bottom, 30 frames each,**
   over the sponsor boards (same on the page and in the video).
+- **Waiting for C3 with a background loop, not `sleep 540`.** The harness
+  refused a foreground `sleep 540` and asked for a background until-loop
+  instead. So the wait is `until [ -f ~/padel-overnight/logs/C3.done ];
+  do sleep 60; done`, run in the background with a 2 h limit (the
+  harness's maximum), restarted up to three times for the 6 hours. It
+  checks every minute instead of every 10. Nothing is rebuilt while it
+  waits.
 
 ## Suggested lines for LIMITATIONS.md (dated 2026-12-02, session D)
 

@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from padel.court.model import model_lines
 from padel.io.derived import (ball_model_name, candidate_live_shot_ids, load_cameras, load_court_samples,
                               load_players, set_derived_dir, shot_name, shots_file, video_fps)
 from padel.io.labels import save_json_atomic
@@ -71,13 +72,12 @@ def cut_and_check(video: Path, clip: dict, fps, recut: bool) -> dict:
     return {"ffprobe": probe, "first_frame": first}
 
 
-def build_overlay(clip: dict, derived: Path, with_c3: bool, log: InputLog) -> dict:
-    """overlay.json for one clip (see padel.viz.overlay_data)."""
+def build_overlay(clip: dict, derived: Path, names: dict[str, str], with_c3: bool, log: InputLog) -> dict:
+    """overlay.json for one clip (see padel.viz.overlay_data); names: {slot: identity}."""
     shot_id, start, n = clip["shot_id"], clip["source_start_frame"], clip["n_frames"]
     events_dir = derived / "events"
     court_frames, homographies = load_court_samples(shot_id)
     cam_frames, cameras = load_cameras(shot_id)
-    names = read_names(events_dir, shot_id, log)
     ball_source, ball = read_ball(derived, ball_model_name(), shot_id, with_c3, log)
     ball_points = (od.ball_from_track(ball, start, n) if ball_source == "track"
                    else od.ball_from_candidates(ball, start, n) if ball_source else [])
@@ -88,7 +88,7 @@ def build_overlay(clip: dict, derived: Path, with_c3: bool, log: InputLog) -> di
             log.note(path)
     return {
         "fps": clip["fps"], "source_start_frame": start, "n_frames": n, "width": clip["width"],
-        "height": clip["height"], "court_line_names": list(od.model_lines()),
+        "height": clip["height"], "court_line_names": list(model_lines()),
         "court": od.court_samples(court_frames, homographies, start, n),
         "walls": od.wall_samples(cam_frames, cameras, start, n),
         "ball_source": ball_source, "ball_min_score": od.RAW_BALL_MIN_SCORE if ball_source == "raw_detections" else None,
@@ -112,8 +112,8 @@ def build_scouting(derived: Path, log: InputLog) -> dict:
 def build_clip(clip: dict, derived: Path, with_c3: bool) -> dict:
     """Write one clip's three JSON files; returns the inputs it read (path -> modification time)."""
     log = InputLog(derived.parent)
-    overlay = build_overlay(clip, derived, with_c3, log)
     names = read_names(derived / "events", clip["shot_id"], log)
+    overlay = build_overlay(clip, derived, names, with_c3, log)
     rally_file = read_json(derived / "events" / "rallies" / shot_name(clip["shot_id"], ".json"), log)
     events = build_events(parse_logs(rally_file) if rally_file else None, clip["source_start_frame"],
                           clip["fps"], names)
