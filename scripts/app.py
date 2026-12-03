@@ -91,14 +91,21 @@ def refusal(facts: dict) -> str | None:
     """Why a video cannot run (no video, too long, an unsupported frame rate or shape), or None."""
     if not facts:
         return "ffprobe found no video stream in this file."
-    if facts["duration_s"] > MAX_SECONDS:
-        return f"The video is {facts['duration_s'] / 60:.1f} minutes long; the limit is {MAX_SECONDS // 60}."
+    if too_long(facts["duration_s"]):
+        return too_long(facts["duration_s"])
     if frame_step(facts["fps"]) is None:
         return (f"The video runs at {facts['fps']:.2f} fps; the pipeline counts its limits in frames at 29.97 fps, "
                 "so only 29.97, 30, 59.94 or 60 fps footage is accepted.")
     if abs(facts["width"] / facts["height"] - 16 / 9) > 0.02:
         return f"The video is {facts['width']}x{facts['height']}; a 16:9 broadcast picture is needed."
     return None
+
+
+def too_long(duration_s: float) -> str | None:
+    """The refusal for a video over MAX_SECONDS, or None."""
+    if duration_s <= MAX_SECONDS:
+        return None
+    return f"The video is {duration_s / 60:.1f} minutes long; the limit is {MAX_SECONDS // 60}."
 
 
 def frame_step(fps: float) -> int | None:
@@ -112,6 +119,14 @@ def normalise(source: Path, out: Path) -> None:
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(source), "-an", "-vf",
                     f"fps={TARGET_FPS},scale={TARGET_SIZE[0]}:{TARGET_SIZE[1]}", "-c:v", "libx264", "-crf",
                     str(NORMALISE_CRF), "-preset", "veryfast", "-pix_fmt", "yuv420p", str(out)], check=True)
+
+
+def link_duration(url: str) -> float | None:
+    """A link's video length (s) from yt-dlp's metadata, without downloading it; None if yt-dlp gives none."""
+    out = subprocess.run([sys.executable, "-m", "yt_dlp", "--skip-download", "--print", "duration",
+                          "--js-runtimes", "node", "--no-playlist", url], check=True, capture_output=True, text=True)
+    lines = out.stdout.strip().splitlines()
+    return float(lines[-1]) if lines and lines[-1].replace(".", "", 1).isdigit() else None
 
 
 def fetch_link(url: str, folder: Path) -> Path:
@@ -175,6 +190,10 @@ def run_job(folder: Path, source: Path | None, url: str | None) -> None:
     with RUN_LOCK:
         write_state(folder, state="running", stage="fetching the link" if url else "checking", started=time.time())
         try:
+            duration = link_duration(url) if url else None
+            if duration is not None and too_long(duration):          # say so before downloading anything
+                write_state(folder, state="refused", message=too_long(duration))
+                return
             source = fetch_link(url, folder) if url else source
         except subprocess.CalledProcessError as error:     # yt-dlp refused the link: say so on the page
             write_state(folder, state="refused", message=f"yt-dlp could not fetch the link: {error.stderr[-300:]!r}")
