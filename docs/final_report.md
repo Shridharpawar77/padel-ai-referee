@@ -48,7 +48,7 @@ scored once on the logs written at that commit (`results/rallies/`).
 | 6 | Final demo | done: 3 eval + 3 dev clips, labelled; calibrated confidences; header, results panel, side view; eval reel 23.2 MB | `demo/`, `demo/media/demo_reel.mp4` |
 | 7 | README, LIMITATIONS, SOURCES, CLAUDE.md | done; fresh clone: 415 tests pass, 5 skip (WASB submodule), the scorer reproduces eval.json exactly without data/ or weights/; SOURCES unchanged (nothing new: the Kuwait entry was E1's) | `README.md` |
 | 8 | Figures, site | done: 16 figures with a README; dist/site 28 files, 63.5 MB, every file served and fetched | `docs/figures/`, `dist/site/` |
-| 9 | Another match | KUWAIT_STATUS | |
+| 9 | Another match | done: the Kuwait window (60-240 s) through the frozen pipeline with `run_video.py`, 25.2 min for 3 min of video; one crash in the camera stage fixed (no Rotterdam output changed); 2 of its 3 clips on the page (the third would take the site over 100 MB); not in the reel (over 25 MB) | `data/runs/kuwait_2026/`, `demo/data/kuwait_shot_*` |
 | 10 | Report | done | this file |
 
 Tests: 424 pass in the repo (`~/.venvs/padel-cv/bin/python -m pytest -q`).
@@ -174,7 +174,13 @@ session (`docs/results/speed_history.md`): 4.2 fps (A, C2), 3.9 (C3, the
 flight stage), 4.0 (C4), 4.0 over the whole video (E). Biggest speed-ups,
 not made: pose on the GPU every other frame (about 45 minutes saved),
 batching the detector (about 20), heavy stages on rally spans only (about
-20). KUWAIT_TIMING
+20). **The measured check:** the Kuwait window ran end to end, every stage
+included, in 1,513 s for 5,395 frames (3.0 minutes of video): 3.6 fps, 8.4
+minutes per minute of video, against Rotterdam's 4.0 fps and 7.5. The two are
+within 12%, and the gap is mine: I rendered the demo and ran the error
+analysis on the same Mac while Kuwait's detector and pose ran (detection 8.1
+fps there against 11.7, pose 7.6 against 8.0, WASB 25.9 against 34.5). Its
+live share was lower (3,767 of 5,395 frames, 70%, against 92%).
 
 ## What the page and the reel show now (item 6)
 
@@ -189,7 +195,10 @@ batching the detector (about 20), heavy stages on rally spans only (about
   under the video (a band 0.8 m wide, contacts in the log's colours, gaps
   where no flight was fitted); a Results panel with the eval headline and its
   abstain rates, linking to eval.md and the error analysis; the event table
-  and the scouting panel. KUWAIT_PAGE
+  and the scouting panel. After the eval clips come two Kuwait clips
+  ("Kuwait 2026: another match, never tuned on", shots 3 and 15 of the
+  window), credited in the footer with their link; then the dev clips.
+  `dist/site/`: 36 files, 91.3 MB, largest 13.2 MB.
 - **Reel:** the 3 eval clips with title cards (labelled "eval: never tuned
   on"), 105 s, 23.2 MB. `open ~/Computer_vision_test/demo/media/demo_reel.mp4`
 - **Stills checked:** `demo/qa/e/` (3 per clip): the strip label, the stats
@@ -200,7 +209,52 @@ batching the detector (about 20), heavy stages on rally spans only (about
 
 ## The other match (item 9)
 
-KUWAIT_SECTION
+**Footage:** "Coello/Tapia vs Tello/Arce | HIGHLIGHTS Premier Padel - Kuwait
+2026" (beIN SPORTS USA), https://www.youtube.com/watch?v=FqOTXaY-i_w, the
+window 60 to 240 s fixed before anyone looked (E1 downloaded it and made it
+frame-clean, 5,395 frames). Frame numbers below count from the window's
+first frame. One command, frozen: `python scripts/run_video.py --video
+data/external/kuwait_2026/FqOTXaY-i_w_060-240s.mp4 --data
+data/runs/kuwait_2026 --prefix kuwait_`. No labels, so no accuracy.
+
+**What holds:**
+- **Shots and live play:** 27 shots, 8 candidate live by the pre-label rule
+  (3,767 frames). The demo's first clip is shot 3 (frames 679-1685); its rally
+  log runs 743-1665 and starts at a found serve.
+- **The court and the camera:** the court fit passes its own check on every
+  sample of 6 of the 8 live shots, and the recovered camera sits where
+  Rotterdam's does (median centre 5.0, -17.8, 8.25 m; f 2,776 px against
+  2,698 to 2,775 on Rotterdam): same court colour, same broadcast position.
+  The projected lines lie on the painted ones in the stills
+  (`demo/qa/e/kuwait_shot_003_0503.jpg`).
+- **Players:** four named players per frame, orange far team and white near
+  team by shirt colour (team_A far, team_B near), boxes on the players.
+- **The ball and the flights:** the track follows rallies, and C3's flight
+  fit draws a lob from the far player's hit (shot 3, frame 1182, green arc).
+- **Serves:** 3 of 7 rally logs start at a found serve (shots 3, 15, 26).
+
+**What breaks:**
+- **The camera stage crashed** on court samples marked ok whose homography
+  fits no camera: shot 7, a changing view, where 10 of 28 court samples pass
+  the fit's own check, 2 of those 10 fit no camera, and 1 of the remaining 8
+  cameras passes the camera check (f 3,060 px against 2,776 on the good
+  shots). Shot 21 has no court fit at all. Fixed after the freeze (such a
+  sample gets no camera; the 46 Rotterdam camera files are unchanged), then
+  the run resumed.
+- **False wall contacts on the far half, in bursts:** shot 15, frame 3653
+  (clip frame 413): four lines "Wall · mesh, mesh, mesh, glass" within a
+  few frames on a ball high at the far back fence, near the crowd. The same
+  pattern as on Rotterdam's eval clips (shot 47, about 13689).
+- **Far bounces are over-counted here, not missed:** shot 3 at 0:14 reads
+  "bounces 1 near, 7 far", and hits lean to the far team ("hits A 7, B 3"):
+  the far half invents events, as the Rotterdam error analysis found (86 of
+  118 unmatched bounce candidates on the far half).
+- **Types are mostly "other":** of shot 3's 103 logged contacts, 40 are
+  "other"; across the window, no call reaches 0.90 (0 of 69).
+
+So the geometry and the trackers carry over to another court and another
+broadcast; the contact typing and its confidence do not get better, and its
+failures look the same as on Rotterdam.
 
 ## Figures for the deck
 

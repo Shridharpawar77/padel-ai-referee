@@ -61,3 +61,10 @@ run's 91 shot cuts exactly); the rest are the rows above.
    and the ball alone).
 Together these would bring the 15.5-minute video to roughly 30 minutes of
 processing, about 2 minutes per minute of video.
+
+**The measured check (session E, another match):** `scripts/run_video.py`
+ran every stage on the Kuwait 2026 window (5,395 frames, 3.0 minutes; 3,767
+live frames, 70%) in 1,513 s: 3.6 fps, 8.4 minutes per minute of video,
+within 12% of the figure above. It ran while the Mac also rendered the demo,
+so its detector (8.1 fps), pose (7.6) and WASB (25.9) were slower than on
+Rotterdam (`data/runs/kuwait_2026/run_video.json`).
