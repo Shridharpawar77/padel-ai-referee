@@ -2,7 +2,7 @@
  "split": "dev",
  "unfinished_rallies": 0,
  "half_vs_label_side": {
-  "compared": 20,
+  "compared": 40,
   "disagree": 1
  },
  "table": {
@@ -15,7 +15,7 @@
     "in_track": 12,
     "candidate": 12,
     "type_right": 6,
-    "in_out_right": 3
+    "asserted": 5
    },
    "asked": {
     "wasb_peak": 12,
@@ -23,16 +23,16 @@
     "in_track": 12,
     "candidate": 12,
     "type_right": 12,
-    "in_out_right": 7
+    "asserted": 12
    },
    "lost_at": {
     "wasb_peak": 0,
     "in_track": 0,
     "candidate": 0,
     "type_right": 6,
-    "in_out_right": 1
+    "asserted": 3
    },
-   "kept_to_the_end": 5
+   "kept_to_the_end": 3
   },
   "far": {
    "bounces": 8,
@@ -43,7 +43,7 @@
     "in_track": 8,
     "candidate": 8,
     "type_right": 5,
-    "in_out_right": 2
+    "asserted": 0
    },
    "asked": {
     "wasb_peak": 8,
@@ -51,16 +51,16 @@
     "in_track": 8,
     "candidate": 8,
     "type_right": 8,
-    "in_out_right": 3
+    "asserted": 8
    },
    "lost_at": {
     "wasb_peak": 0,
     "in_track": 0,
     "candidate": 0,
     "type_right": 3,
-    "in_out_right": 0
+    "asserted": 5
    },
-   "kept_to_the_end": 5
+   "kept_to_the_end": 0
   },
   "net": {
    "bounces": 0,
@@ -71,7 +71,7 @@
     "in_track": 0,
     "candidate": 0,
     "type_right": 0,
-    "in_out_right": 0
+    "asserted": 0
    },
    "asked": {
     "wasb_peak": 0,
@@ -79,14 +79,14 @@
     "in_track": 0,
     "candidate": 0,
     "type_right": 0,
-    "in_out_right": 0
+    "asserted": 0
    },
    "lost_at": {
     "wasb_peak": 0,
     "in_track": 0,
     "candidate": 0,
     "type_right": 0,
-    "in_out_right": 0
+    "asserted": 0
    },
    "kept_to_the_end": 0
   },
@@ -99,7 +99,7 @@
     "in_track": 20,
     "candidate": 20,
     "type_right": 11,
-    "in_out_right": 5
+    "asserted": 5
    },
    "asked": {
     "wasb_peak": 20,
@@ -107,32 +107,277 @@
     "in_track": 20,
     "candidate": 20,
     "type_right": 20,
-    "in_out_right": 10
+    "asserted": 20
    },
    "lost_at": {
     "wasb_peak": 0,
     "in_track": 0,
     "candidate": 0,
     "type_right": 9,
-    "in_out_right": 1
+    "asserted": 8
    },
-   "kept_to_the_end": 10
+   "kept_to_the_end": 3
+  },
+  "added near": {
+   "bounces": 10,
+   "with_pixel": 10,
+   "yes": {
+    "wasb_peak": 9,
+    "tracknet_peak": 9,
+    "in_track": 4,
+    "candidate": 4,
+    "type_right": 2,
+    "asserted": 0
+   },
+   "asked": {
+    "wasb_peak": 10,
+    "tracknet_peak": 10,
+    "in_track": 10,
+    "candidate": 10,
+    "type_right": 10,
+    "asserted": 10
+   },
+   "lost_at": {
+    "wasb_peak": 1,
+    "in_track": 5,
+    "candidate": 1,
+    "type_right": 1,
+    "asserted": 2
+   },
+   "kept_to_the_end": 0
+  },
+  "added far": {
+   "bounces": 10,
+   "with_pixel": 10,
+   "yes": {
+    "wasb_peak": 6,
+    "tracknet_peak": 10,
+    "in_track": 2,
+    "candidate": 2,
+    "type_right": 2,
+    "asserted": 0
+   },
+   "asked": {
+    "wasb_peak": 10,
+    "tracknet_peak": 10,
+    "in_track": 10,
+    "candidate": 10,
+    "type_right": 10,
+    "asserted": 10
+   },
+   "lost_at": {
+    "wasb_peak": 4,
+    "in_track": 4,
+    "candidate": 0,
+    "type_right": 0,
+    "asserted": 2
+   },
+   "kept_to_the_end": 0
+  },
+  "added net": {
+   "bounces": 2,
+   "with_pixel": 2,
+   "yes": {
+    "wasb_peak": 2,
+    "tracknet_peak": 2,
+    "in_track": 0,
+    "candidate": 0,
+    "type_right": 0,
+    "asserted": 0
+   },
+   "asked": {
+    "wasb_peak": 2,
+    "tracknet_peak": 2,
+    "in_track": 2,
+    "candidate": 2,
+    "type_right": 2,
+    "asserted": 2
+   },
+   "lost_at": {
+    "wasb_peak": 0,
+    "in_track": 2,
+    "candidate": 0,
+    "type_right": 0,
+    "asserted": 0
+   },
+   "kept_to_the_end": 0
+  },
+  "added all": {
+   "bounces": 22,
+   "with_pixel": 22,
+   "yes": {
+    "wasb_peak": 17,
+    "tracknet_peak": 21,
+    "in_track": 6,
+    "candidate": 6,
+    "type_right": 4,
+    "asserted": 0
+   },
+   "asked": {
+    "wasb_peak": 22,
+    "tracknet_peak": 22,
+    "in_track": 22,
+    "candidate": 22,
+    "type_right": 22,
+    "asserted": 22
+   },
+   "lost_at": {
+    "wasb_peak": 5,
+    "in_track": 11,
+    "candidate": 1,
+    "type_right": 1,
+    "asserted": 4
+   },
+   "kept_to_the_end": 0
   }
  },
  "bounces": [
   {
-   "frame": 8805,
+   "frame": 1257,
    "type": "floor",
    "half": "near",
    "side_in_label": "near",
+   "source": "added",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": true,
-   "in_out_right": false,
-   "lost_at": "in_out_right",
+   "asserted": false,
+   "lost_at": "asserted",
+   "nearest_candidate": {
+    "frame": 1256,
+    "type": "floor",
+    "p": 0.1707,
+    "type_source": "rules",
+    "physical_rule": null
+   },
+   "shot_id": 7
+  },
+  {
+   "frame": 1287,
+   "type": "net",
+   "half": "net",
+   "side_in_label": null,
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": false,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "in_track",
+   "nearest_candidate": null,
+   "shot_id": 7
+  },
+  {
+   "frame": 1301,
+   "type": "floor",
+   "half": "far",
+   "side_in_label": "far",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": false,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "in_track",
+   "nearest_candidate": null,
+   "shot_id": 7
+  },
+  {
+   "frame": 1330,
+   "type": "floor",
+   "half": "near",
+   "side_in_label": "near",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": false,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "in_track",
+   "nearest_candidate": null,
+   "shot_id": 7
+  },
+  {
+   "frame": 1362,
+   "type": "floor",
+   "half": "near",
+   "side_in_label": "near",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": false,
+   "tracknet_peak": false,
+   "in_track": false,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "wasb_peak",
+   "nearest_candidate": null,
+   "shot_id": 7
+  },
+  {
+   "frame": 8584,
+   "type": "net",
+   "half": "net",
+   "side_in_label": null,
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": false,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "in_track",
+   "nearest_candidate": null,
+   "shot_id": 30
+  },
+  {
+   "frame": 8805,
+   "type": "floor",
+   "half": "near",
+   "side_in_label": "near",
+   "source": "proposal",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": true,
+   "candidate": true,
+   "type_right": true,
+   "asserted": true,
+   "lost_at": null,
+   "nearest_candidate": {
+    "frame": 8805,
+    "type": "floor",
+    "p": 0.5546,
+    "type_source": "rules",
+    "physical_rule": null
+   },
+   "shot_id": 30
+  },
+  {
+   "frame": 8844,
+   "type": "floor",
+   "half": "far",
+   "side_in_label": "far",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": false,
+   "tracknet_peak": true,
+   "in_track": false,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "wasb_peak",
+   "nearest_candidate": null,
    "shot_id": 30
   },
   {
@@ -140,14 +385,39 @@
    "type": "floor",
    "half": "near",
    "side_in_label": "near",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": true,
-   "in_out_right": true,
-   "lost_at": null,
+   "asserted": false,
+   "lost_at": "asserted",
+   "nearest_candidate": {
+    "frame": 8886,
+    "type": "floor",
+    "p": 0.4606,
+    "type_source": "rules",
+    "physical_rule": null
+   },
+   "shot_id": 30
+  },
+  {
+   "frame": 8951,
+   "type": "floor",
+   "half": "near",
+   "side_in_label": "near",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": false,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "in_track",
+   "nearest_candidate": null,
    "shot_id": 30
   },
   {
@@ -155,14 +425,22 @@
    "type": "mesh",
    "half": "near",
    "side_in_label": "near",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": true,
-   "in_out_right": null,
-   "lost_at": null,
+   "asserted": false,
+   "lost_at": "asserted",
+   "nearest_candidate": {
+    "frame": 8956,
+    "type": "mesh",
+    "p": 0.4298,
+    "type_source": "rules",
+    "physical_rule": null
+   },
    "shot_id": 30
   },
   {
@@ -170,14 +448,22 @@
    "type": "floor",
    "half": "near",
    "side_in_label": "near",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": false,
-   "in_out_right": false,
+   "asserted": false,
    "lost_at": "type_right",
+   "nearest_candidate": {
+    "frame": 9016,
+    "type": "other",
+    "p": 0.3638,
+    "type_source": "physical rule",
+    "physical_rule": "one bounce"
+   },
    "shot_id": 30
   },
   {
@@ -185,14 +471,22 @@
    "type": "glass",
    "half": "near",
    "side_in_label": "near",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": false,
-   "in_out_right": null,
+   "asserted": true,
    "lost_at": "type_right",
+   "nearest_candidate": {
+    "frame": 9024,
+    "type": "floor",
+    "p": 0.5613,
+    "type_source": "flight",
+    "physical_rule": null
+   },
    "shot_id": 30
   },
   {
@@ -200,44 +494,159 @@
    "type": "floor",
    "half": "near",
    "side_in_label": "near",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": false,
-   "in_out_right": false,
+   "asserted": false,
    "lost_at": "type_right",
+   "nearest_candidate": {
+    "frame": 9037,
+    "type": "other",
+    "p": 0.3584,
+    "type_source": "rules",
+    "physical_rule": null
+   },
    "shot_id": 30
+  },
+  {
+   "frame": 9054,
+   "type": "floor",
+   "half": "near",
+   "side_in_label": "near",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": false,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "in_track",
+   "nearest_candidate": null,
+   "shot_id": 30
+  },
+  {
+   "frame": 10124,
+   "type": "floor",
+   "half": "near",
+   "side_in_label": "near",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": false,
+   "candidate": true,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "in_track",
+   "nearest_candidate": {
+    "frame": 10122,
+    "type": "racket",
+    "p": 0.4733,
+    "type_source": "rules",
+    "physical_rule": null
+   },
+   "shot_id": 34
   },
   {
    "frame": 10201,
    "type": "glass",
    "half": "near",
    "side_in_label": "near",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": false,
-   "in_out_right": null,
+   "asserted": false,
    "lost_at": "type_right",
+   "nearest_candidate": {
+    "frame": 10201,
+    "type": "mesh",
+    "p": 0.4239,
+    "type_source": "flight",
+    "physical_rule": null
+   },
    "shot_id": 34
+  },
+  {
+   "frame": 10283,
+   "type": "floor",
+   "half": "near",
+   "side_in_label": "near",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": true,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "candidate",
+   "nearest_candidate": null,
+   "shot_id": 34
+  },
+  {
+   "frame": 14970,
+   "type": "floor",
+   "half": "far",
+   "side_in_label": "far",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": false,
+   "tracknet_peak": true,
+   "in_track": false,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "wasb_peak",
+   "nearest_candidate": null,
+   "shot_id": 50
+  },
+  {
+   "frame": 15034,
+   "type": "floor",
+   "half": "far",
+   "side_in_label": "far",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": false,
+   "tracknet_peak": true,
+   "in_track": false,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "wasb_peak",
+   "nearest_candidate": null,
+   "shot_id": 50
   },
   {
    "frame": 15121,
    "type": "floor",
    "half": "far",
    "side_in_label": "far",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": true,
-   "in_out_right": true,
-   "lost_at": null,
+   "asserted": false,
+   "lost_at": "asserted",
+   "nearest_candidate": {
+    "frame": 15121,
+    "type": "floor",
+    "p": 0.3582,
+    "type_source": "rules",
+    "physical_rule": null
+   },
    "shot_id": 50
   },
   {
@@ -245,14 +654,22 @@
    "type": "glass",
    "half": "far",
    "side_in_label": "far",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": true,
-   "in_out_right": null,
-   "lost_at": null,
+   "asserted": false,
+   "lost_at": "asserted",
+   "nearest_candidate": {
+    "frame": 15134,
+    "type": "glass",
+    "p": 0.2575,
+    "type_source": "flight",
+    "physical_rule": null
+   },
    "shot_id": 50
   },
   {
@@ -260,14 +677,22 @@
    "type": "glass",
    "half": "far",
    "side_in_label": "far",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": true,
-   "in_out_right": null,
-   "lost_at": null,
+   "asserted": false,
+   "lost_at": "asserted",
+   "nearest_candidate": {
+    "frame": 15142,
+    "type": "glass",
+    "p": 0.4253,
+    "type_source": "rules",
+    "physical_rule": null
+   },
    "shot_id": 50
   },
   {
@@ -275,14 +700,22 @@
    "type": "glass",
    "half": "far",
    "side_in_label": "far",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": false,
-   "in_out_right": null,
+   "asserted": false,
    "lost_at": "type_right",
+   "nearest_candidate": {
+    "frame": 15146,
+    "type": "other",
+    "p": 0.3467,
+    "type_source": "rules",
+    "physical_rule": null
+   },
    "shot_id": 50
   },
   {
@@ -290,14 +723,22 @@
    "type": "mesh",
    "half": "near",
    "side_in_label": "near",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": true,
-   "in_out_right": null,
+   "asserted": true,
    "lost_at": null,
+   "nearest_candidate": {
+    "frame": 15217,
+    "type": "mesh",
+    "p": 0.6,
+    "type_source": "flight",
+    "physical_rule": null
+   },
    "shot_id": 50
   },
   {
@@ -305,29 +746,165 @@
    "type": "floor",
    "half": "near",
    "side_in_label": "near",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": true,
-   "in_out_right": true,
+   "asserted": true,
    "lost_at": null,
+   "nearest_candidate": {
+    "frame": 15223,
+    "type": "floor",
+    "p": 0.5147,
+    "type_source": "rules",
+    "physical_rule": null
+   },
    "shot_id": 50
   },
   {
-   "frame": 24632,
+   "frame": 24460,
+   "type": "floor",
+   "half": "far",
+   "side_in_label": "far",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": false,
+   "tracknet_peak": true,
+   "in_track": false,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "wasb_peak",
+   "nearest_candidate": null,
+   "shot_id": 80
+  },
+  {
+   "frame": 24463,
+   "type": "glass",
+   "half": "far",
+   "side_in_label": "far",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": false,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "in_track",
+   "nearest_candidate": null,
+   "shot_id": 80
+  },
+  {
+   "frame": 24546,
+   "type": "floor",
+   "half": "far",
+   "side_in_label": "far",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": false,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "in_track",
+   "nearest_candidate": null,
+   "shot_id": 80
+  },
+  {
+   "frame": 24625,
+   "type": "floor",
+   "half": "near",
+   "side_in_label": "near",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": true,
+   "candidate": true,
+   "type_right": true,
+   "asserted": false,
+   "lost_at": "asserted",
+   "nearest_candidate": {
+    "frame": 24626,
+    "type": "floor",
+    "p": 0.3902,
+    "type_source": "rules",
+    "physical_rule": null
+   },
+   "shot_id": 80
+  },
+  {
+   "frame": 24628,
    "type": "glass",
    "half": "near",
    "side_in_label": "near",
+   "source": "added",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": false,
-   "in_out_right": null,
+   "asserted": false,
    "lost_at": "type_right",
+   "nearest_candidate": {
+    "frame": 24626,
+    "type": "floor",
+    "p": 0.3902,
+    "type_source": "rules",
+    "physical_rule": null
+   },
+   "shot_id": 80
+  },
+  {
+   "frame": 24632,
+   "type": "glass",
+   "half": "near",
+   "side_in_label": "near",
+   "source": "proposal",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": true,
+   "candidate": true,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "type_right",
+   "nearest_candidate": {
+    "frame": 24632,
+    "type": "other",
+    "p": 0.4179,
+    "type_source": "rules",
+    "physical_rule": null
+   },
+   "shot_id": 80
+  },
+  {
+   "frame": 24716,
+   "type": "floor",
+   "half": "far",
+   "side_in_label": "far",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": true,
+   "candidate": true,
+   "type_right": true,
+   "asserted": false,
+   "lost_at": "asserted",
+   "nearest_candidate": {
+    "frame": 24715,
+    "type": "floor",
+    "p": 0.4622,
+    "type_source": "rules",
+    "physical_rule": null
+   },
    "shot_id": 80
   },
   {
@@ -335,14 +912,22 @@
    "type": "glass",
    "half": "far",
    "side_in_label": "far",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": true,
-   "in_out_right": null,
-   "lost_at": null,
+   "asserted": false,
+   "lost_at": "asserted",
+   "nearest_candidate": {
+    "frame": 24744,
+    "type": "glass",
+    "p": 0.3495,
+    "type_source": "rules",
+    "physical_rule": null
+   },
    "shot_id": 80
   },
   {
@@ -350,14 +935,62 @@
    "type": "glass",
    "half": "far",
    "side_in_label": "far",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": false,
-   "in_out_right": null,
+   "asserted": false,
    "lost_at": "type_right",
+   "nearest_candidate": {
+    "frame": 24804,
+    "type": "other",
+    "p": 0.4465,
+    "type_source": "physical rule",
+    "physical_rule": "one swing"
+   },
+   "shot_id": 80
+  },
+  {
+   "frame": 24882,
+   "type": "floor",
+   "half": "near",
+   "side_in_label": "near",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": false,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "in_track",
+   "nearest_candidate": null,
+   "shot_id": 80
+  },
+  {
+   "frame": 24929,
+   "type": "floor",
+   "half": "far",
+   "side_in_label": "far",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": true,
+   "candidate": true,
+   "type_right": true,
+   "asserted": false,
+   "lost_at": "asserted",
+   "nearest_candidate": {
+    "frame": 24930,
+    "type": "floor",
+    "p": 0.311,
+    "type_source": "rules",
+    "physical_rule": null
+   },
    "shot_id": 80
   },
   {
@@ -365,14 +998,22 @@
    "type": "floor",
    "half": "far",
    "side_in_label": "far",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": true,
-   "in_out_right": true,
-   "lost_at": null,
+   "asserted": false,
+   "lost_at": "asserted",
+   "nearest_candidate": {
+    "frame": 24930,
+    "type": "floor",
+    "p": 0.311,
+    "type_source": "rules",
+    "physical_rule": null
+   },
    "shot_id": 80
   },
   {
@@ -380,14 +1021,39 @@
    "type": "floor",
    "half": "far",
    "side_in_label": "far",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": false,
-   "in_out_right": false,
+   "asserted": false,
    "lost_at": "type_right",
+   "nearest_candidate": {
+    "frame": 24998,
+    "type": "net",
+    "p": 0.4344,
+    "type_source": "rules",
+    "physical_rule": null
+   },
+   "shot_id": 80
+  },
+  {
+   "frame": 25017,
+   "type": "floor",
+   "half": "far",
+   "side_in_label": "far",
+   "source": "added",
+   "has_pixel": true,
+   "wasb_peak": true,
+   "tracknet_peak": true,
+   "in_track": false,
+   "candidate": false,
+   "type_right": false,
+   "asserted": false,
+   "lost_at": "in_track",
+   "nearest_candidate": null,
    "shot_id": 80
   },
   {
@@ -395,14 +1061,22 @@
    "type": "floor",
    "half": "near",
    "side_in_label": "near",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": true,
-   "in_out_right": true,
-   "lost_at": null,
+   "asserted": false,
+   "lost_at": "asserted",
+   "nearest_candidate": {
+    "frame": 25052,
+    "type": "floor",
+    "p": 0.4781,
+    "type_source": "rules",
+    "physical_rule": null
+   },
    "shot_id": 80
   },
   {
@@ -410,14 +1084,22 @@
    "type": "floor",
    "half": "near",
    "side_in_label": "far",
+   "source": "proposal",
    "has_pixel": true,
    "wasb_peak": true,
    "tracknet_peak": true,
    "in_track": true,
    "candidate": true,
    "type_right": false,
-   "in_out_right": false,
+   "asserted": true,
    "lost_at": "type_right",
+   "nearest_candidate": {
+    "frame": 25074,
+    "type": "other",
+    "p": 0.5137,
+    "type_source": "rules",
+    "physical_rule": null
+   },
    "shot_id": 80
   }
  ]

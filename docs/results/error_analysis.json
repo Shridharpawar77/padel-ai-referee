@@ -25,18 +25,202 @@
   "bounce_errors": [
    {
     "split": "dev",
-    "shot_id": 30,
-    "frame": 8805,
+    "shot_id": 7,
+    "frame": 1257,
     "label": "floor",
     "half": "near",
-    "failure": "lost at in_out_right",
+    "source": "added",
+    "failure": "lost at asserted",
     "candidate_type": "floor",
-    "candidate_frame": 8805,
+    "candidate_frame": 1256,
+    "candidate_p": 0.1707,
     "ball_px": [
-     808.8,
-     753.0
+     500.8,
+     673.4
     ],
-    "speed_px": 22.82
+    "label_px": [
+     468.0,
+     709.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 41.84
+   },
+   {
+    "split": "dev",
+    "shot_id": 7,
+    "frame": 1287,
+    "label": "net",
+    "half": "net",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     597.0,
+     462.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 7,
+    "frame": 1301,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     604.5,
+     496.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 7,
+    "frame": 1330,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     613.5,
+     522.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 7,
+    "frame": 1362,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     622.5,
+     531.2
+    ],
+    "tracknet_peak": false,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 30,
+    "frame": 8584,
+    "label": "net",
+    "half": "net",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1101.0,
+     429.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 30,
+    "frame": 8844,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1195.5,
+     397.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 30,
+    "frame": 8886,
+    "label": "floor",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 8886,
+    "candidate_p": 0.4606,
+    "ball_px": [
+     1005.6,
+     600.4
+    ],
+    "label_px": [
+     1005.6,
+     600.4
+    ],
+    "tracknet_peak": true,
+    "speed_px": 19.3
+   },
+   {
+    "split": "dev",
+    "shot_id": 30,
+    "frame": 8951,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     553.5,
+     577.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 30,
+    "frame": 8956,
+    "label": "mesh",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "mesh",
+    "candidate_frame": 8956,
+    "candidate_p": 0.4298,
+    "ball_px": [
+     412.2,
+     547.2
+    ],
+    "label_px": [
+     412.2,
+     547.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 19.35
    },
    {
     "split": "dev",
@@ -44,13 +228,20 @@
     "frame": 9016,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "removed by the one bounce rule",
     "candidate_type": "other",
     "candidate_frame": 9016,
+    "candidate_p": 0.3638,
     "ball_px": [
      1027.5,
      723.5
     ],
+    "label_px": [
+     1027.5,
+     723.5
+    ],
+    "tracknet_peak": true,
     "speed_px": 36.94
    },
    {
@@ -59,13 +250,20 @@
     "frame": 9024,
     "label": "glass",
     "half": "near",
+    "source": "proposal",
     "failure": "floor and wall confused",
     "candidate_type": "floor",
     "candidate_frame": 9024,
+    "candidate_p": 0.5613,
     "ball_px": [
      1100.2,
      848.9
     ],
+    "label_px": [
+     1100.2,
+     848.9
+    ],
+    "tracknet_peak": true,
     "speed_px": 17.56
    },
    {
@@ -74,14 +272,62 @@
     "frame": 9037,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 9037,
+    "candidate_p": 0.3584,
     "ball_px": [
      981.6,
      665.5
     ],
+    "label_px": [
+     981.6,
+     665.5
+    ],
+    "tracknet_peak": true,
     "speed_px": 40.99
+   },
+   {
+    "split": "dev",
+    "shot_id": 30,
+    "frame": 9054,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     693.0,
+     592.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 34,
+    "frame": 10124,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": "racket",
+    "candidate_frame": 10122,
+    "candidate_p": 0.4733,
+    "ball_px": [
+     823.6,
+     265.6
+    ],
+    "label_px": [
+     1429.5,
+     714.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 79.13
    },
    {
     "split": "dev",
@@ -89,14 +335,144 @@
     "frame": 10201,
     "label": "glass",
     "half": "near",
+    "source": "proposal",
     "failure": "glass and mesh confused",
     "candidate_type": "mesh",
     "candidate_frame": 10201,
+    "candidate_p": 0.4239,
     "ball_px": [
      358.3,
      551.0
     ],
+    "label_px": [
+     358.3,
+     551.0
+    ],
+    "tracknet_peak": true,
     "speed_px": 30.86
+   },
+   {
+    "split": "dev",
+    "shot_id": 34,
+    "frame": 10283,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     903.0,
+     631.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 50,
+    "frame": 14970,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1207.5,
+     364.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 50,
+    "frame": 15034,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1171.5,
+     340.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 50,
+    "frame": 15121,
+    "label": "floor",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 15121,
+    "candidate_p": 0.3582,
+    "ball_px": [
+     884.4,
+     300.3
+    ],
+    "label_px": [
+     884.4,
+     300.3
+    ],
+    "tracknet_peak": true,
+    "speed_px": 5.82
+   },
+   {
+    "split": "dev",
+    "shot_id": 50,
+    "frame": 15134,
+    "label": "glass",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 15134,
+    "candidate_p": 0.2575,
+    "ball_px": [
+     801.7,
+     188.4
+    ],
+    "label_px": [
+     801.7,
+     188.4
+    ],
+    "tracknet_peak": true,
+    "speed_px": 7.04
+   },
+   {
+    "split": "dev",
+    "shot_id": 50,
+    "frame": 15142,
+    "label": "glass",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 15142,
+    "candidate_p": 0.4253,
+    "ball_px": [
+     743.1,
+     161.8
+    ],
+    "label_px": [
+     743.1,
+     161.8
+    ],
+    "tracknet_peak": true,
+    "speed_px": 9.12
    },
    {
     "split": "dev",
@@ -104,14 +480,122 @@
     "frame": 15146,
     "label": "glass",
     "half": "far",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 15146,
+    "candidate_p": 0.3467,
     "ball_px": [
      744.8,
      164.6
     ],
+    "label_px": [
+     744.8,
+     164.6
+    ],
+    "tracknet_peak": true,
     "speed_px": 3.0
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24460,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     604.5,
+     354.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24463,
+    "label": "glass",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     591.0,
+     337.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24546,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     811.5,
+     411.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24625,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 24626,
+    "candidate_p": 0.3902,
+    "ball_px": [
+     1437.9,
+     881.8
+    ],
+    "label_px": [
+     1423.5,
+     898.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 36.33
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24628,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "floor and wall confused",
+    "candidate_type": "floor",
+    "candidate_frame": 24626,
+    "candidate_p": 0.3902,
+    "ball_px": [
+     1437.9,
+     881.8
+    ],
+    "label_px": [
+     1459.5,
+     829.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 36.33
    },
    {
     "split": "dev",
@@ -119,14 +603,65 @@
     "frame": 24632,
     "label": "glass",
     "half": "near",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 24632,
+    "candidate_p": 0.4179,
     "ball_px": [
      1482.7,
      739.1
     ],
+    "label_px": [
+     1482.7,
+     739.1
+    ],
+    "tracknet_peak": true,
     "speed_px": 26.4
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24716,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 24715,
+    "candidate_p": 0.4622,
+    "ball_px": [
+     1242.5,
+     303.9
+    ],
+    "label_px": [
+     1243.5,
+     310.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 13.74
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24744,
+    "label": "glass",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 24744,
+    "candidate_p": 0.3495,
+    "ball_px": [
+     1239.9,
+     146.2
+    ],
+    "label_px": [
+     1239.9,
+     146.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 3.03
    },
    {
     "split": "dev",
@@ -134,14 +669,84 @@
     "frame": 24804,
     "label": "glass",
     "half": "far",
+    "source": "proposal",
     "failure": "removed by the one swing rule",
     "candidate_type": "other",
     "candidate_frame": 24804,
+    "candidate_p": 0.4465,
     "ball_px": [
      973.1,
      257.6
     ],
+    "label_px": [
+     973.1,
+     257.6
+    ],
+    "tracknet_peak": true,
     "speed_px": 7.47
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24882,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     558.0,
+     886.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24929,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 24930,
+    "candidate_p": 0.311,
+    "ball_px": [
+     1016.3,
+     342.5
+    ],
+    "label_px": [
+     1014.0,
+     357.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 80.91
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24930,
+    "label": "floor",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 24930,
+    "candidate_p": 0.311,
+    "ball_px": [
+     1016.3,
+     342.5
+    ],
+    "label_px": [
+     1016.3,
+     342.5
+    ],
+    "tracknet_peak": true,
+    "speed_px": 80.91
    },
    {
     "split": "dev",
@@ -149,14 +754,62 @@
     "frame": 24998,
     "label": "floor",
     "half": "far",
+    "source": "proposal",
     "failure": "floor typed net",
     "candidate_type": "net",
     "candidate_frame": 24998,
+    "candidate_p": 0.4344,
     "ball_px": [
      802.5,
      452.8
     ],
+    "label_px": [
+     802.5,
+     452.8
+    ],
+    "tracknet_peak": true,
     "speed_px": 61.64
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 25017,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     789.0,
+     408.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 25052,
+    "label": "floor",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 25052,
+    "candidate_p": 0.4781,
+    "ball_px": [
+     595.1,
+     543.6
+    ],
+    "label_px": [
+     595.1,
+     543.6
+    ],
+    "tracknet_peak": true,
+    "speed_px": 19.6
    },
    {
     "split": "dev",
@@ -164,13 +817,20 @@
     "frame": 25074,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 25074,
+    "candidate_p": 0.5137,
     "ball_px": [
      498.3,
      589.5
     ],
+    "label_px": [
+     498.3,
+     589.5
+    ],
+    "tracknet_peak": true,
     "speed_px": 51.87
    }
   ],
@@ -190,19 +850,6 @@
    }
   ],
   "false_bounces_all": [
-   {
-    "split": "dev",
-    "shot_id": 7,
-    "frame": 1256,
-    "predicted": "floor",
-    "p": 0.171,
-    "answer": "none",
-    "ball_px": [
-     500.8,
-     673.4
-    ],
-    "half": "near"
-   },
    {
     "split": "dev",
     "shot_id": 30,
@@ -453,19 +1100,6 @@
    {
     "split": "dev",
     "shot_id": 80,
-    "frame": 24626,
-    "predicted": "floor",
-    "p": 0.39,
-    "answer": "none",
-    "ball_px": [
-     1437.9,
-     881.8
-    ],
-    "half": "near"
-   },
-   {
-    "split": "dev",
-    "shot_id": 80,
     "frame": 24697,
     "predicted": "mesh",
     "p": 0.29,
@@ -486,19 +1120,6 @@
     "ball_px": [
      1261.0,
      229.5
-    ],
-    "half": "far"
-   },
-   {
-    "split": "dev",
-    "shot_id": 80,
-    "frame": 24715,
-    "predicted": "floor",
-    "p": 0.462,
-    "answer": "none",
-    "ball_px": [
-     1242.5,
-     303.9
     ],
     "half": "far"
    },
@@ -1621,6 +2242,58 @@
   "in_out": [
    {
     "split": "dev",
+    "shot_id": 7,
+    "frame": 1257,
+    "label": "in",
+    "court_m": [
+     0.8,
+     3.97
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 3.97,
+    "leaning": "in"
+   },
+   {
+    "split": "dev",
+    "shot_id": 7,
+    "frame": 1301,
+    "label": "in",
+    "court_m": [
+     1.18,
+     10.31
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 9.69,
+    "leaning": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 7,
+    "frame": 1330,
+    "label": "in",
+    "court_m": [
+     1.38,
+     9.4
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 9.4,
+    "leaning": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 7,
+    "frame": 1362,
+    "label": "in",
+    "court_m": [
+     1.52,
+     9.05
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 9.05,
+    "leaning": null
+   },
+   {
+    "split": "dev",
     "shot_id": 30,
     "frame": 8805,
     "label": "out",
@@ -1635,6 +2308,19 @@
    {
     "split": "dev",
     "shot_id": 30,
+    "frame": 8844,
+    "label": "in",
+    "court_m": [
+     7.81,
+     14.49
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 5.51,
+    "leaning": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 30,
     "frame": 8886,
     "label": "in",
     "court_m": [
@@ -1644,6 +2330,19 @@
     "inside_court": true,
     "back_wall_distance_m": 6.87,
     "leaning": "in"
+   },
+   {
+    "split": "dev",
+    "shot_id": 30,
+    "frame": 8951,
+    "label": "in",
+    "court_m": [
+     1.05,
+     7.54
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 7.54,
+    "leaning": null
    },
    {
     "split": "dev",
@@ -1669,6 +2368,71 @@
     ],
     "inside_court": true,
     "back_wall_distance_m": 5.07,
+    "leaning": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 30,
+    "frame": 9054,
+    "label": "in",
+    "court_m": [
+     2.43,
+     7.09
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 7.09,
+    "leaning": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 34,
+    "frame": 10124,
+    "label": "in",
+    "court_m": [
+     8.98,
+     3.89
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 3.89,
+    "leaning": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 34,
+    "frame": 10283,
+    "label": "in",
+    "court_m": [
+     4.47,
+     5.96
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 5.96,
+    "leaning": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 50,
+    "frame": 14970,
+    "label": "in",
+    "court_m": [
+     8.14,
+     16.18
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 3.82,
+    "leaning": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 50,
+    "frame": 15034,
+    "label": "out",
+    "court_m": [
+     7.76,
+     17.52
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 2.48,
     "leaning": null
    },
    {
@@ -1700,6 +2464,84 @@
    {
     "split": "dev",
     "shot_id": 80,
+    "frame": 24460,
+    "label": "in",
+    "court_m": [
+     0.35,
+     16.81
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 3.19,
+    "leaning": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24546,
+    "label": "in",
+    "court_m": [
+     3.23,
+     13.9
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 6.1,
+    "leaning": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24625,
+    "label": "out",
+    "court_m": [
+     8.27,
+     0.28
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 0.28,
+    "leaning": "in"
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24716,
+    "label": "out",
+    "court_m": [
+     8.88,
+     19.3
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 0.7,
+    "leaning": "in"
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24882,
+    "label": "out",
+    "court_m": [
+     2.05,
+     0.44
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 0.44,
+    "leaning": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24929,
+    "label": "in",
+    "court_m": [
+     5.7,
+     16.6
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 3.4,
+    "leaning": "in"
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
     "frame": 24930,
     "label": "in",
     "court_m": [
@@ -1721,6 +2563,19 @@
     ],
     "inside_court": true,
     "back_wall_distance_m": 7.96,
+    "leaning": null
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 25017,
+    "label": "in",
+    "court_m": [
+     2.94,
+     14.03
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 5.97,
     "leaning": null
    },
    {
@@ -1749,6 +2604,41 @@
     "back_wall_distance_m": 7.16,
     "leaning": null
    }
+  ],
+  "predictions_matching_added": [
+   {
+    "split": "dev",
+    "shot_id": 7,
+    "frame": 1256,
+    "predicted": "floor",
+    "p": 0.171,
+    "label_frame": 1257,
+    "label_type": "floor",
+    "label_source": "added",
+    "answer_to_proposal": "none"
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24626,
+    "predicted": "floor",
+    "p": 0.39,
+    "label_frame": 24625,
+    "label_type": "floor",
+    "label_source": "added",
+    "answer_to_proposal": "none"
+   },
+   {
+    "split": "dev",
+    "shot_id": 80,
+    "frame": 24715,
+    "predicted": "floor",
+    "p": 0.462,
+    "label_frame": 24716,
+    "label_type": "floor",
+    "label_source": "added",
+    "answer_to_proposal": "none"
+   }
   ]
  },
  "eval": {
@@ -1759,13 +2649,20 @@
     "frame": 4056,
     "label": "floor",
     "half": "far",
-    "failure": "lost at in_out_right",
+    "source": "proposal",
+    "failure": "lost at asserted",
     "candidate_type": "floor",
     "candidate_frame": 4056,
+    "candidate_p": 0.339,
     "ball_px": [
      648.1,
      362.3
     ],
+    "label_px": [
+     648.1,
+     362.3
+    ],
+    "tracknet_peak": true,
     "speed_px": 10.76
    },
    {
@@ -1774,13 +2671,20 @@
     "frame": 4062,
     "label": "glass",
     "half": "far",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 4062,
+    "candidate_p": 0.3456,
     "ball_px": [
      592.3,
      319.1
     ],
+    "label_px": [
+     592.3,
+     319.1
+    ],
+    "tracknet_peak": true,
     "speed_px": 11.82
    },
    {
@@ -1789,13 +2693,20 @@
     "frame": 4133,
     "label": "floor",
     "half": "near",
-    "failure": "lost at in_out_right",
+    "source": "proposal",
+    "failure": "lost at asserted",
     "candidate_type": "floor",
     "candidate_frame": 4133,
+    "candidate_p": 0.3217,
     "ball_px": [
      685.6,
      794.1
     ],
+    "label_px": [
+     685.6,
+     794.1
+    ],
+    "tracknet_peak": true,
     "speed_px": 3.04
    },
    {
@@ -1804,14 +2715,62 @@
     "frame": 4206,
     "label": "glass",
     "half": "near",
+    "source": "proposal",
     "failure": "floor and wall confused",
     "candidate_type": "floor",
     "candidate_frame": 4206,
+    "candidate_p": 0.3754,
     "ball_px": [
      905.3,
      679.6
     ],
+    "label_px": [
+     905.3,
+     679.6
+    ],
+    "tracknet_peak": true,
     "speed_px": 27.49
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4207,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "floor and wall confused",
+    "candidate_type": "floor",
+    "candidate_frame": 4206,
+    "candidate_p": 0.3754,
+    "ball_px": [
+     905.3,
+     679.6
+    ],
+    "label_px": [
+     894.0,
+     685.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 27.49
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4249,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     795.0,
+     354.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
    },
    {
     "split": "eval",
@@ -1819,14 +2778,141 @@
     "frame": 4267,
     "label": "glass",
     "half": "far",
+    "source": "proposal",
     "failure": "removed by the one swing rule",
     "candidate_type": "other",
     "candidate_frame": 4267,
+    "candidate_p": 0.3526,
     "ball_px": [
      836.4,
      225.9
     ],
+    "label_px": [
+     836.4,
+     225.9
+    ],
+    "tracknet_peak": true,
     "speed_px": 5.43
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4271,
+    "label": "glass",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     840.0,
+     216.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4347,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     810.0,
+     847.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4395,
+    "label": "floor",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 4395,
+    "candidate_p": 0.2771,
+    "ball_px": [
+     999.6,
+     345.3
+    ],
+    "label_px": [
+     999.6,
+     345.3
+    ],
+    "tracknet_peak": true,
+    "speed_px": 7.49
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4402,
+    "label": "glass",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 4402,
+    "candidate_p": 0.3063,
+    "ball_px": [
+     1008.7,
+     259.5
+    ],
+    "label_px": [
+     1008.7,
+     259.5
+    ],
+    "tracknet_peak": true,
+    "speed_px": 9.65
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4463,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1288.5,
+     334.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4468,
+    "label": "glass",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1321.5,
+     292.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
    },
    {
     "split": "eval",
@@ -1834,14 +2920,141 @@
     "frame": 4479,
     "label": "glass",
     "half": "far",
+    "source": "proposal",
     "failure": "removed by the one swing rule",
     "candidate_type": "other",
     "candidate_frame": 4479,
+    "candidate_p": 0.2728,
     "ball_px": [
      1242.1,
      187.8
     ],
+    "label_px": [
+     1242.1,
+     187.8
+    ],
+    "tracknet_peak": true,
     "speed_px": 26.05
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4541,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     819.0,
+     409.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4587,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1290.0,
+     367.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4595,
+    "label": "glass",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 4595,
+    "candidate_p": 0.3355,
+    "ball_px": [
+     1341.5,
+     270.0
+    ],
+    "label_px": [
+     1341.5,
+     270.0
+    ],
+    "tracknet_peak": true,
+    "speed_px": 12.54
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4668,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     454.5,
+     856.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4675,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     372.0,
+     745.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4776,
+    "label": "floor",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 4776,
+    "candidate_p": 0.3815,
+    "ball_px": [
+     943.6,
+     678.5
+    ],
+    "label_px": [
+     943.6,
+     678.5
+    ],
+    "tracknet_peak": true,
+    "speed_px": 37.84
    },
    {
     "split": "eval",
@@ -1849,14 +3062,125 @@
     "frame": 4791,
     "label": "glass",
     "half": "near",
+    "source": "proposal",
     "failure": "floor and wall confused",
     "candidate_type": "floor",
     "candidate_frame": 4791,
+    "candidate_p": 0.451,
     "ball_px": [
      865.7,
      805.4
     ],
+    "label_px": [
+     865.7,
+     805.4
+    ],
+    "tracknet_peak": true,
     "speed_px": 14.1
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4860,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": "other",
+    "candidate_frame": 4861,
+    "candidate_p": 0.5473,
+    "ball_px": [
+     1706.7,
+     655.8
+    ],
+    "label_px": [
+     1357.5,
+     652.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 74.79
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4950,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1344.0,
+     610.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4959,
+    "label": "glass",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 4959,
+    "candidate_p": 0.4392,
+    "ball_px": [
+     1570.5,
+     667.5
+    ],
+    "label_px": [
+     1570.5,
+     667.5
+    ],
+    "tracknet_peak": true,
+    "speed_px": 25.17
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4973,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1510.5,
+     895.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4993,
+    "label": "floor",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 4993,
+    "candidate_p": 0.349,
+    "ball_px": [
+     1300.2,
+     748.3
+    ],
+    "label_px": [
+     1300.2,
+     748.3
+    ],
+    "tracknet_peak": true,
+    "speed_px": 10.52
    },
    {
     "split": "eval",
@@ -1864,13 +3188,20 @@
     "frame": 5013,
     "label": "floor",
     "half": "near",
-    "failure": "lost at in_out_right",
+    "source": "proposal",
+    "failure": "lost at asserted",
     "candidate_type": "floor",
     "candidate_frame": 5013,
+    "candidate_p": 0.3861,
     "ball_px": [
      1181.8,
      754.6
     ],
+    "label_px": [
+     1181.8,
+     754.6
+    ],
+    "tracknet_peak": true,
     "speed_px": 8.03
    },
    {
@@ -1879,13 +3210,20 @@
     "frame": 5017,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 5017,
+    "candidate_p": 0.3751,
     "ball_px": [
      1156.2,
      731.9
     ],
+    "label_px": [
+     1156.2,
+     731.9
+    ],
+    "tracknet_peak": true,
     "speed_px": 9.44
    },
    {
@@ -1894,14 +3232,245 @@
     "frame": 5021,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 5021,
+    "candidate_p": 0.3194,
     "ball_px": [
      1136.8,
      726.9
     ],
+    "label_px": [
+     1136.8,
+     726.9
+    ],
+    "tracknet_peak": true,
     "speed_px": 5.99
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 5026,
+    "label": "floor",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 5026,
+    "candidate_p": 0.4123,
+    "ball_px": [
+     1106.9,
+     739.6
+    ],
+    "label_px": [
+     1106.9,
+     739.6
+    ],
+    "tracknet_peak": true,
+    "speed_px": 7.45
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5125,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "removed by the one bounce rule",
+    "candidate_type": "other",
+    "candidate_frame": 5126,
+    "candidate_p": 0.426,
+    "ball_px": [
+     980.5,
+     333.5
+    ],
+    "label_px": [
+     976.5,
+     330.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 2.44
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5205,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     952.5,
+     816.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5261,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     913.5,
+     382.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5340,
+    "label": "net",
+    "half": "net",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     819.0,
+     418.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5382,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     924.0,
+     408.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5456,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1011.0,
+     409.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5471,
+    "label": "glass",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 5471,
+    "candidate_p": 0.2826,
+    "ball_px": [
+     855.1,
+     178.3
+    ],
+    "label_px": [
+     855.1,
+     178.3
+    ],
+    "tracknet_peak": true,
+    "speed_px": 22.43
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5473,
+    "label": "glass",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 5471,
+    "candidate_p": 0.2826,
+    "ball_px": [
+     855.1,
+     178.3
+    ],
+    "label_px": [
+     834.0,
+     153.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 22.43
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5502,
+    "label": "mesh",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "mesh",
+    "candidate_frame": 5502,
+    "candidate_p": 0.2984,
+    "ball_px": [
+     523.3,
+     257.8
+    ],
+    "label_px": [
+     523.3,
+     257.8
+    ],
+    "tracknet_peak": true,
+    "speed_px": 17.69
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5521,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     999.0,
+     532.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
    },
    {
     "split": "eval",
@@ -1909,14 +3478,43 @@
     "frame": 5540,
     "label": "mesh",
     "half": "near",
+    "source": "proposal",
     "failure": "lost at wasb_peak",
     "candidate_type": "other",
     "candidate_frame": 5540,
+    "candidate_p": 0.617,
     "ball_px": [
      1521.5,
      536.3
     ],
+    "label_px": [
+     1521.5,
+     536.3
+    ],
+    "tracknet_peak": false,
     "speed_px": 2.32
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5597,
+    "label": "glass",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 5597,
+    "candidate_p": 0.2424,
+    "ball_px": [
+     706.8,
+     132.6
+    ],
+    "label_px": [
+     706.8,
+     132.6
+    ],
+    "tracknet_peak": true,
+    "speed_px": 14.96
    },
    {
     "split": "eval",
@@ -1924,13 +3522,20 @@
     "frame": 5608,
     "label": "floor",
     "half": "far",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 5608,
+    "candidate_p": 0.228,
     "ball_px": [
      649.1,
      292.1
     ],
+    "label_px": [
+     649.1,
+     292.1
+    ],
+    "tracknet_peak": true,
     "speed_px": 17.99
    },
    {
@@ -1939,13 +3544,20 @@
     "frame": 5612,
     "label": "floor",
     "half": "far",
-    "failure": "lost at in_out_right",
+    "source": "proposal",
+    "failure": "lost at asserted",
     "candidate_type": "floor",
     "candidate_frame": 5612,
+    "candidate_p": 0.4121,
     "ball_px": [
      628.2,
      317.2
     ],
+    "label_px": [
+     628.2,
+     317.2
+    ],
+    "tracknet_peak": true,
     "speed_px": 8.16
    },
    {
@@ -1954,13 +3566,20 @@
     "frame": 5624,
     "label": "glass",
     "half": "far",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 5624,
+    "candidate_p": 0.2967,
     "ball_px": [
      599.7,
      259.1
     ],
+    "label_px": [
+     599.7,
+     259.1
+    ],
+    "tracknet_peak": true,
     "speed_px": 2.86
    },
    {
@@ -1969,14 +3588,65 @@
     "frame": 5630,
     "label": "glass",
     "half": "far",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 5630,
+    "candidate_p": 0.425,
     "ball_px": [
      587.2,
      273.5
     ],
+    "label_px": [
+     587.2,
+     273.5
+    ],
+    "tracknet_peak": true,
     "speed_px": 2.6
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5643,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "floor typed net",
+    "candidate_type": "net",
+    "candidate_frame": 5642,
+    "candidate_p": 0.2786,
+    "ball_px": [
+     558.7,
+     422.2
+    ],
+    "label_px": [
+     556.5,
+     412.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 21.09
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5650,
+    "label": "mesh",
+    "half": "far",
+    "source": "added",
+    "failure": "rules could not place it (other)",
+    "candidate_type": "other",
+    "candidate_frame": 5652,
+    "candidate_p": 0.3617,
+    "ball_px": [
+     534.8,
+     372.4
+    ],
+    "label_px": [
+     534.0,
+     376.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 2.13
    },
    {
     "split": "eval",
@@ -1984,14 +3654,40 @@
     "frame": 5652,
     "label": "mesh",
     "half": "far",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 5652,
+    "candidate_p": 0.3617,
     "ball_px": [
      534.8,
      372.4
     ],
+    "label_px": [
+     534.8,
+     372.4
+    ],
+    "tracknet_peak": true,
     "speed_px": 2.13
+   },
+   {
+    "split": "eval",
+    "shot_id": 20,
+    "frame": 6176,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     678.0,
+     337.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
    },
    {
     "split": "eval",
@@ -1999,13 +3695,42 @@
     "frame": 6182,
     "label": "glass",
     "half": "far",
+    "source": "proposal",
     "failure": "taken for a hit",
     "candidate_type": "racket",
     "candidate_frame": 6182,
+    "candidate_p": 0.2946,
     "ball_px": [
      645.3,
      269.1
     ],
+    "label_px": [
+     645.3,
+     269.1
+    ],
+    "tracknet_peak": true,
+    "speed_px": 10.51
+   },
+   {
+    "split": "eval",
+    "shot_id": 20,
+    "frame": 6184,
+    "label": "glass",
+    "half": "far",
+    "source": "added",
+    "failure": "taken for a hit",
+    "candidate_type": "racket",
+    "candidate_frame": 6182,
+    "candidate_p": 0.2946,
+    "ball_px": [
+     645.3,
+     269.1
+    ],
+    "label_px": [
+     625.5,
+     262.7
+    ],
+    "tracknet_peak": true,
     "speed_px": 10.51
    },
    {
@@ -2014,14 +3739,103 @@
     "frame": 6186,
     "label": "glass",
     "half": "far",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 6186,
+    "candidate_p": 0.3636,
     "ball_px": [
      607.3,
      270.7
     ],
+    "label_px": [
+     607.3,
+     270.7
+    ],
+    "tracknet_peak": true,
     "speed_px": 10.35
+   },
+   {
+    "split": "eval",
+    "shot_id": 20,
+    "frame": 6186,
+    "label": "glass",
+    "half": "far",
+    "source": "added",
+    "failure": "rules could not place it (other)",
+    "candidate_type": "other",
+    "candidate_frame": 6186,
+    "candidate_p": 0.3636,
+    "ball_px": [
+     607.3,
+     270.7
+    ],
+    "label_px": [
+     607.3,
+     270.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 10.35
+   },
+   {
+    "split": "eval",
+    "shot_id": 20,
+    "frame": 6228,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1257.0,
+     376.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 20,
+    "frame": 6232,
+    "label": "glass",
+    "half": "far",
+    "source": "added",
+    "failure": "taken for a hit",
+    "candidate_type": "racket",
+    "candidate_frame": 6235,
+    "candidate_p": 0.2676,
+    "ball_px": [
+     1166.0,
+     252.1
+    ],
+    "label_px": [
+     1338.0,
+     331.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 64.14
+   },
+   {
+    "split": "eval",
+    "shot_id": 20,
+    "frame": 6282,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     937.5,
+     370.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
    },
    {
     "split": "eval",
@@ -2029,14 +3843,65 @@
     "frame": 6364,
     "label": "floor",
     "half": "near",
-    "failure": "lost at in_out_right",
+    "source": "proposal",
+    "failure": "lost at asserted",
     "candidate_type": "floor",
     "candidate_frame": 6364,
+    "candidate_p": 0.446,
     "ball_px": [
      583.2,
      829.5
     ],
+    "label_px": [
+     583.2,
+     829.5
+    ],
+    "tracknet_peak": true,
     "speed_px": 40.66
+   },
+   {
+    "split": "eval",
+    "shot_id": 20,
+    "frame": 6411,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 6410,
+    "candidate_p": 0.2297,
+    "ball_px": [
+     1117.8,
+     313.2
+    ],
+    "label_px": [
+     1125.0,
+     310.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 11.31
+   },
+   {
+    "split": "eval",
+    "shot_id": 20,
+    "frame": 6413,
+    "label": "glass",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 6414,
+    "candidate_p": 0.3076,
+    "ball_px": [
+     1154.0,
+     284.9
+    ],
+    "label_px": [
+     1138.5,
+     285.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 13.09
    },
    {
     "split": "eval",
@@ -2044,13 +3909,20 @@
     "frame": 6456,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "removed by the one bounce rule",
     "candidate_type": "other",
     "candidate_frame": 6456,
+    "candidate_p": 0.2445,
     "ball_px": [
      753.5,
      734.4
     ],
+    "label_px": [
+     753.5,
+     734.4
+    ],
+    "tracknet_peak": true,
     "speed_px": 24.27
    },
    {
@@ -2059,13 +3931,20 @@
     "frame": 6469,
     "label": "glass",
     "half": "near",
+    "source": "proposal",
     "failure": "floor and wall confused",
     "candidate_type": "floor",
     "candidate_frame": 6469,
+    "candidate_p": 0.5718,
     "ball_px": [
      572.2,
      822.1
     ],
+    "label_px": [
+     572.2,
+     822.1
+    ],
+    "tracknet_peak": true,
     "speed_px": 18.47
    },
    {
@@ -2074,13 +3953,20 @@
     "frame": 6604,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "removed by the one bounce rule",
     "candidate_type": "other",
     "candidate_frame": 6604,
+    "candidate_p": 0.4292,
     "ball_px": [
      459.6,
      650.5
     ],
+    "label_px": [
+     459.6,
+     650.5
+    ],
+    "tracknet_peak": true,
     "speed_px": 29.99
    },
    {
@@ -2089,13 +3975,20 @@
     "frame": 6718,
     "label": "glass",
     "half": "near",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 6718,
+    "candidate_p": 0.3334,
     "ball_px": [
      1707.5,
      551.3
     ],
+    "label_px": [
+     1707.5,
+     551.3
+    ],
+    "tracknet_peak": true,
     "speed_px": 3.9
    },
    {
@@ -2104,13 +3997,20 @@
     "frame": 6729,
     "label": "glass",
     "half": "near",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 6729,
+    "candidate_p": 0.3095,
     "ball_px": [
      1706.2,
      560.2
     ],
+    "label_px": [
+     1706.2,
+     560.2
+    ],
+    "tracknet_peak": true,
     "speed_px": 5.04
    },
    {
@@ -2119,13 +4019,20 @@
     "frame": 6742,
     "label": "floor",
     "half": "near",
-    "failure": "lost at in_out_right",
+    "source": "proposal",
+    "failure": "lost at asserted",
     "candidate_type": "floor",
     "candidate_frame": 6742,
+    "candidate_p": 0.3349,
     "ball_px": [
      1533.3,
      764.9
     ],
+    "label_px": [
+     1533.3,
+     764.9
+    ],
+    "tracknet_peak": true,
     "speed_px": 17.69
    },
    {
@@ -2134,13 +4041,20 @@
     "frame": 6746,
     "label": "glass",
     "half": "near",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 6746,
+    "candidate_p": 0.2839,
     "ball_px": [
      1683.2,
      763.8
     ],
+    "label_px": [
+     1683.2,
+     763.8
+    ],
+    "tracknet_peak": true,
     "speed_px": 47.03
    },
    {
@@ -2149,13 +4063,20 @@
     "frame": 6750,
     "label": "glass",
     "half": "near",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 6750,
+    "candidate_p": 0.4722,
     "ball_px": [
      1684.8,
      781.9
     ],
+    "label_px": [
+     1684.8,
+     781.9
+    ],
+    "tracknet_peak": true,
     "speed_px": 4.79
    },
    {
@@ -2164,44 +4085,40 @@
     "frame": 6754,
     "label": "glass",
     "half": "near",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 6754,
+    "candidate_p": 0.4147,
     "ball_px": [
      1684.3,
      828.8
     ],
+    "label_px": [
+     1684.3,
+     828.8
+    ],
+    "tracknet_peak": true,
     "speed_px": 18.67
    },
    {
     "split": "eval",
     "shot_id": 20,
-    "frame": 6782,
+    "frame": 6770,
     "label": "floor",
     "half": "near",
-    "failure": "lost at in_out_right",
-    "candidate_type": "other",
-    "candidate_frame": 6782,
-    "ball_px": [
-     1479.5,
-     810.7
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1522.5,
+     837.2
     ],
-    "speed_px": 6.24
-   },
-   {
-    "split": "eval",
-    "shot_id": 20,
-    "frame": 6782,
-    "label": "floor",
-    "half": "near",
-    "failure": "lost at in_out_right",
-    "candidate_type": "other",
-    "candidate_frame": 6782,
-    "ball_px": [
-     1479.5,
-     810.7
-    ],
-    "speed_px": 6.24
+    "tracknet_peak": true,
+    "speed_px": null
    },
    {
     "split": "eval",
@@ -2209,13 +4126,20 @@
     "frame": 6786,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 6786,
+    "candidate_p": 0.4156,
     "ball_px": [
      1465.5,
      788.2
     ],
+    "label_px": [
+     1465.5,
+     788.2
+    ],
+    "tracknet_peak": true,
     "speed_px": 6.15
    },
    {
@@ -2224,14 +4148,387 @@
     "frame": 6791,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "removed by the one bounce rule",
     "candidate_type": "other",
     "candidate_frame": 6791,
+    "candidate_p": 0.3255,
     "ball_px": [
      1436.4,
      786.7
     ],
+    "label_px": [
+     1436.4,
+     786.7
+    ],
+    "tracknet_peak": true,
     "speed_px": 6.18
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 10857,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": "other",
+    "candidate_frame": 10857,
+    "candidate_p": 0.4022,
+    "ball_px": [
+     431.4,
+     484.2
+    ],
+    "label_px": [
+     1075.5,
+     337.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 14.96
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 10876,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1074.0,
+     340.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 10894,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1072.5,
+     337.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 10932,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1047.0,
+     334.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 10974,
+    "label": "floor",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 10974,
+    "candidate_p": 0.0835,
+    "ball_px": [
+     544.9,
+     677.8
+    ],
+    "label_px": [
+     544.9,
+     677.8
+    ],
+    "tracknet_peak": true,
+    "speed_px": 48.32
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 11057,
+    "label": "floor",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 11057,
+    "candidate_p": 0.3918,
+    "ball_px": [
+     1113.5,
+     667.1
+    ],
+    "label_px": [
+     1113.5,
+     667.1
+    ],
+    "tracknet_peak": true,
+    "speed_px": 38.02
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 11103,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     921.0,
+     652.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 11246,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "rules could not place it (other)",
+    "candidate_type": "other",
+    "candidate_frame": 11246,
+    "candidate_p": 0.3445,
+    "ball_px": [
+     431.4,
+     562.8
+    ],
+    "label_px": [
+     345.0,
+     735.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 10.49
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 11253,
+    "label": "glass",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 11253,
+    "candidate_p": 0.3215,
+    "ball_px": [
+     250.1,
+     784.1
+    ],
+    "label_px": [
+     250.1,
+     784.1
+    ],
+    "tracknet_peak": true,
+    "speed_px": 18.85
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 11298,
+    "label": "mesh",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "mesh",
+    "candidate_frame": 11298,
+    "candidate_p": 0.2936,
+    "ball_px": [
+     520.5,
+     311.9
+    ],
+    "label_px": [
+     520.5,
+     311.9
+    ],
+    "tracknet_peak": true,
+    "speed_px": 24.98
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 11351,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     645.0,
+     721.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 11359,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     424.5,
+     838.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 11374,
+    "label": "mesh",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     391.5,
+     558.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 11400,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     712.5,
+     376.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 41,
+    "frame": 11536,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": "other",
+    "candidate_frame": 11534,
+    "candidate_p": 0.1786,
+    "ball_px": [
+     547.0,
+     657.1
+    ],
+    "label_px": [
+     471.0,
+     738.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 30.52
+   },
+   {
+    "split": "eval",
+    "shot_id": 41,
+    "frame": 11696,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1335.0,
+     649.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 41,
+    "frame": 11717,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1582.5,
+     856.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 41,
+    "frame": 11789,
+    "label": "floor",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 11789,
+    "candidate_p": 0.2004,
+    "ball_px": [
+     1260.1,
+     619.9
+    ],
+    "label_px": [
+     1260.1,
+     619.9
+    ],
+    "tracknet_peak": true,
+    "speed_px": 33.9
    },
    {
     "split": "eval",
@@ -2239,14 +4536,122 @@
     "frame": 11870,
     "label": "glass",
     "half": "near",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 11870,
+    "candidate_p": 0.2486,
     "ball_px": [
      374.2,
      569.9
     ],
+    "label_px": [
+     374.2,
+     569.9
+    ],
+    "tracknet_peak": true,
     "speed_px": 30.98
+   },
+   {
+    "split": "eval",
+    "shot_id": 41,
+    "frame": 11896,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     784.5,
+     628.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 41,
+    "frame": 11998,
+    "label": "floor",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 11998,
+    "candidate_p": 0.4323,
+    "ball_px": [
+     963.3,
+     614.4
+    ],
+    "label_px": [
+     963.3,
+     614.4
+    ],
+    "tracknet_peak": true,
+    "speed_px": 23.12
+   },
+   {
+    "split": "eval",
+    "shot_id": 41,
+    "frame": 12086,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1288.5,
+     681.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 41,
+    "frame": 12095,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1599.0,
+     708.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 41,
+    "frame": 12102,
+    "label": "glass",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 12102,
+    "candidate_p": 0.2333,
+    "ball_px": [
+     1662.9,
+     483.4
+    ],
+    "label_px": [
+     1662.9,
+     483.4
+    ],
+    "tracknet_peak": true,
+    "speed_px": 30.21
    },
    {
     "split": "eval",
@@ -2254,13 +4659,20 @@
     "frame": 12193,
     "label": "floor",
     "half": "near",
-    "failure": "lost at in_out_right",
+    "source": "proposal",
+    "failure": "lost at asserted",
     "candidate_type": "floor",
     "candidate_frame": 12193,
+    "candidate_p": 0.3289,
     "ball_px": [
      511.9,
      820.4
     ],
+    "label_px": [
+     511.9,
+     820.4
+    ],
+    "tracknet_peak": true,
     "speed_px": 11.76
    },
    {
@@ -2269,13 +4681,20 @@
     "frame": 12194,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "removed by the one bounce rule",
     "candidate_type": "other",
     "candidate_frame": 12194,
+    "candidate_p": 0.3711,
     "ball_px": [
      508.3,
      821.0
     ],
+    "label_px": [
+     508.3,
+     821.0
+    ],
+    "tracknet_peak": true,
     "speed_px": 21.02
    },
    {
@@ -2284,13 +4703,20 @@
     "frame": 12204,
     "label": "glass",
     "half": "near",
+    "source": "proposal",
     "failure": "removed by the one bounce rule",
     "candidate_type": "other",
     "candidate_frame": 12204,
+    "candidate_p": 0.3789,
     "ball_px": [
      374.0,
      850.0
     ],
+    "label_px": [
+     374.0,
+     850.0
+    ],
+    "tracknet_peak": true,
     "speed_px": 13.17
    },
    {
@@ -2299,14 +4725,122 @@
     "frame": 12217,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "floor and wall confused",
     "candidate_type": "glass",
     "candidate_frame": 12217,
+    "candidate_p": 0.5668,
     "ball_px": [
      367.5,
      836.9
     ],
+    "label_px": [
+     367.5,
+     836.9
+    ],
+    "tracknet_peak": true,
     "speed_px": 5.51
+   },
+   {
+    "split": "eval",
+    "shot_id": 41,
+    "frame": 12232,
+    "label": "glass",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 12232,
+    "candidate_p": 0.3751,
+    "ball_px": [
+     299.9,
+     798.6
+    ],
+    "label_px": [
+     299.9,
+     798.6
+    ],
+    "tracknet_peak": true,
+    "speed_px": 9.3
+   },
+   {
+    "split": "eval",
+    "shot_id": 43,
+    "frame": 12351,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": "floor",
+    "candidate_frame": 12349,
+    "candidate_p": 0.3413,
+    "ball_px": [
+     1282.2,
+     601.1
+    ],
+    "label_px": [
+     1320.0,
+     652.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 30.17
+   },
+   {
+    "split": "eval",
+    "shot_id": 43,
+    "frame": 12417,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1036.5,
+     846.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 43,
+    "frame": 12419,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1059.0,
+     862.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 43,
+    "frame": 12480,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     691.5,
+     384.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
    },
    {
     "split": "eval",
@@ -2314,13 +4848,20 @@
     "frame": 12491,
     "label": "glass",
     "half": "far",
+    "source": "proposal",
     "failure": "taken for a hit",
     "candidate_type": "racket",
     "candidate_frame": 12491,
+    "candidate_p": 0.6508,
     "ball_px": [
      619.1,
      302.9
     ],
+    "label_px": [
+     619.1,
+     302.9
+    ],
+    "tracknet_peak": true,
     "speed_px": 6.53
    },
    {
@@ -2329,29 +4870,81 @@
     "frame": 12495,
     "label": "mesh",
     "half": "far",
+    "source": "proposal",
     "failure": "removed by the one swing rule",
     "candidate_type": "other",
     "candidate_frame": 12495,
+    "candidate_p": 0.5661,
     "ball_px": [
      560.4,
      298.4
     ],
+    "label_px": [
+     560.4,
+     298.4
+    ],
+    "tracknet_peak": false,
     "speed_px": 16.17
    },
    {
     "split": "eval",
     "shot_id": 43,
-    "frame": 12687,
+    "frame": 12697,
+    "label": "glass",
+    "half": "far",
+    "source": "added",
+    "failure": "taken for a hit",
+    "candidate_type": "racket",
+    "candidate_frame": 12697,
+    "candidate_p": 0.3356,
+    "ball_px": [
+     679.8,
+     221.4
+    ],
+    "label_px": [
+     673.5,
+     216.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 7.57
+   },
+   {
+    "split": "eval",
+    "shot_id": 43,
+    "frame": 12803,
     "label": "floor",
     "half": "far",
-    "failure": "lost at in_out_right",
-    "candidate_type": "floor",
-    "candidate_frame": 12687,
-    "ball_px": [
-     701.5,
-     316.2
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     835.5,
+     381.2
     ],
-    "speed_px": 9.08
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 43,
+    "frame": 12882,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     753.0,
+     781.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
    },
    {
     "split": "eval",
@@ -2359,14 +4952,103 @@
     "frame": 12886,
     "label": "glass",
     "half": "near",
+    "source": "proposal",
     "failure": "floor and wall confused",
     "candidate_type": "floor",
     "candidate_frame": 12886,
+    "candidate_p": 0.4756,
     "ball_px": [
      774.6,
      830.0
     ],
+    "label_px": [
+     774.6,
+     830.0
+    ],
+    "tracknet_peak": true,
     "speed_px": 12.15
+   },
+   {
+    "split": "eval",
+    "shot_id": 45,
+    "frame": 13101,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "taken for a hit",
+    "candidate_type": "racket",
+    "candidate_frame": 13104,
+    "candidate_p": 0.6737,
+    "ball_px": [
+     356.6,
+     789.8
+    ],
+    "label_px": [
+     316.5,
+     739.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 21.43
+   },
+   {
+    "split": "eval",
+    "shot_id": 60,
+    "frame": 18071,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1305.0,
+     376.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 60,
+    "frame": 18077,
+    "label": "glass",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 18077,
+    "candidate_p": 0.3561,
+    "ball_px": [
+     1334.9,
+     311.1
+    ],
+    "label_px": [
+     1334.9,
+     311.1
+    ],
+    "tracknet_peak": true,
+    "speed_px": 10.78
+   },
+   {
+    "split": "eval",
+    "shot_id": 60,
+    "frame": 18156,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1312.5,
+     402.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
    },
    {
     "split": "eval",
@@ -2374,14 +5056,43 @@
     "frame": 18232,
     "label": "floor",
     "half": "far",
+    "source": "proposal",
     "failure": "lost at wasb_peak",
     "candidate_type": "floor",
     "candidate_frame": 18232,
+    "candidate_p": 0.2903,
     "ball_px": [
      1265.4,
      381.0
     ],
+    "label_px": [
+     1265.4,
+     381.0
+    ],
+    "tracknet_peak": true,
     "speed_px": 23.64
+   },
+   {
+    "split": "eval",
+    "shot_id": 60,
+    "frame": 18241,
+    "label": "glass",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 18241,
+    "candidate_p": 0.3389,
+    "ball_px": [
+     1341.8,
+     263.5
+    ],
+    "label_px": [
+     1341.8,
+     263.5
+    ],
+    "tracknet_peak": true,
+    "speed_px": 14.13
    },
    {
     "split": "eval",
@@ -2389,14 +5100,188 @@
     "frame": 18258,
     "label": "glass",
     "half": "far",
+    "source": "proposal",
     "failure": "taken for a hit",
     "candidate_type": "racket",
     "candidate_frame": 18258,
+    "candidate_p": 0.4043,
     "ball_px": [
      1152.2,
      222.5
     ],
+    "label_px": [
+     1152.2,
+     222.5
+    ],
+    "tracknet_peak": true,
     "speed_px": 12.59
+   },
+   {
+    "split": "eval",
+    "shot_id": 60,
+    "frame": 18333,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "removed by the one bounce rule",
+    "candidate_type": "other",
+    "candidate_frame": 18333,
+    "candidate_p": 0.4659,
+    "ball_px": [
+     987.6,
+     350.4
+    ],
+    "label_px": [
+     990.0,
+     343.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 2.63
+   },
+   {
+    "split": "eval",
+    "shot_id": 60,
+    "frame": 18342,
+    "label": "glass",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     991.5,
+     211.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 60,
+    "frame": 18391,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 18394,
+    "candidate_p": 0.1671,
+    "ball_px": [
+     787.1,
+     567.2
+    ],
+    "label_px": [
+     789.0,
+     607.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 15.54
+   },
+   {
+    "split": "eval",
+    "shot_id": 62,
+    "frame": 18601,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1176.0,
+     384.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 62,
+    "frame": 18863,
+    "label": "glass",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 18863,
+    "candidate_p": 0.2192,
+    "ball_px": [
+     1635.4,
+     749.1
+    ],
+    "label_px": [
+     1635.4,
+     749.1
+    ],
+    "tracknet_peak": true,
+    "speed_px": 35.5
+   },
+   {
+    "split": "eval",
+    "shot_id": 62,
+    "frame": 18864,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at asserted",
+    "candidate_type": "glass",
+    "candidate_frame": 18863,
+    "candidate_p": 0.2192,
+    "ball_px": [
+     1635.4,
+     749.1
+    ],
+    "label_px": [
+     1653.0,
+     769.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 35.5
+   },
+   {
+    "split": "eval",
+    "shot_id": 62,
+    "frame": 18868,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1626.0,
+     841.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 62,
+    "frame": 18900,
+    "label": "mesh",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "mesh",
+    "candidate_frame": 18900,
+    "candidate_p": 0.333,
+    "ball_px": [
+     510.1,
+     237.5
+    ],
+    "label_px": [
+     510.1,
+     237.5
+    ],
+    "tracknet_peak": true,
+    "speed_px": 13.13
    },
    {
     "split": "eval",
@@ -2404,13 +5289,20 @@
     "frame": 18921,
     "label": "floor",
     "half": "far",
+    "source": "proposal",
     "failure": "taken for a hit",
     "candidate_type": "racket",
     "candidate_frame": 18921,
+    "candidate_p": 0.4137,
     "ball_px": [
      800.0,
      340.5
     ],
+    "label_px": [
+     800.0,
+     340.5
+    ],
+    "tracknet_peak": true,
     "speed_px": 11.89
    },
    {
@@ -2419,13 +5311,42 @@
     "frame": 18972,
     "label": "floor",
     "half": "far",
-    "failure": "lost at in_out_right",
+    "source": "proposal",
+    "failure": "lost at asserted",
     "candidate_type": "floor",
     "candidate_frame": 18972,
+    "candidate_p": 0.4091,
     "ball_px": [
      1094.6,
      303.7
     ],
+    "label_px": [
+     1094.6,
+     303.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 6.98
+   },
+   {
+    "split": "eval",
+    "shot_id": 62,
+    "frame": 18974,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 18972,
+    "candidate_p": 0.4091,
+    "ball_px": [
+     1094.6,
+     303.7
+    ],
+    "label_px": [
+     1099.5,
+     300.2
+    ],
+    "tracknet_peak": true,
     "speed_px": 6.98
    },
    {
@@ -2434,13 +5355,20 @@
     "frame": 18984,
     "label": "floor",
     "half": "far",
-    "failure": "lost at in_out_right",
+    "source": "proposal",
+    "failure": "lost at asserted",
     "candidate_type": "floor",
     "candidate_frame": 18984,
+    "candidate_p": 0.2572,
     "ball_px": [
      1146.0,
      310.8
     ],
+    "label_px": [
+     1146.0,
+     310.8
+    ],
+    "tracknet_peak": true,
     "speed_px": 6.67
    },
    {
@@ -2449,29 +5377,81 @@
     "frame": 19113,
     "label": "glass",
     "half": "far",
+    "source": "proposal",
     "failure": "removed by the one swing rule",
     "candidate_type": "other",
     "candidate_frame": 19113,
+    "candidate_p": 0.4052,
     "ball_px": [
      888.1,
      281.1
     ],
+    "label_px": [
+     888.1,
+     281.1
+    ],
+    "tracknet_peak": true,
     "speed_px": 10.56
    },
    {
     "split": "eval",
     "shot_id": 63,
-    "frame": 19228,
-    "label": "floor",
-    "half": "near",
-    "failure": "lost at in_out_right",
-    "candidate_type": "floor",
-    "candidate_frame": 19228,
+    "frame": 19115,
+    "label": "glass",
+    "half": "far",
+    "source": "added",
+    "failure": "removed by the one swing rule",
+    "candidate_type": "other",
+    "candidate_frame": 19113,
+    "candidate_p": 0.4052,
     "ball_px": [
-     1493.7,
-     639.2
+     888.1,
+     281.1
     ],
-    "speed_px": 26.7
+    "label_px": [
+     882.0,
+     267.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 10.56
+   },
+   {
+    "split": "eval",
+    "shot_id": 63,
+    "frame": 19161,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1275.0,
+     411.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 63,
+    "frame": 19175,
+    "label": "glass",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1276.5,
+     91.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
    },
    {
     "split": "eval",
@@ -2479,14 +5459,179 @@
     "frame": 19266,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 19266,
+    "candidate_p": 0.4968,
     "ball_px": [
      1539.2,
      689.5
     ],
+    "label_px": [
+     1539.2,
+     689.5
+    ],
+    "tracknet_peak": true,
     "speed_px": 15.22
+   },
+   {
+    "split": "eval",
+    "shot_id": 65,
+    "frame": 19441,
+    "label": "floor",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 19441,
+    "candidate_p": 0.483,
+    "ball_px": [
+     1276.9,
+     627.7
+    ],
+    "label_px": [
+     1276.9,
+     627.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 37.39
+   },
+   {
+    "split": "eval",
+    "shot_id": 65,
+    "frame": 19521,
+    "label": "floor",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 19521,
+    "candidate_p": 0.4151,
+    "ball_px": [
+     1226.6,
+     295.7
+    ],
+    "label_px": [
+     1226.6,
+     295.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 33.1
+   },
+   {
+    "split": "eval",
+    "shot_id": 65,
+    "frame": 19647,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     859.5,
+     405.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 65,
+    "frame": 19664,
+    "label": "glass",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     733.5,
+     129.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 65,
+    "frame": 19708,
+    "label": "net",
+    "half": "net",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     639.0,
+     489.2
+    ],
+    "tracknet_peak": false,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 65,
+    "frame": 19716,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     798.0,
+     496.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 65,
+    "frame": 19738,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     951.0,
+     519.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 65,
+    "frame": 19745,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     991.5,
+     525.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
    },
    {
     "split": "eval",
@@ -2494,14 +5639,204 @@
     "frame": 19750,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "removed by the one bounce rule",
     "candidate_type": "other",
     "candidate_frame": 19750,
+    "candidate_p": 0.2547,
     "ball_px": [
      1022.9,
      536.9
     ],
+    "label_px": [
+     1022.9,
+     536.9
+    ],
+    "tracknet_peak": true,
     "speed_px": 5.78
+   },
+   {
+    "split": "eval",
+    "shot_id": 65,
+    "frame": 19754,
+    "label": "floor",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 19754,
+    "candidate_p": 0.4132,
+    "ball_px": [
+     1046.8,
+     541.7
+    ],
+    "label_px": [
+     1046.8,
+     541.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 7.38
+   },
+   {
+    "split": "eval",
+    "shot_id": 67,
+    "frame": 20028,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     894.0,
+     649.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 67,
+    "frame": 20106,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1110.0,
+     396.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 67,
+    "frame": 20132,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1359.0,
+     696.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 67,
+    "frame": 20205,
+    "label": "floor",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 20205,
+    "candidate_p": 0.4614,
+    "ball_px": [
+     1047.5,
+     746.0
+    ],
+    "label_px": [
+     1047.5,
+     746.0
+    ],
+    "tracknet_peak": true,
+    "speed_px": 39.89
+   },
+   {
+    "split": "eval",
+    "shot_id": 67,
+    "frame": 20213,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1069.5,
+     819.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 67,
+    "frame": 20297,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": "glass",
+    "candidate_frame": 20296,
+    "candidate_p": 0.4678,
+    "ball_px": [
+     1693.8,
+     649.8
+    ],
+    "label_px": [
+     1357.5,
+     639.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 29.0
+   },
+   {
+    "split": "eval",
+    "shot_id": 67,
+    "frame": 20396,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "removed by the one bounce rule",
+    "candidate_type": "other",
+    "candidate_frame": 20393,
+    "candidate_p": 0.2897,
+    "ball_px": [
+     1129.5,
+     764.4
+    ],
+    "label_px": [
+     1143.0,
+     795.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 15.76
+   },
+   {
+    "split": "eval",
+    "shot_id": 67,
+    "frame": 20435,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     636.0,
+     435.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
    },
    {
     "split": "eval",
@@ -2509,14 +5844,43 @@
     "frame": 20476,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "floor and wall confused",
     "candidate_type": "mesh",
     "candidate_frame": 20476,
+    "candidate_p": 0.3455,
     "ball_px": [
      1482.1,
      580.2
     ],
+    "label_px": [
+     1482.1,
+     580.2
+    ],
+    "tracknet_peak": true,
     "speed_px": 25.13
+   },
+   {
+    "split": "eval",
+    "shot_id": 67,
+    "frame": 20547,
+    "label": "floor",
+    "half": "near",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 20547,
+    "candidate_p": 0.4305,
+    "ball_px": [
+     1010.1,
+     615.2
+    ],
+    "label_px": [
+     1010.1,
+     615.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 8.82
    },
    {
     "split": "eval",
@@ -2524,13 +5888,20 @@
     "frame": 20565,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "removed by the one bounce rule",
     "candidate_type": "other",
     "candidate_frame": 20565,
+    "candidate_p": 0.2669,
     "ball_px": [
      997.2,
      854.7
     ],
+    "label_px": [
+     997.2,
+     854.7
+    ],
+    "tracknet_peak": true,
     "speed_px": 23.49
    },
    {
@@ -2539,13 +5910,20 @@
     "frame": 20569,
     "label": "glass",
     "half": "near",
+    "source": "proposal",
     "failure": "floor and wall confused",
     "candidate_type": "floor",
     "candidate_frame": 20569,
+    "candidate_p": 0.7034,
     "ball_px": [
      995.1,
      881.1
     ],
+    "label_px": [
+     995.1,
+     881.1
+    ],
+    "tracknet_peak": true,
     "speed_px": 1.32
    },
    {
@@ -2554,14 +5932,182 @@
     "frame": 25467,
     "label": "floor",
     "half": "near",
+    "source": "proposal",
     "failure": "removed by the one swing rule",
     "candidate_type": "other",
     "candidate_frame": 25467,
+    "candidate_p": 0.7009,
     "ball_px": [
      1047.5,
      735.5
     ],
+    "label_px": [
+     1047.5,
+     735.5
+    ],
+    "tracknet_peak": true,
     "speed_px": 55.5
+   },
+   {
+    "split": "eval",
+    "shot_id": 84,
+    "frame": 25469,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "removed by the one swing rule",
+    "candidate_type": "other",
+    "candidate_frame": 25467,
+    "candidate_p": 0.7009,
+    "ball_px": [
+     1047.5,
+     735.5
+    ],
+    "label_px": [
+     1042.5,
+     759.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 55.5
+   },
+   {
+    "split": "eval",
+    "shot_id": 84,
+    "frame": 25508,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     604.5,
+     348.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 84,
+    "frame": 25510,
+    "label": "glass",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     589.5,
+     336.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 84,
+    "frame": 25578,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1423.5,
+     835.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 84,
+    "frame": 25586,
+    "label": "glass",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1521.0,
+     709.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 84,
+    "frame": 25637,
+    "label": "glass",
+    "half": "far",
+    "source": "added",
+    "failure": "taken for a hit",
+    "candidate_type": "racket",
+    "candidate_frame": 25637,
+    "candidate_p": 0.2981,
+    "ball_px": [
+     892.7,
+     274.9
+    ],
+    "label_px": [
+     889.5,
+     276.2
+    ],
+    "tracknet_peak": true,
+    "speed_px": 10.25
+   },
+   {
+    "split": "eval",
+    "shot_id": 84,
+    "frame": 25648,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     832.5,
+     343.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 84,
+    "frame": 25663,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": "other",
+    "candidate_frame": 25663,
+    "candidate_p": 0.4027,
+    "ball_px": [
+     326.2,
+     388.8
+    ],
+    "label_px": [
+     774.0,
+     385.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 0.57
    },
    {
     "split": "eval",
@@ -2569,14 +6115,43 @@
     "frame": 25668,
     "label": "floor",
     "half": "far",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 25668,
+    "candidate_p": 0.5198,
     "ball_px": [
      763.2,
      390.9
     ],
+    "label_px": [
+     763.2,
+     390.9
+    ],
+    "tracknet_peak": true,
     "speed_px": 2.16
+   },
+   {
+    "split": "eval",
+    "shot_id": 84,
+    "frame": 25674,
+    "label": "floor",
+    "half": "far",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 25674,
+    "candidate_p": 0.2069,
+    "ball_px": [
+     741.5,
+     426.7
+    ],
+    "label_px": [
+     741.5,
+     426.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 6.35
    },
    {
     "split": "eval",
@@ -2584,13 +6159,20 @@
     "frame": 25678,
     "label": "floor",
     "half": "far",
+    "source": "proposal",
     "failure": "lost at wasb_peak",
     "candidate_type": "other",
     "candidate_frame": 25678,
+    "candidate_p": 0.2657,
     "ball_px": [
      727.0,
      427.0
     ],
+    "label_px": [
+     727.0,
+     427.0
+    ],
+    "tracknet_peak": true,
     "speed_px": 3.55
    },
    {
@@ -2599,13 +6181,20 @@
     "frame": 25684,
     "label": "floor",
     "half": "far",
+    "source": "proposal",
     "failure": "floor typed net",
     "candidate_type": "net",
     "candidate_frame": 25684,
+    "candidate_p": 0.2975,
     "ball_px": [
      709.0,
      454.7
     ],
+    "label_px": [
+     709.0,
+     454.7
+    ],
+    "tracknet_peak": true,
     "speed_px": 6.53
    },
    {
@@ -2614,13 +6203,20 @@
     "frame": 25688,
     "label": "floor",
     "half": "far",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 25688,
+    "candidate_p": 0.3294,
     "ball_px": [
      687.8,
      462.5
     ],
+    "label_px": [
+     687.8,
+     462.5
+    ],
+    "tracknet_peak": true,
     "speed_px": 5.03
    },
    {
@@ -2629,14 +6225,122 @@
     "frame": 25692,
     "label": "net",
     "half": "net",
+    "source": "proposal",
     "failure": "taken for a hit",
     "candidate_type": "racket",
     "candidate_frame": 25692,
+    "candidate_p": 0.3393,
     "ball_px": [
      685.2,
      482.4
     ],
+    "label_px": [
+     685.2,
+     482.4
+    ],
+    "tracknet_peak": true,
     "speed_px": 4.25
+   },
+   {
+    "split": "eval",
+    "shot_id": 86,
+    "frame": 25789,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at wasb_peak",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1161.0,
+     376.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 86,
+    "frame": 25976,
+    "label": "floor",
+    "half": "far",
+    "source": "added",
+    "failure": "lost at asserted",
+    "candidate_type": "floor",
+    "candidate_frame": 25976,
+    "candidate_p": 0.4436,
+    "ball_px": [
+     974.9,
+     340.9
+    ],
+    "label_px": [
+     969.0,
+     340.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": 4.98
+   },
+   {
+    "split": "eval",
+    "shot_id": 86,
+    "frame": 26065,
+    "label": "floor",
+    "half": "near",
+    "source": "added",
+    "failure": "lost at in_track",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     1455.0,
+     853.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 86,
+    "frame": 26138,
+    "label": "net",
+    "half": "net",
+    "source": "added",
+    "failure": "lost at candidate",
+    "candidate_type": null,
+    "candidate_frame": null,
+    "candidate_p": null,
+    "ball_px": null,
+    "label_px": [
+     823.5,
+     481.7
+    ],
+    "tracknet_peak": true,
+    "speed_px": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 86,
+    "frame": 26142,
+    "label": "net",
+    "half": "net",
+    "source": "proposal",
+    "failure": "lost at asserted",
+    "candidate_type": "net",
+    "candidate_frame": 26142,
+    "candidate_p": 0.2622,
+    "ball_px": [
+     817.8,
+     471.8
+    ],
+    "label_px": [
+     817.8,
+     471.8
+    ],
+    "tracknet_peak": true,
+    "speed_px": 3.18
    },
    {
     "split": "eval",
@@ -2644,13 +6348,20 @@
     "frame": 26146,
     "label": "net",
     "half": "net",
+    "source": "proposal",
     "failure": "rules could not place it (other)",
     "candidate_type": "other",
     "candidate_frame": 26146,
+    "candidate_p": 0.2828,
     "ball_px": [
      817.1,
      479.0
     ],
+    "label_px": [
+     817.1,
+     479.0
+    ],
+    "tracknet_peak": true,
     "speed_px": 1.8
    }
   ],
@@ -2881,19 +6592,6 @@
    {
     "split": "eval",
     "shot_id": 18,
-    "frame": 4857,
-    "predicted": "floor",
-    "p": 0.055,
-    "answer": "none",
-    "ball_px": [
-     1301.0,
-     523.6
-    ],
-    "half": "near"
-   },
-   {
-    "split": "eval",
-    "shot_id": 18,
     "frame": 4881,
     "predicted": "glass",
     "p": 0.431,
@@ -2946,19 +6644,6 @@
    {
     "split": "eval",
     "shot_id": 19,
-    "frame": 5642,
-    "predicted": "net",
-    "p": 0.279,
-    "answer": "none",
-    "ball_px": [
-     558.7,
-     422.2
-    ],
-    "half": null
-   },
-   {
-    "split": "eval",
-    "shot_id": 19,
     "frame": 5658,
     "predicted": "floor",
     "p": 0.429,
@@ -2992,32 +6677,6 @@
     "ball_px": [
      654.1,
      368.2
-    ],
-    "half": "far"
-   },
-   {
-    "split": "eval",
-    "shot_id": 20,
-    "frame": 6410,
-    "predicted": "floor",
-    "p": 0.23,
-    "answer": "none",
-    "ball_px": [
-     1117.8,
-     313.2
-    ],
-    "half": "far"
-   },
-   {
-    "split": "eval",
-    "shot_id": 20,
-    "frame": 6414,
-    "predicted": "glass",
-    "p": 0.308,
-    "answer": "none",
-    "ball_px": [
-     1154.0,
-     284.9
     ],
     "half": "far"
    },
@@ -3492,19 +7151,6 @@
    {
     "split": "eval",
     "shot_id": 43,
-    "frame": 12349,
-    "predicted": "floor",
-    "p": 0.341,
-    "answer": "none",
-    "ball_px": [
-     1282.2,
-     601.1
-    ],
-    "half": "near"
-   },
-   {
-    "split": "eval",
-    "shot_id": 43,
     "frame": 12471,
     "predicted": "glass",
     "p": 0.298,
@@ -3696,19 +7342,6 @@
      110.3
     ],
     "half": "far"
-   },
-   {
-    "split": "eval",
-    "shot_id": 60,
-    "frame": 18394,
-    "predicted": "floor",
-    "p": 0.167,
-    "answer": "none",
-    "ball_px": [
-     787.1,
-     567.2
-    ],
-    "half": "near"
    },
    {
     "split": "eval",
@@ -4064,19 +7697,6 @@
    {
     "split": "eval",
     "shot_id": 67,
-    "frame": 20296,
-    "predicted": "glass",
-    "p": 0.468,
-    "answer": "none",
-    "ball_px": [
-     1693.8,
-     649.8
-    ],
-    "half": "near"
-   },
-   {
-    "split": "eval",
-    "shot_id": 67,
     "frame": 20309,
     "predicted": "mesh",
     "p": 0.255,
@@ -4240,19 +7860,6 @@
     "ball_px": [
      923.0,
      367.0
-    ],
-    "half": "far"
-   },
-   {
-    "split": "eval",
-    "shot_id": 86,
-    "frame": 25976,
-    "predicted": "floor",
-    "p": 0.444,
-    "answer": "none",
-    "ball_px": [
-     974.9,
-     340.9
     ],
     "half": "far"
    }
@@ -8440,6 +12047,32 @@
    {
     "split": "eval",
     "shot_id": 18,
+    "frame": 4249,
+    "label": "in",
+    "court_m": [
+     2.86,
+     16.82
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 3.18,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4347,
+    "label": "out",
+    "court_m": [
+     3.92,
+     1.1
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 1.1,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
     "frame": 4395,
     "label": "in",
     "court_m": [
@@ -8453,6 +12086,58 @@
    {
     "split": "eval",
     "shot_id": 18,
+    "frame": 4463,
+    "label": "out",
+    "court_m": [
+     9.34,
+     17.83
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 2.17,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4541,
+    "label": "in",
+    "court_m": [
+     3.31,
+     13.96
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 6.04,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4587,
+    "label": "in",
+    "court_m": [
+     9.18,
+     16.01
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 3.99,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4668,
+    "label": "out",
+    "court_m": [
+     1.24,
+     0.95
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 0.95,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
     "frame": 4776,
     "label": "in",
     "court_m": [
@@ -8462,6 +12147,32 @@
     "inside_court": true,
     "back_wall_distance_m": 4.73,
     "leaning": "in"
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4860,
+    "label": "in",
+    "court_m": [
+     8.52,
+     5.41
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 5.41,
+    "leaning": "in"
+   },
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4950,
+    "label": "in",
+    "court_m": [
+     8.55,
+     6.57
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 6.57,
+    "leaning": null
    },
    {
     "split": "eval",
@@ -8505,6 +12216,84 @@
    {
     "split": "eval",
     "shot_id": 19,
+    "frame": 5125,
+    "label": "out",
+    "court_m": [
+     5.23,
+     18.15
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 1.85,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5205,
+    "label": "out",
+    "court_m": [
+     4.92,
+     1.73
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 1.73,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5261,
+    "label": "in",
+    "court_m": [
+     4.42,
+     15.28
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 4.72,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5382,
+    "label": "in",
+    "court_m": [
+     4.55,
+     14.02
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 5.98,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5456,
+    "label": "in",
+    "court_m": [
+     5.61,
+     13.93
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 6.07,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5521,
+    "label": "in",
+    "court_m": [
+     5.4,
+     8.99
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 8.99,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
     "frame": 5608,
     "label": "out",
     "court_m": [
@@ -8530,6 +12319,58 @@
    },
    {
     "split": "eval",
+    "shot_id": 19,
+    "frame": 5643,
+    "label": "in",
+    "court_m": [
+     0.21,
+     13.87
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 6.13,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 20,
+    "frame": 6176,
+    "label": "out",
+    "court_m": [
+     1.3,
+     17.76
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 2.24,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 20,
+    "frame": 6228,
+    "label": "in",
+    "court_m": [
+     8.66,
+     15.54
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 4.46,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 20,
+    "frame": 6282,
+    "label": "in",
+    "court_m": [
+     4.71,
+     15.9
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 4.1,
+    "leaning": null
+   },
+   {
+    "split": "eval",
     "shot_id": 20,
     "frame": 6364,
     "label": "out",
@@ -8539,6 +12380,19 @@
     ],
     "inside_court": true,
     "back_wall_distance_m": 1.42,
+    "leaning": "in"
+   },
+   {
+    "split": "eval",
+    "shot_id": 20,
+    "frame": 6411,
+    "label": "out",
+    "court_m": [
+     7.27,
+     19.31
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 0.69,
     "leaning": "in"
    },
    {
@@ -8609,6 +12463,19 @@
    {
     "split": "eval",
     "shot_id": 20,
+    "frame": 6770,
+    "label": "out",
+    "court_m": [
+     9.33,
+     1.26
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 1.26,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 20,
     "frame": 6782,
     "label": "out",
     "court_m": [
@@ -8661,6 +12528,58 @@
    {
     "split": "eval",
     "shot_id": 39,
+    "frame": 10857,
+    "label": "out",
+    "court_m": [
+     6.51,
+     17.7
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 2.3,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 10876,
+    "label": "out",
+    "court_m": [
+     6.49,
+     17.52
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 2.48,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 10894,
+    "label": "out",
+    "court_m": [
+     6.49,
+     17.69
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 2.31,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 10932,
+    "label": "out",
+    "court_m": [
+     6.17,
+     17.87
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 2.13,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
     "frame": 10974,
     "label": "in",
     "court_m": [
@@ -8683,6 +12602,84 @@
     "inside_court": true,
     "back_wall_distance_m": 5.03,
     "leaning": "in"
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 11103,
+    "label": "in",
+    "court_m": [
+     4.68,
+     5.39
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 5.39,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 11246,
+    "label": "in",
+    "court_m": [
+     -0.1,
+     3.38
+    ],
+    "inside_court": false,
+    "back_wall_distance_m": 3.38,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 11351,
+    "label": "in",
+    "court_m": [
+     2.32,
+     3.69
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 3.69,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 39,
+    "frame": 11400,
+    "label": "in",
+    "court_m": [
+     1.92,
+     15.63
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 4.37,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 41,
+    "frame": 11536,
+    "label": "in",
+    "court_m": [
+     0.92,
+     3.31
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 3.31,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 41,
+    "frame": 11696,
+    "label": "in",
+    "court_m": [
+     8.33,
+     5.49
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 5.49,
+    "leaning": null
    },
    {
     "split": "eval",
@@ -8709,6 +12706,19 @@
     "inside_court": true,
     "back_wall_distance_m": 6.47,
     "leaning": "in"
+   },
+   {
+    "split": "eval",
+    "shot_id": 41,
+    "frame": 12086,
+    "label": "in",
+    "court_m": [
+     7.81,
+     4.68
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 4.68,
+    "leaning": null
    },
    {
     "split": "eval",
@@ -8765,6 +12775,45 @@
    {
     "split": "eval",
     "shot_id": 43,
+    "frame": 12351,
+    "label": "in",
+    "court_m": [
+     8.17,
+     5.42
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 5.42,
+    "leaning": "in"
+   },
+   {
+    "split": "eval",
+    "shot_id": 43,
+    "frame": 12417,
+    "label": "out",
+    "court_m": [
+     5.56,
+     1.14
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 1.14,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 43,
+    "frame": 12480,
+    "label": "in",
+    "court_m": [
+     1.69,
+     15.25
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 4.75,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 43,
     "frame": 12687,
     "label": "out",
     "court_m": [
@@ -8774,6 +12823,45 @@
     "inside_court": true,
     "back_wall_distance_m": 0.96,
     "leaning": "in"
+   },
+   {
+    "split": "eval",
+    "shot_id": 43,
+    "frame": 12803,
+    "label": "in",
+    "court_m": [
+     3.45,
+     15.36
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 4.64,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 60,
+    "frame": 18071,
+    "label": "in",
+    "court_m": [
+     9.26,
+     15.54
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 4.46,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 60,
+    "frame": 18156,
+    "label": "in",
+    "court_m": [
+     9.21,
+     14.28
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 5.72,
+    "leaning": null
    },
    {
     "split": "eval",
@@ -8787,6 +12875,32 @@
     "inside_court": true,
     "back_wall_distance_m": 4.72,
     "leaning": "in"
+   },
+   {
+    "split": "eval",
+    "shot_id": 60,
+    "frame": 18391,
+    "label": "in",
+    "court_m": [
+     3.39,
+     6.65
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 6.65,
+    "leaning": "in"
+   },
+   {
+    "split": "eval",
+    "shot_id": 62,
+    "frame": 18601,
+    "label": "in",
+    "court_m": [
+     7.69,
+     15.16
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 4.84,
+    "leaning": null
    },
    {
     "split": "eval",
@@ -8817,6 +12931,19 @@
    {
     "split": "eval",
     "shot_id": 62,
+    "frame": 18974,
+    "label": "out",
+    "court_m": [
+     6.92,
+     19.9
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 0.1,
+    "leaning": "in"
+   },
+   {
+    "split": "eval",
+    "shot_id": 62,
     "frame": 18984,
     "label": "out",
     "court_m": [
@@ -8826,6 +12953,19 @@
     "inside_court": true,
     "back_wall_distance_m": 0.76,
     "leaning": "in"
+   },
+   {
+    "split": "eval",
+    "shot_id": 63,
+    "frame": 19161,
+    "label": "in",
+    "court_m": [
+     8.7,
+     13.86
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 6.14,
+    "leaning": null
    },
    {
     "split": "eval",
@@ -8882,6 +13022,58 @@
    {
     "split": "eval",
     "shot_id": 65,
+    "frame": 19647,
+    "label": "in",
+    "court_m": [
+     3.77,
+     14.17
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 5.83,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 65,
+    "frame": 19716,
+    "label": "in",
+    "court_m": [
+     3.29,
+     10.31
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 9.69,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 65,
+    "frame": 19738,
+    "label": "in",
+    "court_m": [
+     4.91,
+     9.49
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 9.49,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 65,
+    "frame": 19745,
+    "label": "in",
+    "court_m": [
+     5.33,
+     9.28
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 9.28,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 65,
     "frame": 19750,
     "label": "in",
     "court_m": [
@@ -8921,6 +13113,58 @@
    {
     "split": "eval",
     "shot_id": 67,
+    "frame": 20028,
+    "label": "in",
+    "court_m": [
+     4.41,
+     5.46
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 5.46,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 67,
+    "frame": 20106,
+    "label": "in",
+    "court_m": [
+     6.84,
+     14.6
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 5.4,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 67,
+    "frame": 20132,
+    "label": "in",
+    "court_m": [
+     8.39,
+     4.33
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 4.33,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 67,
+    "frame": 20297,
+    "label": "in",
+    "court_m": [
+     8.58,
+     5.75
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 5.75,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 67,
     "frame": 20383,
     "label": "in",
     "court_m": [
@@ -8930,6 +13174,19 @@
     "inside_court": true,
     "back_wall_distance_m": 4.49,
     "leaning": "in"
+   },
+   {
+    "split": "eval",
+    "shot_id": 67,
+    "frame": 20435,
+    "label": "in",
+    "court_m": [
+     1.24,
+     12.79
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 7.21,
+    "leaning": null
    },
    {
     "split": "eval",
@@ -8981,6 +13238,71 @@
     ],
     "inside_court": true,
     "back_wall_distance_m": 3.38,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 84,
+    "frame": 25469,
+    "label": "out",
+    "court_m": [
+     5.67,
+     2.86
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 2.86,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 84,
+    "frame": 25508,
+    "label": "in",
+    "court_m": [
+     0.32,
+     17.18
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 2.82,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 84,
+    "frame": 25578,
+    "label": "out",
+    "court_m": [
+     8.46,
+     1.37
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 1.37,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 84,
+    "frame": 25648,
+    "label": "out",
+    "court_m": [
+     3.32,
+     17.4
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 2.6,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 84,
+    "frame": 25663,
+    "label": "in",
+    "court_m": [
+     2.71,
+     15.15
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 4.85,
     "leaning": null
    },
    {
@@ -9047,6 +13369,153 @@
     "inside_court": true,
     "back_wall_distance_m": 8.35,
     "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 86,
+    "frame": 25789,
+    "label": "in",
+    "court_m": [
+     7.5,
+     15.54
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 4.46,
+    "leaning": null
+   },
+   {
+    "split": "eval",
+    "shot_id": 86,
+    "frame": 26065,
+    "label": "in",
+    "court_m": [
+     8.62,
+     1.04
+    ],
+    "inside_court": true,
+    "back_wall_distance_m": 1.04,
+    "leaning": null
+   }
+  ],
+  "predictions_matching_added": [
+   {
+    "split": "eval",
+    "shot_id": 18,
+    "frame": 4857,
+    "predicted": "floor",
+    "p": 0.055,
+    "label_frame": 4860,
+    "label_type": "floor",
+    "label_source": "added",
+    "answer_to_proposal": "none"
+   },
+   {
+    "split": "eval",
+    "shot_id": 19,
+    "frame": 5642,
+    "predicted": "net",
+    "p": 0.279,
+    "label_frame": 5643,
+    "label_type": "floor",
+    "label_source": "added",
+    "answer_to_proposal": "none"
+   },
+   {
+    "split": "eval",
+    "shot_id": 20,
+    "frame": 6410,
+    "predicted": "floor",
+    "p": 0.23,
+    "label_frame": 6411,
+    "label_type": "floor",
+    "label_source": "added",
+    "answer_to_proposal": "none"
+   },
+   {
+    "split": "eval",
+    "shot_id": 20,
+    "frame": 6414,
+    "predicted": "glass",
+    "p": 0.308,
+    "label_frame": 6413,
+    "label_type": "glass",
+    "label_source": "added",
+    "answer_to_proposal": "none"
+   },
+   {
+    "split": "eval",
+    "shot_id": 43,
+    "frame": 12349,
+    "predicted": "floor",
+    "p": 0.341,
+    "label_frame": 12351,
+    "label_type": "floor",
+    "label_source": "added",
+    "answer_to_proposal": "none"
+   },
+   {
+    "split": "eval",
+    "shot_id": 60,
+    "frame": 18394,
+    "predicted": "floor",
+    "p": 0.167,
+    "label_frame": 18391,
+    "label_type": "floor",
+    "label_source": "added",
+    "answer_to_proposal": "none"
+   },
+   {
+    "split": "eval",
+    "shot_id": 67,
+    "frame": 20296,
+    "predicted": "glass",
+    "p": 0.468,
+    "label_frame": 20297,
+    "label_type": "floor",
+    "label_source": "added",
+    "answer_to_proposal": "none"
+   },
+   {
+    "split": "eval",
+    "shot_id": 86,
+    "frame": 25976,
+    "predicted": "floor",
+    "p": 0.444,
+    "label_frame": 25976,
+    "label_type": "floor",
+    "label_source": "added",
+    "answer_to_proposal": "none"
+   }
+  ]
+ },
+ "contact_model_flips_dev": {
+  "candidates": 102,
+  "real_in_first_labels": 37,
+  "false_then_real": 4,
+  "rows": [
+   {
+    "shot_id": 7,
+    "frame": 1256,
+    "type": "floor",
+    "p": 0.1707
+   },
+   {
+    "shot_id": 80,
+    "frame": 24622,
+    "type": "other",
+    "p": 0.2037
+   },
+   {
+    "shot_id": 80,
+    "frame": 24626,
+    "type": "floor",
+    "p": 0.3902
+   },
+   {
+    "shot_id": 80,
+    "frame": 24715,
+    "type": "floor",
+    "p": 0.4622
    }
   ]
  }

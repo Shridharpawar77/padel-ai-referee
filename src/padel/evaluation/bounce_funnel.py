@@ -10,13 +10,18 @@ rallies, each stage is a yes or no:
    point there, detected or filled in;
 4. candidate: a contact candidate lies within the scorer's 3 frames;
 5. type_right: the nearest such candidate has the labelled type;
-6. in_out_right: for floor bounces labelled in or out, the rally log's
-   in/out call on that contact leans the labelled way (abstained calls
-   count by their leaning).
+6. asserted: the nearest candidate's P(real) from the dev-fitted contact
+   model is at least CONTACT_DECISION_P (the scorer's headline counts only
+   those).
 The pipeline chain is 1, 3, 4, 5, 6; a bounce is "lost at" the first stage
 of the chain that says no. A stage that does not apply is None: bounces
 whose label has no pixel (the contact was certain but hidden) skip the
-pixel stages, and only floor bounces labelled in or out reach stage 6.
+pixel stages.
+
+Session F dropped E's last stage, "in/out right": the reviewer's in/out
+answers mean in front of or behind the service line, not in or out of the
+court (padel.evaluation.in_out_checks). Each row also keeps its label's
+source, so the bounces added on the second look get their own columns.
 
 A bounce's half (near or far) comes from its labelled pixel through the
 shot's nearest homography, not from the label's `side`: the review page let
@@ -37,7 +42,7 @@ import numpy as np
 
 from padel.ball.scoring import WITHIN_PX_1080P
 from padel.evaluation.events import CONTACT_TOLERANCE_FRAMES
-from padel.evaluation.rally_scores import BOUNCE_SURFACES
+from padel.evaluation.rally_scores import BOUNCE_SURFACES, CONTACT_DECISION_P
 from padel.events.in_out import NET_Y_M, apply_homography
 from padel.io.derived import nearest_sample
 
@@ -46,8 +51,9 @@ from padel.io.derived import nearest_sample
 # the ball scorer's two tolerances is used, over +-1 frame.
 FUNNEL_FRAMES = 1
 FUNNEL_PX = WITHIN_PX_1080P[1]
-CHAIN = ("wasb_peak", "in_track", "candidate", "type_right", "in_out_right")
-STAGES = ("wasb_peak", "tracknet_peak", "in_track", "candidate", "type_right", "in_out_right")
+CHAIN = ("wasb_peak", "in_track", "candidate", "type_right", "asserted")
+STAGES = ("wasb_peak", "tracknet_peak", "in_track", "candidate", "type_right", "asserted")
+ADDED = "added"            # labels/SCHEMA.md: a contact the reviewer added by hand
 
 
 def near_peak(peaks: dict[int, list], frame: int, pixel: tuple[float, float]) -> bool:
@@ -72,14 +78,6 @@ def nearest_candidate(contacts: list[dict], frame: int) -> dict | None:
     return min(close, key=lambda c: abs(c["frame"] - frame), default=None)
 
 
-def in_out_leaning(events: list, frame: int) -> str | None:
-    """The leaning ("in" or "out") of the in/out call on the floor event nearest the frame, or None."""
-    floors = [e for e in events if e.surface == "floor" and e.call("in_out")
-              and abs(e.frame - frame) <= CONTACT_TOLERANCE_FRAMES]
-    nearest = min(floors, key=lambda e: abs(e.frame - frame), default=None)
-    return None if nearest is None else ("in" if nearest.call("in_out").p >= 0.5 else "out")
-
-
 def labelled_half(label: dict, court: tuple) -> str:
     """near or far from the labelled pixel through the nearest court sample ((frames, homographies)); "net" for a
     net contact; "unplaced" when the label has no pixel or the shot has no court fit near the frame."""
@@ -92,11 +90,10 @@ def labelled_half(label: dict, court: tuple) -> str:
 
 
 def bounce_stages(label: dict, shot: dict) -> dict:
-    """One labelled bounce through the funnel. shot: wasb and tracknet peaks, track, contacts, events, and the
-    court samples (frames, homographies) for the bounce's half.
+    """One labelled bounce through the funnel. shot: wasb and tracknet peaks, track, contacts (with their p),
+    and the court samples (frames, homographies) for the bounce's half.
 
-    A stage that does not apply is None: the pixel stages for a label with no
-    pixel, in/out for anything but a floor bounce labelled in or out.
+    A stage that does not apply is None: the pixel stages for a label with no pixel.
     """
     frame, pixel = label["frame"], (label["x"], label["y"]) if label.get("x") is not None else None
     candidate = nearest_candidate(shot["contacts"], frame)
@@ -105,12 +102,15 @@ def bounce_stages(label: dict, shot: dict) -> dict:
               "in_track": None if pixel is None else near_track(shot["track"], frame, pixel),
               "candidate": candidate is not None,
               "type_right": candidate is not None and candidate["type"] == label["type"],
-              "in_out_right": None}
-    if label["type"] == "floor" and label.get("in_out") in ("in", "out"):
-        stages["in_out_right"] = in_out_leaning(shot["events"], frame) == label["in_out"]
+              "asserted": candidate is not None and candidate.get("p", 0.0) >= CONTACT_DECISION_P}
     lost = next((stage for stage in CHAIN if stages[stage] is False), None)
     return {"frame": frame, "type": label["type"], "half": labelled_half(label, shot.get("court")),
-            "side_in_label": label.get("side"), "has_pixel": pixel is not None, **stages, "lost_at": lost}
+            "side_in_label": label.get("side"), "source": label.get("source", "proposal"),
+            "has_pixel": pixel is not None, **stages, "lost_at": lost,
+            "nearest_candidate": None if candidate is None else {
+                "frame": candidate["frame"], "type": candidate["type"], "p": candidate.get("p"),
+                "type_source": candidate.get("type_source"),
+                "physical_rule": (candidate.get("physical_rule") or {}).get("rule")}}
 
 
 def funnel_rows(labelled: list[dict], shot_data) -> list[dict]:
@@ -132,14 +132,26 @@ def half_disagreements(rows: list[dict]) -> dict:
     return {"compared": len(both), "disagree": sum(r["half"] != r["side_in_label"] for r in both)}
 
 
+def funnel_groups(rows: list[dict]) -> dict[str, list[dict]]:
+    """The funnel's columns: the first labels' bounces (every source but "added") per half (near, far, net, and
+    unplaced if any) and all; then, if there are any, the bounces added on the second look the same way, named
+    "added near" and so on."""
+    groups = {}
+    for prefix, added in (("", False), (ADDED + " ", True)):
+        mine = [r for r in rows if (r["source"] == ADDED) == added]
+        if added and not mine:
+            continue
+        halves = ("near", "far", "net") + (("unplaced",) if any(r["half"] == "unplaced" for r in mine) else ())
+        for half in (*halves, "all"):
+            groups[prefix + half] = [r for r in mine if half == "all" or r["half"] == half]
+    return groups
+
+
 def funnel_table(rows: list[dict]) -> dict:
-    """Per half (near, far, net, and unplaced if any) and overall: bounces, those with a pixel, yes-counts per
-    stage, losses per stage."""
+    """Per column of funnel_groups: bounces, those with a pixel, yes-counts per stage, losses per stage."""
     table = {}
-    halves = ("near", "far", "net") + (("unplaced",) if any(r["half"] == "unplaced" for r in rows) else ())
-    for half in (*halves, "all"):
-        group = [r for r in rows if half == "all" or r["half"] == half]
-        table[half] = {"bounces": len(group), "with_pixel": sum(r["has_pixel"] for r in group),
+    for name, group in funnel_groups(rows).items():
+        table[name] = {"bounces": len(group), "with_pixel": sum(r["has_pixel"] for r in group),
                        "yes": {s: sum(r[s] is True for r in group) for s in STAGES},
                        "asked": {s: sum(r[s] is not None for r in group) for s in STAGES},
                        "lost_at": {s: sum(r["lost_at"] == s for r in group) for s in CHAIN},

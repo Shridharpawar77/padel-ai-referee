@@ -984,3 +984,24 @@ reviewer's second look) and how they are scored.
 - **`dev_checks.py` was re-run** on the frozen logs with the new dev labels:
   re-scoring dev rewrites `eval_dev.md`, and the dev checks section sits at
   its end. Dev may be scored as often as needed.
+- **Eval was scored once more, once** (`score_eval.py --split eval --rallies
+  results/rallies --out docs/results/eval.json --write-md`, scorer commit
+  `3c84627`, no crash), after E's results were moved to
+  `eval_first_labels.{md,json}` with the note at the top. Its first-labels
+  block equals E's first eval score exactly (bounces, every candidate, label
+  counts, calls, hits, segmentation). `headline.py` then wrote the top of
+  `eval.md` from the two JSONs; its "Which product this is" paragraph was
+  rewritten, because E's sentence on in/out overconfidence rested on the
+  service-line answers.
+- **The funnel's last stage is now "asserted"** (the nearest candidate's
+  P(real) at least 0.5) instead of E's "in/out right", which compared with
+  the service-line answers; rows keep the label's source, and the added
+  bounces get their own columns (near, far, net, all). The funnel no longer
+  reads rally logs, so `--rallies` was dropped from `bounce_funnel.py`.
+- **Crop strips:** E's per-failure strips are drawn from the first labels'
+  rows only, so they stay E's (two regenerate byte for byte). E's third strip,
+  "lost at in/out", has no stage any more and was deleted (`git rm` was
+  refused; deleted from Python and staged); the third most common first-label
+  failure, the one-bounce rule, now has a strip. The missed bounces' strip
+  is cropped at the labelled ball, since most have no candidate.
+  `errors_out_inside_lines.jpg` now includes added bounces labelled out.

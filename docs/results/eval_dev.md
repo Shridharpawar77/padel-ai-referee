@@ -1,6 +1,6 @@
 # Event scores on the dev split
 
-`scripts/score_eval.py` at 2026-12-03T17:38:45Z, scorer commit `7569174bd563f6b7f918ef71d2f178e93012e2b2+dirty`; 46 rally logs from `results/rallies` (pipeline commit `e89f7c5c6872eb60ae87942ae4d1de8647685316`).
+`scripts/score_eval.py` at 2026-12-03T17:39:54Z, scorer commit `3c84627e8523442a704081b2acd4b713138de7c8`; 46 rally logs from `results/rallies` (pipeline commit `e89f7c5c6872eb60ae87942ae4d1de8647685316`).
 
 **Labels:** 5 finished labelled rallies (0 unfinished left out), with 28 floor, 10 glass, 2 mesh, 2 net contacts and 5 serves. 0 contacts labelled "other" (the reviewer could not tell) are left out of every score, with the 0 predictions matched to them. Intervals are 95% bootstrap intervals over the 5 rallies (2000 resamples, seed 0); counts are in brackets.
 
