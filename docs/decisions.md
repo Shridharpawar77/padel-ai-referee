@@ -880,6 +880,13 @@ After the freeze (nothing below changes an output on the Rotterdam video):
   along the camera's line of sight, with contacts at their 3D point, or on the
   floor for a floor bounce, or on the flight at that frame; no flight, no
   path.
+- **A camera-stage crash on the Kuwait window was fixed after the freeze**
+  (`scripts/build_cameras.py`: a sample whose homography fits no camera gets
+  none). It is a fix to a crash, not a tuning: Rotterdam never raised it, and
+  re-running the stage on all 46 Rotterdam live shots into a copy of
+  `data/derived/` gives identical camera files. The brief allows plumbing
+  that changes no Rotterdam output; I judged a crash fix with that proof the
+  same, and the Kuwait run resumed from the camera stage.
 - **Post-freeze plumbing proof:** at HEAD, the track, camera, flight,
   contact and rally stages for dev shots 30 and 80, re-run into a copy of
   `data/derived/` (`data/scratch_e9/`), equal the frozen outputs apart from

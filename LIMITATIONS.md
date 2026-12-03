@@ -57,6 +57,20 @@ Each entry says what happens, the evidence, what it affects, and its status.
 - **Affects:** every serve check; the scouting groups that need serves.
 - **Status:** open.
 
+### 2026-12-03 (session E): on another match the camera stage stopped on a court fit no camera can produce
+
+- **What:** on the Kuwait window a court sample marked ok had a homography
+  that no pinhole camera with the principal point at the image centre
+  produces (1/f^2 <= 0), and `scripts/build_cameras.py` raised and stopped
+  the run. Such a sample now gets no camera (a commit after the freeze; the
+  46 Rotterdam camera files are unchanged, checked by re-running the stage
+  into a copy of `data/derived/`). It also says the court fit's ok flag
+  passes some impossible fits on footage nobody checked.
+- **Affects:** another video's cameras, flights and wall contacts in the
+  affected samples.
+- **Status:** fixed for the crash; the court fit's self-check is still weak
+  on unseen footage.
+
 ### 2026-12-03 (session E): the demo clips include an eval shot the reviewer skipped
 
 - **What:** the fixed clip rule (`padel.viz.clips`, pre-label live shots with
