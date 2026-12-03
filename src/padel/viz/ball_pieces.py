@@ -226,22 +226,19 @@ def ring_frames(curve: dict, piece: dict) -> list[list[float]]:
     """[[frame, x, y, alpha], ...]: where the ring sits on a shown piece's curve, and how strongly.
 
     Starts at the first detection within RING_ON_CURVE_PX of the curve;
-    ring_alpha says how it dims and fades through a gap. Once the curve ends,
-    the fading ring is held at the curve's last point.
+    ring_alpha says how it dims and fades through a gap. Only on the curve's
+    own frames: past the curve's end nothing says where the ball went (a
+    ring held at the last point sat beside the ball on the dev clips), so
+    the ring stops there and the next piece's ring takes over.
     """
-    if not curve["frames"]:
-        return []
     seen = {int(row[0]): row[1:] for row in observed(piece)}
-    at = {f: p for f, p in zip(curve["frames"], curve["px"])}
-    last_frame = curve["frames"][-1]
     out, last_on = [], None
-    for frame in range(curve["frames"][0], last_frame + RING_DIM_FRAMES + RING_FADE_FRAMES + 1):
-        position = at.get(frame, at[last_frame])
-        if frame in seen and frame in at and np.hypot(*(seen[frame] - at[frame])) <= RING_ON_CURVE_PX:
+    for frame, position in zip(curve["frames"], curve["px"]):
+        if frame in seen and np.hypot(*(seen[frame] - position)) <= RING_ON_CURVE_PX:
             last_on = frame
         alpha = ring_alpha(frame - last_on) if last_on is not None else 0.0
         if alpha > 0:
-            out.append([frame, round(float(position[0]), PIXEL_DIGITS), round(float(position[1]), PIXEL_DIGITS),
+            out.append([int(frame), round(float(position[0]), PIXEL_DIGITS), round(float(position[1]), PIXEL_DIGITS),
                         round(alpha, 2)])
     return out
 

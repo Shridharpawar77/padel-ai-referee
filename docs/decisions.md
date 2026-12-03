@@ -1120,6 +1120,22 @@ working tree was clean, so there was nothing of F's to commit.
   CRF 23: one file cannot be native, at CRF 23 or lower, and under 25 MB.
   Splitting keeps all three rules; the old 720p `demo_reel.mp4` was removed
   (a copy is in `data/demo_rendered_before_g/`).
+- **Bug, fixed after the first QA: the ring was held still past a piece's
+  end.** It dimmed and faded for 9 frames at the curve's last point while
+  the ball flew on, and could run past the clip's last frame (dev clip 80,
+  frame 687 of 683). I saw it first on the eval crop sheets while measuring,
+  confirmed it on dev clip 80's sheet, and fixed it as a bug, not a
+  threshold: the ring now exists only on the curve's own frames, so it dims
+  and fades only inside a piece. The QA numbers in the report are all
+  after the fix (the ring's share fell, e.g. shot 20 from 21% to 14%,
+  because the held frames were the off-ball ones).
+- **How the off-ball time is measured:** for eval clips 20, 18 and 67
+  (looked at only after the gates and the fix were settled), every k-th
+  frame with a ring, at most 40 per clip, is cropped from the source frame
+  around the ring (`scripts/qa_clean_ball.py`), and I marked each crop on
+  the ball, off it, or unclear. Seconds per minute = off share x the
+  clip's share of frames with a ring x 60, given with and without the
+  unclear crops. A by-eye check of the display, not a labelled score.
 - **The rebuild changed only overlay.json:** the rebuilt events.json,
   scouting.json and clips.json differed from F's in meta only and were put
   back, so the commit holds only the new `ball_clean` blocks. F's rendered

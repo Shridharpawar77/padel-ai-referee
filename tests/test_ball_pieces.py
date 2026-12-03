@@ -81,7 +81,8 @@ def test_ring_is_full_on_the_curve_dims_through_a_short_gap_then_fades():
     piece = bp.split_pieces(points, [])[0]
     ring = bp.ring_frames(bp.fit_curve(piece, []), piece)
     alphas = {int(f): a for f, _, _, a in ring}
-    assert alphas[9] == 1.0 and alphas[10] == alphas[12] == bp.RING_DIM_ALPHA and max(alphas) < 9 + 10
+    assert alphas[9] == 1.0 and alphas[10] == alphas[12] == bp.RING_DIM_ALPHA
+    assert max(alphas) == 12                                       # no ring past the curve's last frame
 
 
 def test_clean_ball_on_a_synthetic_clip():

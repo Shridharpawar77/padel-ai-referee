@@ -7,6 +7,45 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-04 (session G): the clean ball is on screen for only 14 to 43% of a clip's frames
+
+- **What:** the demo now draws the ball only on track pieces that pass every
+  gate (`padel.viz.ball_pieces`: 8 detected frames, 60% of the piece
+  detected, the fitted curve within 5 px RMS, more than 12 px of movement,
+  no start on a player's head or feet). On the 8 demo clips the ring shows
+  on 14% (eval shot 20), 37% (18), 28% (67), 32% and 43% (Kuwait 3 and 15),
+  21%, 36% and 16% (dev 32, 80, 30) of the frames; 7 of 8 are under the 40%
+  the brief asked to flag. Before, a ring sat on 43 to 88% of the frames,
+  wherever the track had a point. Most hidden pieces fail "fewer than 8
+  detected frames" (the rally log's many contact candidates cut the track
+  short) or "off its fitted curve" (5 to 10 px on fast balls, where WASB's
+  point leads the ball).
+- **Evidence:** `demo/qa/g/clean_ball_qa.json`, the crop sheets
+  `demo/qa/g/shot_0{20,18,67}_ring_{before,after}.jpg`, `docs/final_report_G.md`.
+- **Affects:** what the page and the videos show; no score (the hidden
+  pieces stay in the track every score was computed from). The gates were
+  not loosened to raise the share; the "raw detections" switch shows every
+  point.
+- **Status:** open, by design for now. Version 2 tracks the ball by whole
+  flight pieces instead (`README.md`, "Version 2").
+
+### 2026-12-04 (session G): the clean ring is still off the ball now and then
+
+- **What:** judged by eye on 115 crops from the three eval clips (every k-th
+  frame with a ring), the ring sat off the ball on 8 (all dimmed frames,
+  where no detection is on the curve) and 15 were unclear (mostly a lob
+  seen against the crowd); before, on 14 of 118 crops, with 11 unclear.
+  In time: about 0.6 to 1.7 seconds per minute off the ball after, against
+  3.3 to 6.1 before (more if every unclear crop is off). These are a
+  person's looks at stills, not a labelled measure.
+- **Also:** a piece's 3D flight behind the glass is only noted
+  (`reflection_note`), never hidden, because today's fits also put true
+  flights there; the brief's "mirror of a stronger piece" test cannot fire
+  inside one track (one point per frame). Every logged floor contact gets a
+  floor ellipse, the same set as the minimap and the event panel, so false
+  floor candidates on the far half get one too.
+- **Status:** open; display only.
+
 ### 2026-12-03 (session F): most missed bounces are lost in the ball stage, where TrackNetV3 sees them
 
 - **What:** of the 94 eval bounces added on the second look (the ones the

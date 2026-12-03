@@ -40,6 +40,9 @@ RENDERED = REPO / "data" / "demo_rendered"
 LOSSLESS = RENDERED / "lossless"           # deleted once each file is encoded
 # Session G's brief: the lowest CRF from 18 (visually lossless) to 23 (x264's default) under the file limit.
 CRF_RANGE = range(18, 24)
+# A busier picture (the Kuwait clips) is still over the limit at CRF 23. The file limit wins: such a file steps
+# on up to CRF 28 (session E's reel setting), and encoding.json marks it as outside the brief's range.
+FALLBACK_CRF_RANGE = range(24, 29)
 MAX_FILE_BYTES = 25 * 1000 * 1000          # a free static host's per-file limit (Cloudflare Pages: 25 MiB)
 # Clips of another match carry its id prefix; their source video is the one its run_video.py run read.
 OTHER_RUNS = {"kuwait_": REPO / "data" / "runs" / "kuwait_2026"}
@@ -87,7 +90,9 @@ def render_clip(clip: dict, rank: int, total: int, reel: VideoWriter | None, fps
     events = json.loads((DEMO / "data" / clip["id"] / "events.json").read_text())
     index = index_overlay(overlay)
     stills = still_frames(events["rows"], clip["n_frames"])
-    for old in QA.glob(f"{clip['id']}_*.jpg"):    # stills of an earlier render may be at other frames
+    # Stills of an earlier render may be at other frames. Only <clip>_<4-digit frame>.jpg: the QA scripts' sheets
+    # and before/after stills share the folder.
+    for old in QA.glob(f"{clip['id']}_[0-9][0-9][0-9][0-9].jpg"):
         old.unlink()
     if reel is not None:
         title, lines = title_lines(clip, rank, total)
@@ -113,16 +118,16 @@ def render_clip(clip: dict, rank: int, total: int, reel: VideoWriter | None, fps
 
 
 def encode_under_limit(lossless: Path, out: Path) -> dict:
-    """Encode at the lowest CRF in CRF_RANGE whose file is under MAX_FILE_BYTES, then delete the lossless file.
-
-    If even the highest CRF is over the limit, that file is kept and marked over_limit, so the caller can say so.
-    """
-    for crf in CRF_RANGE:
+    """Encode at the lowest CRF in CRF_RANGE (then FALLBACK_CRF_RANGE) whose file is under MAX_FILE_BYTES, then
+    delete the lossless file. Returns the CRF, the size, whether the CRF left the brief's range, and whether even
+    the last CRF was over the limit."""
+    for crf in [*CRF_RANGE, *FALLBACK_CRF_RANGE]:
         size = encode(lossless, out, crf)
         if size < MAX_FILE_BYTES:
             break
     lossless.unlink()
-    return {"crf": crf, "megabytes": round(size / 1e6, 1), "over_limit": size >= MAX_FILE_BYTES}
+    return {"crf": crf, "megabytes": round(size / 1e6, 1), "outside_brief_range": crf not in CRF_RANGE,
+            "over_limit": size >= MAX_FILE_BYTES}
 
 
 def main() -> None:
