@@ -109,8 +109,9 @@
 
   <section id="results">
     <h2>Results on held-out (eval) rallies</h2>
-    <p class="hint">Frozen pipeline (commit e89f7c5), scored once on 14 eval rallies labelled by a model-assisted
-      review. 95% intervals bootstrap over rallies. Full tables:
+    <p class="hint">Frozen pipeline (commit e89f7c5) on 14 eval rallies labelled by a model-assisted review, with
+      the bounces the pipeline missed added on a second look (pipeline unchanged). 95% intervals bootstrap over
+      rallies. Full tables:
       <a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval.md">docs/results/eval.md</a>;
       what went wrong and why:
       <a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/error_analysis.md">error analysis</a>.</p>
@@ -119,23 +120,29 @@
       <tbody>
         <tr><td>Bounce detection (floor, glass, mesh, net), asserted contacts: precision</td>
           <td>72% [52, 92] (13/18)</td><td>n/a</td></tr>
-        <tr><td>Bounce recall among the pipeline's own proposals (no missed bounce was added to the labels)</td>
-          <td>13% [6, 21] (13/97); 58% counting every candidate</td><td>n/a</td></tr>
+        <tr><td>Bounce recall, missed bounces included</td>
+          <td>7% [3, 11] (13/191); 34% [27, 39] counting every candidate</td><td>n/a</td></tr>
+        <tr><td>Missed bounces with no ball detection (WASB) at the bounce</td>
+          <td>29 of 94 (TrackNetV3 had one at 28)</td><td>n/a</td></tr>
         <tr><td>Racket hits: precision (a lower bound)</td><td>75% [57, 89] (18/24)</td><td>n/a</td></tr>
-        <tr><td>In/out on labelled floor bounces: share right if every call answered</td>
-          <td>63% [42, 83] (17/27)*</td><td>100% (27/27)</td></tr>
+        <tr><td>In/out, serves only (the serve's lands-in-box check)*</td>
+          <td>1 call, right if answered</td><td>100% (1/1)</td></tr>
+        <tr><td>Rally bounces the rally shows were in (play went on): in/out leans in</td>
+          <td>30 of 31</td><td>100% (31/31)</td></tr>
         <tr><td>Serves: labelled serves the pipeline found and called</td>
           <td>2 of 14 found; legality scored on 1, wrong if forced</td><td>100% (1/1)</td></tr>
-        <tr><td>All 35 calls at the 0.90 threshold</td><td>none made</td><td>100%</td></tr>
+        <tr><td>All 8 serve calls at the 0.90 threshold</td><td>none made; 5 of 8 right if answered</td><td>100%</td></tr>
         <tr><td>Live-play shot classification (34 eval shots)</td><td>97% [85, 99.5]</td><td>n/a</td></tr>
         <tr><td>Ball on 78 random eval frames with a ball: final track within 15 px</td>
           <td>60% (TrackNetV3 raw: 81%)</td><td>n/a</td></tr>
       </tbody>
     </table>
-    <p class="hint">*The labels' "out" follows the service line (18 of 20 labelled out lie beyond it), while in a
-      padel rally the whole enclosed floor is in: this number measures that mismatch more than the geometry.
-      So the system, as frozen, defers every call to a person; its value today is in proposing contacts and
-      their surface, not in deciding them.</p>
+    <p class="hint">*The reviewer's in/out answers mean in front of or behind the service line, the padel rule for
+      a serve's bounce; inside the court's lines a rally bounce is always in. So in/out is scored on serves only.
+      First score, before the missed bounces were added: recall 13% (13/97) asserted, 58% counting every
+      candidate (<a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval_first_labels.md">eval_first_labels.md</a>).
+      As frozen, the system defers every call to a person; its value today is in proposing contacts and their
+      surface, not in deciding them.</p>
   </section>
 
   <section>

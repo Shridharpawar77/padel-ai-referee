@@ -75,7 +75,8 @@ def per_surface_figure(result: dict, path: Path) -> None:
             ax.spines[side].set_visible(False)
     axes[0].set_ylabel("share, with 95% interval over rallies", fontsize=8)
     axes[0].legend(frameon=False, fontsize=8, loc="upper right")
-    fig.suptitle("Bounce detection per surface (eval, 14 rallies; recall is among the pipeline's own proposals)",
+    rallies = result["report"]["label_counts"]["rallies"]
+    fig.suptitle(f"Bounce detection per surface (eval, {rallies} rallies; missed bounces added on a second look)",
                  fontsize=10, x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(path)

@@ -2,6 +2,8 @@
 
 First pass: still pictures only (`~/padel-overnight/review_backup/answers_first_pass.json`); second pass: with the 1.5 s lead-up video (`data/review/answers.json`). Both answered the same proposals. **Every score in the project uses the second pass.** Compared: the rallies finished in both passes (6: shots 7, 18, 20, 34, 65, 84).
 
+Neither pass added a missed bounce; they were all added in the second look (3 Dec, after the first eval score: `second_look.md`), which this comparison does not cover.
+
 ## Contacts
 
 - With every contact: raw agreement 38.1%, Cohen's kappa 0.2992 (n=218).

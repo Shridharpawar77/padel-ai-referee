@@ -57,8 +57,11 @@ neither the video nor the weights:
 
 It writes the same tables as [docs/results/eval.md](docs/results/eval.md):
 the pipeline was frozen at commit `e89f7c5`, its rally logs were written at
-that commit, and eval was scored once (the headline is at the top of
-eval.md, with dev beside it). The scorer reads only committed files:
+that commit, and eval was scored on them twice: once on the first labels
+([eval_first_labels.md](docs/results/eval_first_labels.md)) and once more
+after the missed bounces were added on a second look, with the pipeline
+unchanged (the headline is at the top of eval.md, with dev and the first
+labels beside it). The scorer reads only committed files:
 `results/rallies/`, `labels/`, `results/shots_classified_dev.json`,
 `results/players_proxy.json` and `docs/results/speed.md`.
 
@@ -125,15 +128,26 @@ make sure).
   `labels/dev/rallies.json`, `labels/eval/rallies.json`,
   `labels/eval/ball_review.json` (100 random eval frames).
 - **Size:** 14 eval and 5 dev rallies, all finished (one more eval rally was
-  skipped as not a live point), with 97 eval bounces (52 floor, 36 glass,
-  6 mesh, 3 net) and 20 dev bounces, 14 eval and 5 dev serves. The brief
-  asked for roughly 15 to 30 rallies.
-- **What the labels do not hold:** no missed contact was added in any rally,
-  so every labelled contact is a pipeline proposal, confirmed or retyped.
-  Recall is therefore recall among the pipeline's own proposals; true
-  detection recall is unmeasured (the 100 random ball frames are the only
-  check on it). Racket and body hits get precision only, as a lower bound.
-  A contact typed "other" means "can't tell" and is left out of every score.
+  skipped as not a live point), with 191 eval bounces (111 floor, 66 glass,
+  8 mesh, 6 net; 97 confirmed proposals and 94 added) and 42 dev bounces
+  (20 and 22), 14 eval and 5 dev serves. The brief asked for roughly 15 to
+  30 rallies.
+- **Missed bounces were added on a second look at every rally, after the
+  first eval score** (under an hour, on the same page): the floor, glass,
+  mesh and net contacts the pipeline never proposed
+  ([docs/results/second_look.md](docs/results/second_look.md)). So bounce
+  recall is measured against bounces the pipeline missed too. The first
+  score, before them, is kept in
+  [eval_first_labels.md](docs/results/eval_first_labels.md).
+- **Missed racket and player hits were never added,** so hits get precision
+  only, as a lower bound. A contact typed "other" means "can't tell" and is
+  left out of every score.
+- **My in/out answers mean "in front of or behind the service line"**, the
+  padel rule for a serve's bounce, not "inside the court's lines" (inside
+  the lines a rally bounce is always in). So in/out is scored on serves only,
+  as the serve's lands-in-box check; rally bounces get only checks whose
+  truth does not come from those answers (eval.md, "In/out: what these
+  labels can check").
 - **How consistent the labels are:** the first 6 finished rallies were
   labelled twice, once from still pictures and once with the lead-up video.
   The passes agree on 53% of contacts (Cohen's kappa 0.41) once a rule change
@@ -147,35 +161,48 @@ make sure).
   calibrated on eval.
 - **Bias:** a reviewer shown a proposal tends to accept it, and one event
   proposed twice was sometimes confirmed twice (duplicate bounces and swings
-  a few frames apart); the "out" answers follow the service line, not the
-  court's lines ([docs/results/error_analysis.md](docs/results/error_analysis.md)).
+  a few frames apart); 10 of the 94 eval bounces added on the second look lie
+  within 3 frames of a labelled contact of the same type, most likely one
+  event labelled twice (eval.md gives recall without them too)
+  ([docs/results/error_analysis.md](docs/results/error_analysis.md)).
   LIMITATIONS.md has the details.
 
 ## 6. Results in short
 
-Eval, frozen pipeline, 14 rallies; 95% intervals bootstrap over rallies
+Eval, frozen pipeline, 14 rallies, labels with the missed bounces added on
+the second look; 95% intervals bootstrap over rallies
 ([docs/results/eval.md](docs/results/eval.md)):
 
 | Measure | Eval | Dev (in-sample) |
 | --- | --- | --- |
-| Bounces asserted (P(real) >= 0.5): precision | 72% [52, 92] (13/18) | 80% (4/5) |
-| Bounce recall among the proposals, asserted / every candidate | 13% (13/97) / 58% (56/97) | 20% / 70% |
+| Bounces asserted (P(real) >= 0.5): precision | 72% [52, 92] (13/18) | 80% [67, 100] (4/5) |
+| Bounce recall, asserted | 7% [3, 11] (13/191) | 10% [0, 21] (4/42) |
+| Every logged candidate: precision / recall | 37% [30, 46] (64/174) / 34% [27, 39] (64/191) | 38% [25, 50] (17/45) / 41% [29, 52] (17/42) |
 | Racket precision, a lower bound | 75% [57, 89] (18/24) | 78% (7/9) |
-| In/out: abstain rate; right if every call answered | 100% (27/27); 63% [42, 83] | 100%; 83% (5/6) |
-| All 35 calls at the 0.90 threshold | none made | none made |
+| In/out, serves only (lands in box): abstain rate; right if answered | 100% (1/1); 1 of 1 | 100% (3/3); 3 of 3 |
+| Serve legality: abstain rate; right if answered | 100% (1/1); 0 of 1 | 100% (3/3); 0 of 3 |
+| Serve calls at the 0.90 threshold | 0 of 8 made | 0 of 15 made |
 | Serves found and paired with a label | 2 of 14 | 3 of 5 |
 | Rally start error, median | 0 frames (n=14) | 0 (n=5) |
 | Live-play shot classification | 97% [85, 99.5] (34 shots) | 100% (in-sample) |
 
-**What we built:** at its frozen threshold the system defers every call to a
-person (0% of calls made); answering every call by its leaning it is right on
-63%. Neither the "95% on 40%" product nor the "80% on everything" one: a
-contact proposer with an honest abstain. The reasons, from
-[docs/results/error_analysis.md](docs/results/error_analysis.md): every
-labelled bounce had a candidate, but the surface type is wrong on 46 of 97
-(right on 88% where a 3D flight fit decides it, 51% where the image rules
-do), and the in/out labels follow the service line, while a padel rally
-ball is in anywhere on the enclosed floor.
+First score, on labels with no missed bounce: asserted precision 72%
+(13/18), recall 13% (13/97) asserted and 58% (56/97) every candidate
+([eval_first_labels.md](docs/results/eval_first_labels.md)); its in/out
+numbers measured the service line, not in or out.
+
+**What we built:** a contact proposer with an honest abstain, not a referee.
+At its frozen threshold it makes none of the 8 serve calls the labels can
+score (answering each by its leaning, 5 of 8 are right). The bounces it
+asserts are right 72% of the time but are 7% of the labelled bounces; every
+candidate together finds 34%. The reasons, from
+[docs/results/error_analysis.md](docs/results/error_analysis.md): of the 94
+eval bounces the pipeline missed, 52 never reach a contact candidate (29
+with no WASB peak at the ball, where TrackNetV3 had one at 28), and where a
+candidate exists the surface type is often wrong (right on 88% where a 3D
+flight fit decides it, 51% where the image rules do). Rally in/out has no
+labels to score against; on the 31 labelled eval floor bounces the rally
+shows were in (play went on), the pipeline's in/out leans in on 30.
 
 **Another match, never tuned on:** the frozen pipeline ran unchanged on 3
 minutes of the Kuwait 2026 men's final (`scripts/run_video.py`, 25 minutes
@@ -189,7 +216,9 @@ contacts on the far half). No labels, so no score
 on 100 random eval frames, TrackNetV3's raw rank 1 is within 15 px of the
 ball on 81% of the 78 frames with a ball, WASB's on 65%, the final track on
 60% (with 2 false points on 21 frames with no ball), even though the truth
-favours WASB. WASB was kept (chosen before any label, about 6 times faster).
+favours WASB. WASB was kept (chosen before any label, about 6 times faster);
+on the bounces the pipeline missed, TrackNetV3 had a peak at 93 of 94 and
+WASB at 65.
 
 **Scouting delivered** (per player, every metric flagged "indicative": the
 identities rest on shirt colour and partners keeping their sides, and 58% of

@@ -1039,3 +1039,13 @@ reviewer's second look) and how they are scored.
   41 km/h, largest 139), height on 148 (median 3.1 m, largest 6.4 m).
   The deck still numbers each flight at its top and lists the labels above
   (labels at the tops overlapped where flights peak near the net).
+- **Everything that quotes a number** was updated from the one eval run and
+  the dev score: README (sections 2, 5 and 6, with the first score one line
+  below the table), LIMITATIONS.md (four session F failures, four data
+  caveats, and the statuses of E's entries that F settled), the figures
+  (reliability, coverage and per-surface regenerated; the per-surface title
+  no longer says recall is among the proposals), `docs/figures/README.md`,
+  the page's Results panel (hand-written HTML), and `dist/site/` re-exported
+  (36 files, 89.9 MB, largest 13.2 MB; every file served by `http.server`
+  and fetched once). `label_agreement.md` gained one line by hand; its
+  script does not write it.

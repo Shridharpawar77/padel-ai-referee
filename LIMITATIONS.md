@@ -7,6 +7,56 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-03 (session F): most missed bounces are lost in the ball stage, where TrackNetV3 sees them
+
+- **What:** of the 94 eval bounces added on the second look (the ones the
+  review never proposed), 52 never reach a contact candidate: 29 have no
+  WASB peak within 30 px and ±1 frame of the labelled ball, 23 had a peak
+  but the final track was elsewhere; 19 more were in the track with no
+  candidate within ±3 frames. TrackNetV3 had a peak at 93 of the 94 and at
+  28 of the 29 WASB missed. Dev the same (22 added: WASB 17, TrackNetV3 21).
+- **Evidence:** `docs/results/bounce_funnel_eval.md` ("added" columns),
+  `docs/results/error_analysis.md`, `docs/figures/errors_added_lost_at_wasb_peak.jpg`.
+- **Affects:** bounce recall (7% asserted, 34% every candidate on eval), and
+  every call that needs the bounce.
+- **Status:** open; the pipeline is frozen. WASB was chosen without a
+  labelled bake-off (CLAUDE.md); "Next" puts TrackNetV3 back in.
+
+### 2026-12-03 (session F): the side view's speed and height rest on first-order uncertainties
+
+- **What:** each flight's speed just after its contact and its highest point
+  are shown only where the fit's relative uncertainty is under 15%. The fit
+  stores each parameter's standard deviation but not their correlations, so
+  the uncertainty treats them as independent, and the height's uncertainty
+  uses the drag-free derivative (d top / d vz = t). Both numbers rest on one
+  camera, which fixes depth along its line of sight only to about 0.8 m;
+  the speed is the fitted speed at the first frame after the contact.
+- **Affects:** the labels on the page's side view and the deck still; no
+  score uses them. Over Rotterdam's 185 good flights, 104 of 145 speeds and
+  148 of 185 heights are shown.
+- **Status:** an assumption, said in `padel.viz.overlay_data` and here.
+
+### 2026-12-03 (session F): at the fastest frames WASB's point can lead the ball
+
+- **What:** the frame-sync check on the new eval demo clip (shot 67) found
+  the cut clip frame-exact against the source (offset 0 on six mid-clip
+  frames), but on the fastest frames WASB's peak lies ahead of the ball
+  along its path by about 25 px at 1080p (clip frames 285 and 475), where
+  TrackNetV3's lies between the two frames' balls.
+- **Evidence:** `demo/qa/f/sync_check_shot_067.jpg` (not committed; QA).
+- **Affects:** the drawn ball at speed, and contact frames by up to a frame
+  (inside the scorer's ±3).
+- **Status:** open; not measured beyond this clip.
+
+### 2026-12-03 (session F): hits are counted for the far team only on the new demo clip
+
+- **What:** on eval shot 67 the page's rally-stats line reads "hits A 6,
+  B 0" at 0:22 (clip frame 687), while the near team (B) plainly plays the
+  lob drawn at that frame: hits on the near half are typed otherwise or
+  attributed to the far team. The same far-half bias as the false bounces.
+- **Affects:** the rally-stats line and per-team hit counts in scouting.
+- **Status:** open.
+
 ### 2026-12-03 (session E): at the frozen threshold every call abstains
 
 - **What:** a call's logged confidence is its own confidence times P(real)
@@ -20,7 +70,10 @@ Each entry says what happens, the evidence, what it affects, and its status.
 - **Affects:** every officiating call; the product, as frozen, proposes and
   defers rather than decides.
 - **Status:** open; not changed after the freeze. "Next" in
-  `docs/final_report.md` says what would change.
+  `docs/final_report.md` says what would change. Session F: the in/out
+  numbers above compared with answers that meant the service line, so in/out
+  is no longer scored against them; the serve calls still all abstain (0 of
+  8 eval calls made).
 
 ### 2026-12-03 (session E): the surface type is the weakest stage
 
@@ -81,7 +134,9 @@ Each entry says what happens, the evidence, what it affects, and its status.
   play but was skipped in the rally review as "not a live point". The rule
   was not changed to drop it.
 - **Affects:** one of the page's three eval clips.
-- **Status:** accepted.
+- **Status:** fixed 2026-12-03 (session F): the rule now leaves out every
+  shot the reviewer marked as not a live point (rally skipped, or shot label
+  not live); the eval clips are shots 20, 18 and 67.
 
 ### 2026-12-02 (session D2, added by E): the demo page has only run in node
 
@@ -663,6 +718,65 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Data caveats
 
+### 2026-12-03 (session F): the labels were corrected after the first eval score
+
+- **What:** after E scored eval once, the reviewer reopened every finished
+  rally and added the bounces the pipeline missed (94 eval, 22 dev inside the
+  rallies; 38 more fell before the serve hit or after the end and are not in
+  the label files), and eval was scored once more. The first score is kept
+  beside the new one (`docs/results/eval_first_labels.md`).
+- **Why it is not tuning:** the pipeline, its thresholds, calibration and
+  rally logs did not change (frozen at `e89f7c5`; the logs in
+  `results/rallies/` are the ones scored the first time), and nothing was
+  chosen by looking at a score. The labels gained what the first pass should
+  have held: the misses step had been pressed through. The new run's
+  first-labels block equals the first score exactly.
+- **Affects:** recall now counts bounces the pipeline never proposed;
+  precision moved a little (8 candidates now match an added bounce; the
+  reviewer had answered "not a contact" to the proposal at each of those
+  frames in the first pass).
+- **Status:** said at the top of `eval.md` and in the README.
+
+### 2026-12-03 (session F): the contact model was fitted before the second look
+
+- **What:** the learned contact step was fitted on the dev labels before the
+  missed bounces were added: of its 102 dev candidates (37 real then), 4 it
+  learned as "not a contact" match a bounce added later (shot 7 frame 1256,
+  shot 80 frames 24622, 24626, 24715).
+- **Affects:** P(real) is likely a little low for candidates like these, so
+  fewer bounces are asserted at 0.5. Refitting would change the pipeline, so
+  it was not done.
+- **Status:** open; under "Next".
+
+### 2026-12-03 (session F): in/out is validated on serves only
+
+- **What:** the reviewer's in/out answers mean in front of or behind the
+  service line, the rule for a serve's bounce only. So in/out is scored as
+  the serve's lands-in-box check: 1 eval call and 3 dev calls (the pipeline
+  pairs a serve with 2 of 14 eval and 3 of 5 dev labelled serves). Where a
+  serve's bounce also has an in/out answer, it agrees with the lands-in-box
+  answer on 7 of 10 eval serves (3 of 4 dev); 2 of the 3 eval disagreements
+  are floor bounces 3 frames after the labelled hit, too soon for the serve's
+  bounce (most likely the server's own). The in/out answer cannot show a
+  serve landing in the wrong box across the centre line. Rally in/out is
+  checked only where the rally gives the truth (30 of 31 eval bounces
+  followed by play lean in) and without labels (2 of 6 eval out-leaning
+  calls are followed by an asserted contact).
+- **Evidence:** `docs/results/eval.md`, "In/out: what these labels can
+  check"; `docs/results/in_out_labels.md` (the labelled positions agree with
+  the service line on 100 of 106 eval and 27 of 28 dev bounces).
+- **Status:** a property of the labels.
+
+### 2026-12-03 (session F): the second look doubled some labels
+
+- **What:** 10 of the 94 added eval bounces (1 of 22 dev) lie within ±3
+  frames of a labelled contact of the same type (shot 20, frames 6182 to
+  6186: four glass labels), most likely one event labelled twice. One
+  prediction can match only one of them, so the other counts as a miss.
+- **Affects:** recall, slightly: without them 7.2% asserted and 35.4% every
+  candidate, against 6.8% and 33.5%.
+- **Status:** the labels are not changed; `eval.md` gives both.
+
 ### 2026-12-03 (session E): the labelled set is small, and holds no added misses
 
 - **What:** 14 eval and 5 dev rallies (the brief asked for roughly 15 to 30;
@@ -675,7 +789,8 @@ Each entry says what happens, the evidence, what it affects, and its status.
   true detection recall is measured only by the 100 random ball frames (the
   final track has no point on 36% of the frames with a visible ball). Hits
   get precision only, as a lower bound. Intervals over 14 rallies are wide.
-- **Status:** a property of the labels; said beside every number.
+- **Status:** the missed bounces were added on 3 Dec (session F, above);
+  missed hits still are not.
 
 ### 2026-12-03 (session E): the in/out labels follow the service line
 
@@ -688,7 +803,8 @@ Each entry says what happens, the evidence, what it affects, and its status.
   only for the serve.
 - **Affects:** the in/out score (63% right if every call answered) measures
   this mismatch more than the geometry.
-- **Status:** open: the reviewer should say what "out" meant.
+- **Status:** settled on 3 Dec: the reviewer confirmed K meant behind the
+  service line. In/out is scored on serves only since session F (above).
 
 ### 2026-12-03 (session E): the labels hold duplicates, and two passes agree on about half the contacts
 
