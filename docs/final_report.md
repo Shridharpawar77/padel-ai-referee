@@ -19,7 +19,9 @@ scored once on the logs written at that commit (`results/rallies/`).
    so every recall number is recall among the pipeline's own proposals, and
    the README, eval.md and LIMITATIONS.md say exactly that. If the adds
    exist somewhere, re-running `ReviewStore.write_labels()` and the scorer
-   would change only recall.
+   would lower recall (more labelled contacts) and could raise precision (a
+   prediction now counted false may match an added contact); the pipeline
+   itself would not change.
 2. **What did "out" mean on a floor bounce?** 18 of your 20 eval "out"
    labels lie beyond a service line (within 3.05 m of a back wall) and 18 of
    20 are inside the court's lines; only 2 of 29 "in" labels are beyond a
