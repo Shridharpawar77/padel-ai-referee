@@ -27,3 +27,18 @@ h2 { margin: 6px 0 10px; font-size: 18px; }
 .dim { color: #999; }
 footer { position: fixed; bottom: 0; left: 0; right: 0; background: #1b1b1b; border-top: 1px solid #333; padding: 8px 14px; color: #ccc; font-family: monospace; font-size: 14px; }
 kbd { background: #333; border: 1px solid #666; border-radius: 3px; padding: 0 5px; color: #fff; }
+.thumbs { display: flex; gap: 8px; }
+.thumbs img { width: calc((100vw - 64px) / 3); height: auto; margin: 0; }
+.crops { display: flex; gap: 8px; }
+.crops figure { margin: 0; }
+.crops img { width: min(30vw, 480px); height: auto; margin: 0; }
+
+/* 3 Dec: lead-up video in the contacts step */
+[hidden] { display: none !important; }
+#p2-contact:not([hidden]) ~ #p2-video-box .video-wrap,
+#p2-contact:not([hidden]) ~ #p2-video-box #timeline { width: min(100%, calc((100vh - 270px) * 16 / 9)); }
+#p2-contact:not([hidden]) ~ #p2-video-box #frame-readout { margin: 4px 0; }
+#p2-crops[hidden] + #p2-guess { margin: 4px 0 8px; }
+
+/* 3 Dec: lead-up video in Part 3 */
+#part3 .video-wrap { width: min(100%, calc((100vh - 200px) * 16 / 9)); }

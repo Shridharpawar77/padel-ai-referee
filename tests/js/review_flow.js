@@ -21,7 +21,8 @@ function element(id) {
       getContext() { return {clearRect() {}, beginPath() {}, arc() {}, stroke() {}}; },
       getBoundingClientRect() { return {left: 0, top: 0, width: 1280, height: 720}; },
       requestVideoFrameCallback(fn) { this.frameCallbacks.push(fn); },
-      play() { this.paused = false; }, pause() { this.paused = true; }, blur() {},
+      // A real video's play() returns a promise; the page's lead-up videos call .catch() on it.
+      play() { this.paused = false; return Promise.resolve(); }, pause() { this.paused = true; }, blur() {},
       set currentTime(t) { this._time = t; }, get currentTime() { return this._time; },
     };
   }

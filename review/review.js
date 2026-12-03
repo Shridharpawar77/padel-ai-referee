@@ -7,6 +7,7 @@ const FPS = 30000 / 1001;                 // the source's exact frame rate; clip
 const SOURCE_W = 1920, SOURCE_H = 1080;   // answers are stored in source pixels
 const PLAYBACK_RATE = 0.5;                // the brief: the rally clip plays at half speed
 const BIG_STEP = 10;                      // Shift + arrow moves 10 frames
+const PREVIEW_BEFORE = 45;                // contacts step: frames of lead-up played before each contact (1.5 s)
 const CLASS_KEYS = {L: "live", R: "replay", C: "closeup", G: "graphic", O: "other"};
 const TYPE_KEYS = {F: "floor", G: "glass", M: "mesh", R: "racket", P: "player", N: "net", O: "other"};
 const IN_OUT_KEYS = {I: "in", U: "unclear", K: "out"};
@@ -168,8 +169,37 @@ function currentFrame() { return S.pendingSeek != null ? S.pendingSeek : S.shown
 function onVideoFrame(now, metadata) {
   S.shownFrame = timeToFrame(metadata.mediaTime, S.clipStart);
   if (S.shownFrame === S.pendingSeek || !$("video").paused) S.pendingSeek = null;
+  stopPreview();
   drawReadout();
   $("video").requestVideoFrameCallback(onVideoFrame);
+}
+
+// Contacts step: play the lead-up at half speed and stop on the contact, so its flight is seen before answering.
+function playPreview(c) {
+  const video = $("video"), shot = S.shots[S.clipShot], clip = S.clipShot;
+  if (video.readyState < 1) {             // the clip is still loading: start once it can seek
+    video.addEventListener("loadedmetadata", () => {
+      if (S.clipShot === clip && S.ui.previewId === c.id) playPreview(c);
+    }, {once: true});
+    return;
+  }
+  const stop = Math.min(c.frame, shot.end_frame - 1), from = Math.max(shot.start_frame, stop - PREVIEW_BEFORE);
+  S.ui.preview = null;
+  if (stop - from < 3) return seekFrame(stop);
+  S.ui.preview = {from, stop, running: false};
+  video.currentTime = frameToTime(from, S.clipStart);
+  S.pendingSeek = from;
+  video.play().catch((err) => {
+    if (err.name !== "AbortError" && S.ui.preview && S.ui.preview.stop === stop) { S.ui.preview = null; seekFrame(stop); }
+  });
+}
+
+// On every new video frame: once the lead-up has played, pause exactly on the contact.
+function stopPreview() {
+  const p = S.ui.preview;
+  if (!p || $("video").paused) return;
+  if (S.shownFrame >= p.from && S.shownFrame < p.stop - 1) p.running = true;
+  else if (p.running && S.shownFrame >= p.stop - 1) { S.ui.preview = null; seekFrame(p.stop); }
 }
 
 function drawReadout() {
@@ -177,7 +207,10 @@ function drawReadout() {
   if (!shot) return;
   const frame = currentFrame();
   const mismatch = S.pendingSeek != null && S.shownFrame != null && S.shownFrame !== S.pendingSeek;
-  $("frame-readout").textContent = `frame ${frame}${mismatch ? ` (screen still shows ${S.shownFrame})` : ""}   (shot ${shot.start_frame}-${shot.end_frame - 1}, ` +
+  const contact = S.ui.contactFrame, gap = frame == null || contact == null ? null : contact - frame;
+  const where = gap == null ? "" : gap === 0 ? " · ON THE CONTACT" :
+    ` · contact at frame ${contact}, ${Math.abs(gap)} frame${Math.abs(gap) === 1 ? "" : "s"} ${gap > 0 ? "ahead" : "earlier"}`;
+  $("frame-readout").textContent = `frame ${frame}${mismatch ? ` (screen still shows ${S.shownFrame})` : ""}${where}   (shot ${shot.start_frame}-${shot.end_frame - 1}, ` +
     `${$("video").paused ? "paused" : "playing at 0.5x"})`;
   const span = shot.end_frame - shot.start_frame;
   $("playhead").style.left = `${(100 * (frame - shot.start_frame)) / span}%`;
@@ -276,28 +309,40 @@ function renderPart2() {
   renderVideoStage(stage, a, entry);
 }
 
+// Each contact opens on the video: the lead-up plays at half speed and stops on the contact (yellow ring).
+// V swaps to the three pictures for this contact; the next contact opens on the video again.
 function renderContacts(rally, a, entry) {
   const c = nextProposal(a, entry);
   if (!c) { saveRally(rally.shot_id, {...a, contacts_done: true}); return renderPart2(); }
+  if (S.ui.previewId !== c.id) { S.ui.previewId = c.id; S.ui.view = "video"; S.ui.previewDue = true; }
+  const video = S.ui.view === "video";
   $("p2-contact").hidden = false;
+  $("p2-crops").hidden = video;
   const position = entry.contacts.indexOf(c) + 1, dir = `/media/crops/shot_${pad(rally.shot_id, 3)}`;
-  $("p2-crops").innerHTML = ["2 frames before", "at the contact", "2 frames after"].map((label, k) =>
+  if (!video) $("p2-crops").innerHTML = ["2 frames before", "at the contact", "2 frames after"].map((label, k) =>
     `<figure><img src="${dir}/c${pad(c.id, 3)}_${k}.jpg" alt=""><figcaption>${label}</figcaption></figure>`).join("");
   const lean = c.type === "floor" && c.p_in != null ? ` · leans <b>${c.p_in >= 0.5 ? "in" : "out"}</b> (P(in) ${c.p_in})` : "";
   const slot = c.player_slot ? ` · player ${c.player_slot}` : "";
   const notes = c.notes.length ? ` · <span class="dim">${c.notes.join("; ")}</span>` : "";
-  $("p2-guess").innerHTML = `Contact ${position} of ${entry.contacts.length}, frame ${c.frame}: guess ` +
+  const guess = `Contact ${position} of ${entry.contacts.length}, frame ${c.frame}: guess ` +
     `<span class="big">${c.type}</span> (${c.side})${lean}${slot}${notes}`;
   const v = a.contacts[c.id];
-  if (v) {
-    $("p2-question").innerHTML = `Floor contact: ${kbd("I")} in · ${kbd("U")} unclear · ${kbd("K")} out`;
-    $("keys").innerHTML = `${kbd("I")} ${kbd("U")} ${kbd("K")} · ${kbd("Backspace")} undo · ${kbd("Z")} not a point (skip rally)`;
-  } else {
-    $("p2-question").innerHTML = "Is the guess right?";
-    $("keys").innerHTML = `${kbd("Y")} guess right · ${kbd("F")} floor ${kbd("G")} glass ${kbd("M")} mesh ${kbd("R")} racket ` +
-      `${kbd("P")} player ${kbd("N")} net ${kbd("O")} other · ${kbd("X")} not a contact · ${kbd("Backspace")} undo · ` +
-      `${kbd("Z")} not a point (skip rally)`;
-  }
+  const question = v ? `Floor contact: ${kbd("I")} in · ${kbd("U")} unclear · ${kbd("K")} out` : "Is the guess right?";
+  const answerKeys = v ? `${kbd("I")} ${kbd("U")} ${kbd("K")}` :
+    `${kbd("Y")} guess right · ${kbd("F")} floor ${kbd("G")} glass ${kbd("M")} mesh ${kbd("R")} racket ` +
+    `${kbd("P")} player ${kbd("N")} net ${kbd("O")} can't tell · ${kbd("X")} not a contact`;
+  const viewKeys = video ? `${kbd("Space")} replay ${kbd("←")}${kbd("→")} frame ${kbd("V")} pictures` : `${kbd("V")} video`;
+  $("p2-guess").innerHTML = video ? `${guess}<br>${question}` : guess;
+  $("p2-question").innerHTML = video ? "" : question;
+  $("keys").innerHTML = `${answerKeys} · ${viewKeys} · ${kbd("Backspace")} undo · ${kbd("Z")} not a point (skip rally)`;
+  $("p2-video-box").hidden = !video;
+  if (!video) return;
+  loadClip(rally.shot_id);
+  S.ui.marker = c.ball_px || null;
+  S.ui.contactFrame = c.frame;
+  drawTimeline(a, entry);
+  if (S.ui.previewDue) { S.ui.previewDue = false; playPreview(c); }
+  drawReadout();
 }
 
 function renderVideoStage(stage, a, entry) {
@@ -343,7 +388,7 @@ function keyPart2(k, e) {
   if (!rally) return false;
   const id = rally.shot_id, a = rallyAnswer(id), entry = poolEntry(id), stage = stageOf(a);
   if (k === "Z" && !(stage === "misses" && S.ui.add)) { saveRally(id, {...a, status: "skipped"}); return; }
-  if (stage === "contacts") return keyContacts(id, a, entry, k);
+  if (stage === "contacts") return contactViewKey(k, e, a, entry) || keyContacts(id, a, entry, k);
   if (videoKey(k, e)) return;
   if (stage === "misses") return keyMisses(id, a, entry, k);
   if (stage === "serve") return keyServe(id, a, entry, k);
@@ -353,6 +398,26 @@ function keyPart2(k, e) {
   if (stage === "end" && k === "Enter") return confirmEnd(id, a);
   if (stage === "winner" && WINNER_KEYS[k]) return saveRally(id, {...a, winner: WINNER_KEYS[k]});
   if (stage === "reason" && REASON_KEYS[k]) return saveRally(id, {...a, end_reason: REASON_KEYS[k], status: "done"});
+  return false;
+}
+
+// Contacts step, the picture keys: V swaps video and pictures; on the video, Space replays the lead-up
+// (or pauses it) and the arrows step frame by frame (Shift: 10 frames).
+function contactViewKey(k, e, a, entry) {
+  const c = nextProposal(a, entry);
+  if (!c) return false;
+  if (k === "V") {
+    S.ui.view = S.ui.view === "video" ? "pictures" : "video";
+    S.ui.preview = null;
+    if (S.ui.view === "pictures") $("video").pause(); else seekFrame(c.frame);
+    return true;
+  }
+  if (S.ui.view !== "video") return false;
+  if (k === " ") {
+    if ($("video").paused) playPreview(c); else { S.ui.preview = null; $("video").pause(); }
+    return true;
+  }
+  if (k === "ArrowLeft" || k === "ArrowRight") { S.ui.preview = null; return videoKey(k, e); }
   return false;
 }
 
@@ -474,6 +539,86 @@ function firstUnansweredBall() {
   return i < 0 ? S.proposals.part3.length - 1 : i;
 }
 
+// Part 3 shows each frame in motion first: the 1.5 s before it play from its shot's clip at half speed
+// (dashed ring: where the track puts the ball on the frame to judge), then the full-size still of that
+// frame replaces the video for the answer and the click. Shots without a clip show the still only.
+function hasClip(shotId) { return Boolean(S.proposals.pool[String(shotId)]); }
+
+function p3Video() {
+  let video = $("p3-video");
+  if (video) return video;
+  video = document.createElement("video");
+  video.id = "p3-video";
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = "auto";
+  video.hidden = true;
+  $("p3-image").before(video);
+  video.addEventListener("error", () => { if (S.p3preview) { S.p3preview = null; showStill(); } });
+  video.requestVideoFrameCallback(onP3Frame);
+  return video;
+}
+
+// On every new frame of the Part 3 video: once the lead-up has played, swap to the still of the frame.
+function onP3Frame(now, metadata) {
+  const video = $("p3-video"), p = S.p3preview, shown = timeToFrame(metadata.mediaTime, S.p3start);
+  if (p && p.from != null && !video.paused) {
+    if (shown >= p.from && shown < p.stop - 1) p.running = true;
+    else if (p.running && shown >= p.stop - 1) { S.p3preview = null; showStill(); }
+  }
+  if (S.part === 3 && !video.hidden) drawP3Overlay(S.proposals.part3[S.p3]);   // the video's size can change as it loads
+  video.requestVideoFrameCallback(onP3Frame);
+}
+
+function playP3(row) {
+  const shot = S.shots[row.shot_id];
+  if (!shot || !hasClip(row.shot_id)) { S.p3preview = null; return; }
+  const from = Math.max(shot.start_frame, row.frame - PREVIEW_BEFORE), stop = row.frame;
+  if (stop - from < 3) { S.p3preview = null; return; }
+  const video = p3Video();
+  S.p3preview = {frame: row.frame, from, stop, running: false};
+  if (S.p3clip !== row.shot_id) {
+    S.p3clip = row.shot_id;
+    S.p3start = shot.start_frame;
+    video.src = `/media/clips/shot_${pad(row.shot_id, 3)}.mp4`;
+    video.playbackRate = PLAYBACK_RATE;
+    video.defaultPlaybackRate = PLAYBACK_RATE;
+  }
+  video.hidden = false;
+  $("p3-image").hidden = true;
+  const go = () => {
+    if (!S.p3preview || S.p3preview.frame !== row.frame) return;
+    video.currentTime = frameToTime(from, S.p3start);
+    video.play().catch((err) => {
+      if (err.name !== "AbortError" && S.p3preview && S.p3preview.frame === row.frame) { S.p3preview = null; showStill(); }
+    });
+  };
+  if (video.readyState < 1) video.addEventListener("loadedmetadata", go, {once: true}); else go();
+}
+
+function showStill() {
+  const video = $("p3-video");
+  if (video) { video.pause(); video.hidden = true; }
+  $("p3-image").hidden = false;
+  render();
+}
+
+function drawP3Overlay(row) {
+  const video = $("p3-video"), moving = Boolean(video && !video.hidden);
+  const shown = moving ? video : $("p3-image"), canvas = $("p3-overlay");
+  canvas.width = canvas.clientWidth || shown.clientWidth;     // the canvas covers whichever picture is shown
+  canvas.height = canvas.clientHeight || shown.clientHeight;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!row.tracked_px) return;
+  ctx.strokeStyle = "#0f0";
+  ctx.lineWidth = 2;
+  if (moving) ctx.setLineDash([6, 5]);
+  ctx.beginPath();
+  ctx.arc((row.tracked_px[0] / SOURCE_W) * canvas.width, (row.tracked_px[1] / SOURCE_H) * canvas.height, 14, 0, 2 * Math.PI);
+  ctx.stroke();
+}
+
 function renderPart3() {
   const rows = S.proposals.part3;
   if (!rows.length) { $("p3-title").textContent = "No Part 3 frames in the plan."; return; }
@@ -482,33 +627,32 @@ function renderPart3() {
   const image = $("p3-image");
   const src = `/media/frames/f${pad(row.frame, 6)}.jpg`;
   if (!image.src.endsWith(src)) image.src = src;
-  const canvas = $("p3-overlay");
-  canvas.width = image.clientWidth;
-  canvas.height = image.clientHeight;
-  const ctx = canvas.getContext("2d");
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  if (row.tracked_px) {
-    ctx.strokeStyle = "#0f0";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc((row.tracked_px[0] / SOURCE_W) * canvas.width, (row.tracked_px[1] / SOURCE_H) * canvas.height, 14, 0, 2 * Math.PI);
-    ctx.stroke();
-  }
+  if (S.p3seen !== row.frame) { S.p3seen = row.frame; playP3(row); }
+  drawP3Overlay(row);
+  const motion = S.p3preview ? `<span class="dim">Playing the 1.5 s before this frame…</span> ` :
+    hasClip(row.shot_id) ? "" : `<span class="dim">No video for this shot, so the still only.</span> `;
   const shown = row.tracked_px ? "Is the green ring on the ball?" : "No tracked ball in this frame.";
   $("p3-question").innerHTML = S.ui.ballClick ? "Click the ball." :
-    `${shown} Your answer: <span class="big">${answer ? answer.answer : "—"}</span>`;
+    `${motion}${shown} Your answer: <span class="big">${answer ? answer.answer : "—"}</span>`;
   $("keys").innerHTML = `${row.tracked_px ? `${kbd("Y")} on the ball ${kbd("N")} not on it · ` : ""}${kbd("V")} ball visible ` +
-    `elsewhere (then click it) · ${kbd("H")} no ball visible · ${kbd("←")}/${kbd("→")} previous/next`;
+    `elsewhere (then click it) · ${kbd("H")} no ball visible · ${kbd("Space")} replay · ${kbd("←")}/${kbd("→")} previous/next`;
 }
 
 function keyPart3(k) {
   const rows = S.proposals.part3, row = rows[S.p3];
   if (!row) return false;
+  if (k === " ") {
+    if (S.p3preview) { S.p3preview = null; showStill(); } else playP3(row);
+    return;
+  }
   const answer = BALL_KEYS[k];
   if (answer && (answer === "no_ball" || row.tracked_px)) {
     save(`ball:${row.frame}`, {answer});
     S.p3 = Math.min(S.p3 + 1, rows.length - 1);
-  } else if (k === "V") S.ui.ballClick = true;
+  } else if (k === "V") {
+    S.ui.ballClick = true;
+    if (S.p3preview) { S.p3preview = null; showStill(); }     // the click goes on the still
+  }
   else if (k === "ArrowLeft" || k === "Backspace") S.p3 = Math.max(S.p3 - 1, 0);
   else if (k === "ArrowRight") S.p3 = Math.min(S.p3 + 1, rows.length - 1);
   else return false;
@@ -535,6 +679,11 @@ function progressText() {
 
 function render() {
   for (const part of [1, 2, 3]) $(`part${part}`).hidden = S.part !== part;
+  if (S.part !== 3 && $("p3-video")) {       // leaving Part 3: stop its video; coming back replays the frame
+    $("p3-video").pause();
+    S.p3preview = null;
+    S.p3seen = null;
+  }
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", Number(b.dataset.part) === S.part));
   $("progress").textContent = progressText();
   if (S.part === 1) renderPart1();
