@@ -1,5 +1,52 @@
 # Event scores on the eval split
 
+<!-- headline: scripts/headline.py -->
+
+**Frozen pipeline: commit `e89f7c5c6872eb60ae87942ae4d1de8647685316`.** The eval rallies were scored once, on the rally logs in `results/rallies/` written at that commit. Nothing was tuned on eval. Dev is shown beside eval; the contact model and the shot classifier were fitted on the dev labels, so dev numbers are in-sample.
+
+## Headline: eval beside dev
+
+Intervals are 95% bootstraps over rallies (Wilson for shots); counts in brackets.
+
+| Measure | Eval | Dev |
+| --- | --- | --- |
+| Finished labelled rallies (unfinished left out) | 14 (0) | 5 (0) |
+| Labelled bounces: floor, glass, mesh, net | 52, 36, 6, 3 | 10, 8, 2, 0 |
+| Labelled serves; "other" (can't tell) contacts left out | 14; 4 | 5; 0 |
+| Bounce precision, asserted (P(real) >= 0.5) | 72.2% [52.4, 91.7] (13/18) | 80.0% [66.7, 100.0] (4/5) |
+| Bounce recall, asserted | 13.4% [6.2, 20.6] (13/97) | 20.0% [0.0, 33.3] (4/20) |
+| Bounce precision, every candidate | 32.2% [25.5, 39.8] (56/174) | 31.1% [18.5, 43.8] (14/45) |
+| Bounce recall, every candidate | 57.7% [45.5, 71.0] (56/97) | 70.0% [59.3, 87.5] (14/20) |
+| floor: precision / recall, asserted | 58.3% [33.3, 77.0] (7/12) / 13.5% [2.6, 24.1] (7/52) | 50.0% [50.0, 50.0] (2/4) / 20.0% [0.0, 50.0] (2/10) |
+| floor: precision / recall, every candidate | 37.5% [29.5, 44.9] (30/80) / 57.7% [44.1, 70.2] (30/52) | 33.3% [16.6, 47.1] (6/18) / 60.0% [50.0, 100.0] (6/10) |
+| glass: precision / recall, asserted | 50.0% [0.0, 100.0] (3/6) / 8.3% [0.0, 17.6] (3/36) | n/a (0/0) / 0.0% [0.0, 0.0] (0/8) |
+| glass: precision / recall, every candidate | 24.1% [11.1, 44.8] (14/58) / 38.9% [19.1, 60.0] (14/36) | 17.6% [0.0, 38.5] (3/17) / 37.5% [0.0, 58.3] (3/8) |
+| mesh: precision / recall, asserted | n/a (0/0) / 0.0% [0.0, 0.0] (0/6) | 100.0% [100.0, 100.0] (1/1) / 50.0% [0.0, 100.0] (1/2) |
+| mesh: precision / recall, every candidate | 12.5% [0.0, 36.4] (3/24) / 50.0% [0.0, 100.0] (3/6) | 25.0% [0.0, 50.0] (2/8) / 100.0% [100.0, 100.0] (2/2) |
+| net: precision / recall, asserted | n/a (0/0) / 0.0% [0.0, 0.0] (0/3) | n/a (0/0) / n/a (0/0) |
+| net: precision / recall, every candidate | 8.3% [0.0, 25.0] (1/12) / 33.3% [0.0, 50.0] (1/3) | 0.0% [0.0, 0.0] (0/2) / n/a (0/0) |
+| Racket precision, a lower bound (asserted) | 75.0% [57.1, 89.5] (18/24) | 77.8% [0.0, 100.0] (7/9) |
+| In/out: accuracy on calls made | n/a (0/0) | n/a (0/0) |
+| In/out: abstain rate | 100.0% [100.0, 100.0] (27/27) | 100.0% [100.0, 100.0] (6/6) |
+| In/out: accuracy if every call answered | 63.0% [42.3, 83.4] (17/27) | 83.3% [50.0, 100.0] (5/6) |
+| Serve legality: accuracy on calls made | n/a (0/0) | n/a (0/0) |
+| Serve legality: abstain rate | 100.0% [100.0, 100.0] (1/1) | 100.0% [100.0, 100.0] (3/3) |
+| Serve legality: accuracy if every call answered | 0.0% [0.0, 0.0] (0/1) | 0.0% [0.0, 0.0] (0/3) |
+| All calls at the frozen threshold 0.90 | 0.0% made, right on n/a (0 calls) | 0.0% made, right on n/a (0 calls) |
+| All calls answered by their leaning | 100.0% made, right on 62.9% (35 calls) | 100.0% made, right on 61.9% (21 calls) |
+| All calls at 0.90 if the event is real | 85.7% made, right on 63.3% (30 calls) | 38.1% made, right on 87.5% (8 calls) |
+| Rally start error, median frames (n) | 0.0 (n=14) | 0.0 (n=5) |
+| Rally end error, median frames (n) | 163.0 (n=1) | None (n=0) |
+| Live-play shot classification accuracy | 97.1% [85.1, 99.5] (34 shots) | 100.0% [92.9, 100.0] (50 shots) in-sample |
+
+## Which product this is
+
+The brief contrasts a system right 95% of the time on the 40% of calls it makes with one that answers everything at 80%. At the frozen threshold (0.90) this one makes 0% of its 35 eval calls: it defers every in/out and serve call to a person. Answering everything by its leaning it would be right on 63%. The reason is the logged confidence, the call's own confidence times P(real) of its bounce: the contact step rarely gives a bounce P(real) near 1. Given that the bounce is real, the in/out geometry is overconfident instead: 30 calls clear 0.90, right on 63%. So we built a candidate generator with an honest abstain, not a referee.
+
+Throughput: **End to end over the timed stages: 4.0 fps** (250 ms per frame), dominated by pose and player detection. Shot detection and the court fit are not included (not timed).
+
+<!-- end of headline -->
+
 `scripts/score_eval.py` at 2026-12-03T11:31:26Z, scorer commit `d87fc530f3f742fc6f43bd1d110ce7a9b21c8669`; 46 rally logs from `results/rallies` (pipeline commit `e89f7c5c6872eb60ae87942ae4d1de8647685316`).
 
 **Labels:** 14 finished labelled rallies (0 unfinished left out), with 52 floor, 36 glass, 6 mesh, 3 net contacts and 14 serves. 4 contacts labelled "other" (the reviewer could not tell) are left out of every score, with the 4 predictions matched to them. Intervals are 95% bootstrap intervals over the 14 rallies (2000 resamples, seed 0); counts are in brackets.
