@@ -107,14 +107,43 @@ minute of video, 4.0 fps**, dominated by pose (46%) and player detection
 changes that would speed it up most (history in
 `docs/results/speed_history.md`).
 
-**Your own clip:** `python scripts/run_video.py --video path/to/clip.mp4
+**Your own clip, by hand:** `python scripts/run_video.py --video path/to/clip.mp4
 --data data/runs/my_clip --prefix my_` runs the frozen pipeline on any video
 into its own data folder, timing every stage, and ends with demo data for
 its clips in `data/runs/my_clip/demo/`. The video must decode to as many
 frames as its container says (`scripts/download.py --kuwait` shows how to
-make sure).
+make sure). The app below does all of that for you.
 
-## 5. How the labelled set was made
+## 5. Try it on your own video
+
+```bash
+.venv/bin/python scripts/app.py        # then open http://localhost:8003
+```
+
+Drop a video file on the page (or pick one), or paste a link. The app checks
+the file with ffprobe, rewrites it at a constant 29.97 fps in 1080p, runs the
+frozen pipeline on it into `data/uploads/<name>/` (gitignored), shows each
+stage with an estimate of the time left, and opens the referee page for the
+video's clips: the clean ball, the event log, the side view and the
+scouting panel. Nothing is scored: your video has no labels.
+
+- **Time on the M4, upload to page:** 10.2 minutes for a 60 s Rotterdam
+  clip (each stage loads its models, which weighs on a short clip), 20.0
+  minutes for the 3-minute Kuwait window: **about 7 minutes per minute of
+  video**, 10 for a clip of a minute or less. Pose and player detection take
+  two thirds of it.
+- **Limits:** an elevated broadcast view from behind a baseline (the court
+  fit needs to see the court's lines from there; if it passes its own check
+  on fewer than half the live shots, the page says it cannot calibrate this
+  camera view instead of guessing); at most 10 minutes; 29.97, 30, 59.94 or
+  60 fps (the pipeline counts its limits in frames at 29.97 fps); a 16:9
+  picture. A clip shorter than about a minute may hold no shot long enough
+  for the page (6 s of live play).
+- **Links** are fetched with yt-dlp on your Mac. Use them only for videos
+  you have the right to use: you are downloading the video to your own
+  machine.
+
+## 6. How the labelled set was made
 
 - **Model-assisted:** the pipeline proposed every shot class, contact, serve
   and rally boundary, and I confirmed or corrected each item one key press at
@@ -167,7 +196,7 @@ make sure).
   ([docs/results/error_analysis.md](docs/results/error_analysis.md)).
   LIMITATIONS.md has the details.
 
-## 6. Results in short
+## 7. Results in short
 
 Eval, frozen pipeline, 14 rallies, labels with the missed bounces added on
 the second look; 95% intervals bootstrap over rallies

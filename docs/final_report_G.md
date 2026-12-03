@@ -12,9 +12,9 @@ Brief: `~/padel-overnight/overnight-G.md`. Decisions with reasons:
 | # | Item | Status | Main outputs |
 | --- | --- | --- | --- |
 | 0 | Start checks, fingerprint | done: main, right folder; F.done present; tree clean; 865 scored files fingerprinted | `~/padel-overnight/logs/G.scored.sha256` |
-| 1 | One clean ball | code and page data committed (`77b8715`); QA in progress | `src/padel/viz/ball_pieces.py`, `src/padel/viz/render.py` |
-| 2 | Side view that obeys physics | in progress | `src/padel/viz/side_view.py` |
-| 3 | Local app | not started | |
+| 1 | One clean ball | done (`77b8715`, `7938739`): gates as given; ring under 40% of frames on 7 of 8 clips (reported, not loosened); a ring bug found in QA and fixed; videos at native 1080p, reel in 3 files | `src/padel/viz/ball_pieces.py`, `src/padel/viz/render.py`, `scripts/qa_clean_ball.py` |
+| 2 | Side view that obeys physics | done (`be39b2d`): 17 of 54 flights drawn, 37 hidden by check, 10 inferred arcs | `src/padel/viz/side_view.py`, `src/padel/viz/side_figure.py` |
+| 3 | Local app | in progress: app written; two short-video crashes in the pipeline's front stages fixed with proof; timed runs pending | `scripts/app.py`, `upload/` |
 | 4 | Figures, site, words | not started | |
 | 5 | Report and finish | not started | this file |
 | 6 | Camera check (optional) | not started | |
@@ -125,3 +125,123 @@ high between far-half candidates a few cm apart); and "starts away from a
 contact" hides 12 flights that pass every other check: C3 cut its segments
 at its own candidates, which the rally log later dropped. Both are in
 decisions.md; the second is the brief's check as written.
+
+## 3. A local app: drop a video in, get the referee's page
+
+`~/.venvs/padel-cv/bin/python scripts/app.py`, then http://localhost:8003.
+Drop a file (or pick one) or paste a link; the page shows each stage with
+the time so far and an estimate of the time left, then opens the referee
+page for that video's clips (`/runs/<name>/`: the demo page as it is, with
+a banner saying whose video it is and that nothing is scored). Every run
+goes to `data/uploads/<name>/` (gitignored with the rest of `data/`).
+
+**Checked before anything runs (ffprobe):** at most 10 minutes; 29.97, 30,
+59.94 or 60 fps (the pipeline counts in frames at 29.97 fps); 16:9. The
+video is rewritten at a constant 29.97 fps, 1080p, so its frame count is
+what it decodes. A link's length is read from yt-dlp's metadata before it
+downloads. **When the court fit passes its own check on fewer than half the
+live shots, the page says it cannot calibrate this camera view** and opens
+nothing.
+
+**What it took to make a 60 s clip run** (both fixes change nothing on
+Rotterdam; decisions.md has the proof): the shot features needed at least 8
+shots to cluster (E1's known failure; a 60 s clip has 5), so a short video
+now takes the shot most like the wide-view prompt as the main camera; and
+the court fit crashed saving labelling frames for an eval block the clip
+never reaches.
+
+**The two tests, through the app's own upload route, nothing else running:**
+
+| Video | Length | Upload to page | Per minute of video | Calibrated | Clips on its page |
+| --- | --- | --- | --- | --- | --- |
+| Rotterdam dev clip, 540 to 600 s (cut with ffmpeg; the dev window with the most pre-labelled live play) | 60 s | **614 s (10.2 min)** | 10.2 min | 4 of 4 live shots | 3 |
+| Kuwait window, the raw yt-dlp section download (the file whose edit list hid 69 frames) | 180 s | **1,198 s (20.0 min)** | 6.7 min | 6 of 8 live shots | 3 |
+
+- The rewrite gave the Kuwait window exactly 5,395 frames, the frame-clean
+  count E1 had to make by hand, and the app's run chose the same three
+  clips at the same frames as E's run (3, 15, 9). E's run took 1,513 s
+  while other work shared the Mac; this one had it to itself.
+- Pose and player detection are two thirds of the time on both. A short
+  clip pays each stage's model loading, hence 10 minutes per minute.
+- The time-left estimate (Kuwait's per-stage pace, rescaled as stages
+  finish) ran out early on the 60 s clip: it read 0 s left for the last
+  minute of pose.
+- **The link route** was tried once with the full Kuwait highlights (9.97
+  minutes, so accepted): yt-dlp fetched 227 MB in about a minute and the
+  rewrite began; I stopped the app there to keep the Mac free for the timed
+  runs (that run shows as "interrupted"). There is no cancel button. A
+  link's length is now read before downloading.
+- **Not tried:** a camera view the court fit cannot calibrate (no such
+  footage here); the message is tested on a synthetic court summary.
+- Stills: `demo/qa/g/app_drop_page.png` (the drop page with the runs
+  listed), `demo/qa/g/app_page_rotterdam_dev_60s.png` and
+  `demo/qa/g/app_page_kuwait_window.png` (the finished pages, from headless
+  Chrome: the page, its data and every canvas draw; the video box stays
+  empty in headless Chrome).
+
+## 4. Figures, the site and the words
+
+- **Figures** (`docs/figures/`, README updated): `demo_still_eval_shot_018.jpg`
+  is now a 1080p frame with the clean ball (one ring on the ball at the net,
+  a short trail, no dots); `side_view_eval_shot_018.png` draws only the 3 of 8
+  flights that pass the checks, numbered with their speed and height, and
+  the one inferred arc. No other figure changed.
+- **Site** (`dist/site/`, `scripts/export_site.py --serve-check`): 36 files,
+  90.4 MB, largest 13.2 MB; served with `http.server` and every file fetched
+  once. The overlay files grew by 0.4 MB in all (the clean-ball and
+  side-view blocks); nothing new is fetched.
+- **The page in a real browser, for the first time:** headless Chrome loads
+  the exported site and the app's run page with no error; the overlay
+  canvas, the side view with its switches and caption, the legend and the
+  event table all draw (`demo/qa/g/site_page_chrome.png`,
+  `demo/qa/g/app_page_rotterdam_dev_60s.png`). Headless Chrome did not load
+  the video itself (the box stays empty), so **watching a clip still needs one
+  look in a normal Chrome window**.
+- **Words:** README (the app's section; what the page and videos draw and
+  that the scores are unchanged; the side view's hidden flights with counts;
+  Version 2) and LIMITATIONS.md (the same statement at the top, the
+  session G failures, a Version 2 section).
+
+## 5. Fingerprint and finish
+
+ITEM5_RESULTS
+
+## 6. The camera check (optional)
+
+`scripts/camera_check.py` projects the net tape (0.92 m at the posts, 0.88 m
+at the centre) and the glass tops through the camera the 3D fit uses, onto
+the middle frame of dev shots 30, 32, 80 and Kuwait shots 3, 15, 9, and finds
+the real tape as the brightest row within 12 px of its projection (median
+over about 160 columns each, posts and hidden stretches left out).
+
+| Setup | Shot | Focal length | Tape offset (real minus projected) | Height at the net |
+| --- | --- | --- | --- | --- |
+| Rotterdam | 30 | 2,703 px | -1.0 px | about 1.1 cm |
+| Rotterdam | 32 | 2,708 px | -1.1 px | about 1.2 cm |
+| Rotterdam | 80 | 2,743 px | -1.4 px | about 1.5 cm |
+| Kuwait | 3 | 2,761 px | +0.4 px | about 0.4 cm |
+| Kuwait | 15 | 2,778 px | +0.4 px | about 0.4 cm |
+| Kuwait | 9 | 2,829 px | -1.1 px | about 1.2 cm |
+
+All under the brief's 3 px, so LIMITATIONS.md gets no height-bias entry; by
+eye the projected tape lies on the white tape and the glass tops on the
+glass edges (`demo/qa/g/camera/`). **So the camera is not what sinks
+flights under the net:** depth along its line of sight is. That is the
+first thing version 2 has to solve.
+
+## What I would do first in version 2
+
+1. **Solve each rally as one physics problem**, anchored at its asserted
+   contacts, with the net tape and the walls as hard limits: the side view's
+   checks show most single-flight fits slide along the camera's line of
+   sight (behind the glass, under the net) while still fitting the pixels.
+   The camera check says the camera is good enough to do this with.
+2. **Track the ball by whole flight pieces**, with a mirror test for glass
+   reflections, instead of one point per frame: today's per-frame track
+   leaves 60% or more of each clip without a confirmed piece.
+3. **Put TrackNetV3 back in, or fine-tune WASB on our own padel frames**,
+   where most missed bounces are lost (F's funnel).
+4. **Label a few rallies of another match** to score version 2; the
+   Rotterdam eval rallies have been looked at too often now.
+5. **A hosted upload page** on a pay-per-use GPU, uploads only (YouTube
+   blocks cloud servers and its terms forbid downloading).
