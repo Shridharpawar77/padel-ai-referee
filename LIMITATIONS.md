@@ -7,6 +7,100 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-03 (session E): at the frozen threshold every call abstains
+
+- **What:** a call's logged confidence is its own confidence times P(real)
+  of its bounce or serve, and the dev-fitted contact step rarely gives a
+  bounce P(real) near 1, so no in/out, serve or outcome call reaches 0.90.
+  On eval 0 of 35 calls are made; answering each by its leaning, 63% are
+  right. Given that the bounce is real, the in/out geometry is overconfident
+  instead: 25 in/out calls at about 1.00 confidence are right on 64%.
+- **Evidence:** `docs/results/eval.md` (coverage and reliability tables, both
+  confidences); dev the same (0 of 21 calls made).
+- **Affects:** every officiating call; the product, as frozen, proposes and
+  defers rather than decides.
+- **Status:** open; not changed after the freeze. "Next" in
+  `docs/final_report.md` says what would change.
+
+### 2026-12-03 (session E): the surface type is the weakest stage
+
+- **What:** every labelled eval bounce had a contact candidate within 3
+  frames, but 44 of 97 were typed wrong: 19 left "other" by the image rules,
+  7 floor and glass confused near the camera, 12 removed by the physical
+  rules (7 one-bounce, 5 one-swing after being typed a hit), 5 taken for a
+  hit. Where a good 3D flight fit chose the type it is right on 15 of 17;
+  where the image rules chose, 33 of 65. Glass is worst (14 of 36).
+- **Evidence:** `docs/results/error_analysis.md`, `docs/results/bounce_funnel_eval.md`,
+  crop strips `docs/figures/errors_*.jpg`.
+- **Affects:** bounce detection by surface, in/out (a mistyped bounce gets no
+  in/out call), double bounce, the far-bounce search.
+- **Status:** open.
+
+### 2026-12-03 (session E): false bounces pile up on the far half, some on reflections
+
+- **What:** of the 118 logged bounce-typed candidates on eval that match no
+  label, 114 the reviewer called "not a contact", and 86 are on the far half.
+  A flight-free mirror test puts 11 of the 291 eval proposals answered "not a
+  contact" on a reflection, 10 of them in the far back glass (shot 18 and 67
+  most); C3's reflection removal caught none of them (it needs a fitted
+  flight beside the reflection).
+- **Evidence:** `docs/results/error_analysis.md`, `docs/figures/errors_reflection.jpg`.
+- **Affects:** bounce precision among all candidates (32%); the minimap and
+  event log of the far half.
+- **Status:** open.
+
+### 2026-12-03 (session E): the serve finder finds few serves
+
+- **What:** 2 of 14 labelled eval serves (3 of 5 dev) were paired with a
+  logged serve. The rule needs a seen self-bounce beside the server and a
+  low hit.
+- **Affects:** every serve check; the scouting groups that need serves.
+- **Status:** open.
+
+### 2026-12-03 (session E): the demo clips include an eval shot the reviewer skipped
+
+- **What:** the fixed clip rule (`padel.viz.clips`, pre-label live shots with
+  a good court fit, longest first) picks eval shot 47, which is labelled live
+  play but was skipped in the rally review as "not a live point". The rule
+  was not changed to drop it.
+- **Affects:** one of the page's three eval clips.
+- **Status:** accepted.
+
+### 2026-12-02 (session D2, added by E): the demo page has only run in node
+
+- **What:** the page's script has been run in node with a fake DOM on the
+  real data, never in a real browser; overlay alignment in Chrome and Safari
+  is unchecked by the sessions (the user opens it before submitting).
+- **Status:** open.
+
+### 2026-12-02 (session D, added by E): non-floor contacts used to carry a floor point
+
+- **What:** before C4, a racket, net or "other" contact's `court_m` was the
+  homography of a ball in the air ((2.59, 37.16) m on dev shot 80). C4 made it
+  null unless the flight or a wall places it in 3D; logs before C4 have the
+  old values.
+- **Status:** fixed (C4).
+
+### 2026-12-02 (session D, added by E): the demo's scouting panel is match-wide
+
+- **What:** the scouting panel on the page covers all live shots of the
+  highlights (dev and eval), not the clip being played.
+- **Status:** accepted; the page says so.
+
+### 2026-12-02 (sessions D and D2, added by E): runs of floor contacts and a serve leaning FAULT on the demo clips
+
+- **What:** D2 saw floor contacts in runs a few frames apart along one flight
+  (dev shot 80, 24613-24626; shot 30, 8882-8895 and 9016-9032) and serves
+  leaning FAULT (0.98, 0.99) because an unseen bounce counted 0.5. E1's
+  physical rules and the "not seen" abstention fixed most of both: two
+  contacts of shot 80's run remain (24613 and 24626, 13 frames apart), and
+  on eval the one-bounce rule removed 7 real floor bounces while removing 21
+  false or duplicate ones (`docs/results/error_analysis.md`). D also saw
+  floor bounces placed outside the side walls (shots 30 and 32); C4's
+  side-wall retype handles those (2 of its 7 eval retypes were real glass
+  contacts, 5 not contacts at all).
+- **Status:** mostly fixed; the remaining cases are above.
+
 ### 2026-12-02 (session E1): the one-bounce and one-swing rules keep one by a rank, and leave longer runs
 
 - **What:** two floor contacts under 12 frames apart with no hit between, or
@@ -551,6 +645,56 @@ Each entry says what happens, the evidence, what it affects, and its status.
   needed.
 
 ## Data caveats
+
+### 2026-12-03 (session E): the labelled set is small, and holds no added misses
+
+- **What:** 14 eval and 5 dev rallies (the brief asked for roughly 15 to 30;
+  one more eval rally was skipped as not a live point), 97 eval and 20 dev
+  bounces, 14 and 5 serves. No missed contact was added in any rally (every
+  `added` list in `data/review/answers.json` is empty, in both passes), so
+  every labelled contact is a confirmed or retyped proposal: missed racket
+  and player hits were not labelled, and neither were missed bounces.
+- **Affects:** every recall is recall among the pipeline's own proposals;
+  true detection recall is measured only by the 100 random ball frames (the
+  final track has no point on 36% of the frames with a visible ball). Hits
+  get precision only, as a lower bound. Intervals over 14 rallies are wide.
+- **Status:** a property of the labels; said beside every number.
+
+### 2026-12-03 (session E): the in/out labels follow the service line
+
+- **What:** 18 of the 20 eval floor bounces labelled "out" lie beyond a
+  service line (within 3.05 m of a back wall), and 18 of the 20 lie inside
+  the 10 × 20 m lines by their labelled pixel; only 2 of 29 labelled "in"
+  are beyond a service line. The labels agree with "out = beyond the service
+  line" on 45 of 49 eval bounces, with "out = outside the lines" on 31.
+  In a padel rally the whole enclosed floor is in; the service line matters
+  only for the serve.
+- **Affects:** the in/out score (63% right if every call answered) measures
+  this mismatch more than the geometry.
+- **Status:** open: the reviewer should say what "out" meant.
+
+### 2026-12-03 (session E): the labels hold duplicates, and two passes agree on about half the contacts
+
+- **What:** one event proposed twice a few frames apart was often confirmed
+  twice: 4 pairs of eval floor bounces under 12 frames apart with no hit
+  between (shot 18, 5013/5017/5021) and 15 pairs of racket hits of one swing.
+  Two passes over 6 rallies (still pictures, then a lead-up video) agree on
+  53% of contacts (kappa 0.41) once the "other"-to-"not a contact" rule
+  change is set aside, and on 92% of in/out answers; the second pass rejected
+  many contacts the first accepted.
+- **Evidence:** `docs/results/label_agreement.md`, `docs/results/error_analysis.md`.
+- **Affects:** every contact score: differences of a few points are inside
+  the label noise.
+- **Status:** a property of the labels.
+
+### 2026-12-03 (session E): side and player in the rally labels are the pipeline's guesses
+
+- **What:** the review page let the reviewer change a guess's type, not its
+  side or player, so a confirmed contact's `side` and `player_slot` are the
+  pipeline's own. Nothing scores them; the bounce funnel takes each bounce's
+  half from its labelled pixel through the homography (it disagrees with the
+  label's side on 1 of 94 eval bounces).
+- **Status:** a property of the labels.
 
 ### 2026-12-02: the reviewed labels are model-assisted
 

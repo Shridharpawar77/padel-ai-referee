@@ -5,7 +5,7 @@ Technical case study for a Technical AI Engineer role. Build a computer-vision s
 - **Track A, AI referee:** officiating calls, each with a calibrated confidence, an abstain option and visual evidence.
 - **Track B, AI scouting:** per-player metrics, each flagged for how far it can be trusted.
 
-Deadline: end of day 10 Dec 2026. Target: wrap up by Saturday 5 Dec; 8 and 9 Dec are buffer.
+Deadline: end of day 10 Dec 2026. Target: submit on Saturday 5 Dec.
 
 The graders score judgement and honest measurement, not completeness. A convincing minimum with a clear gap analysis beats a sprawling demo that only works on one clip. If something does not work, show it not working.
 
@@ -26,7 +26,7 @@ It is a broadcast highlights package, with camera cuts, slow-motion replays, sco
 1. **Shots:** TransNetV2 (the transnetv2-pytorch port with converted official weights) plus a frame-difference spike rule finds the cuts. Then classify each shot as live play, replay, graphic or crowd. Only live-play shots go further.
 2. **Court:** a homography from the image to the 2D court model, fitted again for every shot. Never reuse one across a cut.
 3. **Players:** RF-DETR (person class) with ByteTrack from Roboflow's `trackers` package (2.6.1; `supervision` no longer ships ByteTrack), plus a 4-player court constraint: side of the net, then a left or right slot. RTMPose gives the keypoints. The foot point is the midpoint of the ankles, or the box's bottom centre if pose fails.
-4. **Ball:** TrackNetV3 + InpaintNet or WASB (tennis weights), whichever wins the zero-shot bake-off on our dev labels. For TrackNetV3, compute the background median per shot. Fine-tune only if zero-shot falls short, and then only on our own labelled dev frames.
+4. **Ball:** WASB with its tennis weights, chosen without a labelled bake-off (about 6 times faster than TrackNetV3 on this Mac, and cleaner in QA), and compared with TrackNetV3 on the reviewed eval ball frames after the freeze. A Viterbi pass picks one candidate per frame, and a 3D flight fit with drag fills gaps, rejects glass reflections and refines contacts.
 5. **Events:** bounce candidates from the trajectory, then in/out, double bounce, serve legality and score. Every call carries a confidence and can abstain.
 6. **Outputs:** a JSON event log per rally (timestamps, event types, court coordinates, confidences and the evidence frame), an overlay video and the scouting metrics.
 
@@ -42,6 +42,7 @@ The model choices and the reasons for them are in `docs/` ("Padel CV: model pick
 - Any output that depends on an assumption, such as ball height from a single view, must say so in a code comment and in LIMITATIONS.md.
 - Record every known failure in LIMITATIONS.md on the day it is found.
 - Every line must be explainable in a code review, so prefer simple, readable code over clever code.
+- The pipeline is frozen at the commit named in docs/results/eval.md. Nothing that changes its output on the Rotterdam video changes after it.
 
 ## Code style
 

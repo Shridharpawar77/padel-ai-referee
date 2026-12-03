@@ -4,6 +4,8 @@ data/
 weights/
 # Logs of long background jobs (scripts write to logs/<name>.log).
 logs/
+# Build outputs: the site export for the host and the fresh-clone check.
+dist/
 
 # Raw video, in case one lands outside data/
 *.mp4

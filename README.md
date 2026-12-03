@@ -55,9 +55,12 @@ neither the video nor the weights:
 .venv/bin/python scripts/score_eval.py --split eval --rallies results/rallies --out /tmp/eval.json --write-md
 ```
 
-It writes the same tables as [docs/results/eval.md](docs/results/eval.md)
-(EVAL_RESULTS: session E fills this in after the freeze, with the freeze
-commit).
+It writes the same tables as [docs/results/eval.md](docs/results/eval.md):
+the pipeline was frozen at commit `e89f7c5`, its rally logs were written at
+that commit, and eval was scored once (the headline is at the top of
+eval.md, with dev beside it). The scorer reads only committed files:
+`results/rallies/`, `labels/`, `results/shots_classified_dev.json`,
+`results/players_proxy.json` and `docs/results/speed.md`.
 
 ## 3. Run the tests
 
@@ -73,16 +76,16 @@ skips itself until `scripts/build_demo.py` has cut them.
 ## 4. Run the whole pipeline
 
 From the repo root, in this order. Times are for the whole Rotterdam video
-on the M4 (`docs/results/speed.md`); "not timed" stages are timed by session
-E. Outputs go to `data/derived/` (gitignored).
+(15.5 minutes, 27,835 frames; 25,652 frames in the 50 candidate live shots)
+on the M4 (`docs/results/speed.md`). Outputs go to `data/derived/` (gitignored).
 
 | # | Command | What it does | Time on the M4 |
 | --- | --- | --- | --- |
-| 1 | `python scripts/detect_shots.py` | TransNetV2 (PyTorch port) plus a frame-difference spike rule: the cuts | not timed |
-| 2 | `python scripts/shot_features.py` | CLIP embedding and motion per shot | not timed |
-| 3 | `python scripts/prelabel_shots.py` | zero-shot shot pre-labels (live, replay, close-up, graphic) | not timed |
-| 4 | `python scripts/fit_court.py` then `python scripts/apply_court_verdicts.py` | the court homography every 10 frames, refitted per shot; the recorded visual verdicts | about 3 min (session A) |
-| 5 | `python scripts/check_court_jumps.py` | rejects court fits whose lines jump while the picture stays still | about 25 s |
+| 1 | `python scripts/detect_shots.py` | TransNetV2 (PyTorch port) plus a frame-difference spike rule: the cuts | 4.1 min |
+| 2 | `python scripts/shot_features.py` | CLIP embedding and motion per shot | 39 s |
+| 3 | `python scripts/prelabel_shots.py` | zero-shot shot pre-labels (live, replay, close-up, graphic) | 5 s |
+| 4 | `python scripts/fit_court.py` then `python scripts/apply_court_verdicts.py` | the court homography every 10 frames, refitted per shot; the recorded visual verdicts | 3.6 min |
+| 5 | `python scripts/check_court_jumps.py` | rejects court fits whose lines jump while the picture stays still | 39 s |
 | 6 | `python scripts/run_players_detect.py` | RF-DETR Small + ByteTrack (MPS) | 37 min (11.7 fps) |
 | 7 | `python scripts/run_ball.py --model wasb_tennis --shots live` | WASB ball heatmaps, top 3 peaks per frame (MPS) | 12 min (34.5 fps) |
 | 8 | `python scripts/run_players_assign.py` | the 4-player court constraint, slots, RTMPose keypoints, foot points | 53 min (8.0 fps) |
@@ -92,11 +95,13 @@ E. Outputs go to `data/derived/` (gitignored).
 | 12 | `python scripts/detect_contacts.py` | contact candidates, types, far bounces, physical rules | 3 s |
 | 13 | `python scripts/build_rallies.py` | one rally log per live shot: calls with confidence or abstain | 3 s |
 | 14 | `python scripts/build_identities.py` then `python scripts/build_scouting.py` | team and player identities, scouting metrics | seconds |
-| 15 | `python scripts/after_review.py` | needs the reviewed labels: trains the shot classifier and the learned contact and type steps on dev, calibrates, rewrites the logs, scores dev | minutes |
+| 15 | `python scripts/after_review.py` | needs the reviewed labels: trains the shot classifier and the learned contact and type steps on dev, calibrates, rewrites the logs, scores dev | about 1 min |
 | 16 | `python scripts/build_demo.py` then `python scripts/render_demo_video.py` | the live page's data and the demo video | minutes |
 
-End to end over the timed stages: about 4 fps, dominated by pose and player
-detection (`docs/results/speed.md`; history in
+**End to end: 115.6 minutes for the 15.5-minute video, 7.5 minutes per
+minute of video, 4.0 fps**, dominated by pose (46%) and player detection
+(32%); `docs/results/speed.md` has every stage's share and the three
+changes that would speed it up most (history in
 `docs/results/speed_history.md`).
 
 **Your own clip:** `python scripts/run_video.py --video path/to/clip.mp4
@@ -111,30 +116,81 @@ make sure).
 - **Model-assisted:** the pipeline proposed every shot class, contact, serve
   and rally boundary, and I confirmed or corrected each item one key press at
   a time on a browser review page (`scripts/review_server.py`), in about
-  REVIEW_HOURS hours. Labels: `labels/shots_rotterdam.json`,
-  `labels/dev/rallies.json`, `labels/eval/rallies.json`.
-- **Size:** EVAL_RALLIES eval and DEV_RALLIES dev rallies (session E fills
-  in the counts the label files hold; unfinished rallies are left out and
-  counted).
-- **What was added by hand:** missed bounces (floor, glass, mesh, net) were
-  added; missed racket and body hits mostly were not. So hits get precision
-  only, as a lower bound, and no recall.
+  REVIEW_HOURS hours in all. The final pass over the 20 rallies took about
+  2 hours 50 minutes (8 to 10 minutes a rally) with a lead-up video: each
+  proposed contact first plays the 1.5 s before it at half speed and stops on
+  it. A first pass from three still pictures per contact took about 30
+  minutes a rally, so the video cut the time per rally about threefold.
+  Labels: `labels/shots_rotterdam.json` (91 shots),
+  `labels/dev/rallies.json`, `labels/eval/rallies.json`,
+  `labels/eval/ball_review.json` (100 random eval frames).
+- **Size:** 14 eval and 5 dev rallies, all finished (one more eval rally was
+  skipped as not a live point), with 97 eval bounces (52 floor, 36 glass,
+  6 mesh, 3 net) and 20 dev bounces, 14 eval and 5 dev serves. The brief
+  asked for roughly 15 to 30 rallies.
+- **What the labels do not hold:** no missed contact was added in any rally,
+  so every labelled contact is a pipeline proposal, confirmed or retyped.
+  Recall is therefore recall among the pipeline's own proposals; true
+  detection recall is unmeasured (the 100 random ball frames are the only
+  check on it). Racket and body hits get precision only, as a lower bound.
+  A contact typed "other" means "can't tell" and is left out of every score.
+- **How consistent the labels are:** the first 6 finished rallies were
+  labelled twice, once from still pictures and once with the lead-up video.
+  The passes agree on 53% of contacts (Cohen's kappa 0.41) once a rule change
+  between them is set aside (a ball in the air: "other" in the first pass,
+  "not a contact" in the second), and on 92% of in/out calls
+  ([docs/results/label_agreement.md](docs/results/label_agreement.md)). Every
+  score uses the second pass.
 - **Split:** `configs/splits.yaml` cuts the video into 2-minute blocks that
   alternate dev and eval, starting with dev; shots and rallies that straddle
   a block edge are used for neither. Nothing was trained, tuned or
   calibrated on eval.
-- **Bias:** a reviewer shown a proposal tends to accept it, and misses are
-  found only as far as the reviewer looked for them, so precision is
-  probably flattered and recall depends on how hard misses were searched
-  for. LIMITATIONS.md has the details.
+- **Bias:** a reviewer shown a proposal tends to accept it, and one event
+  proposed twice was sometimes confirmed twice (duplicate bounces and swings
+  a few frames apart); the "out" answers follow the service line, not the
+  court's lines ([docs/results/error_analysis.md](docs/results/error_analysis.md)).
+  LIMITATIONS.md has the details.
 
 ## 6. Results in short
 
-EVAL_RESULTS (session E): bounce detection by surface, in/out, serve
-legality, rally start and end, live-play shots, each with its abstain rate
-and a 95% interval over rallies; the ball model comparison
-(`docs/results/ball_models.md`); the scouting metrics delivered and those
-dropped, with the reason.
+Eval, frozen pipeline, 14 rallies; 95% intervals bootstrap over rallies
+([docs/results/eval.md](docs/results/eval.md)):
+
+| Measure | Eval | Dev (in-sample) |
+| --- | --- | --- |
+| Bounces asserted (P(real) >= 0.5): precision | 72% [52, 92] (13/18) | 80% (4/5) |
+| Bounce recall among the proposals, asserted / every candidate | 13% (13/97) / 58% (56/97) | 20% / 70% |
+| Racket precision, a lower bound | 75% [57, 89] (18/24) | 78% (7/9) |
+| In/out: abstain rate; right if every call answered | 100% (27/27); 63% [42, 83] | 100%; 83% (5/6) |
+| All 35 calls at the 0.90 threshold | none made | none made |
+| Serves found and paired with a label | 2 of 14 | 3 of 5 |
+| Rally start error, median | 0 frames (n=14) | 0 (n=5) |
+| Live-play shot classification | 97% [85, 99.5] (34 shots) | 100% (in-sample) |
+
+**What we built:** at its frozen threshold the system defers every call to a
+person (0% of calls made); answering every call by its leaning it is right on
+63%. Neither the "95% on 40%" product nor the "80% on everything" one: a
+contact proposer with an honest abstain. The reasons, from
+[docs/results/error_analysis.md](docs/results/error_analysis.md): every
+labelled bounce had a candidate, but the surface type is wrong on 46 of 97
+(right on 88% where a 3D flight fit decides it, 51% where the image rules
+do), and the in/out labels follow the service line, while a padel rally
+ball is in anywhere on the enclosed floor.
+
+**Ball models** ([docs/results/ball_models.md](docs/results/ball_models.md)):
+on 100 random eval frames, TrackNetV3's raw rank 1 is within 15 px of the
+ball on 81% of the 78 frames with a ball, WASB's on 65%, the final track on
+60% (with 2 false points on 21 frames with no ball), even though the truth
+favours WASB. WASB was kept (chosen before any label, about 6 times faster).
+
+**Scouting delivered** (per player, every metric flagged "indicative": the
+identities rest on shirt colour and partners keeping their sides, and 58% of
+samples are on the far, low-resolution half): positioning (heatmap, zone
+shares, partner distance) and movement (distance per minute, sprints,
+accelerations, lateral share). **Dropped, with the reason:** winners, errors
+and points won by court end (they need a rally outcome, and the outcome call
+always abstains), forced against unforced errors (a judgement call), and
+shot types (no stroke classifier, and hitter attribution is not checked).
 
 ## Layout
 
@@ -146,7 +202,7 @@ src/padel/        shots/, court/, players/, ball/, events/, scouting/, evaluatio
 scripts/          one entry point per stage, the scorers, the review and demo builders
 tests/            pytest, synthetic data only
 demo/             the static live page
-results/          frozen rally logs and the small files the scorer needs
+results/          frozen rally logs and the small files the scorer needs (committed)
 docs/             decisions log (docs/decisions.md), session reports, results
 third_party/      TrackNetV3 and WASB-SBDT, pinned submodules
 ```
