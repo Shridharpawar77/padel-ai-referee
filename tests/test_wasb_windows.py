@@ -1,8 +1,15 @@
-"""Tests for the WASB wrapper's pure helpers (no weights needed)."""
+"""Tests for the WASB wrapper's pure helpers (no weights needed).
+
+padel.ball.wasb imports WASB-SBDT's code from the third_party/ submodule, so
+these tests skip in a clone whose submodules are not initialised yet
+(README: git submodule update --init).
+"""
 
 import numpy as np
+import pytest
 
-from padel.ball.wasb import affine_matrices, pick_ball, window_starts
+wasb = pytest.importorskip("padel.ball.wasb", reason="third_party/WASB-SBDT submodule not initialised")
+affine_matrices, pick_ball, window_starts = wasb.affine_matrices, wasb.pick_ball, wasb.window_starts
 
 
 def candidate(x, y, score):
