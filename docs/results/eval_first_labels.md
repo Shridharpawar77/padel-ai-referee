@@ -1,4 +1,6 @@
-# Event scores on the eval split
+# Event scores on the eval split (first score)
+
+**First score, from labels with no missed bounces (recall among the pipeline's own proposals). Superseded by eval.md after the second look on 3 Dec; kept for transparency.** Its in/out rows score the pipeline's in/out (inside the court's lines) against answers that meant in front of or behind the service line: they measure a different question and are not quoted elsewhere.
 
 <!-- headline: scripts/headline.py -->
 

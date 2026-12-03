@@ -1,4 +1,5 @@
 {
+ "note": "First score, from labels with no missed bounces (recall among the pipeline's own proposals). Superseded by eval.md after the second look on 3 Dec; kept for transparency.",
  "meta": {
   "code_commit": "d87fc530f3f742fc6f43bd1d110ce7a9b21c8669",
   "created_utc": "2026-12-03T11:31:26Z",
