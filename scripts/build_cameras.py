@@ -59,9 +59,18 @@ def camera_qa_dir() -> Path:
     return qa_dir() / "events" / "camera"
 
 
-def camera_record(frame: int, H: np.ndarray) -> dict:
-    """One sample's camera as plain JSON values."""
-    camera = camera_from_homography(H)
+def camera_record(frame: int, H: np.ndarray) -> dict | None:
+    """One sample's camera as plain JSON values; None when no camera fits the sample's homography.
+
+    A wrong court fit can be a homography that no pinhole camera with the
+    principal point at the image centre produces (1/f^2 <= 0). It never
+    happened on the Rotterdam video; on the Kuwait window it stopped the run
+    (session E). Such a sample gets no camera, like a sample with no court fit.
+    """
+    try:
+        camera = camera_from_homography(H)
+    except ValueError:              # padel.court.camera.focal_length_px: no focal length fits this H
+        return None
     return {"frame": frame, "f_px": round(camera.f_px, 2), "R": np.round(camera.R, 6).tolist(),
             "t": np.round(camera.t, 4).tolist(), "centre_m": np.round(camera.centre_m, 3).tolist(),
             "floor_reproj_max_px": round(floor_reprojection_px(camera, H), 2)}
@@ -140,8 +149,10 @@ def main() -> None:
         if not homographies:
             continue
         started = time.perf_counter()
-        records = [camera_record(int(frame), H) for frame, H in zip(frames, homographies)]
+        records = [r for r in (camera_record(int(frame), H) for frame, H in zip(frames, homographies)) if r]
         fit_seconds += time.perf_counter() - started
+        if not records:
+            continue
         frames_covered += shots[shot_id]["end_frame"] - shots[shot_id]["start_frame"]
         mark_ok(records)
         out = {"meta": make_meta(assumptions="square pixels, zero skew, principal point at the image centre, "
