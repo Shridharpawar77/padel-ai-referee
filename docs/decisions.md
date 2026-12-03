@@ -1265,3 +1265,21 @@ working tree was clean, so there was nothing of F's to commit.
   glass edges by eye. So the camera is not what sinks flights under the
   net: the depth along its line of sight is, which is what version 2 must
   fix first.
+
+### Items 4 and 5
+
+- **Only the two figures the brief named were redrawn** (the demo still,
+  now copied from `demo/qa/g/`, and the side-view still, now drawn by
+  `padel.viz.side_figure` with only the flights that pass); running
+  `deck_figures.py` left every other figure byte for byte the same.
+- **The page was loaded in headless Chrome** (a throwaway profile, local
+  servers only), the first browser check it has had: no load error, every
+  canvas and table draws. The video element did not load in headless mode,
+  so a look in a normal Chrome window stays on the list before submitting.
+- **The CRF search starts at the CRF a file needed last time**
+  (`data/demo_rendered/encoding.json`) and steps up or down from there; a
+  file only gets smaller as the CRF rises, so it ends on the same CRF as a
+  search from 18 (tested), in about two encodes instead of up to eleven.
+- **My scratch app runs were deleted** (two that crashed before the fixes,
+  and the interrupted 10-minute link run); the two timed runs stay in
+  `data/uploads/` so the drop page lists them.

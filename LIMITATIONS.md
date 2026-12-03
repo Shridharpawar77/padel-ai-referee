@@ -51,7 +51,9 @@ show everything that was hidden.
   wherever the track had a point. Most hidden pieces fail "fewer than 8
   detected frames" (the rally log's many contact candidates cut the track
   short) or "off its fitted curve" (5 to 10 px on fast balls, where WASB's
-  point leads the ball).
+  point leads the ball). Where the log misses a contact, a long piece of
+  real ball spans the turn and fails the curve gate whole: eval shot 67,
+  frames 285 to 332 (42 detected, 74 px RMS) are hidden.
 - **Evidence:** `demo/qa/g/clean_ball_qa.json`, the crop sheets
   `demo/qa/g/shot_0{20,18,67}_ring_{before,after}.jpg`, `docs/final_report_G.md`.
 - **Affects:** what the page and the videos show; no score (the hidden

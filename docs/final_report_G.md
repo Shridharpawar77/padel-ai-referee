@@ -14,10 +14,33 @@ Brief: `~/padel-overnight/overnight-G.md`. Decisions with reasons:
 | 0 | Start checks, fingerprint | done: main, right folder; F.done present; tree clean; 865 scored files fingerprinted | `~/padel-overnight/logs/G.scored.sha256` |
 | 1 | One clean ball | done (`77b8715`, `7938739`): gates as given; ring under 40% of frames on 7 of 8 clips (reported, not loosened); a ring bug found in QA and fixed; videos at native 1080p, reel in 3 files | `src/padel/viz/ball_pieces.py`, `src/padel/viz/render.py`, `scripts/qa_clean_ball.py` |
 | 2 | Side view that obeys physics | done (`be39b2d`): 17 of 54 flights drawn, 37 hidden by check, 10 inferred arcs | `src/padel/viz/side_view.py`, `src/padel/viz/side_figure.py` |
-| 3 | Local app | in progress: app written; two short-video crashes in the pipeline's front stages fixed with proof; timed runs pending | `scripts/app.py`, `upload/` |
-| 4 | Figures, site, words | not started | |
-| 5 | Report and finish | not started | this file |
-| 6 | Camera check (optional) | not started | |
+| 3 | Local app | done (`2ca14b2`, `0baa38d`, `772ccc5`): drop a file or a link, progress by stage, the run's referee page; 60 s Rotterdam clip 10.2 min, Kuwait window 20.0 min; two short-video crashes fixed with proof that Rotterdam is unchanged | `scripts/app.py`, `upload/`, README section 5 |
+| 4 | Figures, site, words | done (`5d060e8`, `39a6a17`): two figures redrawn; site 36 files, 90.4 MB, each fetched once; the page loads in headless Chrome; README and LIMITATIONS say what is hidden and that the scores are unchanged; Version 2 | `docs/figures/`, `dist/site/` |
+| 5 | Report and finish | done: fingerprint unchanged (865 of 865) | this file |
+| 6 | Camera check (optional) | done (`7660a32`): tape within 1.5 px on all 6 stills, under the 3 px limit | `scripts/camera_check.py`, `demo/qa/g/camera/` |
+
+Finished at 00:32 (UTC+4), about 1 hour 40 minutes after the start. Tests: 482
+pass (`~/.venvs/padel-cv/bin/python -m pytest -q`). `demo/qa/` is gitignored
+(as E's and F's stills were), so every still named below is on this Mac
+only.
+
+## Read this first
+
+1. **The clean ball is sparse.** The ring is on screen for 14 to 43% of
+   each clip's frames (7 of 8 clips under the 40% you asked me to flag). I
+   kept your gates as given. The "raw detections" switch shows everything,
+   and the still `demo/qa/g/shot_067_before_after_0285.jpg` shows the cost:
+   a real ball hidden because the log missed a contact.
+2. **The side view now hides 37 of 54 fitted flights.** That's the honest
+   reading of the one-camera fits, not a bug in the checks; but 12 of them
+   fail only "starts away from a contact" (C3's own cuts that the rally log
+   dropped). If you'd rather show those, it's one line in
+   `padel.viz.side_view.failed_checks`.
+3. **Two front-stage pipeline files changed** (`scripts/shot_features.py`
+   with `padel.shots.prelabel`, and `scripts/fit_court.py`) so a 60 s clip
+   runs. Neither can change a Rotterdam output: the first was re-run on the
+   whole video and matches exactly, and the second only skips an empty list.
+   The scored fingerprint is unchanged.
 
 ## 1. One clean ball
 
@@ -51,6 +74,15 @@ the rally; hits are the rally log's racket hits, a rough count of flights):
 | dev 32 | 11 | 15 / 7 | 58% / **21%** (19%) | 9 of 43 |
 | dev 80 | 9 | 16 / 12 | 68% / **36%** (32%) | 13 of 48 |
 | dev 30 | 4 | 11 / 7 | 43% / **16%** (14%) | 7 of 29 |
+
+**What hiding costs, in one still** (`demo/qa/g/shot_067_before_after_0285.jpg`,
+before on top): at eval shot 67, frame 285, the old overlay has the real
+ball just past the net; the clean view shows only the bounce's floor
+ellipse. Its piece (frames 285 to 332, 42 detected) fails "off its fitted
+curve" at 74 px RMS, because the rally log has no contact inside it, so one
+quadratic has to span a turn. A missed contact therefore hides a whole
+stretch of real ball; version 2 should split pieces where the path bends,
+not only at logged contacts.
 
 **Under 40% (bold): 7 of the 8 clips.** As the brief asked, I did not loosen
 the gates to raise it. The ring now comes up about once per hit or fewer
@@ -204,7 +236,33 @@ never reaches.
 
 ## 5. Fingerprint and finish
 
-ITEM5_RESULTS
+**Fingerprint:** the sha256 of every file under `results/`, `labels/`,
+`configs/` and `data/derived/events/` was written before any change
+(`~/padel-overnight/logs/G.scored.sha256`, 865 files) and checked after
+every item and at the end: **865 checked, 0 changed or missing, 0 new**
+(`~/.venvs/padel-cv/bin/python ~/padel-overnight/g_fingerprint.py check`
+from the repo root). No item had to be undone. `score_eval.py` was never
+run, and no number in `docs/results/` changed.
+
+**Left on this Mac, not committed:** `data/demo_rendered_before_g/` and
+`data/demo_data_before_g/` (F's renders and page data, for the before/after
+QA), `data/scratch_g/` (the shot-features proof), `data/uploads/` (the two
+timed app runs; my three scratch runs were deleted), `data/app_test/` (the
+60 s cut), `demo/qa/g/` (every QA still). The rendered clips are in
+`data/demo_rendered/` (their CRFs in `encoding.json`).
+
+**Before you submit (carried over from F, updated):**
+1. Open the page in a normal Chrome window once
+   (`cd ~/Computer_vision_test/dist/site && python3 -m http.server 8000`):
+   headless Chrome drew everything except the video itself. Tick "raw
+   detections" and "show rejected flights" to see what is hidden.
+2. Watch the reel: `open ~/Computer_vision_test/demo/media/demo_reel_1.mp4`
+   (then `_2`, `_3`). It is now three files at 1080p; the old single
+   `demo_reel.mp4` is gone (F's copy is in `data/demo_rendered_before_g/`).
+3. Fill `LIVE_PAGE_URL`, `DECK_URL` and `REVIEW_HOURS` in README.md; push
+   (`git push origin main`; nothing was pushed tonight); upload `dist/site/`.
+4. Try the app once yourself: `~/.venvs/padel-cv/bin/python scripts/app.py`,
+   then http://localhost:8003. The two timed runs are listed there.
 
 ## 6. The camera check (optional)
 
