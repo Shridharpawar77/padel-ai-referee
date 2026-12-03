@@ -74,6 +74,7 @@ def main() -> None:
     parser.add_argument("--data", type=Path, required=True, help="this run's data folder (derived/, qa/, demo/)")
     parser.add_argument("--prefix", required=True, help="clip id prefix for the demo data, e.g. kuwait_")
     parser.add_argument("--from", dest="start", help="resume at this stage (earlier outputs are kept)")
+    parser.add_argument("--to", dest="stop", help="stop after this stage (to time the first stages only)")
     parser.add_argument("--workers", type=int, default=DEFAULT_FLIGHT_WORKERS)
     args = parser.parse_args()
     video, data = args.video.resolve(), args.data.resolve()
@@ -82,6 +83,8 @@ def main() -> None:
     all_stages = stages(video, data, args.prefix, args.workers)
     names = [name for name, _ in all_stages]
     todo = all_stages[names.index(args.start):] if args.start else all_stages
+    if args.stop:
+        todo = todo[:[name for name, _ in todo].index(args.stop) + 1]
     data.mkdir(parents=True, exist_ok=True)
     log_path = data / "run_video.json"
     log = json.loads(log_path.read_text()) if log_path.exists() else {"video": str(video), "stages": {}}
