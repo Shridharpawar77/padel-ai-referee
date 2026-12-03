@@ -1,0 +1,141 @@
+{
+ "rallies": [
+  "rally:7",
+  "rally:18",
+  "rally:20",
+  "rally:34",
+  "rally:65",
+  "rally:84"
+ ],
+ "per_rally": [
+  {
+   "shot_id": 7,
+   "split": "dev",
+   "contacts": 3,
+   "n": 3,
+   "raw": 0.0,
+   "kappa": 0.0,
+   "rule_change": 2
+  },
+  {
+   "shot_id": 18,
+   "split": "eval",
+   "contacts": 75,
+   "n": 75,
+   "raw": 0.4267,
+   "kappa": 0.3465,
+   "rule_change": 19
+  },
+  {
+   "shot_id": 20,
+   "split": "eval",
+   "contacts": 73,
+   "n": 73,
+   "raw": 0.4384,
+   "kappa": 0.3557,
+   "rule_change": 20
+  },
+  {
+   "shot_id": 34,
+   "split": "dev",
+   "contacts": 15,
+   "n": 15,
+   "raw": 0.2667,
+   "kappa": 0.175,
+   "rule_change": 5
+  },
+  {
+   "shot_id": 65,
+   "split": "eval",
+   "contacts": 30,
+   "n": 30,
+   "raw": 0.3667,
+   "kappa": 0.2857,
+   "rule_change": 10
+  },
+  {
+   "shot_id": 84,
+   "split": "eval",
+   "contacts": 22,
+   "n": 22,
+   "raw": 0.1818,
+   "kappa": 0.1061,
+   "rule_change": 5
+  }
+ ],
+ "contacts_with_rule_change": {
+  "n": 218,
+  "raw": 0.3807,
+  "kappa": 0.2992
+ },
+ "contacts_without_rule_change": {
+  "n": 157,
+  "raw": 0.5287,
+  "kappa": 0.4112
+ },
+ "rule_change_count": 61,
+ "confusion": {
+  "floor|floor": 26,
+  "floor|glass": 3,
+  "floor|none": 12,
+  "glass|glass": 11,
+  "glass|none": 11,
+  "glass|other": 1,
+  "mesh|none": 9,
+  "net|floor": 1,
+  "net|none": 5,
+  "none|none": 2,
+  "none|other": 1,
+  "none|racket": 3,
+  "other|floor": 6,
+  "other|glass": 3,
+  "other|none": 61,
+  "other|other": 1,
+  "other|racket": 1,
+  "player|player": 1,
+  "racket|glass": 2,
+  "racket|net": 1,
+  "racket|none": 14,
+  "racket|other": 1,
+  "racket|racket": 42
+ },
+ "in_out_on_floor_in_both": {
+  "n": 26,
+  "raw": 0.9231,
+  "kappa": 0.8556
+ },
+ "rally": {
+  "start_frame": {
+   "n": 6,
+   "median": 18.0,
+   "largest": 435
+  },
+  "end_frame": {
+   "n": 6,
+   "median": 0.0,
+   "largest": 3
+  },
+  "winner": {
+   "n": 6,
+   "same": 6
+  },
+  "end_reason": {
+   "n": 6,
+   "same": 4
+  },
+  "serve_seen": {
+   "n": 6,
+   "same": 6
+  }
+ },
+ "added": {
+  "first": 0,
+  "second": 0,
+  "matched": 0
+ },
+ "first_pass_only": [
+  "rally:41",
+  "rally:47"
+ ],
+ "skipped_in_second": []
+}
