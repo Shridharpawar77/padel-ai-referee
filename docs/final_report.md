@@ -47,7 +47,7 @@ scored once on the logs written at that commit (`results/rallies/`).
 | 5 | Ball models | done | `docs/results/ball_models.md` |
 | 6 | Final demo | done: 3 eval + 3 dev clips, labelled; calibrated confidences; header, results panel, side view; eval reel 23.2 MB | `demo/`, `demo/media/demo_reel.mp4` |
 | 7 | README, LIMITATIONS, SOURCES, CLAUDE.md | done; fresh clone: 415 tests pass, 5 skip (WASB submodule), the scorer reproduces eval.json exactly without data/ or weights/; SOURCES unchanged (nothing new: the Kuwait entry was E1's) | `README.md` |
-| 8 | Figures, site | done: 16 figures with a README; dist/site 28 files, 63.5 MB, every file served and fetched | `docs/figures/`, `dist/site/` |
+| 8 | Figures, site | done: 17 figures with a README; dist/site re-exported after item 9: 36 files, 91.3 MB (largest 13.2 MB), every file served by `http.server` and fetched once | `docs/figures/`, `dist/site/` |
 | 9 | Another match | done: the Kuwait window (60-240 s) through the frozen pipeline with `run_video.py`, 25.2 min for 3 min of video; one crash in the camera stage fixed (no Rotterdam output changed); 2 of its 3 clips on the page (the third would take the site over 100 MB); not in the reel (over 25 MB) | `data/runs/kuwait_2026/`, `demo/data/kuwait_shot_*` |
 | 10 | Report | done | this file |
 

@@ -177,6 +177,14 @@ labelled bounce had a candidate, but the surface type is wrong on 46 of 97
 do), and the in/out labels follow the service line, while a padel rally
 ball is in anywhere on the enclosed floor.
 
+**Another match, never tuned on:** the frozen pipeline ran unchanged on 3
+minutes of the Kuwait 2026 men's final (`scripts/run_video.py`, 25 minutes
+on the M4); two of its clips are on the live page. The court fit, camera,
+players and flights carry over (6 of 8 live shots fit on every sample); the
+contact typing fails the same way as on Rotterdam (bursts of false wall
+contacts on the far half). No labels, so no score
+([docs/final_report.md](docs/final_report.md), "The other match").
+
 **Ball models** ([docs/results/ball_models.md](docs/results/ball_models.md)):
 on 100 random eval frames, TrackNetV3's raw rank 1 is within 15 px of the
 ball on 81% of the 78 frames with a ball, WASB's on 65%, the final track on

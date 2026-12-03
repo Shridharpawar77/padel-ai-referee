@@ -46,7 +46,10 @@ Each entry says what happens, the evidence, what it affects, and its status.
   flight beside the reflection).
 - **Evidence:** `docs/results/error_analysis.md`, `docs/figures/errors_reflection.jpg`.
 - **Affects:** bounce precision among all candidates (32%); the minimap and
-  event log of the far half.
+  event log of the far half. The same on another match: on the Kuwait window
+  four wall contacts fire within a few frames on a ball at the far back fence
+  (shot 15, frame 3653), and shot 3 counts 7 far bounces against 1 near after
+  14 s.
 - **Status:** open.
 
 ### 2026-12-03 (session E): the serve finder finds few serves

@@ -887,6 +887,18 @@ After the freeze (nothing below changes an output on the Rotterdam video):
   `data/derived/` gives identical camera files. The brief allows plumbing
   that changes no Rotterdam output; I judged a crash fix with that proof the
   same, and the Kuwait run resumed from the camera stage.
+- **Two of Kuwait's three clips go on the page, none in the reel.** D's rule
+  picked shots 3, 15 and 9 of the window; with all three the files the page
+  fetches come to 101.1 MB, over the 100 MB budget, so the rule's first two
+  are shown (91.3 MB) and the third is listed in clips.json's meta. A Kuwait
+  clip in the reel would take it from 23.2 MB to about 30 MB at the same
+  quality, so the reel stays eval-only.
+- **The 100 MB budget is checked on what the host serves**
+  (`scripts/export_site.py`, `tests/test_demo_page.py`), not on all of
+  `demo/`: since this session `demo/` also holds the reel (23 MB) and QA
+  stills, which never go to the host, and with the Kuwait clips it is about
+  120 MB on disk (the videos are gitignored). The per-file 25 MB limit still
+  applies to every file in `demo/`.
 - **Post-freeze plumbing proof:** at HEAD, the track, camera, flight,
   contact and rally stages for dev shots 30 and 80, re-run into a copy of
   `data/derived/` (`data/scratch_e9/`), equal the frozen outputs apart from
