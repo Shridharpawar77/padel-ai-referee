@@ -1191,3 +1191,52 @@ working tree was clean, so there was nothing of F's to commit.
   direction one camera cannot see, as two faint dashed lines.
 - **No version 2 preview:** no refit of any measured flight with the
   anchors; that needs its own validation (version 2).
+
+### Item 3: a local app
+
+- **`scripts/app.py`**, standard library plus the venv (like the review
+  server, whose range-request helpers it reuses), on port 8003. A dropped
+  file is posted as raw bytes (no multipart parsing); a link is fetched with
+  the venv's yt-dlp (`python -m yt_dlp`, 1080p at most, H.264 preferred).
+  Each run gets `data/uploads/<name>/` (`data/` is already gitignored, so
+  nothing new was needed in `.gitignore`) and runs `scripts/run_video.py`
+  unchanged. One pipeline at a time; a second upload waits.
+- **What it refuses, checked with ffprobe before anything runs:** over 10
+  minutes; frame rates other than 29.97, 30, 59.94 or 60 (the pipeline
+  counts its limits in frames at 29.97 fps: gaps, windows, the ball's
+  speed per frame; 25 or 50 fps would shift every one by 20%); pictures
+  that are not 16:9. Accepted videos are rewritten as constant 29.97 fps
+  1080p H.264 at CRF 14 with no audio (60 fps keeps every other frame), so
+  the container's frame count is the number of frames decoded, which
+  run_video.py needs (the Kuwait download showed why: an edit list hid 69
+  frames).
+- **"Cannot calibrate this camera view"** when the court fit passes its own
+  check (`padel.viz.clips.MIN_SELF_CHECK_OK_SHARE`) on fewer than half the
+  live shots; then no page opens, and the drop page says why. Also said: no
+  live play found; no clip met the page's rule.
+- **The time left** is the Kuwait run's seconds per stage per minute of
+  video, for the stages not done, times how this run's finished stages
+  compared with Kuwait's; shown with the stage list.
+- **The run's page** is `demo/index.html`, `app.js` and `style.css` as they
+  are, served at `/runs/<name>/` with that run's `demo/data/` and `media/`,
+  plus one banner: whose video it is, that nothing is scored, and that the
+  Results panel is Rotterdam's.
+- **run_video.py stopped on a 60 s clip twice; both fixes change nothing on
+  Rotterdam.** (1) `shot_features.py` clusters the shots into 8 groups and
+  needs a cluster of 5 main-camera shots (E1's known failure); a 60 s
+  highlights clip has 5 shots. With fewer than 8 shots, or no cluster that
+  big, the main camera is now the shot most like the existing wide-view
+  prompt plus every shot within the clustering's own 0.80 cosine of it
+  (`prelabel.main_camera_by_prompt`). Rotterdam (91 shots) and Kuwait (27)
+  take the clustering path as before. **Proof:** `shot_features.py` and
+  `prelabel_shots.py` re-run on the whole Rotterdam video into
+  `data/scratch_g/` give arrays and labels equal to the frozen
+  `shot_features.npz` and `shot_prelabels.json`, and meta equal apart from
+  the commit and time (`~/padel-overnight/g_prove_shot_features.py`).
+  (2) `fit_court.py` saves labelling frames from each of Rotterdam's dev and
+  eval blocks; a clip inside one block has none for the other, and picking
+  from an empty list crashed. It now skips an empty split. On Rotterdam both
+  lists are full, so nothing changes (the court files are written before
+  that step either way). This is the kind of plumbing E's item 9 allowed;
+  the brief's "two dev shots" proof is replaced by the stronger whole-video
+  one for (1), and (2) cannot reach Rotterdam.

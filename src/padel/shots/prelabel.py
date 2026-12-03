@@ -109,13 +109,16 @@ def cluster_table(embeddings: np.ndarray, wide_view: np.ndarray) -> tuple[np.nda
     return labels, table
 
 
-def pick_main_cluster(table: list[dict]) -> int:
-    """Among clusters of at least MIN_MAIN_CLUSTER_SHOTS shots, the tighter half's best prompt match.
+def pick_main_cluster(table: list[dict]) -> int | None:
+    """Among clusters of at least MIN_MAIN_CLUSTER_SHOTS shots, the tighter half's best prompt match; None
+    when no cluster is that big (a short video: see main_camera_by_prompt).
 
     The median tightness is taken over the big clusters only: a one-shot
     cluster has tightness 1.0 by definition and would push the median up.
     """
     big = [c for c in table if c["size"] >= MIN_MAIN_CLUSTER_SHOTS]
+    if not big:
+        return None
     median_tightness = float(np.median([c["tightness"] for c in big]))
     eligible = [c for c in big if c["tightness"] >= median_tightness]
     return max(eligible, key=lambda c: c["match"])["cluster"]
@@ -131,6 +134,19 @@ def main_camera_shots(embeddings: np.ndarray, cluster: np.ndarray, main_cluster:
     centroid = embeddings[cluster == main_cluster].mean(axis=0)
     centroid /= np.linalg.norm(centroid)
     return embeddings @ centroid >= MAIN_CAMERA_MIN_COSINE
+
+
+def main_camera_by_prompt(embeddings: np.ndarray, wide_view: np.ndarray) -> np.ndarray:
+    """Boolean per shot, for a video with too few shots to cluster (fewer than N_CLUSTERS, or no cluster of
+    MIN_MAIN_CLUSTER_SHOTS): the shot most like the wide-view prompt, and every shot at least
+    MAIN_CAMERA_MIN_COSINE from it, the same bar as main_camera_shots.
+
+    Added in session G for the local app's short uploads (the clustering
+    stopped a 60 s clip with 5 shots). Rotterdam (91 shots) and the Kuwait
+    window (27) both cluster, so neither ever reaches this rule.
+    """
+    reference = embeddings[int(np.argmax(embeddings @ wide_view))]
+    return embeddings @ reference >= MAIN_CAMERA_MIN_COSINE
 
 
 def slow_motion(motion: np.ndarray) -> np.ndarray:

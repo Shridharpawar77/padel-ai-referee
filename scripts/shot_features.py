@@ -76,16 +76,21 @@ def main() -> None:
     clip = np.stack([embed_shot(model, preprocess, video, s) for s in shots])
     motion_raw = np.array([shot_motion(differences, s) for s in shots], dtype=np.float32)
     wide_view = prelabel.embed_texts(model, tokenizer, [prelabel.WIDE_VIEW_PROMPT])[0]
-    cluster, table = prelabel.cluster_table(clip, wide_view)
-    main_cluster = prelabel.pick_main_cluster(table)
-    main_camera = prelabel.main_camera_shots(clip, cluster, main_cluster)
+    # A short video has too few shots to cluster: then the main camera comes from the wide-view prompt alone.
+    enough = len(shots) >= prelabel.N_CLUSTERS
+    cluster, table = prelabel.cluster_table(clip, wide_view) if enough else (np.full(len(shots), -1), [])
+    main_cluster = prelabel.pick_main_cluster(table) if enough else None
+    main_camera = (prelabel.main_camera_shots(clip, cluster, main_cluster) if main_cluster is not None
+                   else prelabel.main_camera_by_prompt(clip, wide_view))
     motion = motion_raw / np.median(motion_raw[main_camera])
 
     for row in table:
         print(row, "<- main cluster" if row["cluster"] == main_cluster else "")
     weights = next(CLIP_CACHE.rglob("open_clip_model.safetensors"), None) or next(CLIP_CACHE.rglob("*.bin"))
     meta = make_meta([model_entry(f"open_clip {prelabel.CLIP_ARCH}", prelabel.CLIP_PRETRAINED, weights)],
-                     clip_positions=CLIP_POSITIONS, main_cluster=int(main_cluster), clusters=table,
+                     clip_positions=CLIP_POSITIONS,
+                     # None: too few shots to cluster, so prelabel.main_camera_by_prompt chose the main camera
+                     main_cluster=None if main_cluster is None else int(main_cluster), clusters=table,
                      main_camera_min_cosine=prelabel.MAIN_CAMERA_MIN_COSINE,
                      main_camera_motion_median=float(np.median(motion_raw[main_camera])))
     np.savez(derived_dir() / "shot_features.npz", shot_id=np.array([s["shot_id"] for s in shots]), clip=clip,

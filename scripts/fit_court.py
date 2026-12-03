@@ -174,7 +174,9 @@ def save_click_frames(video: Path, shots: list[dict], split: str, out: Path) -> 
     """
     in_split = sorted([s for s in shots if s["main_camera"] and split_for_frame(middle_frame(s)) == split],
                       key=lambda s: s["start_frame"])
-    picks = [in_split[int(i)] for i in np.linspace(0, len(in_split) - 1, N_CLICK_FRAMES).round()]
+    if not in_split:       # a short video can lie wholly inside one split's blocks (session G's app): nothing to save
+        return
+    picks =[in_split[int(i)] for i in np.linspace(0, len(in_split) - 1, N_CLICK_FRAMES).round()]
     out.mkdir(parents=True, exist_ok=True)
     for shot in picks:
         index = middle_frame(shot)

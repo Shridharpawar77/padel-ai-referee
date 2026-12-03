@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Padel AI referee: try it on your own video</title>
+  <link rel="stylesheet" href="upload/style.css">
+</head>
+<body>
+  <h1>Padel AI referee: try it on your own video</h1>
+  <p class="hint">Runs the frozen pipeline on this Mac (about 8 minutes per minute of video), then opens the
+    referee page for the video's clips: the overlay with the clean ball, the event log, the side view and the
+    scouting panel. It needs an elevated broadcast view from behind a baseline, at 29.97, 30, 59.94 or 60 fps,
+    at most 10 minutes long. Nothing here is scored: your video has no labels.</p>
+
+  <section>
+    <div id="drop" class="drop" tabindex="0">Drop a video file here, or
+      <label class="pick">choose one<input type="file" id="file" accept="video/*" hidden></label></div>
+    <form id="link-form" class="link">
+      <input type="url" id="link" placeholder="or paste a link (fetched with yt-dlp on this Mac)" size="60">
+      <button type="submit">Fetch and run</button>
+    </form>
+    <p class="note">A link is only for videos you have the right to use: you are downloading it to your own
+      Mac. The footage stays in <code>data/uploads/</code> and is never committed.</p>
+  </section>
+
+  <section id="progress" hidden>
+    <h2 id="run-title"></h2>
+    <p id="run-message"></p>
+    <ol id="stages"></ol>
+  </section>
+
+  <section>
+    <h2>Earlier runs</h2>
+    <ul id="runs"></ul>
+  </section>
+  <script src="upload/upload.js"></script>
+</body>
+</html>
