@@ -1,10 +1,10 @@
 {
  "meta": {
   "code": {
-   "commit": "833ad74cbf42e7b0afaaf6534f0b75e600384805",
+   "commit": "e9934f9d20586e14af663819d42bd6b5381fe274",
    "dirty": true
   },
-  "created_utc": "2026-12-03T11:49:08Z",
+  "created_utc": "2026-12-03T17:55:17Z",
   "models": [],
   "inputs": {
    "derived/events/identities.json": "2026-12-02T05:44:54Z",
@@ -88663,7 +88663,13 @@
     ]
    ],
    "speed_mps": 18.39,
-   "rms_px": 2.13
+   "rms_px": 2.13,
+   "speed_kmh": null,
+   "speed_rel_sigma": 0.128,
+   "apex_m": 3.37,
+   "apex_rel_sigma": 0.054,
+   "apex_index": 0,
+   "label": "top 3.4 m"
   },
   {
    "first": 315,
@@ -88781,7 +88787,13 @@
     ]
    ],
    "speed_mps": 5.58,
-   "rms_px": 2.24
+   "rms_px": 2.24,
+   "speed_kmh": 20.1,
+   "speed_rel_sigma": 0.503,
+   "apex_m": 0.32,
+   "apex_rel_sigma": 0.783,
+   "apex_index": 7,
+   "label": "speed uncertain \u00b7 top uncertain"
   },
   {
    "first": 513,
@@ -88890,7 +88902,13 @@
     ]
    ],
    "speed_mps": 34.83,
-   "rms_px": 3.44
+   "rms_px": 3.44,
+   "speed_kmh": null,
+   "speed_rel_sigma": 0.06,
+   "apex_m": 0.29,
+   "apex_rel_sigma": 0.638,
+   "apex_index": 7,
+   "label": "top uncertain"
   }
  ],
  "landings": [

@@ -1026,3 +1026,16 @@ reviewer's second look) and how they are scored.
   ball along its path by about 25 px (shot 67, clip frames 285 and 475),
   where TrackNetV3's lies between: a detection error at speed, not a sync
   error (`demo/qa/f/sync_check_shot_067.jpg`).
+- **Speed and height on the side view** (`overlay_data.flight_numbers`):
+  each good flight gets its speed at its first fitted frame (the frame after
+  the contact that started it; none when no contact starts the segment)
+  and its highest point over the drawn frames, each shown only where the
+  fit's own relative uncertainty is under 15%, else "uncertain". The fit
+  stores each parameter's sigma but no correlations, so the uncertainty is
+  first order with the components treated as independent, and the
+  height's derivative is the drag-free one (d top / d vz = t); both are
+  assumptions, in the code and in LIMITATIONS.md. Over Rotterdam's 185 good
+  flights: speed shown on 104 of the 145 that start at a contact (median
+  41 km/h, largest 139), height on 148 (median 3.1 m, largest 6.4 m).
+  The deck still numbers each flight at its top and lists the labels above
+  (labels at the tops overlapped where flights peak near the net).

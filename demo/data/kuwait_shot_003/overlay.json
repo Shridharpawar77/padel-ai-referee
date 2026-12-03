@@ -1,10 +1,10 @@
 {
  "meta": {
   "code": {
-   "commit": "742987c1d22c65dc3eae09260ea2406285479e40",
+   "commit": "e9934f9d20586e14af663819d42bd6b5381fe274",
    "dirty": true
   },
-  "created_utc": "2026-12-03T12:08:57Z",
+  "created_utc": "2026-12-03T17:55:21Z",
   "models": [],
   "inputs": {
    "derived/events/identities.json": "2026-12-03T12:07:26Z",
@@ -142606,7 +142606,13 @@
     ]
    ],
    "speed_mps": 5.98,
-   "rms_px": 2.78
+   "rms_px": 2.78,
+   "speed_kmh": 21.5,
+   "speed_rel_sigma": 0.264,
+   "apex_m": 3.8,
+   "apex_rel_sigma": 0.096,
+   "apex_index": 7,
+   "label": "speed uncertain \u00b7 top 3.8 m"
   },
   {
    "first": 361,
@@ -142715,7 +142721,13 @@
     ]
    ],
    "speed_mps": 17.13,
-   "rms_px": 2.07
+   "rms_px": 2.07,
+   "speed_kmh": 61.7,
+   "speed_rel_sigma": 1.488,
+   "apex_m": 3.85,
+   "apex_rel_sigma": 0.345,
+   "apex_index": 10,
+   "label": "speed uncertain \u00b7 top uncertain"
   },
   {
    "first": 472,
@@ -143004,7 +143016,13 @@
     ]
    ],
    "speed_mps": 12.93,
-   "rms_px": 2.44
+   "rms_px": 2.44,
+   "speed_kmh": 46.5,
+   "speed_rel_sigma": 0.03,
+   "apex_m": 3.58,
+   "apex_rel_sigma": 0.025,
+   "apex_index": 19,
+   "label": "47 km/h \u00b7 top 3.6 m"
   },
   {
    "first": 781,
@@ -143140,7 +143158,13 @@
     ]
    ],
    "speed_mps": 5.23,
-   "rms_px": 2.21
+   "rms_px": 2.21,
+   "speed_kmh": 18.8,
+   "speed_rel_sigma": 0.138,
+   "apex_m": 1.79,
+   "apex_rel_sigma": 0.153,
+   "apex_index": 1,
+   "label": "19 km/h \u00b7 top uncertain"
   },
   {
    "first": 895,
@@ -143222,7 +143246,13 @@
     ]
    ],
    "speed_mps": 24.68,
-   "rms_px": 3.78
+   "rms_px": 3.78,
+   "speed_kmh": 88.8,
+   "speed_rel_sigma": 0.263,
+   "apex_m": 5.36,
+   "apex_rel_sigma": 0.002,
+   "apex_index": 0,
+   "label": "speed uncertain \u00b7 top 5.4 m"
   },
   {
    "first": 932,
@@ -143313,7 +143343,13 @@
     ]
    ],
    "speed_mps": 15.44,
-   "rms_px": 4.47
+   "rms_px": 4.47,
+   "speed_kmh": 55.6,
+   "speed_rel_sigma": 0.605,
+   "apex_m": 0.62,
+   "apex_rel_sigma": 1.599,
+   "apex_index": 8,
+   "label": "speed uncertain \u00b7 top uncertain"
   }
  ],
  "landings": [

@@ -1,10 +1,10 @@
 {
  "meta": {
   "code": {
-   "commit": "833ad74cbf42e7b0afaaf6534f0b75e600384805",
+   "commit": "e9934f9d20586e14af663819d42bd6b5381fe274",
    "dirty": true
   },
-  "created_utc": "2026-12-03T11:48:23Z",
+  "created_utc": "2026-12-03T17:55:11Z",
   "models": [],
   "inputs": {
    "derived/events/identities.json": "2026-12-02T05:44:54Z",
@@ -150825,7 +150825,13 @@
     ]
    ],
    "speed_mps": 21.29,
-   "rms_px": 2.34
+   "rms_px": 2.34,
+   "speed_kmh": 76.6,
+   "speed_rel_sigma": 0.344,
+   "apex_m": 2.49,
+   "apex_rel_sigma": 0.02,
+   "apex_index": 0,
+   "label": "speed uncertain \u00b7 top 2.5 m"
   },
   {
    "first": 213,
@@ -151024,7 +151030,13 @@
     ]
    ],
    "speed_mps": 15.82,
-   "rms_px": 1.58
+   "rms_px": 1.58,
+   "speed_kmh": null,
+   "speed_rel_sigma": 0.028,
+   "apex_m": 3.45,
+   "apex_rel_sigma": 0.016,
+   "apex_index": 7,
+   "label": "top 3.5 m"
   },
   {
    "first": 659,
@@ -151349,7 +151361,13 @@
     ]
    ],
    "speed_mps": 19.05,
-   "rms_px": 1.56
+   "rms_px": 1.56,
+   "speed_kmh": 68.6,
+   "speed_rel_sigma": 0.03,
+   "apex_m": 4.17,
+   "apex_rel_sigma": 0.037,
+   "apex_index": 26,
+   "label": "69 km/h \u00b7 top 4.2 m"
   },
   {
    "first": 744,
@@ -151449,7 +151467,13 @@
     ]
    ],
    "speed_mps": 10.89,
-   "rms_px": 4.65
+   "rms_px": 4.65,
+   "speed_kmh": 39.2,
+   "speed_rel_sigma": 0.162,
+   "apex_m": 4.51,
+   "apex_rel_sigma": 0.039,
+   "apex_index": 9,
+   "label": "speed uncertain \u00b7 top 4.5 m"
   },
   {
    "first": 821,
@@ -151585,7 +151609,13 @@
     ]
    ],
    "speed_mps": 1.7,
-   "rms_px": 2.13
+   "rms_px": 2.13,
+   "speed_kmh": 6.1,
+   "speed_rel_sigma": 0.426,
+   "apex_m": 1.75,
+   "apex_rel_sigma": 0.008,
+   "apex_index": 0,
+   "label": "speed uncertain \u00b7 top 1.7 m"
   },
   {
    "first": 861,
@@ -151784,7 +151814,13 @@
     ]
    ],
    "speed_mps": 10.97,
-   "rms_px": 0.96
+   "rms_px": 0.96,
+   "speed_kmh": 39.5,
+   "speed_rel_sigma": 0.052,
+   "apex_m": 3.43,
+   "apex_rel_sigma": 0.017,
+   "apex_index": 10,
+   "label": "39 km/h \u00b7 top 3.4 m"
   },
   {
    "first": 935,
@@ -152190,7 +152226,13 @@
     ]
    ],
    "speed_mps": 11.74,
-   "rms_px": 2.12
+   "rms_px": 2.12,
+   "speed_kmh": 42.2,
+   "speed_rel_sigma": 0.007,
+   "apex_m": 3.95,
+   "apex_rel_sigma": 0.006,
+   "apex_index": 22,
+   "label": "42 km/h \u00b7 top 4.0 m"
   },
   {
    "first": 1017,
@@ -152380,7 +152422,13 @@
     ]
    ],
    "speed_mps": 5.27,
-   "rms_px": 1.93
+   "rms_px": 1.93,
+   "speed_kmh": 19.0,
+   "speed_rel_sigma": 0.063,
+   "apex_m": 1.07,
+   "apex_rel_sigma": 0.13,
+   "apex_index": 14,
+   "label": "19 km/h \u00b7 top 1.1 m"
   }
  ],
  "landings": [

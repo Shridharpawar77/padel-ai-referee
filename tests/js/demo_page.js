@@ -115,6 +115,14 @@ async function checkClip(index) {
   assert.ok(rows.every((row) => !row.badge || typeof row.kind === "string"), "every badged row has a kind");
   assert.ok(element("frame-readout").textContent.includes(`source frame ${withBadge.frame + clip.source_start_frame}`));
 
+  // A presented frame inside a labelled flight draws its numbers (speed, height or "uncertain") in the side view.
+  const labelled = (page("state.overlay.flights") || []).find((flight) => flight.label);
+  if (labelled) {
+    drawnText.length = 0;
+    present(labelled.first);
+    assert.ok(drawnText.includes(labelled.label), `side-view label "${labelled.label}" drawn`);
+  }
+
   // Clicking the last row seeks to the middle of its frame; "seeked" then shows exactly that frame.
   const last = tbody.children[tbody.children.length - 1];
   last.listeners.click();

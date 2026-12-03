@@ -1,10 +1,10 @@
 {
  "meta": {
   "code": {
-   "commit": "0c8ede3d459d1fade324c82676776e3ea7ccb932",
+   "commit": "e9934f9d20586e14af663819d42bd6b5381fe274",
    "dirty": true
   },
-  "created_utc": "2026-12-03T17:49:05Z",
+  "created_utc": "2026-12-03T17:55:13Z",
   "models": [],
   "inputs": {
    "derived/events/identities.json": "2026-12-02T05:44:54Z",
@@ -108329,7 +108329,13 @@
     ]
    ],
    "speed_mps": 14.0,
-   "rms_px": 1.98
+   "rms_px": 1.98,
+   "speed_kmh": 50.4,
+   "speed_rel_sigma": 0.029,
+   "apex_m": 3.61,
+   "apex_rel_sigma": 0.027,
+   "apex_index": 24,
+   "label": "50 km/h \u00b7 top 3.6 m"
   },
   {
    "first": 330,
@@ -108528,7 +108534,13 @@
     ]
    ],
    "speed_mps": 6.22,
-   "rms_px": 1.4
+   "rms_px": 1.4,
+   "speed_kmh": 22.4,
+   "speed_rel_sigma": 0.178,
+   "apex_m": 3.21,
+   "apex_rel_sigma": 0.034,
+   "apex_index": 0,
+   "label": "speed uncertain \u00b7 top 3.2 m"
   },
   {
    "first": 479,
@@ -108709,7 +108721,13 @@
     ]
    ],
    "speed_mps": 12.01,
-   "rms_px": 2.3
+   "rms_px": 2.3,
+   "speed_kmh": 43.2,
+   "speed_rel_sigma": 0.069,
+   "apex_m": 4.72,
+   "apex_rel_sigma": 0.035,
+   "apex_index": 18,
+   "label": "43 km/h \u00b7 top 4.7 m"
   },
   {
    "first": 612,
@@ -108944,7 +108962,13 @@
     ]
    ],
    "speed_mps": 9.96,
-   "rms_px": 6.19
+   "rms_px": 6.19,
+   "speed_kmh": null,
+   "speed_rel_sigma": 0.034,
+   "apex_m": 2.01,
+   "apex_rel_sigma": 0.074,
+   "apex_index": 5,
+   "label": "top 2.0 m"
   },
   {
    "first": 654,
@@ -109170,7 +109194,13 @@
     ]
    ],
    "speed_mps": 12.39,
-   "rms_px": 9.06
+   "rms_px": 9.06,
+   "speed_kmh": null,
+   "speed_rel_sigma": 0.124,
+   "apex_m": 1.88,
+   "apex_rel_sigma": 0.1,
+   "apex_index": 18,
+   "label": "top 1.9 m"
   },
   {
    "first": 731,
@@ -109288,7 +109318,13 @@
     ]
    ],
    "speed_mps": 9.75,
-   "rms_px": 1.98
+   "rms_px": 1.98,
+   "speed_kmh": 35.1,
+   "speed_rel_sigma": 0.242,
+   "apex_m": 0.46,
+   "apex_rel_sigma": 0.841,
+   "apex_index": 2,
+   "label": "speed uncertain \u00b7 top uncertain"
   }
  ],
  "landings": [

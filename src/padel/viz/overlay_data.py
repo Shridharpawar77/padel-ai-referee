@@ -34,6 +34,10 @@ from padel.court.walls import net_top_points, panel_corners, panels
 RAW_BALL_MIN_SCORE = 0.5
 PIXEL_DIGITS = 1        # 0.1 px: far below the ball's own blur, keeps the JSON small
 METRE_DIGITS = 2        # 1 cm
+# Session F's brief: a flight's speed and height are shown only where the fit's own
+# uncertainty on them is under 15%; otherwise the page says "uncertain".
+MAX_LABEL_REL_SIGMA = 0.15
+MPS_TO_KMH = 3.6
 NET_Y_M = 10.0          # the net's court y (CLAUDE.md court model): y < 10 m is the near half
 # Padel is doubles and each team keeps to its own half, so a half never holds
 # more than 2 players; a third one there is a foot-point or court-fit error.
@@ -236,8 +240,54 @@ def flight_curves(flights: dict, cam_frames: np.ndarray, cameras: list[Camera], 
             out.append({"first": clip_frame(frames[0], source_start), "last": clip_frame(frames[-1], source_start),
                         "points_px": [round_list(p, PIXEL_DIGITS) for p in pixels],
                         "points_m": [round_list(p, METRE_DIGITS) for p in positions],
-                        "speed_mps": segment["fit"]["speed_mps"], "rms_px": segment["fit"]["rms_px"]})
+                        "speed_mps": segment["fit"]["speed_mps"], "rms_px": segment["fit"]["rms_px"],
+                        **flight_numbers(segment, frames, positions, fps)})
     return out
+
+
+def launch_speed(fit: dict) -> tuple[float, float]:
+    """The fitted speed at the flight's first frame (m/s) and its standard deviation, to first order from the
+    velocity sigmas.
+
+    ASSUMPTION: the fit stores each component's own sigma, not their
+    correlations, so the components are treated as independent.
+    """
+    velocity, sigma = np.array(fit["velocity_mps"]), np.array(fit["sigma_velocity_mps"])
+    speed = float(np.linalg.norm(velocity))
+    return speed, float(np.sqrt(np.sum((velocity / speed) ** 2 * sigma ** 2)))
+
+
+def apex_height(fit: dict, frames: list[int], positions: np.ndarray, fps: float) -> tuple[float, float, int]:
+    """The fitted path's highest point over the drawn frames: (height m, its standard deviation m, its index).
+
+    The sigma is first order for a drag-free arc z = z0 + vz t - g t^2 / 2:
+    at the top's time t, d(top)/d(z0) = 1 and d(top)/d(vz) = t, whether the
+    top is the arc's peak or an end of the segment. ASSUMPTION: z0 and vz
+    are treated as independent (the fit stores no correlations) and drag is
+    left out of the derivative; one camera fixes depth only to about 0.8 m,
+    and a height error grows with it.
+    """
+    k = int(np.argmax(positions[:, 2]))
+    t_s = (frames[k] - fit["t0_frame"]) / fps
+    sigma = float(np.hypot(fit["sigma_position_m"][2], t_s * fit["sigma_velocity_mps"][2]))
+    return float(positions[k, 2]), sigma, k
+
+
+def flight_numbers(segment: dict, frames: list[int], positions: np.ndarray, fps: float) -> dict:
+    """The side view's numbers for one good flight: speed just after the contact that started it (km/h; None
+    when no contact starts the segment), its highest point (m), each with its relative uncertainty, the
+    index of the highest point in points_m, and the label text ("uncertain" over MAX_LABEL_REL_SIGMA)."""
+    fit = segment["fit"]
+    speed_mps, speed_sigma = launch_speed(fit)
+    apex_m, apex_sigma, apex_index = apex_height(fit, frames, positions, fps)
+    speed_rel, apex_rel = speed_sigma / speed_mps, apex_sigma / apex_m
+    parts = []
+    if segment.get("start_cut") is not None:
+        parts.append(f"{speed_mps * MPS_TO_KMH:.0f} km/h" if speed_rel < MAX_LABEL_REL_SIGMA else "speed uncertain")
+    parts.append(f"top {apex_m:.1f} m" if apex_rel < MAX_LABEL_REL_SIGMA else "top uncertain")
+    return {"speed_kmh": round(speed_mps * MPS_TO_KMH, 1) if segment.get("start_cut") is not None else None,
+            "speed_rel_sigma": round(speed_rel, 3), "apex_m": round(apex_m, METRE_DIGITS),
+            "apex_rel_sigma": round(apex_rel, 3), "apex_index": apex_index, "label": " · ".join(parts)}
 
 
 def fitted_landings(flights: dict, cam_frames: np.ndarray, cameras: list[Camera], source_start: int) -> list[dict]:

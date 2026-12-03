@@ -1,10 +1,10 @@
 {
  "meta": {
   "code": {
-   "commit": "833ad74cbf42e7b0afaaf6534f0b75e600384805",
+   "commit": "e9934f9d20586e14af663819d42bd6b5381fe274",
    "dirty": true
   },
-  "created_utc": "2026-12-03T11:48:07Z",
+  "created_utc": "2026-12-03T17:55:09Z",
   "models": [],
   "inputs": {
    "derived/events/identities.json": "2026-12-02T05:44:54Z",
@@ -156158,7 +156158,13 @@
     ]
    ],
    "speed_mps": 14.44,
-   "rms_px": 1.76
+   "rms_px": 1.76,
+   "speed_kmh": 52.0,
+   "speed_rel_sigma": 0.05,
+   "apex_m": 2.59,
+   "apex_rel_sigma": 0.047,
+   "apex_index": 0,
+   "label": "52 km/h \u00b7 top 2.6 m"
   },
   {
    "first": 141,
@@ -156303,7 +156309,13 @@
     ]
    ],
    "speed_mps": 20.95,
-   "rms_px": 1.13
+   "rms_px": 1.13,
+   "speed_kmh": 75.4,
+   "speed_rel_sigma": 0.104,
+   "apex_m": 0.38,
+   "apex_rel_sigma": 0.335,
+   "apex_index": 8,
+   "label": "75 km/h \u00b7 top uncertain"
   },
   {
    "first": 174,
@@ -156394,7 +156406,13 @@
     ]
    ],
    "speed_mps": 30.05,
-   "rms_px": 2.48
+   "rms_px": 2.48,
+   "speed_kmh": null,
+   "speed_rel_sigma": 0.197,
+   "apex_m": 0.52,
+   "apex_rel_sigma": 1.111,
+   "apex_index": 8,
+   "label": "top uncertain"
   },
   {
    "first": 372,
@@ -156539,7 +156557,13 @@
     ]
    ],
    "speed_mps": 8.44,
-   "rms_px": 2.52
+   "rms_px": 2.52,
+   "speed_kmh": null,
+   "speed_rel_sigma": 0.148,
+   "apex_m": 4.29,
+   "apex_rel_sigma": 0.003,
+   "apex_index": 0,
+   "label": "top 4.3 m"
   },
   {
    "first": 723,
@@ -156639,7 +156663,13 @@
     ]
    ],
    "speed_mps": 36.23,
-   "rms_px": 2.06
+   "rms_px": 2.06,
+   "speed_kmh": null,
+   "speed_rel_sigma": 0.069,
+   "apex_m": 1.9,
+   "apex_rel_sigma": 0.083,
+   "apex_index": 0,
+   "label": "top 1.9 m"
   },
   {
    "first": 804,
@@ -156748,7 +156778,13 @@
     ]
    ],
    "speed_mps": 11.99,
-   "rms_px": 2.04
+   "rms_px": 2.04,
+   "speed_kmh": 43.2,
+   "speed_rel_sigma": 0.054,
+   "apex_m": 4.63,
+   "apex_rel_sigma": 0.016,
+   "apex_index": 10,
+   "label": "43 km/h \u00b7 top 4.6 m"
   },
   {
    "first": 838,
@@ -156866,7 +156902,13 @@
     ]
    ],
    "speed_mps": 9.31,
-   "rms_px": 0.72
+   "rms_px": 0.72,
+   "speed_kmh": 33.5,
+   "speed_rel_sigma": 0.124,
+   "apex_m": 5.2,
+   "apex_rel_sigma": 0.02,
+   "apex_index": 0,
+   "label": "34 km/h \u00b7 top 5.2 m"
   },
   {
    "first": 1009,
@@ -157029,7 +157071,13 @@
     ]
    ],
    "speed_mps": 6.77,
-   "rms_px": 1.9
+   "rms_px": 1.9,
+   "speed_kmh": 24.4,
+   "speed_rel_sigma": 0.041,
+   "apex_m": 2.8,
+   "apex_rel_sigma": 0.074,
+   "apex_index": 16,
+   "label": "24 km/h \u00b7 top 2.8 m"
   }
  ],
  "landings": [

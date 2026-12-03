@@ -208,3 +208,23 @@ def test_calibrated_logs_drop_the_uncalibrated_mark():
     assert events["calibrated"] is True                 # the panel header then drops "leanings uncalibrated"
     uncalibrated = next(r for r in build_events([synthetic_log()], 1000, 30.0, {})["rows"] if r["minimap"] == "out")
     assert uncalibrated["calls"][0]["text"] == "OUT 0.96 (uncalibrated)"   # the table still says it per call
+
+
+def flight_segment(start_cut, sigma_z, sigma_vz):
+    """A good flight starting at frame 10 with velocity (3, 4, 0) m/s, so 5 m/s = 18 km/h."""
+    return {"start_cut": start_cut, "fit": {"t0_frame": 10.0, "velocity_mps": [3.0, 4.0, 0.0],
+                                            "sigma_velocity_mps": [0.3, 0.4, sigma_vz],
+                                            "sigma_position_m": [0.05, 0.5, sigma_z]}}
+
+
+def test_flight_numbers_show_speed_and_height_only_under_15_percent_uncertainty():
+    frames, positions = [10, 11, 12], np.array([[5.0, 3.0, 1.0], [5.1, 3.1, 2.0], [5.2, 3.2, 1.5]])
+    sure = od.flight_numbers(flight_segment(9, 0.1, 3.0), frames, positions, 30.0)
+    # speed sigma sqrt(0.6^2 0.3^2 + 0.8^2 0.4^2) = 0.367 m/s, 7%; top 2.0 m at t = 1/30 s: hypot(0.1, 0.1) = 7%
+    assert sure["label"] == "18 km/h · top 2.0 m" and sure["apex_index"] == 1
+    assert sure["speed_rel_sigma"] == pytest.approx(0.073, abs=1e-3)
+    assert sure["apex_rel_sigma"] == pytest.approx(0.071, abs=1e-3)
+    unsure = od.flight_numbers(flight_segment(9, 0.4, 3.0), frames, positions, 30.0)
+    assert unsure["label"] == "18 km/h · top uncertain"
+    no_contact = od.flight_numbers(flight_segment(None, 0.1, 3.0), frames, positions, 30.0)
+    assert no_contact["label"] == "top 2.0 m" and no_contact["speed_kmh"] is None

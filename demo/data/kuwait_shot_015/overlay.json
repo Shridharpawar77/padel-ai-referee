@@ -1,10 +1,10 @@
 {
  "meta": {
   "code": {
-   "commit": "742987c1d22c65dc3eae09260ea2406285479e40",
+   "commit": "e9934f9d20586e14af663819d42bd6b5381fe274",
    "dirty": true
   },
-  "created_utc": "2026-12-03T12:09:00Z",
+  "created_utc": "2026-12-03T17:55:23Z",
   "models": [],
   "inputs": {
    "derived/events/identities.json": "2026-12-03T12:07:26Z",
@@ -117572,7 +117572,13 @@
     ]
    ],
    "speed_mps": 18.74,
-   "rms_px": 1.55
+   "rms_px": 1.55,
+   "speed_kmh": 67.4,
+   "speed_rel_sigma": 0.051,
+   "apex_m": 0.85,
+   "apex_rel_sigma": 0.113,
+   "apex_index": 0,
+   "label": "67 km/h \u00b7 top 0.8 m"
   },
   {
    "first": 91,
@@ -117798,7 +117804,13 @@
     ]
    ],
    "speed_mps": 11.75,
-   "rms_px": 2.53
+   "rms_px": 2.53,
+   "speed_kmh": 42.3,
+   "speed_rel_sigma": 0.076,
+   "apex_m": 4.38,
+   "apex_rel_sigma": 0.02,
+   "apex_index": 8,
+   "label": "42 km/h \u00b7 top 4.4 m"
   },
   {
    "first": 354,
@@ -117907,7 +117919,13 @@
     ]
    ],
    "speed_mps": 17.27,
-   "rms_px": 1.62
+   "rms_px": 1.62,
+   "speed_kmh": 62.2,
+   "speed_rel_sigma": 0.128,
+   "apex_m": 0.29,
+   "apex_rel_sigma": 0.535,
+   "apex_index": 7,
+   "label": "62 km/h \u00b7 top uncertain"
   },
   {
    "first": 451,
@@ -118043,7 +118061,13 @@
     ]
    ],
    "speed_mps": 5.31,
-   "rms_px": 2.06
+   "rms_px": 2.06,
+   "speed_kmh": 19.1,
+   "speed_rel_sigma": 0.279,
+   "apex_m": 2.7,
+   "apex_rel_sigma": 0.154,
+   "apex_index": 13,
+   "label": "speed uncertain \u00b7 top uncertain"
   },
   {
    "first": 531,
@@ -118179,7 +118203,13 @@
     ]
    ],
    "speed_mps": 14.17,
-   "rms_px": 1.33
+   "rms_px": 1.33,
+   "speed_kmh": 51.0,
+   "speed_rel_sigma": 1.292,
+   "apex_m": 1.48,
+   "apex_rel_sigma": 0.587,
+   "apex_index": 7,
+   "label": "speed uncertain \u00b7 top uncertain"
   },
   {
    "first": 702,
@@ -118342,7 +118372,13 @@
     ]
    ],
    "speed_mps": 22.88,
-   "rms_px": 1.37
+   "rms_px": 1.37,
+   "speed_kmh": 82.4,
+   "speed_rel_sigma": 0.024,
+   "apex_m": 4.17,
+   "apex_rel_sigma": 0.001,
+   "apex_index": 0,
+   "label": "82 km/h \u00b7 top 4.2 m"
   }
  ],
  "landings": [

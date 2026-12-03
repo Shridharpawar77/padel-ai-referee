@@ -97,10 +97,13 @@ def side_view_figure(clip_id: str, path: Path) -> None:
         ax.plot([y, y], [0, 3], color="#00a5cc", linewidth=4)
         ax.plot([y, y], [3, 4], color="#d63384", linewidth=4)
     points_per_m = 72 * 10 / 21              # figure points per metre along the court (10 in for about 21 m)
-    for flight in overlay["flights"]:
+    for k, flight in enumerate(overlay["flights"], start=1):
         ys, zs = zip(*[(p[1], p[2]) for p in flight["points_m"]])
         ax.plot(ys, zs, color="#ffcf33", linewidth=DEPTH_BAND_M * points_per_m, alpha=0.35, solid_capstyle="round")
         ax.plot(ys, zs, color="#b08800", linewidth=1.2)
+        top = flight["points_m"][flight["apex_index"]]
+        ax.annotate(str(k), (top[1], top[2]), textcoords="offset points", xytext=(0, 5), ha="center", fontsize=7)
+    flight_list(ax, overlay["flights"])
     for row in rows:
         point = side_point(row, overlay["flights"])
         if row["kind"] in SIDE_KIND_COLOURS and point:
@@ -114,12 +117,23 @@ def side_view_figure(clip_id: str, path: Path) -> None:
     ax.set_ylabel("height (m)", fontsize=8)
     ax.set_title(f"Side view of the fitted flights, {clip_id} (eval); band = 0.8 m depth uncertainty, gaps = no fit",
                  fontsize=9, loc="left")
-    ax.legend(frameon=False, fontsize=7, loc="upper center", ncol=3)
+    ax.legend(frameon=False, fontsize=7, loc="upper right", bbox_to_anchor=(1.0, 0.8), ncol=3)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
+
+
+def flight_list(ax, flights: list[dict]) -> None:
+    """The flights' labels (padel.viz.overlay_data.flight_numbers), numbered as at their highest points, in two
+    columns above the flights: labels at the tops themselves would overlap where flights peak near the net."""
+    lines = [f"{k}: {flight['label']}" for k, flight in enumerate(flights, start=1)]
+    half = (len(lines) + 1) // 2
+    ax.text(0.0, 7.8, "Each flight: speed just after the contact that started it · highest point "
+            "(\"uncertain\" where the fit's own uncertainty is 15% or more)", fontsize=7, va="top", color="#333333")
+    for column, chunk in enumerate((lines[:half], lines[half:])):
+        ax.text(0.3 + 6.5 * column, 7.3, "\n".join(chunk), fontsize=7, va="top", color="#333333")
 
 
 def side_point(row: dict, flights: list[dict]) -> tuple[float, float] | None:

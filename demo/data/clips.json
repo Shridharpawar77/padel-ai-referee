@@ -1,10 +1,10 @@
 {
  "meta": {
   "code": {
-   "commit": "0c8ede3d459d1fade324c82676776e3ea7ccb932",
+   "commit": "e9934f9d20586e14af663819d42bd6b5381fe274",
    "dirty": true
   },
-  "created_utc": "2026-12-03T17:49:09Z",
+  "created_utc": "2026-12-03T17:55:17Z",
   "models": [],
   "rule": "per split (dev, and eval after the freeze), live shots (pre-label live, or p_live >= 0.3), with a court fit whose visual verdict in data/derived/court/summary.csv starts with 'ok', at least 6 s long, not straddling a dev/eval block edge, and not marked by the reviewer as not a live point (rally skipped, or shot label not live); the 3 longest are the clips, the next 3 are spares. Chosen without looking at the ball track, contacts or calls.",
   "chosen": [
@@ -218,7 +218,7 @@
   },
   "other_matches": {
    "data/runs/kuwait_2026/demo": {
-    "rule": "per split (dev, and eval after the freeze), live shots (pre-label live, or p_live >= 0.3), with a court fit whose visual verdict in data/derived/court/summary.csv starts with 'ok', at least 6 s long, not straddling a dev/eval block edge; the 3 longest are the clips, the next 3 are spares. Chosen without looking at the ball track, contacts or calls.",
+    "rule": "per split (dev, and eval after the freeze), live shots (pre-label live, or p_live >= 0.3), with a court fit whose visual verdict in data/derived/court/summary.csv starts with 'ok', at least 6 s long, not straddling a dev/eval block edge, and not marked by the reviewer as not a live point (rally skipped, or shot label not live); the 3 longest are the clips, the next 3 are spares. Chosen without looking at the ball track, contacts or calls.",
     "chosen": [
      {
       "shot_id": 3,

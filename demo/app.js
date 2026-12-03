@@ -527,6 +527,22 @@ function drawSideFlights(ctx, frame) {
   }
 }
 
+// Each drawn flight's numbers above its highest point: the speed just after the contact that started it and
+// the height, or "uncertain" where the fit's own uncertainty is 15% or more (padel.viz.overlay_data).
+function drawSideLabels(ctx, canvas, frame) {
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "13px sans-serif";
+  for (const flight of state.overlay.flights || []) {
+    if (!flight.label || !flight.points_m || frame < flight.first || frame > flight.last + SIDE_TRAIL_FRAMES) {
+      continue;
+    }
+    const [x, y] = sideXY(...flight.points_m[flight.apex_index].slice(1));
+    const width = ctx.measureText(flight.label).width;
+    const left = Math.min(Math.max(x - width / 2, 4), canvas.width - width - 4);
+    ctx.fillText(flight.label, left, Math.max(y - 12, 14));
+  }
+}
+
 function drawSideView(frame) {
   const canvas = byId("sideview");
   if (!canvas) {
@@ -535,6 +551,7 @@ function drawSideView(frame) {
   const ctx = canvas.getContext("2d");
   drawSideCourt(ctx, canvas);
   drawSideFlights(ctx, frame);
+  drawSideLabels(ctx, canvas, frame);
   for (const row of state.events.rows) {
     if (["bounce", "hit", "wall"].includes(row.kind) && row.frame <= frame && frame - row.frame < SIDE_CONTACT_FRAMES) {
       const point = sideContactPoint(row);

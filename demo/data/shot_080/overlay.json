@@ -1,10 +1,10 @@
 {
  "meta": {
   "code": {
-   "commit": "833ad74cbf42e7b0afaaf6534f0b75e600384805",
+   "commit": "e9934f9d20586e14af663819d42bd6b5381fe274",
    "dirty": true
   },
-  "created_utc": "2026-12-03T11:48:58Z",
+  "created_utc": "2026-12-03T17:55:15Z",
   "models": [],
   "inputs": {
    "derived/events/identities.json": "2026-12-02T05:44:54Z",
@@ -96948,7 +96948,13 @@
     ]
    ],
    "speed_mps": 16.78,
-   "rms_px": 2.11
+   "rms_px": 2.11,
+   "speed_kmh": 60.4,
+   "speed_rel_sigma": 0.017,
+   "apex_m": 4.36,
+   "apex_rel_sigma": 0.013,
+   "apex_index": 20,
+   "label": "60 km/h \u00b7 top 4.4 m"
   },
   {
    "first": 192,
@@ -97129,7 +97135,13 @@
     ]
    ],
    "speed_mps": 7.26,
-   "rms_px": 1.96
+   "rms_px": 1.96,
+   "speed_kmh": null,
+   "speed_rel_sigma": 0.109,
+   "apex_m": 5.14,
+   "apex_rel_sigma": 0.018,
+   "apex_index": 0,
+   "label": "top 5.1 m"
   },
   {
    "first": 314,
@@ -97391,7 +97403,13 @@
     ]
    ],
    "speed_mps": 7.11,
-   "rms_px": 2.46
+   "rms_px": 2.46,
+   "speed_kmh": 25.6,
+   "speed_rel_sigma": 0.094,
+   "apex_m": 2.34,
+   "apex_rel_sigma": 0.119,
+   "apex_index": 21,
+   "label": "26 km/h \u00b7 top 2.3 m"
   },
   {
    "first": 414,
@@ -97500,7 +97518,13 @@
     ]
    ],
    "speed_mps": 10.69,
-   "rms_px": 12.43
+   "rms_px": 12.43,
+   "speed_kmh": 38.5,
+   "speed_rel_sigma": 0.374,
+   "apex_m": 2.81,
+   "apex_rel_sigma": 0.245,
+   "apex_index": 10,
+   "label": "speed uncertain \u00b7 top uncertain"
   },
   {
    "first": 570,
@@ -97645,7 +97669,13 @@
     ]
    ],
    "speed_mps": 5.1,
-   "rms_px": 1.28
+   "rms_px": 1.28,
+   "speed_kmh": null,
+   "speed_rel_sigma": 0.127,
+   "apex_m": 1.15,
+   "apex_rel_sigma": 0.198,
+   "apex_index": 14,
+   "label": "top uncertain"
   },
   {
    "first": 673,
@@ -97745,7 +97775,13 @@
     ]
    ],
    "speed_mps": 2.69,
-   "rms_px": 1.05
+   "rms_px": 1.05,
+   "speed_kmh": 9.7,
+   "speed_rel_sigma": 0.068,
+   "apex_m": 0.12,
+   "apex_rel_sigma": 0.174,
+   "apex_index": 4,
+   "label": "10 km/h \u00b7 top uncertain"
   }
  ],
  "landings": [
