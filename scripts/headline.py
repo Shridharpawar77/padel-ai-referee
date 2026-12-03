@@ -76,14 +76,26 @@ def rows(result: dict) -> dict[str, str]:
     return out
 
 
-def block(freeze: str, eval_result: dict, dev_result: dict) -> str:
-    """The headline block: freeze commit, what is scored, and the eval-beside-dev table."""
+def added_contacts(labels_path: Path) -> int:
+    """Contacts the review added by hand (source "added") in a split's finished labelled rallies."""
+    rallies = json.loads(labels_path.read_text())["rallies"]
+    return sum(c.get("source") == "added" for r in rallies if r["end_frame"] is not None for c in r["contacts"])
+
+
+def block(freeze: str, eval_result: dict, dev_result: dict, eval_added: int) -> str:
+    """The headline block: freeze commit, what is scored, a correction if needed, and the eval-beside-dev table."""
     ev, dv = rows(eval_result), rows(dev_result)
+    correction = [] if eval_added else [
+        "**Correction to the scorer's header below** (written by the one eval run, before this was found): it "
+        "says missed bounces were added by hand. The eval labels hold no added contact (0 in 14 rallies; dev "
+        "the same), so every recall below is recall among the pipeline's own proposals, and true detection "
+        "recall is not measured here (`docs/results/error_analysis.md`, `docs/results/ball_models.md`). The "
+        "scorer's wording now comes from the labels.", ""]
     lines = [HEAD_MARK, "",
              f"**Frozen pipeline: commit `{freeze}`.** The eval rallies were scored once, on the rally logs in "
              "`results/rallies/` written at that commit. Nothing was tuned on eval. Dev is shown beside eval; the "
              "contact model and the shot classifier were fitted on the dev labels, so dev numbers are in-sample.",
-             "", "## Headline: eval beside dev", "",
+             "", *correction, "## Headline: eval beside dev", "",
              "Intervals are 95% bootstraps over rallies (Wilson for shots); counts in brackets.", "",
              "| Measure | Eval | Dev |", "| --- | --- | --- |"]
     lines += [f"| {name} | {ev[name]} | {dv.get(name, 'n/a')} |" for name in ev]
@@ -120,7 +132,8 @@ def main() -> None:
     if HEAD_MARK in text:
         text = text.split(HEAD_MARK)[0] + text.split(END_MARK)[1].lstrip("\n")
     title, rest = text.split("\n", 1)
-    new = block(args.freeze, json.loads(args.eval.read_text()), json.loads(args.dev.read_text()))
+    new = block(args.freeze, json.loads(args.eval.read_text()), json.loads(args.dev.read_text()),
+                added_contacts(Path("labels/eval/rallies.json")))
     args.md.write_text(f"{title}\n\n{new}\n{rest.lstrip()}")
     print(new)
 

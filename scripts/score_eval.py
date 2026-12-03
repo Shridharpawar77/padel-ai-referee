@@ -132,6 +132,14 @@ def call_row(name: str, s: dict, old: dict) -> str:
             f"{with_ci(s['abstain_rate'])} | {with_ci(s['accuracy_if_forced'])} | {calibration_cells(old)} |")
 
 
+def added_sentence(added: int) -> str:
+    """What the labels say about missed contacts, from how many were added by hand (source "added")."""
+    if added == 0:
+        return ("No missed contact was added by hand, so every labelled contact is a proposal and every recall is "
+                "recall among the pipeline's own proposals.")
+    return f"{added} missed contacts were added by hand (bounces mostly; missed racket and body hits mostly not)."
+
+
 def header_lines(result: dict, split: str, meta: dict) -> list[str]:
     """Title, provenance, what the labels hold, and how they limit what is scored."""
     counts, boot = result["report"]["label_counts"], result["report"]["bootstrap"]
@@ -148,9 +156,9 @@ def header_lines(result: dict, split: str, meta: dict) -> list[str]:
         f"over the {counts['rallies']} rallies ({boot['draws']} resamples, seed {boot['seed']}); counts are in "
         "brackets.", "",
         "**How the labels limit the scores:** the labels are model-assisted (the pipeline proposed, a person "
-        "confirmed or corrected each item). Missed bounces were added by hand, missed racket and body hits mostly "
-        "not. So detection covers the bounce surfaces only, and racket and player contacts get a precision that "
-        "is a lower bound (a real hit nobody added counts as false), and no recall.", "",
+        f"confirmed or corrected each item). {added_sentence(meta.get('added_contacts', 0))} So detection covers "
+        "the bounce surfaces only, and racket and player contacts get a precision that is a lower bound (a real "
+        "hit nobody added counts as false), and no recall.", "",
     ]
 
 
@@ -334,6 +342,7 @@ def main() -> None:
     meta = output_meta(labels={"path": str(labels_path), "sha256": sha256_of(labels_path)},
                        rallies_dir=str(args.rallies), predicted_logs=len(logs), rejected_logs=rejected,
                        unfinished_labelled_rallies=len(rallies) - len(finished), threshold=default_threshold(),
+                       added_contacts=sum(c.get("source") == "added" for r in finished for c in r["contacts"]),
                        speed=speed_line(), prediction_meta=logs[0].meta if logs else None)
     out = args.out or Path("docs/results") / f"eval_{args.split}.json"
     out.parent.mkdir(parents=True, exist_ok=True)

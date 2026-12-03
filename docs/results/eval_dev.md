@@ -1,10 +1,10 @@
 # Event scores on the dev split
 
-`scripts/score_eval.py` at 2026-12-03T11:30:16Z, scorer commit `f65b4e483a665511510c8c397cbc3046cf39abc3+dirty`; 46 rally logs from `data/derived/events/rallies` (pipeline commit `d62a97b424e4ec36d0786f6062298e1ea94eaafb`).
+`scripts/score_eval.py` at 2026-12-03T12:03:08Z, scorer commit `444dc951436677cd6a78c005454fd86055be734f+dirty`; 46 rally logs from `results/rallies` (pipeline commit `e89f7c5c6872eb60ae87942ae4d1de8647685316`).
 
 **Labels:** 5 finished labelled rallies (0 unfinished left out), with 10 floor, 8 glass, 2 mesh, 0 net contacts and 5 serves. 0 contacts labelled "other" (the reviewer could not tell) are left out of every score, with the 0 predictions matched to them. Intervals are 95% bootstrap intervals over the 5 rallies (2000 resamples, seed 0); counts are in brackets.
 
-**How the labels limit the scores:** the labels are model-assisted (the pipeline proposed, a person confirmed or corrected each item). Missed bounces were added by hand, missed racket and body hits mostly not. So detection covers the bounce surfaces only, and racket and player contacts get a precision that is a lower bound (a real hit nobody added counts as false), and no recall.
+**How the labels limit the scores:** the labels are model-assisted (the pipeline proposed, a person confirmed or corrected each item). No missed contact was added by hand, so every labelled contact is a proposal and every recall is recall among the pipeline's own proposals. So detection covers the bounce surfaces only, and racket and player contacts get a precision that is a lower bound (a real hit nobody added counts as false), and no recall.
 
 ## Rally segmentation
 

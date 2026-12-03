@@ -4,6 +4,8 @@
 
 **Frozen pipeline: commit `e89f7c5c6872eb60ae87942ae4d1de8647685316`.** The eval rallies were scored once, on the rally logs in `results/rallies/` written at that commit. Nothing was tuned on eval. Dev is shown beside eval; the contact model and the shot classifier were fitted on the dev labels, so dev numbers are in-sample.
 
+**Correction to the scorer's header below** (written by the one eval run, before this was found): it says missed bounces were added by hand. The eval labels hold no added contact (0 in 14 rallies; dev the same), so every recall below is recall among the pipeline's own proposals, and true detection recall is not measured here (`docs/results/error_analysis.md`, `docs/results/ball_models.md`). The scorer's wording now comes from the labels.
+
 ## Headline: eval beside dev
 
 Intervals are 95% bootstraps over rallies (Wilson for shots); counts in brackets.

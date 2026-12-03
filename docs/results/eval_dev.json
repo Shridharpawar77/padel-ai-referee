@@ -1,20 +1,21 @@
 {
  "meta": {
-  "code_commit": "f65b4e483a665511510c8c397cbc3046cf39abc3+dirty",
-  "created_utc": "2026-12-03T11:30:16Z",
+  "code_commit": "444dc951436677cd6a78c005454fd86055be734f+dirty",
+  "created_utc": "2026-12-03T12:03:08Z",
   "labels": {
    "path": "labels/dev/rallies.json",
    "sha256": "16c00b330c43ea216d6e5fc04031221289a427b2614846b7c6cdef2abf575e4c"
   },
-  "rallies_dir": "data/derived/events/rallies",
+  "rallies_dir": "results/rallies",
   "predicted_logs": 46,
   "rejected_logs": [],
   "unfinished_labelled_rallies": 0,
   "threshold": 0.9,
+  "added_contacts": 0,
   "speed": "**End to end over the timed stages: 4.0 fps** (250 ms per frame), dominated by pose and player detection. Shot detection and the court fit are not included (not timed).",
   "prediction_meta": {
-   "code_commit": "d62a97b424e4ec36d0786f6062298e1ea94eaafb",
-   "created_utc": "2026-12-03T11:21:04Z",
+   "code_commit": "e89f7c5c6872eb60ae87942ae4d1de8647685316",
+   "created_utc": "2026-12-03T11:31:10Z",
    "models": [
     {
      "name": "TransNetV2 (transnetv2-pytorch port)",
@@ -2134,7 +2135,7 @@
    0.8668035060468213,
    1.0
   ],
-  "classifier": "data/derived/shots_classified_dev.json",
+  "classifier": "results/shots_classified_dev.json",
   "note": "in-sample: the classifier was trained on these dev shots; its dev out-of-fold score is in the classifier's meta",
   "dev_out_of_fold": {
    "live_precision": 1.0,
