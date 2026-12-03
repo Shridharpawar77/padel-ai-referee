@@ -33,6 +33,12 @@ HIT_SURFACES = ("racket", "player")
 BOOTSTRAP_DRAWS = 2000
 BOOTSTRAP_SEED = 0
 COVERAGE_THRESHOLDS = tuple(round(t, 2) for t in np.arange(0.50, 1.0001, 0.05))
+# A contact is asserted when the learned contact step gives it P(real) of at
+# least 0.5: more likely real than not. Every candidate stays in the rally log
+# with its p, so detection is reported twice: the asserted contacts (the
+# headline) and every logged candidate (the candidate stage's recall ceiling).
+CONTACT_DECISION_P = 0.5
+RELIABILITY_EDGES = (0.5, 0.6, 0.7, 0.8, 0.9, 1.0)       # bins of a call's confidence in its leading answer
 
 
 def matched_pairs(labels: list[dict], events: list, surfaces: tuple[str, ...]) -> tuple[list, list, list]:
@@ -43,11 +49,16 @@ def matched_pairs(labels: list[dict], events: list, surfaces: tuple[str, ...]) -
     return labels, events, [(labels[i], events[j]) for i, j in pairs]
 
 
-def contact_counts(rally: dict, logs: list[RallyLog]) -> tuple[Counter, list]:
+def contact_counts(rally: dict, logs: list[RallyLog], min_p: float = 0.0) -> tuple[Counter, list]:
     """One labelled rally's bounce and hit counts, and its matched bounce pairs (for the in/out calls).
-    Unsure labels ("other") and the predictions matched to them are left out, and counted."""
+
+    Unsure labels ("other") and the predictions matched to them are left out,
+    and counted. Then only predicted contacts with p (P(real)) of at least
+    min_p count as predictions.
+    """
     events = contacts_in_span(logs, rally["start_frame"], rally["end_frame"])
     sure, events, dropped = without_unsure(rally["contacts"], events)
+    events = [e for e in events if e.p >= min_p]
     counts = Counter(unsure_labelled=len(rally["contacts"]) - len(sure), unsure_predictions_dropped=dropped)
     labels, predicted, pairs = matched_pairs(sure, events, BOUNCE_SURFACES)
     counts.update(bounce_labelled=len(labels), bounce_predicted=len(predicted), bounce_matched=len(pairs))
@@ -55,7 +66,7 @@ def contact_counts(rally: dict, logs: list[RallyLog]) -> tuple[Counter, list]:
         counts[f"{surface}_labelled"] = sum(c["type"] == surface for c in labels)
         counts[f"{surface}_predicted"] = sum(e.surface == surface for e in predicted)
         counts[f"{surface}_tp"] = sum(label["type"] == event.surface == surface for label, event in pairs)
-    _, hits, hit_pairs = matched_pairs(rally["contacts"], events, HIT_SURFACES)
+    _, hits, hit_pairs = matched_pairs(sure, events, HIT_SURFACES)
     for surface in HIT_SURFACES:
         counts[f"{surface}_predicted"] = sum(e.surface == surface for e in hits)
         counts[f"{surface}_tp"] = sum(label["type"] == event.surface == surface for label, event in hit_pairs)
@@ -82,12 +93,15 @@ def serve_calls(rally: dict, log: RallyLog | None) -> dict[str, list]:
 
 
 def rally_record(rally: dict, log: RallyLog | None, logs: list[RallyLog]) -> dict:
-    """Everything scored on one labelled rally: contact counts and (call, truth is the first answer) pairs."""
-    counts, pairs = contact_counts(rally, logs)
+    """Everything scored on one labelled rally: contact counts (asserted contacts, and every candidate) and
+    (call, truth is the first answer) pairs. In/out is scored on every matched candidate: its confidence
+    already carries the contact's p."""
+    counts, _ = contact_counts(rally, logs, CONTACT_DECISION_P)
+    counts_all, pairs = contact_counts(rally, logs)
     in_out = [(event.call("in_out"), label["in_out"] == "in") for label, event in pairs
               if label["type"] == "floor" and label.get("in_out") in ("in", "out") and event.call("in_out")]
     counts["serves_labelled"] = int(rally.get("serve") is not None)
-    return {"counts": counts, "calls": {"in_out": in_out, **serve_calls(rally, log)}}
+    return {"counts": counts, "counts_all": counts_all, "calls": {"in_out": in_out, **serve_calls(rally, log)}}
 
 
 def call_counts(pairs: list) -> Counter:
@@ -135,9 +149,10 @@ def with_interval(per_rally: list[Counter], numerator: str, denominator: str, dr
             "numerator": int(num.sum()), "denominator": int(den.sum())}
 
 
-def bounce_scores(records: list[dict], draws: np.ndarray) -> dict:
-    """Bounce detection (any bounce surface) and per-surface precision and recall, with intervals."""
-    counts = [r["counts"] for r in records]
+def bounce_scores(records: list[dict], draws: np.ndarray, key: str = "counts") -> dict:
+    """Bounce detection (any bounce surface) and per-surface precision and recall, with intervals.
+    key: "counts" (asserted contacts) or "counts_all" (every logged candidate)."""
+    counts = [r[key] for r in records]
     out = {"detection": {"precision": with_interval(counts, "bounce_matched", "bounce_predicted", draws),
                          "recall": with_interval(counts, "bounce_matched", "bounce_labelled", draws)},
            "per_surface": {}}
@@ -150,9 +165,9 @@ def bounce_scores(records: list[dict], draws: np.ndarray) -> dict:
     return out
 
 
-def hit_scores(records: list[dict], draws: np.ndarray) -> dict:
+def hit_scores(records: list[dict], draws: np.ndarray, key: str = "counts") -> dict:
     """Racket and player precision, a lower bound (missed hits were mostly not labelled), with intervals."""
-    counts = [r["counts"] for r in records]
+    counts = [r[key] for r in records]
     return {surface: {"predicted": sum(c[f"{surface}_predicted"] for c in counts),
                       "precision_lower_bound": with_interval(counts, f"{surface}_tp", f"{surface}_predicted", draws)}
             for surface in HIT_SURFACES}
@@ -167,28 +182,64 @@ def call_kind_scores(records: list[dict], kind: str, draws: np.ndarray) -> dict:
             "accuracy_if_forced": with_interval(per_rally, "forced_correct", "n", draws)}
 
 
-def coverage_curve(pairs: list, thresholds=COVERAGE_THRESHOLDS) -> list[dict]:
+def call_confidence(call, if_event_real: bool = False) -> float:
+    """The call's stored confidence (its own confidence times its event's p), or, if_event_real, its
+    confidence given that its event is real (stored in the evidence by padel.events.rally_builder)."""
+    if if_event_real:
+        return call.evidence.get("confidence_if_event_real", call.confidence)
+    return call.confidence
+
+
+def coverage_curve(pairs: list, thresholds=COVERAGE_THRESHOLDS, if_event_real: bool = False) -> list[dict]:
     """Accuracy against the share of calls made, as the confidence threshold moves.
 
     At threshold t a call is made when its confidence is at least t, and it
     answers with its leading answer. This shows the trade-off only: the
-    frozen threshold stays where it is.
+    frozen threshold stays where it is. if_event_real: use the confidence
+    given that the event is real (as if a person had confirmed the bounce or
+    the serve), which every scored call's event is.
     """
     rows = []
     for t in thresholds:
-        made = [(c, truth) for c, truth in pairs if c.confidence >= t]
+        made = [(c, truth) for c, truth in pairs if call_confidence(c, if_event_real) >= t]
         rows.append({"threshold": t, "coverage": ratio(len(made), len(pairs)),
                      "accuracy": ratio(sum(leading_is_right(c, truth) for c, truth in made), len(made)),
                      "calls_made": len(made)})
     return rows
 
 
-def coverage_scores(records: list[dict]) -> dict:
+def coverage_scores(records: list[dict], if_event_real: bool = False) -> dict:
     """Coverage curves per call type and for every two-answer call pooled."""
     kinds = list(records[0]["calls"]) if records else []
-    curves = {kind: coverage_curve([p for r in records for p in r["calls"][kind]]) for kind in kinds}
-    curves["all calls"] = coverage_curve([p for r in records for kind in kinds for p in r["calls"][kind]])
+    curves = {kind: coverage_curve([p for r in records for p in r["calls"][kind]], if_event_real=if_event_real)
+              for kind in kinds}
+    curves["all calls"] = coverage_curve([p for r in records for kind in kinds for p in r["calls"][kind]],
+                                         if_event_real=if_event_real)
     return curves
+
+
+def reliability_bins(pairs: list, if_event_real: bool) -> list[dict]:
+    """Reliability diagram rows: per confidence bin (RELIABILITY_EDGES, plus one bin below 0.5 if any call
+    falls there), the calls in it, their mean confidence and the share whose leading answer was right."""
+    confidence = np.array([call_confidence(c, if_event_real) for c, _ in pairs], dtype=float)
+    right = np.array([leading_is_right(c, truth) for c, truth in pairs], dtype=float)
+    edges = (0.0, *RELIABILITY_EDGES)
+    rows = []
+    for low, high in zip(edges[:-1], edges[1:]):
+        inside = (confidence >= low) & ((confidence < high) | (high == 1.0))
+        if inside.any():
+            rows.append({"low": low, "high": high, "n": int(inside.sum()),
+                         "mean_confidence": round(float(confidence[inside].mean()), 4),
+                         "share_right": round(float(right[inside].mean()), 4)})
+    return rows
+
+
+def reliability_scores(records: list[dict]) -> dict:
+    """Per call type: reliability bins of the stored confidence and of the confidence if the event is real."""
+    kinds = list(records[0]["calls"]) if records else []
+    return {kind: {"stored": reliability_bins([p for r in records for p in r["calls"][kind]], False),
+                   "if_event_real": reliability_bins([p for r in records for p in r["calls"][kind]], True)}
+            for kind in kinds}
 
 
 def label_counts(records: list[dict]) -> dict:
@@ -208,7 +259,11 @@ def rally_report(labelled: list[dict], paired: dict, logs: list[RallyLog]) -> di
     records = [rally_record(r, paired.get(r["rally_id"]), logs) for r in labelled]
     draws = bootstrap_draws(len(records))
     kinds = ("in_out", *SERVE_CHECKS, "legality")
-    return {"label_counts": label_counts(records), "bounces": bounce_scores(records, draws),
-            "hits": hit_scores(records, draws), "calls": {k: call_kind_scores(records, k, draws) for k in kinds},
-            "coverage": coverage_scores(records),
+    return {"label_counts": label_counts(records), "contact_decision_p": CONTACT_DECISION_P,
+            "bounces": bounce_scores(records, draws), "hits": hit_scores(records, draws),
+            "bounces_all_candidates": bounce_scores(records, draws, "counts_all"),
+            "hits_all_candidates": hit_scores(records, draws, "counts_all"),
+            "calls": {k: call_kind_scores(records, k, draws) for k in kinds},
+            "coverage": coverage_scores(records), "coverage_if_event_real": coverage_scores(records, True),
+            "reliability": reliability_scores(records),
             "bootstrap": {"draws": BOOTSTRAP_DRAWS, "seed": BOOTSTRAP_SEED, "unit": "labelled rally"}}

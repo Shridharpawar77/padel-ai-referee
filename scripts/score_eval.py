@@ -6,7 +6,8 @@ over rallies (padel.evaluation.rally_scores):
 - rally segmentation (start and end frame error);
 - bounce detection and per-surface precision and recall, bounce surfaces
   only (floor, glass, mesh, net): the review added missed bounces but mostly
-  not missed hits;
+  not missed hits. The headline counts the contacts the system asserts
+  (P(real) at least 0.5); a second table counts every logged candidate;
 - racket and player precision, as a lower bound (an unlabelled real hit is a
   false positive), and no recall;
 - in/out, the four serve checks and legality, and the rally outcome, each as
@@ -15,6 +16,8 @@ over rallies (padel.evaluation.rally_scores):
   share of calls made as the threshold moves);
 - the live-play shot classification, from labels/shots_rotterdam.json and the
   classifier's output (--shots-pred), when both exist;
+- the player proxies of results/players_proxy.json (scripts/player_proxies.py;
+  there are no player labels);
 - the end-to-end throughput line of docs/results/speed.md.
 Unfinished labelled rallies (end_frame null) are left out and counted, and so
 are contacts labelled "other" (the reviewer could not tell) with the
@@ -162,21 +165,36 @@ def segmentation_lines(seg: dict) -> list[str]:
     ]
 
 
+def bounce_table(bounces: dict) -> list[str]:
+    """Any-surface detection and the per-surface table of one bounce report."""
+    detection = bounces["detection"]
+    return [f"Any bounce surface: precision {with_ci(detection['precision'])}, recall {with_ci(detection['recall'])}.",
+            "", "| Surface | Labelled | Predicted | Precision [95%] (TP/predicted) | Recall [95%] (TP/labelled) |",
+            "| --- | --- | --- | --- | --- |",
+            *[f"| {name} | {s['labelled']} | {s['predicted']} | {with_ci(s['precision'])} | {with_ci(s['recall'])} |"
+              for name, s in bounces["per_surface"].items()], ""]
+
+
+def hit_table(hits: dict) -> list[str]:
+    """Racket and player precision (a lower bound)."""
+    return ["| Type | Predicted | Precision, lower bound [95%] |", "| --- | --- | --- |",
+            *[f"| {name} | {s['predicted']} | {with_ci(s['precision_lower_bound'])} |" for name, s in hits.items()], ""]
+
+
 def contact_lines(report: dict) -> list[str]:
-    """Bounce detection per surface, and racket and player precision (a lower bound)."""
-    detection = report["bounces"]["detection"]
+    """Bounce detection per surface, and racket and player precision (a lower bound): the asserted contacts,
+    then every logged candidate."""
+    p = report["contact_decision_p"]
     return [
         f"## Bounce detection: {', '.join(BOUNCE_SURFACES)} (matched within ±{score.CONTACT_TOLERANCE_FRAMES} "
         "frames)", "",
-        f"Any bounce surface: precision {with_ci(detection['precision'])}, recall {with_ci(detection['recall'])}.", "",
-        "| Surface | Labelled | Predicted | Precision [95%] (TP/predicted) | Recall [95%] (TP/labelled) |",
-        "| --- | --- | --- | --- | --- |",
-        *[f"| {name} | {s['labelled']} | {s['predicted']} | {with_ci(s['precision'])} | {with_ci(s['recall'])} |"
-          for name, s in report["bounces"]["per_surface"].items()], "",
+        f"Contacts the system asserts: P(real) at least {p} from the dev-fitted contact model.", "",
+        *bounce_table(report["bounces"]),
+        "Every logged candidate, whatever its P(real) (the candidate stage's recall ceiling):", "",
+        *bounce_table(report["bounces_all_candidates"]),
         "## Racket and player contacts: precision only, a lower bound", "",
-        "| Type | Predicted | Precision, lower bound [95%] |", "| --- | --- | --- |",
-        *[f"| {name} | {s['predicted']} | {with_ci(s['precision_lower_bound'])} |"
-          for name, s in report["hits"].items()], "",
+        f"Asserted (P(real) at least {p}):", "", *hit_table(report["hits"]),
+        "Every logged candidate:", "", *hit_table(report["hits_all_candidates"]),
     ]
 
 
@@ -196,21 +214,45 @@ def call_lines(result: dict) -> list[str]:
 
 
 def coverage_lines(report: dict, threshold: float) -> list[str]:
-    """The coverage curve of all calls pooled and of in/out, and the frozen threshold's point."""
+    """The coverage curves of all calls pooled and of in/out, with the stored confidence and with the confidence
+    if the event is real, and the frozen threshold's point."""
     pooled, in_out = report["coverage"].get("all calls", []), report["coverage"].get("in_out", [])
+    real = report.get("coverage_if_event_real", {}).get("all calls", [])
     at = next((row for row in pooled if abs(row["threshold"] - threshold) < 1e-9), None)
+    at_real = next((row for row in real if abs(row["threshold"] - threshold) < 1e-9), None)
     forced = pooled[0] if pooled else None
     lines = ["## Coverage: accuracy against the share of calls made", "",
              "Each row moves the confidence threshold; the frozen threshold stays at "
-             f"{threshold:.2f}. Calls pooled: in/out, the four serve checks and legality.", "",
-             "| Threshold | All calls: share made | All calls: accuracy | In/out: share made | In/out: accuracy |",
-             "| --- | --- | --- | --- | --- |"]
+             f"{threshold:.2f}. Calls pooled: in/out, the four serve checks and legality. A call's stored "
+             "confidence is its own confidence times P(real) of the bounce or serve it is about; every scored "
+             "call is about a labelled (real) event, so the last two columns also show the confidence given "
+             "that the event is real (as if a person had confirmed it).", "",
+             "| Threshold | All calls: share made | All calls: accuracy | In/out: share made | In/out: accuracy | "
+             "If event real, all calls: share made | If event real: accuracy |",
+             "| --- | --- | --- | --- | --- | --- | --- |"]
     lines += [f"| {a['threshold']:.2f} | {share(a['coverage'])} | {share(a['accuracy'])} | {share(b['coverage'])} | "
-              f"{share(b['accuracy'])} |" for a, b in zip(pooled, in_out)]
+              f"{share(b['accuracy'])} | {share(c['coverage'])} | {share(c['accuracy'])} |"
+              for a, b, c in zip(pooled, in_out, real)]
     if at and forced:
         lines += ["", f"At the frozen threshold the system makes {share(at['coverage'])} of its calls and is right on "
                       f"{share(at['accuracy'])} of them; answering every call it would be right on "
                       f"{share(forced['accuracy'])}."]
+    if at_real:
+        lines += [f"Given that the event is real, it would make {share(at_real['coverage'])} of its calls at the "
+                  f"same threshold, right on {share(at_real['accuracy'])}."]
+    return lines + [""]
+
+
+def reliability_lines(report: dict) -> list[str]:
+    """Reliability rows per call type: confidence bin, calls, mean confidence, share right; both confidences."""
+    lines = ["## Reliability per call type", "",
+             "Per bin of the confidence in the leading answer: calls, mean confidence, share whose leading answer "
+             "was right. Stored: the logged confidence; if real: given that the event is real.", "",
+             "| Call | Confidence | Bin | Calls | Mean confidence | Share right |", "| --- | --- | --- | --- | --- | --- |"]
+    for kind, both in report.get("reliability", {}).items():
+        for which, rows in both.items():
+            lines += [f"| {kind} | {which} | {r['low']:.1f}-{r['high']:.1f} | {r['n']} | {r['mean_confidence']:.2f} | "
+                      f"{share(r['share_right'])} |" for r in rows]
     return lines + [""]
 
 
@@ -230,8 +272,21 @@ def interval_text(shots: dict, name: str) -> str:
     return "" if not interval else f" [{100 * interval[0]:.1f}, {100 * interval[1]:.1f}]"
 
 
+def player_lines(proxy: dict | None, split: str) -> list[str]:
+    """The player proxies of one split (results/players_proxy.json), or a note that they are missing."""
+    lines = ["## Players", "", "There are no player labels: these are proxies only."]
+    row = (proxy or {}).get("per_split", {}).get(split)
+    if row is None:
+        return lines + ["results/players_proxy.json is missing: run scripts/player_proxies.py.", ""]
+    return lines + ["", f"Over the {row['frames']} frames of the {row['shots']} {split} rally logs' spans, "
+                        f"{share(row['share_two_per_half'])} have exactly two players on each half "
+                        f"({share(row['share_fewer_than_four'])} have fewer than four). A frame with two players "
+                        "per half is needed for a right answer, not proof of one.", "",
+                    f"ID switches seen in QA: {proxy['qa_id_switches']}.", ""]
+
+
 def shot_lines(shots: dict | None, speed: str | None) -> list[str]:
-    """Live-play shot classification, the player proxies' place, and the throughput."""
+    """Live-play shot classification and the throughput."""
     lines = ["## Live-play shot classification", ""]
     if shots is None:
         lines.append("Not scored: the shot labels or the classifier's output is missing.")
@@ -240,8 +295,7 @@ def shot_lines(shots: dict | None, speed: str | None) -> list[str]:
                      f"{share(shots['accuracy'])}{interval_text(shots, 'accuracy')}, live precision "
                      f"{share(shots['precision_live'])}{interval_text(shots, 'precision_live')}, live recall "
                      f"{share(shots['recall_live'])}{interval_text(shots, 'recall_live')} (95% Wilson intervals).")
-    lines += ["", "## Players", "", "There are no player labels: only proxies (session E fills this in).", "",
-              "## Throughput", "", speed or "docs/results/speed.md has no end-to-end line.", ""]
+    lines += ["", "## Throughput", "", speed or "docs/results/speed.md has no end-to-end line.", ""]
     return lines
 
 
@@ -249,8 +303,9 @@ def markdown(result: dict, split: str, meta: dict) -> str:
     """docs/results/eval_<split>.md."""
     return "\n".join([*header_lines(result, split, meta), *segmentation_lines(result["rallies"]),
                       *contact_lines(result["report"]), *call_lines(result),
-                      *coverage_lines(result["report"], meta["threshold"]), *confusion_lines(result["surfaces"]),
-                      *shot_lines(result.get("shots"), meta.get("speed"))])
+                      *coverage_lines(result["report"], meta["threshold"]), *reliability_lines(result["report"]),
+                      *confusion_lines(result["surfaces"]), *shot_lines(result.get("shots"), meta.get("speed")),
+                      *player_lines(result.get("players"), split)])
 
 
 def main() -> None:
@@ -259,8 +314,10 @@ def main() -> None:
     # Rally logs only: other event outputs (scouting.json...) sit one folder up. --pred is the old name.
     parser.add_argument("--rallies", "--pred", dest="rallies", type=Path, default=Path("data/derived/events/rallies"))
     parser.add_argument("--labels-dir", type=Path, default=Path("labels"))
-    parser.add_argument("--shots-pred", type=Path, default=Path("data/derived/shots_classified_dev.json"),
-                        help="the live-play classifier's output (scripts/after_review.py)")
+    parser.add_argument("--shots-pred", type=Path, default=Path("results/shots_classified_dev.json"),
+                        help="the live-play classifier's output (scripts/after_review.py; a frozen copy in results/)")
+    parser.add_argument("--players-proxy", type=Path, default=Path("results/players_proxy.json"),
+                        help="scripts/player_proxies.py's output")
     parser.add_argument("--out", type=Path, help="JSON to write (default docs/results/eval_<split>.json)")
     parser.add_argument("--write-md", action="store_true", help="also write docs/results/eval_<split>.md")
     args = parser.parse_args()
@@ -273,6 +330,7 @@ def main() -> None:
         print(f"WARNING: skipped invalid log {note}")
     result = evaluate(finished, logs)
     result["shots"] = shot_scores(args.labels_dir, args.shots_pred, args.split)
+    result["players"] = load_json(args.players_proxy) if args.players_proxy.exists() else None
     meta = output_meta(labels={"path": str(labels_path), "sha256": sha256_of(labels_path)},
                        rallies_dir=str(args.rallies), predicted_logs=len(logs), rejected_logs=rejected,
                        unfinished_labelled_rallies=len(rallies) - len(finished), threshold=default_threshold(),

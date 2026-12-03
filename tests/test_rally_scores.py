@@ -83,6 +83,28 @@ def test_an_other_label_with_no_prediction_near_it_drops_nothing_else():
     assert report["bounces"]["detection"]["precision"]["denominator"] == 5
 
 
+def test_a_contact_under_the_decision_p_counts_only_among_all_candidates():
+    labelled, _, logs = world()
+    logs[0].events[3] = Event("e4", "contact", 4050, 4050 / 30, 0.2, "floor", "far", [1.0, 1.0], None, [])
+    report = rally_report(labelled, {"r004000": logs[0], "r006000": logs[1]}, logs)
+    assert report["bounces"]["detection"]["precision"]["denominator"] == 4
+    assert report["bounces_all_candidates"]["detection"]["precision"]["denominator"] == 5
+    assert report["bounces"]["detection"]["recall"]["value"] == 1.0
+
+
+def test_coverage_and_reliability_can_use_the_confidence_if_the_event_is_real():
+    labelled, _, logs = world()
+    call = Call("in_out", "abstain", 0.97, 0.97 * 0.5, {"frame": 1, "confidence_if_event_real": 0.97})
+    logs[1].events[0] = event(7, 6011, "floor", [call])
+    report = rally_report(labelled, {"r004000": logs[0], "r006000": logs[1]}, logs)
+    stored = {row["threshold"]: row for row in report["coverage"]["in_out"]}
+    real = {row["threshold"]: row for row in report["coverage_if_event_real"]["in_out"]}
+    assert stored[0.9]["calls_made"] == 1 and real[0.9]["calls_made"] == 2
+    bins = report["reliability"]["in_out"]
+    assert sum(b["n"] for b in bins["stored"]) == 3 and bins["stored"][0]["high"] == 0.5
+    assert all(b["low"] >= 0.5 for b in bins["if_event_real"])
+
+
 def test_calls_carry_abstain_rates_and_intervals_over_rallies():
     labelled, _, logs = world()
     report = rally_report(labelled, {"r004000": logs[0], "r006000": logs[1]}, logs)
