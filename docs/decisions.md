@@ -838,3 +838,51 @@ except where it says "bug".
   live and that have perception data, the logs are checked equal to the ones
   `after_review.py` wrote (apart from meta), and copied to `results/rallies/`;
   then `score_eval.py --split eval` runs once.
+
+After the freeze (nothing below changes an output on the Rotterdam video):
+
+- **Eval was scored once** (`e89f7c5`'s logs, no scorer crash). The headline
+  block at the top of `docs/results/eval.md` is written by
+  `scripts/headline.py` from the two JSONs, not by a second scorer run. The
+  fresh-clone check of item 7 ran the scorer again in `dist/clone_check/`,
+  writing to `dist/`, as the brief's reproducibility check; its numbers equal
+  the committed `eval.json` exactly.
+- **No missed contact was added in any rally** (both passes): found while
+  writing the label comparison. Every report says so beside the recall
+  numbers; true detection recall is unmeasured except by the 100 random ball
+  frames.
+- **The in/out labels follow the service line** (error analysis): reported,
+  not acted on; nothing was re-scored with another reading of "out".
+- **"Guess on a reflection" is found by a flight-free mirror test**
+  (`padel.evaluation.reflection_check`): the camera ray through the guess,
+  reflected off a glass panel, must pass within 8 px of another raw WASB peak
+  in the same frame. C3's test needs a fitted flight beside the reflection,
+  which most rejected guesses lack. It is a lower bound (the real ball must
+  be among WASB's top 3) and a consistency test (a stray peak near the line
+  passes it).
+- **The ball comparison counts any raw rank-1 peak as a detection** (no score
+  threshold), and "ring not on the ball" frames with no click are left out
+  of the position rows; both are said in `ball_models.md`.
+- **Demo clips: eval first, by the same rule, and shot 47 kept.** The page
+  opens on an eval clip (never tuned on). The rule's eval pick includes
+  shot 47, which the review skipped as not a live point; the rule was not
+  bent to drop it.
+- **Badges show the logged confidence** ("abstained 0.38, leans IN"), the
+  number the 0.90 threshold reads; the page's table adds the leaning's p if
+  the event is real. The video's legend says "calls calibrated on dev;
+  abstain under 0.90".
+- **The reel holds only clips never tuned on** (eval, and another match),
+  encoded at CRF 28 (31 MB at the clips' CRF 25, 23 MB at 28); the rendered
+  clips moved to `data/demo_rendered/` (not served), so `demo/` stays under
+  100 MB.
+- **The side view draws C3's fitted 3D flights** (`points_m`, added to each
+  flight curve in overlay.json) as a band 0.8 m wide, the depth uncertainty
+  along the camera's line of sight, with contacts at their 3D point, or on the
+  floor for a floor bounce, or on the flight at that frame; no flight, no
+  path.
+- **Post-freeze plumbing proof:** at HEAD, the track, camera, flight,
+  contact and rally stages for dev shots 30 and 80, re-run into a copy of
+  `data/derived/` (`data/scratch_e9/`), equal the frozen outputs apart from
+  meta, and the rally log equals `results/rallies/shot_080.json`. No file
+  under `src/padel/{events,ball,court,players,shots,scouting,io}`, `configs/`
+  or the stage scripts changed after the freeze (`git diff --stat e89f7c5`).
