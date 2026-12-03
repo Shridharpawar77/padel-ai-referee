@@ -347,13 +347,15 @@ function renderContacts(rally, a, entry) {
 
 function renderVideoStage(stage, a, entry) {
   const nav = `${kbd("Space")} play/pause · ${kbd("←")}/${kbd("→")} ±1 frame (${kbd("Shift")} ±${BIG_STEP})`;
-  const undo = `${kbd("Backspace")} undo · ${kbd("Z")} not a point`;
+  // A finished rally reopened for the missed-bounce pass keeps its answers: Backspace only removes an added bounce.
+  const undo = a.end_reason ? `${kbd("Backspace")} remove the last added bounce` : `${kbd("Backspace")} undo · ${kbd("Z")} not a point`;
   if (stage === "misses") {
     S.ui.marker = S.ui.add ? S.ui.add.point || null : null;
     const step = S.ui.add ? S.ui.add.step : null;
     $("p2-question").innerHTML = step === "click" ? "Click the ball on the video." :
       step === "type" ? "Type of the added contact?" : step === "inout" ? `In or out? ${kbd("I")} ${kbd("U")} ${kbd("K")}` :
-      `Any missed contacts? Pause on one and press ${kbd("A")}. ${(a.added || []).length} added so far. ${kbd("Enter")} when none are left.`;
+      `${a.end_reason ? "Second look: play the rally and add every bounce that has no green tick on the timeline. " : "Any missed contacts? "}` +
+      `Pause on one and press ${kbd("A")}. ${(a.added || []).length} added so far. ${kbd("Enter")} when none are left.`;
     $("keys").innerHTML = step === "type" ? `${kbd("F")} ${kbd("G")} ${kbd("M")} ${kbd("R")} ${kbd("P")} ${kbd("N")} ${kbd("O")} · ${kbd("Esc")} cancel` :
       `${nav} · ${kbd("A")} add a missed contact here · ${kbd("Enter")} done · ${kbd("Esc")} cancel · ${undo}`;
   } else if (stage === "serve") {
@@ -387,7 +389,7 @@ function keyPart2(k, e) {
   const rally = currentRally();
   if (!rally) return false;
   const id = rally.shot_id, a = rallyAnswer(id), entry = poolEntry(id), stage = stageOf(a);
-  if (k === "Z" && !(stage === "misses" && S.ui.add)) { saveRally(id, {...a, status: "skipped"}); return; }
+  if (k === "Z" && !(stage === "misses" && (S.ui.add || a.end_reason))) { saveRally(id, {...a, status: "skipped"}); return; }
   if (stage === "contacts") return contactViewKey(k, e, a, entry) || keyContacts(id, a, entry, k);
   if (videoKey(k, e)) return;
   if (stage === "misses") return keyMisses(id, a, entry, k);
@@ -457,9 +459,9 @@ function keyMisses(id, a, entry, k) {
   if (k === "Escape") { S.ui.add = null; return; }
   if (!add) {
     if (k === "A") { $("video").pause(); S.ui.add = {frame: currentFrame(), step: "click"}; return; }
-    if (k === "Enter") return saveRally(id, {...a, misses_done: true});
+    if (k === "Enter") return saveRally(id, {...a, misses_done: true, ...(a.end_reason ? {status: "done"} : {})});
     if (k === "Backspace" && (a.added || []).length) return saveRally(id, {...a, added: a.added.slice(0, -1)});
-    if (k === "Backspace") return undoContact(id, {...a, contacts_done: false}, entry);
+    if (k === "Backspace") return a.end_reason ? false : undoContact(id, {...a, contacts_done: false}, entry);
     return false;
   }
   if (add.step === "type" && TYPE_KEYS[k]) {
