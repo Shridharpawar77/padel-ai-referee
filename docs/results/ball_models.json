@@ -1,0 +1,2390 @@
+{
+ "frames": 100,
+ "answers": {
+  "on_ball": 47,
+  "elsewhere": 31,
+  "no_ball": 21,
+  "not_on_ball": 1
+ },
+ "tolerance_px": 15.0,
+ "scores": {
+  "WASB rank 1": {
+   "ball_frames": 78,
+   "within_7.5px": 47,
+   "within_15px": 51,
+   "within_30px": 52,
+   "no_point_on_ball_frames": 7,
+   "median_error_px": 0.1,
+   "no_ball_frames": 21,
+   "false_detections_on_no_ball_frames": 21,
+   "on_a_rejected_ring": 0
+  },
+  "TrackNetV3 rank 1": {
+   "ball_frames": 78,
+   "within_7.5px": 52,
+   "within_15px": 63,
+   "within_30px": 66,
+   "no_point_on_ball_frames": 0,
+   "median_error_px": 5.3,
+   "no_ball_frames": 21,
+   "false_detections_on_no_ball_frames": 19,
+   "on_a_rejected_ring": 0
+  },
+  "final track": {
+   "ball_frames": 78,
+   "within_7.5px": 47,
+   "within_15px": 47,
+   "within_30px": 47,
+   "no_point_on_ball_frames": 28,
+   "median_error_px": 0.0,
+   "no_ball_frames": 21,
+   "false_detections_on_no_ball_frames": 2,
+   "on_a_rejected_ring": 1
+  }
+ },
+ "by_answer": {
+  "on_ball": {
+   "frames": 47,
+   "WASB rank 1": 40,
+   "TrackNetV3 rank 1": 44,
+   "final track": 47
+  },
+  "elsewhere": {
+   "frames": 31,
+   "WASB rank 1": 11,
+   "TrackNetV3 rank 1": 19,
+   "final track": 0
+  }
+ },
+ "fps": {
+  "wasb_tennis": 34.52,
+  "tracknetv3": 5.57
+ },
+ "rows": [
+  {
+   "shot_id": 18,
+   "frame": 4012,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     1152.43,
+     262.35
+    ],
+    "TrackNetV3 rank 1": [
+     1150.59,
+     331.89
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 18,
+   "frame": 4254,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     823.15,
+     352.26
+    ],
+    "TrackNetV3 rank 1": [
+     666.13,
+     493.48
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 18,
+   "frame": 4296,
+   "answer": "on_ball",
+   "truth": [
+    844.6,
+    45.9
+   ],
+   "ring": [
+    844.6,
+    45.9
+   ],
+   "points": {
+    "WASB rank 1": [
+     844.6,
+     45.9
+    ],
+    "TrackNetV3 rank 1": [
+     844.83,
+     42.92
+    ],
+    "final track": [
+     844.6,
+     45.9
+    ]
+   }
+  },
+  {
+   "shot_id": 18,
+   "frame": 4311,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     691.74,
+     546.53
+    ],
+    "TrackNetV3 rank 1": [
+     1093.63,
+     233.63
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 18,
+   "frame": 4358,
+   "answer": "elsewhere",
+   "truth": [
+    327.5,
+    595.0
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     884.79,
+     115.35
+    ],
+    "TrackNetV3 rank 1": [
+     804.13,
+     620.35
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 18,
+   "frame": 4578,
+   "answer": "on_ball",
+   "truth": [
+    1215.2,
+    343.5
+   ],
+   "ring": [
+    1215.2,
+    343.5
+   ],
+   "points": {
+    "WASB rank 1": [
+     1215.23,
+     343.5
+    ],
+    "TrackNetV3 rank 1": [
+     1218.93,
+     346.05
+    ],
+    "final track": [
+     1215.23,
+     343.5
+    ]
+   }
+  },
+  {
+   "shot_id": 18,
+   "frame": 4592,
+   "answer": "on_ball",
+   "truth": [
+    1316.5,
+    298.0
+   ],
+   "ring": [
+    1316.5,
+    298.0
+   ],
+   "points": {
+    "WASB rank 1": [
+     1316.46,
+     298.04
+    ],
+    "TrackNetV3 rank 1": [
+     1323.98,
+     293.5
+    ],
+    "final track": [
+     1316.46,
+     298.04
+    ]
+   }
+  },
+  {
+   "shot_id": 18,
+   "frame": 4635,
+   "answer": "on_ball",
+   "truth": [
+    948.9,
+    123.2
+   ],
+   "ring": [
+    948.9,
+    123.2
+   ],
+   "points": {
+    "WASB rank 1": [
+     948.85,
+     123.15
+    ],
+    "TrackNetV3 rank 1": [
+     942.55,
+     119.2
+    ],
+    "final track": [
+     948.85,
+     123.15
+    ]
+   }
+  },
+  {
+   "shot_id": 18,
+   "frame": 4648,
+   "answer": "on_ball",
+   "truth": [
+    776.9,
+    224.1
+   ],
+   "ring": [
+    776.9,
+    224.1
+   ],
+   "points": {
+    "WASB rank 1": [
+     776.87,
+     224.1
+    ],
+    "TrackNetV3 rank 1": [
+     777.01,
+     225.54
+    ],
+    "final track": [
+     776.87,
+     224.1
+    ]
+   }
+  },
+  {
+   "shot_id": 18,
+   "frame": 4857,
+   "answer": "on_ball",
+   "truth": [
+    1301.0,
+    523.6
+   ],
+   "ring": [
+    1301.0,
+    523.6
+   ],
+   "points": {
+    "WASB rank 1": [
+     1300.98,
+     523.57
+    ],
+    "TrackNetV3 rank 1": [
+     1309.88,
+     541.44
+    ],
+    "final track": [
+     1300.98,
+     523.57
+    ]
+   }
+  },
+  {
+   "shot_id": 18,
+   "frame": 4886,
+   "answer": "not_on_ball",
+   "truth": "unknown",
+   "ring": [
+    1646.1,
+    726.6
+   ],
+   "points": {
+    "WASB rank 1": [
+     1181.33,
+     109.09
+    ],
+    "TrackNetV3 rank 1": [
+     1558.32,
+     746.88
+    ],
+    "final track": [
+     1646.12,
+     726.57
+    ]
+   }
+  },
+  {
+   "shot_id": 19,
+   "frame": 5041,
+   "answer": "elsewhere",
+   "truth": [
+    846.7,
+    680.1
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     1195.0,
+     238.34
+    ],
+    "TrackNetV3 rank 1": [
+     845.03,
+     672.98
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 19,
+   "frame": 5182,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     730.72,
+     234.57
+    ],
+    "TrackNetV3 rank 1": [
+     1175.91,
+     390.53
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 19,
+   "frame": 5195,
+   "answer": "elsewhere",
+   "truth": [
+    967.3,
+    362.0
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": null,
+    "TrackNetV3 rank 1": [
+     965.96,
+     357.5
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 19,
+   "frame": 5203,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     697.1,
+     523.16
+    ],
+    "TrackNetV3 rank 1": [
+     953.77,
+     769.75
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 19,
+   "frame": 5305,
+   "answer": "elsewhere",
+   "truth": [
+    1145.8,
+    447.1
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     799.92,
+     569.33
+    ],
+    "TrackNetV3 rank 1": [
+     1146.03,
+     448.0
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 19,
+   "frame": 5470,
+   "answer": "on_ball",
+   "truth": [
+    864.0,
+    180.9
+   ],
+   "ring": [
+    864.0,
+    180.9
+   ],
+   "points": {
+    "WASB rank 1": [
+     864.03,
+     180.89
+    ],
+    "TrackNetV3 rank 1": [
+     861.57,
+     174.58
+    ],
+    "final track": [
+     864.03,
+     180.89
+    ]
+   }
+  },
+  {
+   "shot_id": 19,
+   "frame": 5526,
+   "answer": "elsewhere",
+   "truth": [
+    1117.4,
+    463.7
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     1352.86,
+     565.77
+    ],
+    "TrackNetV3 rank 1": [
+     1174.4,
+     494.0
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 19,
+   "frame": 5657,
+   "answer": "on_ball",
+   "truth": [
+    539.5,
+    386.2
+   ],
+   "ring": [
+    539.5,
+    386.2
+   ],
+   "points": {
+    "WASB rank 1": [
+     539.46,
+     386.23
+    ],
+    "TrackNetV3 rank 1": [
+     537.98,
+     382.07
+    ],
+    "final track": [
+     539.46,
+     386.23
+    ]
+   }
+  },
+  {
+   "shot_id": 20,
+   "frame": 5755,
+   "answer": "on_ball",
+   "truth": [
+    793.8,
+    26.6
+   ],
+   "ring": [
+    793.8,
+    26.6
+   ],
+   "points": {
+    "WASB rank 1": [
+     793.84,
+     26.65
+    ],
+    "TrackNetV3 rank 1": [
+     801.15,
+     31.23
+    ],
+    "final track": [
+     793.84,
+     26.65
+    ]
+   }
+  },
+  {
+   "shot_id": 20,
+   "frame": 5772,
+   "answer": "on_ball",
+   "truth": [
+    862.3,
+    235.6
+   ],
+   "ring": [
+    862.3,
+    235.6
+   ],
+   "points": {
+    "WASB rank 1": [
+     862.3,
+     235.56
+    ],
+    "TrackNetV3 rank 1": [
+     864.52,
+     237.01
+    ],
+    "final track": [
+     862.3,
+     235.56
+    ]
+   }
+  },
+  {
+   "shot_id": 20,
+   "frame": 6035,
+   "answer": "elsewhere",
+   "truth": [
+    730.8,
+    319.4
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": null,
+    "TrackNetV3 rank 1": [
+     732.02,
+     320.11
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 20,
+   "frame": 6083,
+   "answer": "on_ball",
+   "truth": [
+    804.8,
+    299.9
+   ],
+   "ring": [
+    804.8,
+    299.9
+   ],
+   "points": {
+    "WASB rank 1": [
+     804.77,
+     299.93
+    ],
+    "TrackNetV3 rank 1": [
+     803.73,
+     296.97
+    ],
+    "final track": [
+     804.77,
+     299.93
+    ]
+   }
+  },
+  {
+   "shot_id": 20,
+   "frame": 6139,
+   "answer": "on_ball",
+   "truth": [
+    975.0,
+    147.2
+   ],
+   "ring": [
+    975.0,
+    147.2
+   ],
+   "points": {
+    "WASB rank 1": [
+     975.02,
+     147.19
+    ],
+    "TrackNetV3 rank 1": [
+     974.15,
+     150.56
+    ],
+    "final track": [
+     975.02,
+     147.19
+    ]
+   }
+  },
+  {
+   "shot_id": 20,
+   "frame": 6206,
+   "answer": "elsewhere",
+   "truth": [
+    658.6,
+    350.2
+   ],
+   "ring": [
+    668.1,
+    296.4
+   ],
+   "points": {
+    "WASB rank 1": [
+     668.07,
+     296.42
+    ],
+    "TrackNetV3 rank 1": [
+     656.6,
+     355.95
+    ],
+    "final track": [
+     668.07,
+     296.42
+    ]
+   }
+  },
+  {
+   "shot_id": 20,
+   "frame": 6334,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     793.15,
+     273.94
+    ],
+    "TrackNetV3 rank 1": [
+     1612.27,
+     381.93
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 20,
+   "frame": 6406,
+   "answer": "on_ball",
+   "truth": [
+    1074.9,
+    311.6
+   ],
+   "ring": [
+    1074.9,
+    311.6
+   ],
+   "points": {
+    "WASB rank 1": [
+     1074.91,
+     311.59
+    ],
+    "TrackNetV3 rank 1": [
+     1073.73,
+     313.89
+    ],
+    "final track": [
+     1074.91,
+     311.59
+    ]
+   }
+  },
+  {
+   "shot_id": 20,
+   "frame": 6574,
+   "answer": "elsewhere",
+   "truth": [
+    767.4,
+    362.0
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     771.82,
+     357.07
+    ],
+    "TrackNetV3 rank 1": [
+     762.79,
+     357.91
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 20,
+   "frame": 6594,
+   "answer": "on_ball",
+   "truth": [
+    552.1,
+    431.1
+   ],
+   "ring": [
+    552.1,
+    431.1
+   ],
+   "points": {
+    "WASB rank 1": [
+     552.12,
+     431.11
+    ],
+    "TrackNetV3 rank 1": [
+     552.38,
+     434.92
+    ],
+    "final track": [
+     552.12,
+     431.11
+    ]
+   }
+  },
+  {
+   "shot_id": 20,
+   "frame": 6646,
+   "answer": "elsewhere",
+   "truth": [
+    1009.8,
+    364.4
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     1009.79,
+     355.98
+    ],
+    "TrackNetV3 rank 1": [
+     994.0,
+     130.65
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 20,
+   "frame": 6682,
+   "answer": "on_ball",
+   "truth": [
+    906.5,
+    547.1
+   ],
+   "ring": [
+    906.5,
+    547.1
+   ],
+   "points": {
+    "WASB rank 1": [
+     896.52,
+     567.04
+    ],
+    "TrackNetV3 rank 1": [
+     898.28,
+     563.9
+    ],
+    "final track": [
+     906.48,
+     547.07
+    ]
+   }
+  },
+  {
+   "shot_id": 20,
+   "frame": 6700,
+   "answer": "on_ball",
+   "truth": [
+    1045.2,
+    269.7
+   ],
+   "ring": [
+    1045.2,
+    269.7
+   ],
+   "points": {
+    "WASB rank 1": [
+     1045.15,
+     269.71
+    ],
+    "TrackNetV3 rank 1": [
+     1043.88,
+     269.25
+    ],
+    "final track": [
+     1045.15,
+     269.71
+    ]
+   }
+  },
+  {
+   "shot_id": 20,
+   "frame": 6704,
+   "answer": "elsewhere",
+   "truth": [
+    1061.9,
+    292.2
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     859.02,
+     492.89
+    ],
+    "TrackNetV3 rank 1": [
+     1636.84,
+     413.31
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 39,
+   "frame": 10949,
+   "answer": "elsewhere",
+   "truth": [
+    1024.0,
+    299.3
+   ],
+   "ring": [
+    1094.3,
+    235.4
+   ],
+   "points": {
+    "WASB rank 1": [
+     1094.34,
+     235.4
+    ],
+    "TrackNetV3 rank 1": [
+     1018.66,
+     298.2
+    ],
+    "final track": [
+     1094.34,
+     235.4
+    ]
+   }
+  },
+  {
+   "shot_id": 39,
+   "frame": 11010,
+   "answer": "on_ball",
+   "truth": [
+    562.5,
+    78.4
+   ],
+   "ring": [
+    562.5,
+    78.4
+   ],
+   "points": {
+    "WASB rank 1": [
+     562.54,
+     78.4
+    ],
+    "TrackNetV3 rank 1": [
+     563.38,
+     73.79
+    ],
+    "final track": [
+     562.54,
+     78.4
+    ]
+   }
+  },
+  {
+   "shot_id": 39,
+   "frame": 11052,
+   "answer": "on_ball",
+   "truth": [
+    1017.4,
+    507.4
+   ],
+   "ring": [
+    1017.4,
+    507.4
+   ],
+   "points": {
+    "WASB rank 1": [
+     577.76,
+     266.89
+    ],
+    "TrackNetV3 rank 1": [
+     1008.61,
+     489.68
+    ],
+    "final track": [
+     1017.36,
+     507.37
+    ]
+   }
+  },
+  {
+   "shot_id": 39,
+   "frame": 11105,
+   "answer": "elsewhere",
+   "truth": [
+    892.8,
+    660.0
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     895.86,
+     650.79
+    ],
+    "TrackNetV3 rank 1": [
+     886.36,
+     654.05
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 39,
+   "frame": 11371,
+   "answer": "on_ball",
+   "truth": [
+    372.4,
+    675.5
+   ],
+   "ring": [
+    372.4,
+    675.5
+   ],
+   "points": {
+    "WASB rank 1": [
+     372.41,
+     675.5
+    ],
+    "TrackNetV3 rank 1": [
+     370.06,
+     673.43
+    ],
+    "final track": [
+     372.41,
+     675.5
+    ]
+   }
+  },
+  {
+   "shot_id": 39,
+   "frame": 11387,
+   "answer": "on_ball",
+   "truth": [
+    603.7,
+    356.6
+   ],
+   "ring": [
+    603.7,
+    356.6
+   ],
+   "points": {
+    "WASB rank 1": [
+     750.88,
+     118.35
+    ],
+    "TrackNetV3 rank 1": [
+     611.97,
+     364.59
+    ],
+    "final track": [
+     603.66,
+     356.63
+    ]
+   }
+  },
+  {
+   "shot_id": 39,
+   "frame": 11398,
+   "answer": "elsewhere",
+   "truth": [
+    698.8,
+    365.6
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     700.14,
+     366.0
+    ],
+    "TrackNetV3 rank 1": [
+     701.74,
+     369.01
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 41,
+   "frame": 11575,
+   "answer": "elsewhere",
+   "truth": [
+    752.1,
+    357.3
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     750.02,
+     356.4
+    ],
+    "TrackNetV3 rank 1": [
+     827.24,
+     136.55
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 41,
+   "frame": 11619,
+   "answer": "on_ball",
+   "truth": [
+    708.5,
+    154.0
+   ],
+   "ring": [
+    708.5,
+    154.0
+   ],
+   "points": {
+    "WASB rank 1": [
+     708.49,
+     154.03
+    ],
+    "TrackNetV3 rank 1": [
+     708.99,
+     147.55
+    ],
+    "final track": [
+     708.49,
+     154.03
+    ]
+   }
+  },
+  {
+   "shot_id": 41,
+   "frame": 11676,
+   "answer": "on_ball",
+   "truth": [
+    1135.4,
+    292.0
+   ],
+   "ring": [
+    1135.4,
+    292.0
+   ],
+   "points": {
+    "WASB rank 1": [
+     1135.44,
+     291.98
+    ],
+    "TrackNetV3 rank 1": [
+     1130.81,
+     289.19
+    ],
+    "final track": [
+     1135.44,
+     291.98
+    ]
+   }
+  },
+  {
+   "shot_id": 41,
+   "frame": 12023,
+   "answer": "elsewhere",
+   "truth": [
+    817.1,
+    321.8
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     770.69,
+     565.85
+    ],
+    "TrackNetV3 rank 1": [
+     818.44,
+     354.88
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 41,
+   "frame": 12111,
+   "answer": "on_ball",
+   "truth": [
+    1458.4,
+    374.7
+   ],
+   "ring": [
+    1458.4,
+    374.7
+   ],
+   "points": {
+    "WASB rank 1": [
+     1458.41,
+     374.66
+    ],
+    "TrackNetV3 rank 1": [
+     1452.73,
+     371.99
+    ],
+    "final track": [
+     1458.41,
+     374.66
+    ]
+   }
+  },
+  {
+   "shot_id": 41,
+   "frame": 12166,
+   "answer": "on_ball",
+   "truth": [
+    813.5,
+    613.3
+   ],
+   "ring": [
+    813.5,
+    613.3
+   ],
+   "points": {
+    "WASB rank 1": [
+     813.53,
+     613.28
+    ],
+    "TrackNetV3 rank 1": [
+     811.37,
+     609.25
+    ],
+    "final track": [
+     813.53,
+     613.28
+    ]
+   }
+  },
+  {
+   "shot_id": 43,
+   "frame": 12668,
+   "answer": "on_ball",
+   "truth": [
+    832.3,
+    165.5
+   ],
+   "ring": [
+    832.3,
+    165.5
+   ],
+   "points": {
+    "WASB rank 1": [
+     832.33,
+     165.5
+    ],
+    "TrackNetV3 rank 1": [
+     829.95,
+     168.48
+    ],
+    "final track": [
+     832.33,
+     165.5
+    ]
+   }
+  },
+  {
+   "shot_id": 43,
+   "frame": 12849,
+   "answer": "on_ball",
+   "truth": [
+    630.1,
+    71.8
+   ],
+   "ring": [
+    630.1,
+    71.8
+   ],
+   "points": {
+    "WASB rank 1": [
+     630.09,
+     71.85
+    ],
+    "TrackNetV3 rank 1": [
+     632.86,
+     72.26
+    ],
+    "final track": [
+     630.09,
+     71.85
+    ]
+   }
+  },
+  {
+   "shot_id": 43,
+   "frame": 12912,
+   "answer": "elsewhere",
+   "truth": [
+    820.6,
+    558.3
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     826.12,
+     569.5
+    ],
+    "TrackNetV3 rank 1": [
+     687.31,
+     251.46
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 43,
+   "frame": 12939,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     1765.65,
+     119.07
+    ],
+    "TrackNetV3 rank 1": null,
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 43,
+   "frame": 12943,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     704.02,
+     18.81
+    ],
+    "TrackNetV3 rank 1": null,
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 45,
+   "frame": 13048,
+   "answer": "elsewhere",
+   "truth": [
+    1090.3,
+    272.1
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": null,
+    "TrackNetV3 rank 1": [
+     1085.21,
+     277.56
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 45,
+   "frame": 13230,
+   "answer": "elsewhere",
+   "truth": [
+    708.3,
+    398.7
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     258.57,
+     500.73
+    ],
+    "TrackNetV3 rank 1": [
+     709.44,
+     393.97
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 47,
+   "frame": 13378,
+   "answer": "elsewhere",
+   "truth": [
+    1236.9,
+    660.0
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": null,
+    "TrackNetV3 rank 1": [
+     691.32,
+     522.34
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 47,
+   "frame": 13442,
+   "answer": "on_ball",
+   "truth": [
+    806.0,
+    401.8
+   ],
+   "ring": [
+    806.0,
+    401.8
+   ],
+   "points": {
+    "WASB rank 1": [
+     805.95,
+     401.77
+    ],
+    "TrackNetV3 rank 1": [
+     803.47,
+     396.07
+    ],
+    "final track": [
+     805.95,
+     401.77
+    ]
+   }
+  },
+  {
+   "shot_id": 47,
+   "frame": 13498,
+   "answer": "on_ball",
+   "truth": [
+    847.6,
+    184.4
+   ],
+   "ring": [
+    847.6,
+    184.4
+   ],
+   "points": {
+    "WASB rank 1": [
+     847.58,
+     184.44
+    ],
+    "TrackNetV3 rank 1": [
+     850.82,
+     185.56
+    ],
+    "final track": [
+     847.58,
+     184.44
+    ]
+   }
+  },
+  {
+   "shot_id": 47,
+   "frame": 13526,
+   "answer": "elsewhere",
+   "truth": [
+    761.5,
+    353.7
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     741.37,
+     297.23
+    ],
+    "TrackNetV3 rank 1": [
+     755.26,
+     350.53
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 47,
+   "frame": 13757,
+   "answer": "on_ball",
+   "truth": [
+    642.1,
+    82.9
+   ],
+   "ring": [
+    642.1,
+    82.9
+   ],
+   "points": {
+    "WASB rank 1": [
+     642.08,
+     82.88
+    ],
+    "TrackNetV3 rank 1": [
+     636.24,
+     90.85
+    ],
+    "final track": [
+     642.08,
+     82.88
+    ]
+   }
+  },
+  {
+   "shot_id": 47,
+   "frame": 13790,
+   "answer": "on_ball",
+   "truth": [
+    288.4,
+    667.6
+   ],
+   "ring": [
+    288.4,
+    667.6
+   ],
+   "points": {
+    "WASB rank 1": [
+     288.43,
+     667.61
+    ],
+    "TrackNetV3 rank 1": [
+     289.42,
+     664.67
+    ],
+    "final track": [
+     288.43,
+     667.61
+    ]
+   }
+  },
+  {
+   "shot_id": 47,
+   "frame": 13913,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": [
+    1121.1,
+    231.3
+   ],
+   "points": {
+    "WASB rank 1": [
+     1121.14,
+     231.33
+    ],
+    "TrackNetV3 rank 1": [
+     1591.43,
+     361.61
+    ],
+    "final track": [
+     1121.14,
+     231.33
+    ]
+   }
+  },
+  {
+   "shot_id": 47,
+   "frame": 14135,
+   "answer": "on_ball",
+   "truth": [
+    1010.0,
+    375.9
+   ],
+   "ring": [
+    1010.0,
+    375.9
+   ],
+   "points": {
+    "WASB rank 1": [
+     900.48,
+     746.71
+    ],
+    "TrackNetV3 rank 1": [
+     1009.89,
+     372.8
+    ],
+    "final track": [
+     1010.03,
+     375.95
+    ]
+   }
+  },
+  {
+   "shot_id": 60,
+   "frame": 18256,
+   "answer": "on_ball",
+   "truth": [
+    1180.5,
+    214.3
+   ],
+   "ring": [
+    1180.5,
+    214.3
+   ],
+   "points": {
+    "WASB rank 1": [
+     1180.52,
+     214.28
+    ],
+    "TrackNetV3 rank 1": [
+     1171.96,
+     213.36
+    ],
+    "final track": [
+     1180.52,
+     214.28
+    ]
+   }
+  },
+  {
+   "shot_id": 60,
+   "frame": 18290,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     1070.09,
+     262.84
+    ],
+    "TrackNetV3 rank 1": [
+     763.2,
+     240.42
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 60,
+   "frame": 18324,
+   "answer": "elsewhere",
+   "truth": [
+    968.5,
+    384.5
+   ],
+   "ring": [
+    1162.7,
+    273.3
+   ],
+   "points": {
+    "WASB rank 1": [
+     1162.67,
+     273.27
+    ],
+    "TrackNetV3 rank 1": [
+     968.53,
+     380.15
+    ],
+    "final track": [
+     1162.67,
+     273.27
+    ]
+   }
+  },
+  {
+   "shot_id": 62,
+   "frame": 18630,
+   "answer": "on_ball",
+   "truth": [
+    1230.2,
+    41.6
+   ],
+   "ring": [
+    1230.2,
+    41.6
+   ],
+   "points": {
+    "WASB rank 1": [
+     1230.23,
+     41.56
+    ],
+    "TrackNetV3 rank 1": [
+     1228.98,
+     42.41
+    ],
+    "final track": [
+     1230.23,
+     41.56
+    ]
+   }
+  },
+  {
+   "shot_id": 62,
+   "frame": 18743,
+   "answer": "elsewhere",
+   "truth": [
+    1178.9,
+    337.2
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     921.97,
+     115.67
+    ],
+    "TrackNetV3 rank 1": [
+     1190.38,
+     373.34
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 62,
+   "frame": 18814,
+   "answer": "on_ball",
+   "truth": [
+    1252.1,
+    524.9
+   ],
+   "ring": [
+    1252.1,
+    524.9
+   ],
+   "points": {
+    "WASB rank 1": [
+     1252.11,
+     524.94
+    ],
+    "TrackNetV3 rank 1": [
+     1250.08,
+     522.41
+    ],
+    "final track": [
+     1252.11,
+     524.94
+    ]
+   }
+  },
+  {
+   "shot_id": 62,
+   "frame": 18859,
+   "answer": "on_ball",
+   "truth": [
+    1533.9,
+    684.6
+   ],
+   "ring": [
+    1533.9,
+    684.6
+   ],
+   "points": {
+    "WASB rank 1": [
+     1533.87,
+     684.64
+    ],
+    "TrackNetV3 rank 1": [
+     1534.63,
+     683.42
+    ],
+    "final track": [
+     1533.87,
+     684.64
+    ]
+   }
+  },
+  {
+   "shot_id": 65,
+   "frame": 19498,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": [
+    1266.0,
+    87.1
+   ],
+   "points": {
+    "WASB rank 1": [
+     1282.23,
+     7.52
+    ],
+    "TrackNetV3 rank 1": [
+     1276.24,
+     5.9
+    ],
+    "final track": [
+     1265.96,
+     87.12
+    ]
+   }
+  },
+  {
+   "shot_id": 65,
+   "frame": 19552,
+   "answer": "on_ball",
+   "truth": [
+    1255.3,
+    157.1
+   ],
+   "ring": [
+    1255.3,
+    157.1
+   ],
+   "points": {
+    "WASB rank 1": [
+     1255.32,
+     157.14
+    ],
+    "TrackNetV3 rank 1": [
+     1253.87,
+     156.12
+    ],
+    "final track": [
+     1255.32,
+     157.14
+    ]
+   }
+  },
+  {
+   "shot_id": 67,
+   "frame": 19846,
+   "answer": "elsewhere",
+   "truth": [
+    1078.4,
+    442.4
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     883.8,
+     97.61
+    ],
+    "TrackNetV3 rank 1": [
+     1077.08,
+     447.36
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 67,
+   "frame": 19942,
+   "answer": "on_ball",
+   "truth": [
+    1226.8,
+    401.4
+   ],
+   "ring": [
+    1226.8,
+    401.4
+   ],
+   "points": {
+    "WASB rank 1": [
+     1113.23,
+     111.35
+    ],
+    "TrackNetV3 rank 1": [
+     1227.67,
+     398.54
+    ],
+    "final track": [
+     1226.79,
+     401.4
+    ]
+   }
+  },
+  {
+   "shot_id": 67,
+   "frame": 20016,
+   "answer": "elsewhere",
+   "truth": [
+    1040.6,
+    298.1
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     1047.49,
+     297.12
+    ],
+    "TrackNetV3 rank 1": [
+     1035.96,
+     304.79
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 67,
+   "frame": 20023,
+   "answer": "elsewhere",
+   "truth": [
+    956.6,
+    475.5
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     955.7,
+     486.54
+    ],
+    "TrackNetV3 rank 1": [
+     953.91,
+     481.03
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 67,
+   "frame": 20039,
+   "answer": "on_ball",
+   "truth": [
+    1031.8,
+    428.1
+   ],
+   "ring": [
+    1031.8,
+    428.1
+   ],
+   "points": {
+    "WASB rank 1": [
+     1031.82,
+     428.15
+    ],
+    "TrackNetV3 rank 1": [
+     1035.85,
+     428.67
+    ],
+    "final track": [
+     1031.82,
+     428.15
+    ]
+   }
+  },
+  {
+   "shot_id": 67,
+   "frame": 20070,
+   "answer": "on_ball",
+   "truth": [
+    1290.0,
+    269.7
+   ],
+   "ring": [
+    1290.0,
+    269.7
+   ],
+   "points": {
+    "WASB rank 1": [
+     1289.96,
+     269.73
+    ],
+    "TrackNetV3 rank 1": [
+     1291.06,
+     267.23
+    ],
+    "final track": [
+     1289.96,
+     269.73
+    ]
+   }
+  },
+  {
+   "shot_id": 67,
+   "frame": 20211,
+   "answer": "elsewhere",
+   "truth": [
+    1060.7,
+    787.7
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     1061.78,
+     793.99
+    ],
+    "TrackNetV3 rank 1": [
+     1059.31,
+     788.81
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 67,
+   "frame": 20217,
+   "answer": "elsewhere",
+   "truth": [
+    1038.2,
+    767.6
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     1042.18,
+     765.79
+    ],
+    "TrackNetV3 rank 1": [
+     1039.57,
+     766.34
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 67,
+   "frame": 20397,
+   "answer": "elsewhere",
+   "truth": [
+    1152.9,
+    780.6
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": null,
+    "TrackNetV3 rank 1": [
+     1158.41,
+     773.94
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 67,
+   "frame": 20528,
+   "answer": "on_ball",
+   "truth": [
+    958.1,
+    281.5
+   ],
+   "ring": [
+    958.1,
+    281.5
+   ],
+   "points": {
+    "WASB rank 1": null,
+    "TrackNetV3 rank 1": [
+     960.41,
+     279.68
+    ],
+    "final track": [
+     958.12,
+     281.47
+    ]
+   }
+  },
+  {
+   "shot_id": 67,
+   "frame": 20559,
+   "answer": "on_ball",
+   "truth": [
+    1004.4,
+    720.0
+   ],
+   "ring": [
+    1004.4,
+    720.0
+   ],
+   "points": {
+    "WASB rank 1": [
+     1004.39,
+     719.97
+    ],
+    "TrackNetV3 rank 1": [
+     1003.13,
+     716.97
+    ],
+    "final track": [
+     1004.39,
+     719.97
+    ]
+   }
+  },
+  {
+   "shot_id": 69,
+   "frame": 20828,
+   "answer": "elsewhere",
+   "truth": [
+    819.5,
+    566.6
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     820.51,
+     566.76
+    ],
+    "TrackNetV3 rank 1": [
+     1537.14,
+     734.23
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 69,
+   "frame": 20863,
+   "answer": "elsewhere",
+   "truth": [
+    490.7,
+    499.2
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": null,
+    "TrackNetV3 rank 1": [
+     856.47,
+     623.58
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 84,
+   "frame": 25454,
+   "answer": "elsewhere",
+   "truth": [
+    1103.3,
+    656.4
+   ],
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     1234.42,
+     55.34
+    ],
+    "TrackNetV3 rank 1": [
+     248.88,
+     144.56
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 84,
+   "frame": 25682,
+   "answer": "on_ball",
+   "truth": [
+    716.4,
+    448.7
+   ],
+   "ring": [
+    716.4,
+    448.7
+   ],
+   "points": {
+    "WASB rank 1": [
+     716.37,
+     448.72
+    ],
+    "TrackNetV3 rank 1": [
+     718.85,
+     443.78
+    ],
+    "final track": [
+     716.37,
+     448.72
+    ]
+   }
+  },
+  {
+   "shot_id": 86,
+   "frame": 25932,
+   "answer": "on_ball",
+   "truth": [
+    1124.4,
+    299.5
+   ],
+   "ring": [
+    1124.4,
+    299.5
+   ],
+   "points": {
+    "WASB rank 1": [
+     1124.43,
+     299.51
+    ],
+    "TrackNetV3 rank 1": [
+     1116.29,
+     298.35
+    ],
+    "final track": [
+     1124.43,
+     299.51
+    ]
+   }
+  },
+  {
+   "shot_id": 86,
+   "frame": 25967,
+   "answer": "on_ball",
+   "truth": [
+    952.1,
+    321.6
+   ],
+   "ring": [
+    952.1,
+    321.6
+   ],
+   "points": {
+    "WASB rank 1": [
+     952.06,
+     321.62
+    ],
+    "TrackNetV3 rank 1": [
+     953.17,
+     320.09
+    ],
+    "final track": [
+     952.06,
+     321.62
+    ]
+   }
+  },
+  {
+   "shot_id": 86,
+   "frame": 26002,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     1143.28,
+     260.89
+    ],
+    "TrackNetV3 rank 1": [
+     815.89,
+     544.27
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 86,
+   "frame": 26144,
+   "answer": "on_ball",
+   "truth": [
+    817.5,
+    475.4
+   ],
+   "ring": [
+    817.5,
+    475.4
+   ],
+   "points": {
+    "WASB rank 1": [
+     1120.7,
+     87.81
+    ],
+    "TrackNetV3 rank 1": [
+     814.84,
+     471.97
+    ],
+    "final track": [
+     817.46,
+     475.41
+    ]
+   }
+  },
+  {
+   "shot_id": 86,
+   "frame": 26224,
+   "answer": "on_ball",
+   "truth": [
+    632.2,
+    481.4
+   ],
+   "ring": [
+    632.2,
+    481.4
+   ],
+   "points": {
+    "WASB rank 1": [
+     632.19,
+     481.36
+    ],
+    "TrackNetV3 rank 1": [
+     627.87,
+     484.2
+    ],
+    "final track": [
+     632.19,
+     481.36
+    ]
+   }
+  },
+  {
+   "shot_id": 86,
+   "frame": 26227,
+   "answer": "on_ball",
+   "truth": [
+    621.8,
+    478.6
+   ],
+   "ring": [
+    621.8,
+    478.6
+   ],
+   "points": {
+    "WASB rank 1": [
+     621.8,
+     478.65
+    ],
+    "TrackNetV3 rank 1": [
+     619.3,
+     470.47
+    ],
+    "final track": [
+     621.8,
+     478.65
+    ]
+   }
+  },
+  {
+   "shot_id": 86,
+   "frame": 26287,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     1641.78,
+     180.12
+    ],
+    "TrackNetV3 rank 1": [
+     453.9,
+     478.4
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 89,
+   "frame": 26678,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     884.97,
+     830.34
+    ],
+    "TrackNetV3 rank 1": [
+     1019.32,
+     366.5
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 89,
+   "frame": 26708,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     29.87,
+     169.55
+    ],
+    "TrackNetV3 rank 1": [
+     987.4,
+     212.4
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 89,
+   "frame": 26709,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     22.77,
+     169.88
+    ],
+    "TrackNetV3 rank 1": [
+     986.9,
+     212.35
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 89,
+   "frame": 26742,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     782.94,
+     48.32
+    ],
+    "TrackNetV3 rank 1": [
+     868.4,
+     210.76
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 89,
+   "frame": 26867,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     211.85,
+     701.66
+    ],
+    "TrackNetV3 rank 1": [
+     777.04,
+     874.79
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 89,
+   "frame": 26873,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     207.34,
+     719.71
+    ],
+    "TrackNetV3 rank 1": [
+     496.23,
+     830.37
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 89,
+   "frame": 27404,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     1095.75,
+     33.5
+    ],
+    "TrackNetV3 rank 1": [
+     1358.21,
+     448.18
+    ],
+    "final track": null
+   }
+  },
+  {
+   "shot_id": 89,
+   "frame": 27493,
+   "answer": "no_ball",
+   "truth": null,
+   "ring": null,
+   "points": {
+    "WASB rank 1": [
+     956.11,
+     117.36
+    ],
+    "TrackNetV3 rank 1": [
+     968.39,
+     127.01
+    ],
+    "final track": null
+   }
+  }
+ ]
+}
