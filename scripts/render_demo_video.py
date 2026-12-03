@@ -3,7 +3,7 @@
 Reads demo/data/clips.json, each clip's overlay.json and events.json, and the
 720p clips in demo/media/ (run scripts/build_demo.py first). Writes:
 - data/demo_rendered/shot_NNN.mp4: one rendered clip per demo clip (gitignored, not served);
-- demo/media/demo_reel.mp4: the clips never tuned on (eval, another match), each after a 1 s title card;
+- demo/media/demo_reel.mp4: the eval clips (never tuned on), each after a 1 s title card;
 - demo/qa/e/shot_NNN_<k>.jpg: 3 stills per clip, to check the drawing by eye
   (sessions D's and D2's stills stay in demo/qa/ and demo/qa/d2/).
 
@@ -26,7 +26,9 @@ from padel.viz.render import NET_Y, TITLE_CARD_FRAMES, VideoWriter, draw_frame, 
 REPO = Path(__file__).resolve().parents[1]
 DEMO = REPO / "demo"
 QA = DEMO / "qa" / "e"
-REEL_SPLITS = ("eval", "unseen")      # the reel shows only footage nothing was tuned on
+# The reel shows only eval clips: footage nothing was tuned on. Another match's clip (split "unseen")
+# would take the reel over 25 MB at the same quality, so it plays on the page only.
+REEL_SPLITS = ("eval",)
 # The rendered clips are for watching one by one, not for the page (it draws its own overlay on the plain
 # clips), so they stay out of demo/: the page's folder must stay under a static host's 100 MB.
 RENDERED = REPO / "data" / "demo_rendered"

@@ -170,6 +170,41 @@
     "derived/events/rallies/shot_030.json": "2026-12-03T11:31:10Z",
     "derived/events/scouting.json": "2026-12-03T11:22:08Z"
    }
+  },
+  "other_matches": {
+   "data/runs/kuwait_2026/demo": {
+    "rule": "per split (dev, and eval after the freeze), live shots (pre-label live, or p_live >= 0.3), with a court fit whose visual verdict in data/derived/court/summary.csv starts with 'ok', at least 6 s long, not straddling a dev/eval block edge; the 3 longest are the clips, the next 3 are spares. Chosen without looking at the ball track, contacts or calls.",
+    "chosen": [
+     {
+      "shot_id": 3,
+      "start_frame": 679,
+      "end_frame": 1686,
+      "seconds": 33.6,
+      "split": "unseen",
+      "court_verdict": "ok (self-check)"
+     },
+     {
+      "shot_id": 15,
+      "start_frame": 3240,
+      "end_frame": 4066,
+      "seconds": 27.56,
+      "split": "unseen",
+      "court_verdict": "ok (self-check)"
+     },
+     {
+      "shot_id": 9,
+      "start_frame": 2077,
+      "end_frame": 2716,
+      "seconds": 21.32,
+      "split": "unseen",
+      "court_verdict": "ok (self-check)"
+     }
+    ],
+    "added_to_page": [
+     "kuwait_shot_003",
+     "kuwait_shot_015"
+    ]
+   }
   }
  },
  "clips": [
@@ -288,6 +323,86 @@
       "0": 2.367,
       "1": 2.491,
       "2": 2.656
+     },
+     "best_offset": 0
+    }
+   }
+  },
+  {
+   "id": "kuwait_shot_003",
+   "title": "Kuwait 2026: another match, never tuned on \u00b7 rally 1 \u00b7 shot 003 (33.6 s)",
+   "split_label": "Kuwait 2026: another match, never tuned on",
+   "video": "media/kuwait_shot_003.mp4",
+   "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
+   "width": 1920,
+   "height": 1080,
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 679,
+   "n_frames": 1007,
+   "shot_id": 3,
+   "split": "unseen",
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 1007,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 13208949
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 70.161,
+      "-1": 70.305,
+      "0": 2.315,
+      "1": 2.339,
+      "2": 2.594
+     },
+     "best_offset": 0
+    }
+   }
+  },
+  {
+   "id": "kuwait_shot_015",
+   "title": "Kuwait 2026: another match, never tuned on \u00b7 rally 2 \u00b7 shot 015 (27.6 s)",
+   "split_label": "Kuwait 2026: another match, never tuned on",
+   "video": "media/kuwait_shot_015.mp4",
+   "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
+   "width": 1920,
+   "height": 1080,
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 3240,
+   "n_frames": 826,
+   "shot_id": 15,
+   "split": "unseen",
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 826,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 11072178
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 63.582,
+      "-1": 63.823,
+      "0": 2.388,
+      "1": 3.461,
+      "2": 3.652
      },
      "best_offset": 0
     }

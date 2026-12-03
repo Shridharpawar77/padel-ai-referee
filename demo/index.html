@@ -19,7 +19,8 @@
       confidence and the option to abstain, plus per-player scouting metrics with a trust flag on each.</p>
     <p><strong>Precomputed on a laptop (about 4 fps end to end), so this page plays the results back.</strong>
       The pipeline is frozen; clips marked <em>eval: never tuned on</em> were never used to tune or calibrate
-      anything, unlike the <em>dev</em> clips.</p>
+      anything, unlike the <em>dev</em> clips, and the <em>Kuwait 2026</em> clips are another match it has never
+      seen.</p>
     <p>Rotterdam footage supplied by the client for this assignment. Code, labels and every result:
       <a href="https://github.com/Shridharpawar77/padel-ai-referee">github.com/Shridharpawar77/padel-ai-referee</a>.</p>
   </div>
@@ -144,7 +145,10 @@
   </section>
 
   <footer>Results are precomputed by the pipeline in this repository. Footage: Premier Padel Rotterdam 2026,
-    women's final highlights (beIN SPORTS USA), supplied by the client for this assignment.</footer>
+    women's final highlights (beIN SPORTS USA), supplied by the client for this assignment. The clips marked
+    "Kuwait 2026: another match, never tuned on" come from "Coello/Tapia vs Tello/Arce | HIGHLIGHTS Premier Padel -
+    Kuwait 2026" (beIN SPORTS USA), <a href="https://www.youtube.com/watch?v=FqOTXaY-i_w">youtube.com/watch?v=FqOTXaY-i_w</a>,
+    the window from 60 s to 240 s, run through the frozen pipeline unchanged; it has no labels, so no score.</footer>
   <script src="app.js"></script>
 </body>
 </html>
