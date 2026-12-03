@@ -1,0 +1,98 @@
+"""Copy exactly the files the demo page fetches into dist/site/, check the host's limits, and fetch each once.
+
+The page (demo/index.html) loads app.js and style.css, then data/clips.json,
+then per clip data/<id>/{overlay,events,scouting}.json and the clip's video
+(media/<id>.mp4). Nothing else goes to the host: no reel, no QA stills.
+
+With --serve-check it serves dist/site/ with Python's http.server on a free
+local port and fetches every file once, comparing the bytes.
+
+Usage:
+    python scripts/export_site.py [--serve-check]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+DEMO = Path("demo")
+SITE = Path("dist/site")
+PAGE_FILES = ("index.html", "app.js", "style.css")
+CLIP_FILES = ("overlay.json", "events.json", "scouting.json")
+MAX_FILE_BYTES = 25 * 1000 * 1000       # a free static host's per-file limit (Cloudflare Pages: 25 MiB)
+MAX_SITE_BYTES = 100 * 1000 * 1000
+
+
+def site_files() -> list[Path]:
+    """Every file the page fetches, relative to demo/."""
+    clips = json.loads((DEMO / "data" / "clips.json").read_text())["clips"]
+    files = [Path(name) for name in PAGE_FILES] + [Path("data/clips.json")]
+    for clip in clips:
+        files += [Path("data") / clip["id"] / name for name in CLIP_FILES] + [Path(clip["video"])]
+    return files
+
+
+def export(files: list[Path]) -> int:
+    """Copy the files into a fresh dist/site/; returns the total bytes. Raises if a limit is broken."""
+    if SITE.exists():
+        shutil.rmtree(SITE)
+    total = 0
+    for rel in files:
+        out = SITE / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(DEMO / rel, out)
+        size = out.stat().st_size
+        if size >= MAX_FILE_BYTES:
+            raise RuntimeError(f"{rel}: {size} bytes, over the per-file limit")
+        total += size
+    if total >= MAX_SITE_BYTES:
+        raise RuntimeError(f"dist/site is {total} bytes, over the site limit")
+    return total
+
+
+def free_port() -> int:
+    """A free local TCP port."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def serve_check(files: list[Path]) -> None:
+    """Serve dist/site/ and fetch every file once; raise on a missing or different file."""
+    port = free_port()
+    server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1",
+                               "--directory", str(SITE)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        time.sleep(1.0)                         # let the server bind
+        for rel in [Path("")] + files:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/{rel.as_posix()}") as response:
+                body = response.read()
+            if rel != Path("") and body != (SITE / rel).read_bytes():
+                raise RuntimeError(f"{rel}: served bytes differ")
+        print(f"served and fetched {len(files) + 1} URLs from dist/site on port {port}")
+    finally:
+        server.terminate()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--serve-check", action="store_true")
+    args = parser.parse_args()
+    files = site_files()
+    total = export(files)
+    print(f"dist/site: {len(files)} files, {total / 1e6:.1f} MB; largest "
+          f"{max((SITE / f).stat().st_size for f in files) / 1e6:.1f} MB")
+    if args.serve_check:
+        serve_check(files)
+
+
+if __name__ == "__main__":
+    main()
