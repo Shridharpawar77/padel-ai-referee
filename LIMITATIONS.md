@@ -20,10 +20,11 @@ show everything that was hidden.
 
 - **What:** of the 54 fitted 3D flights E's side view drew on the 8 demo
   clips, 37 fail at least one of session G's checks and are now hidden: 23
-  start more than 2 frames from any logged contact (12 fail only that), 11
-  start behind the near glass, 4 behind the far glass and 3 more go behind
-  it, 4 pass under the net, 4 leave through a side wall or over a wall top.
-  17 are drawn. This is the one-camera depth problem: a fit can slide a
+  start more than 2 frames from any logged contact (12 fail only that), 19
+  start or go behind the glass (11 start behind the near glass, 1 goes
+  behind it; 4 start behind the far glass, 3 go behind it), 4 pass under the
+  net, 3 leave through a side wall or over a wall top (a flight can fail
+  more than one). 17 are drawn. This is the one-camera depth problem: a fit can slide a
   flight along the camera's line of sight, under the net or behind the
   glass, and still match the pixels.
 - **Inferred arcs** (the flight joining two asserted contacts where the

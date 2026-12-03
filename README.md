@@ -71,9 +71,10 @@ labels beside it). The scorer reads only committed files:
 .venv/bin/python -m pytest -q
 ```
 
-About 400 tests, 10 to 15 s on the M4, all on synthetic data (rules, court
+About 480 tests, 10 to 15 s on the M4, all on synthetic data (rules, court
 and camera maths, tracking, contacts, flights, the scorers, the review page,
-the demo page's JavaScript through node). The check of the demo videos
+the demo page's JavaScript through node, the clean ball, the side view's
+physics checks, the app's checks). The check of the demo videos
 skips itself until `scripts/build_demo.py` has cut them.
 
 ## 4. Run the whole pipeline
@@ -240,6 +241,35 @@ players and flights carry over (6 of 8 live shots fit on every sample); the
 contact typing fails the same way as on Rotterdam (bursts of false wall
 contacts on the far half). No labels, so no score
 ([docs/final_report.md](docs/final_report.md), "The other match").
+
+**What the page and the videos draw (session G, display only):** the ball
+only on **confirmed path segments**: track pieces with at least 8 detected
+frames, 60% of their frames detected, a fitted curve within 5 px and real
+movement, drawn as one fading trail and one ring, with an ellipse on the
+floor at each floor bounce. On the demo clips that leaves a ring on 14 to
+43% of the frames (it sat on 43 to 88% before, often on heads, shoes,
+logos and the ball's reflection); the page's "raw detections" switch shows
+every detection again. The side view draws only the fitted flights that
+**obey physics** (clear the net, stay inside the walls and above the floor,
+start at a contact, at most 45 m/s): 17 of the 54 flights on the demo clips;
+37 are hidden (a flight can fail more than one check: 23 start away from a
+logged contact, 19 start or go behind the glass, 4 pass under the net, 3
+leave through a side wall or over a wall top; "show rejected flights"
+brings them back in grey), and 10 dashed arcs
+infer the flight where the track was lost. **None of this changes a
+score:** every scored file (`results/`, `labels/`, `configs/`,
+`data/derived/events/`) has the same sha256 as before. The videos are drawn
+at the source's 1080p; the reel is `demo/media/demo_reel_{1,2,3}.mp4`, one
+per eval clip.
+
+**Version 2 (after submission):** one full camera per shot from the net
+tape and the glass tops as well as the floor lines; each rally solved as one
+physics problem anchored at its contacts, with the net and the walls as
+limits (expect depth errors of 0.2 to 0.5 m instead of about 0.8 m); ball
+tracking by whole flight pieces, with a mirror test for glass reflections;
+WASB fine-tuned on our own padel frames; a hosted upload page on a
+pay-per-use GPU, taking uploads only (YouTube blocks cloud servers, and its
+terms forbid downloading); and fresh labels from other matches to score it.
 
 **Ball models** ([docs/results/ball_models.md](docs/results/ball_models.md)):
 on 100 random eval frames, TrackNetV3's raw rank 1 is within 15 px of the
