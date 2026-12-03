@@ -5,7 +5,7 @@
   "model_assisted": true,
   "proposals_commit": "dca1ba9a2392bbd42ac2edd6d0d5de917f4d2792+dirty",
   "plan_seed": 20261203,
-  "updated_utc": "2026-12-03T11:17:15Z"
+  "updated_utc": "2026-12-03T17:26:47Z"
  },
  "rallies": [
   {
@@ -24,6 +24,50 @@
      "frame": 1219,
      "player_slot": "unclear",
      "side": "near"
+    },
+    {
+     "frame": 1257,
+     "type": "floor",
+     "x": 468.0,
+     "y": 709.7,
+     "side": "near",
+     "in_out": "in",
+     "source": "added"
+    },
+    {
+     "frame": 1287,
+     "type": "net",
+     "x": 597.0,
+     "y": 462.2,
+     "side": null,
+     "source": "added"
+    },
+    {
+     "frame": 1301,
+     "type": "floor",
+     "x": 604.5,
+     "y": 496.7,
+     "side": "far",
+     "in_out": "in",
+     "source": "added"
+    },
+    {
+     "frame": 1330,
+     "type": "floor",
+     "x": 613.5,
+     "y": 522.2,
+     "side": "near",
+     "in_out": "in",
+     "source": "added"
+    },
+    {
+     "frame": 1362,
+     "type": "floor",
+     "x": 622.5,
+     "y": 531.2,
+     "side": "near",
+     "in_out": "in",
+     "source": "added"
     }
    ],
    "serve": {
@@ -59,6 +103,14 @@
      "side": "near"
     },
     {
+     "frame": 8584,
+     "type": "net",
+     "x": 1101.0,
+     "y": 429.2,
+     "side": null,
+     "source": "added"
+    },
+    {
      "frame": 8805,
      "type": "floor",
      "x": 808.8,
@@ -73,6 +125,15 @@
      "y": 651.7,
      "player_slot": "near_left",
      "side": "near"
+    },
+    {
+     "frame": 8844,
+     "type": "floor",
+     "x": 1195.5,
+     "y": 397.7,
+     "side": "far",
+     "in_out": "in",
+     "source": "added"
     },
     {
      "frame": 8886,
@@ -97,6 +158,15 @@
      "y": 201.2,
      "player_slot": "far_right",
      "side": "far"
+    },
+    {
+     "frame": 8951,
+     "type": "floor",
+     "x": 553.5,
+     "y": 577.7,
+     "side": "near",
+     "in_out": "in",
+     "source": "added"
     },
     {
      "frame": 8956,
@@ -135,6 +205,15 @@
      "y": 665.5,
      "side": "near",
      "in_out": "in"
+    },
+    {
+     "frame": 9054,
+     "type": "floor",
+     "x": 693.0,
+     "y": 592.7,
+     "side": "near",
+     "in_out": "in",
+     "source": "added"
     }
    ],
    "serve": {
@@ -179,6 +258,15 @@
      "side": "far"
     },
     {
+     "frame": 10124,
+     "type": "floor",
+     "x": 1429.5,
+     "y": 714.2,
+     "side": "near",
+     "in_out": "in",
+     "source": "added"
+    },
+    {
      "frame": 10126,
      "type": "racket",
      "x": 843.6,
@@ -200,6 +288,15 @@
      "x": 358.3,
      "y": 551.0,
      "side": "near"
+    },
+    {
+     "frame": 10283,
+     "type": "floor",
+     "x": 903.0,
+     "y": 631.7,
+     "side": "near",
+     "in_out": "in",
+     "source": "added"
     },
     {
      "frame": 10331,
@@ -242,6 +339,24 @@
      "frame": 14894,
      "player_slot": "unclear",
      "side": "near"
+    },
+    {
+     "frame": 14970,
+     "type": "floor",
+     "x": 1207.5,
+     "y": 364.7,
+     "side": "far",
+     "in_out": "in",
+     "source": "added"
+    },
+    {
+     "frame": 15034,
+     "type": "floor",
+     "x": 1171.5,
+     "y": 340.7,
+     "side": "far",
+     "in_out": "out",
+     "source": "added"
     },
     {
      "frame": 15121,
@@ -322,12 +437,55 @@
      "side": "near"
     },
     {
+     "frame": 24460,
+     "type": "floor",
+     "x": 604.5,
+     "y": 354.2,
+     "side": "far",
+     "in_out": "in",
+     "source": "added"
+    },
+    {
+     "frame": 24463,
+     "type": "glass",
+     "x": 591.0,
+     "y": 337.7,
+     "side": "far",
+     "source": "added"
+    },
+    {
+     "frame": 24546,
+     "type": "floor",
+     "x": 811.5,
+     "y": 411.2,
+     "side": "far",
+     "in_out": "in",
+     "source": "added"
+    },
+    {
      "frame": 24563,
      "type": "racket",
      "x": 791.1,
      "y": 274.6,
      "player_slot": "far_left",
      "side": "far"
+    },
+    {
+     "frame": 24625,
+     "type": "floor",
+     "x": 1423.5,
+     "y": 898.7,
+     "side": "near",
+     "in_out": "out",
+     "source": "added"
+    },
+    {
+     "frame": 24628,
+     "type": "glass",
+     "x": 1459.5,
+     "y": 829.7,
+     "side": "near",
+     "source": "added"
     },
     {
      "frame": 24632,
@@ -351,6 +509,15 @@
      "y": 235.3,
      "player_slot": "far_right",
      "side": "far"
+    },
+    {
+     "frame": 24716,
+     "type": "floor",
+     "x": 1243.5,
+     "y": 310.7,
+     "side": "far",
+     "in_out": "out",
+     "source": "added"
     },
     {
      "frame": 24744,
@@ -391,6 +558,24 @@
      "side": "far"
     },
     {
+     "frame": 24882,
+     "type": "floor",
+     "x": 558.0,
+     "y": 886.7,
+     "side": "near",
+     "in_out": "out",
+     "source": "added"
+    },
+    {
+     "frame": 24929,
+     "type": "floor",
+     "x": 1014.0,
+     "y": 357.2,
+     "side": "far",
+     "in_out": "in",
+     "source": "added"
+    },
+    {
      "frame": 24930,
      "type": "floor",
      "x": 1016.3,
@@ -405,6 +590,15 @@
      "y": 452.8,
      "side": "far",
      "in_out": "in"
+    },
+    {
+     "frame": 25017,
+     "type": "floor",
+     "x": 789.0,
+     "y": 408.2,
+     "side": "far",
+     "in_out": "in",
+     "source": "added"
     },
     {
      "frame": 25052,
