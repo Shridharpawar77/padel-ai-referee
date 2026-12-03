@@ -6,9 +6,13 @@ players and bounces on a court minimap, click any row of the event table to
 jump to its frame, and read the scouting panel with its trust flags.
 Plain HTML, CSS and JavaScript: no build step, no CDN, no framework.
 
-**Everything shown is precomputed pipeline output on dev shots. The page
-makes no accuracy claims.** Until the calibration step, every call
-abstains; the page shows which way it leans (its `p`), marked uncalibrated.
+**Everything shown is precomputed output of the frozen pipeline (commit
+`e89f7c5`).** The clips are chosen by a fixed rule per split: three eval
+shots ("eval: never tuned on", listed first) and three dev shots. Calls
+carry confidences calibrated on dev rallies and abstain under 0.90, which
+on these clips is every call; the badge shows the logged confidence and the
+leaning ("abstained 0.42, leans IN"). The page's Results panel gives the
+eval scores; `docs/results/eval.md` has them all.
 
 ## Build and run it locally
 
@@ -54,7 +58,8 @@ pixels (1920 x 1080); the canvas is drawn at that size and scaled by CSS.
   camera sample), `ball` (`[frame, x, y, kind]`, kind `detected`,
   `interpolated`, `flight` or `raw`), `players` (`{frame, players: [{name,
   slot, box, foot_m, minimap}]}`), `minimap_counts`, `flights` (`{first,
-  last, points_px}`) and `landings` (`{frame, court_m, px}`), both empty
+  last, points_px, points_m}`: `points_m` is the fitted 3D path, one point
+  per frame, for the side view) and `landings` (`{frame, court_m, px}`), both empty
   unless built with `--with-c3`.
   - A player's `minimap` is `shown`, or why the minimap leaves it out:
     `court_not_ok` (the frame's nearest court sample is flagged not ok),
@@ -65,8 +70,9 @@ pixels (1920 x 1080); the canvas is drawn at that size and scaled by CSS.
   (the rally logs as written by the pipeline, `src/padel/io/event_log.py`
   format, validated), and `rows`: one per event, with `frame`,
   `source_frame`, `badge` (its line in the video's event panel, short:
-  "Bounce · abstained, leans IN 1.00"; the panel's header says once that
-  the leanings are uncalibrated), `kind` (`bounce`, `hit`, `wall`, `serve`,
+  "Bounce · abstained 0.42, leans IN": the logged confidence the 0.90
+  threshold reads; before calibration the panel's header said "leanings
+  uncalibrated"), `kind` (`bounce`, `hit`, `wall`, `serve`,
   `point` or `other`: the line's marker colour), `calls` (each with its
   full `text`, `leaning`, `leaning_p`), and `minimap` (`in`, `out` or
   `abstain` for floor contacts); and `rally_stats`: `fps` and per rally its
