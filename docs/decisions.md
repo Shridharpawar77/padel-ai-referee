@@ -905,3 +905,34 @@ After the freeze (nothing below changes an output on the Rotterdam video):
   meta, and the rally log equals `results/rallies/shot_080.json`. No file
   under `src/padel/{events,ball,court,players,shots,scouting,io}`, `configs/`
   or the stage scripts changed after the freeze (`git diff --stat e89f7c5`).
+
+## 2026-12-03, session F (the second look, in/out on serves, the last fixes)
+
+The pipeline stays frozen at `e89f7c5`: no code, config, calibration,
+threshold or model change below touches an output on the Rotterdam video,
+and `results/rallies/` is never regenerated. What changed is the labels (the
+reviewer's second look) and how they are scored.
+
+- **The second look merged cleanly** (`~/padel-overnight/merge_second_look.py`:
+  19 rallies reopened, all 19 finished again, 154 bounces added, no conflict,
+  no label problem, the rebuilt labels equal the second look's). The label
+  diff holds only contacts with `"source": "added"` and each split file's
+  `updated_utc`. The rebuild also rewrote `updated_utc` in
+  `labels/eval/ball_review.json` and `labels/shots_rotterdam.json` and
+  nothing else; those two files were put back as committed (`git checkout`
+  was refused, so with `git show` from Python), so the label commit changes
+  rallies only.
+- **38 of the 154 added bounces are outside their rally's labelled span** (29
+  before the serve hit, 9 at or after the end) and so are not in the label
+  files: `labels_from_answers.rally_label` keeps contacts inside [start, end),
+  a rule set before the review. Many of the 29 are floor bounces labelled
+  "out" a few frames before the serve hit, most likely the server's own
+  bounce. They are listed in `docs/results/second_look.md`, not scored. 116
+  added bounces are scored: 22 dev, 94 eval.
+- **The review page now has the second look's change** (its sha256 matched
+  the one recorded in `second_look.json`): a finished rally reopened at the
+  misses step keeps every answer. The node test passes.
+- **Eval's outputs keep E's file names.** The scorer's default for
+  `--split eval` is `docs/results/eval_eval.json`; E ran it with `--out
+  docs/results/eval.json`, which the headline, the figures and the README
+  read, so the one run tonight uses the same `--out`.

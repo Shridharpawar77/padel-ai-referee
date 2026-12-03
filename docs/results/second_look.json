@@ -1,0 +1,1200 @@
+{
+ "added": [
+  {
+   "split": "dev",
+   "shot_id": 7,
+   "frame": 1257,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "dev",
+   "shot_id": 7,
+   "frame": 1287,
+   "type": "net",
+   "in_out": null,
+   "half": "net"
+  },
+  {
+   "split": "dev",
+   "shot_id": 7,
+   "frame": 1301,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "dev",
+   "shot_id": 7,
+   "frame": 1330,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "dev",
+   "shot_id": 7,
+   "frame": 1362,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "dev",
+   "shot_id": 30,
+   "frame": 8584,
+   "type": "net",
+   "in_out": null,
+   "half": "net"
+  },
+  {
+   "split": "dev",
+   "shot_id": 30,
+   "frame": 8844,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "dev",
+   "shot_id": 30,
+   "frame": 8951,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "dev",
+   "shot_id": 30,
+   "frame": 9054,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "dev",
+   "shot_id": 34,
+   "frame": 10124,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "dev",
+   "shot_id": 34,
+   "frame": 10283,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "dev",
+   "shot_id": 50,
+   "frame": 14970,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "dev",
+   "shot_id": 50,
+   "frame": 15034,
+   "type": "floor",
+   "in_out": "out",
+   "half": "far"
+  },
+  {
+   "split": "dev",
+   "shot_id": 80,
+   "frame": 24460,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "dev",
+   "shot_id": 80,
+   "frame": 24463,
+   "type": "glass",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "dev",
+   "shot_id": 80,
+   "frame": 24546,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "dev",
+   "shot_id": 80,
+   "frame": 24625,
+   "type": "floor",
+   "in_out": "out",
+   "half": "near"
+  },
+  {
+   "split": "dev",
+   "shot_id": 80,
+   "frame": 24628,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "dev",
+   "shot_id": 80,
+   "frame": 24716,
+   "type": "floor",
+   "in_out": "out",
+   "half": "far"
+  },
+  {
+   "split": "dev",
+   "shot_id": 80,
+   "frame": 24882,
+   "type": "floor",
+   "in_out": "out",
+   "half": "near"
+  },
+  {
+   "split": "dev",
+   "shot_id": 80,
+   "frame": 24929,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "dev",
+   "shot_id": 80,
+   "frame": 25017,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 18,
+   "frame": 4207,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 18,
+   "frame": 4249,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 18,
+   "frame": 4271,
+   "type": "glass",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 18,
+   "frame": 4347,
+   "type": "floor",
+   "in_out": "out",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 18,
+   "frame": 4463,
+   "type": "floor",
+   "in_out": "out",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 18,
+   "frame": 4468,
+   "type": "glass",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 18,
+   "frame": 4541,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 18,
+   "frame": 4587,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 18,
+   "frame": 4668,
+   "type": "floor",
+   "in_out": "out",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 18,
+   "frame": 4675,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 18,
+   "frame": 4860,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 18,
+   "frame": 4950,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 18,
+   "frame": 4973,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 19,
+   "frame": 5125,
+   "type": "floor",
+   "in_out": "out",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 19,
+   "frame": 5205,
+   "type": "floor",
+   "in_out": "out",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 19,
+   "frame": 5261,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 19,
+   "frame": 5340,
+   "type": "net",
+   "in_out": null,
+   "half": "net"
+  },
+  {
+   "split": "eval",
+   "shot_id": 19,
+   "frame": 5382,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 19,
+   "frame": 5456,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 19,
+   "frame": 5473,
+   "type": "glass",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 19,
+   "frame": 5521,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 19,
+   "frame": 5643,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 19,
+   "frame": 5650,
+   "type": "mesh",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 20,
+   "frame": 6176,
+   "type": "floor",
+   "in_out": "out",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 20,
+   "frame": 6184,
+   "type": "glass",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 20,
+   "frame": 6186,
+   "type": "glass",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 20,
+   "frame": 6228,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 20,
+   "frame": 6232,
+   "type": "glass",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 20,
+   "frame": 6282,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 20,
+   "frame": 6411,
+   "type": "floor",
+   "in_out": "out",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 20,
+   "frame": 6413,
+   "type": "glass",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 20,
+   "frame": 6770,
+   "type": "floor",
+   "in_out": "out",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 39,
+   "frame": 10857,
+   "type": "floor",
+   "in_out": "out",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 39,
+   "frame": 10876,
+   "type": "floor",
+   "in_out": "out",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 39,
+   "frame": 10894,
+   "type": "floor",
+   "in_out": "out",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 39,
+   "frame": 10932,
+   "type": "floor",
+   "in_out": "out",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 39,
+   "frame": 11103,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 39,
+   "frame": 11246,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 39,
+   "frame": 11351,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 39,
+   "frame": 11359,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 39,
+   "frame": 11374,
+   "type": "mesh",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 39,
+   "frame": 11400,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 41,
+   "frame": 11536,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 41,
+   "frame": 11696,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 41,
+   "frame": 11717,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 41,
+   "frame": 11896,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 41,
+   "frame": 12086,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 41,
+   "frame": 12095,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 43,
+   "frame": 12351,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 43,
+   "frame": 12417,
+   "type": "floor",
+   "in_out": "out",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 43,
+   "frame": 12419,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 43,
+   "frame": 12480,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 43,
+   "frame": 12697,
+   "type": "glass",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 43,
+   "frame": 12803,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 43,
+   "frame": 12882,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 45,
+   "frame": 13101,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 60,
+   "frame": 18071,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 60,
+   "frame": 18156,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 60,
+   "frame": 18333,
+   "type": "floor",
+   "in_out": "unclear",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 60,
+   "frame": 18342,
+   "type": "glass",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 60,
+   "frame": 18391,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 62,
+   "frame": 18601,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 62,
+   "frame": 18864,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 62,
+   "frame": 18868,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 62,
+   "frame": 18974,
+   "type": "floor",
+   "in_out": "out",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 63,
+   "frame": 19115,
+   "type": "glass",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 63,
+   "frame": 19161,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 63,
+   "frame": 19175,
+   "type": "glass",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 65,
+   "frame": 19647,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 65,
+   "frame": 19664,
+   "type": "glass",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 65,
+   "frame": 19708,
+   "type": "net",
+   "in_out": null,
+   "half": "net"
+  },
+  {
+   "split": "eval",
+   "shot_id": 65,
+   "frame": 19716,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 65,
+   "frame": 19738,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 65,
+   "frame": 19745,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 67,
+   "frame": 20028,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 67,
+   "frame": 20106,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 67,
+   "frame": 20132,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 67,
+   "frame": 20213,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 67,
+   "frame": 20297,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 67,
+   "frame": 20396,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 67,
+   "frame": 20435,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 84,
+   "frame": 25469,
+   "type": "floor",
+   "in_out": "out",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 84,
+   "frame": 25508,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 84,
+   "frame": 25510,
+   "type": "glass",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 84,
+   "frame": 25578,
+   "type": "floor",
+   "in_out": "out",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 84,
+   "frame": 25586,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 84,
+   "frame": 25637,
+   "type": "glass",
+   "in_out": null,
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 84,
+   "frame": 25648,
+   "type": "floor",
+   "in_out": "out",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 84,
+   "frame": 25663,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 86,
+   "frame": 25789,
+   "type": "floor",
+   "in_out": "in",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 86,
+   "frame": 25976,
+   "type": "floor",
+   "in_out": "unclear",
+   "half": "far"
+  },
+  {
+   "split": "eval",
+   "shot_id": 86,
+   "frame": 26065,
+   "type": "floor",
+   "in_out": "in",
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 86,
+   "frame": 26077,
+   "type": "glass",
+   "in_out": null,
+   "half": "near"
+  },
+  {
+   "split": "eval",
+   "shot_id": 86,
+   "frame": 26138,
+   "type": "net",
+   "in_out": null,
+   "half": "net"
+  }
+ ],
+ "outside_span": [
+  {
+   "shot_id": 7,
+   "frame": 1217,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 18,
+   "frame": 3966,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 18,
+   "frame": 3983,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 19,
+   "frame": 5034,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 19,
+   "frame": 5069,
+   "type": "floor",
+   "in_out": "in",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 19,
+   "frame": 5076,
+   "type": "glass",
+   "in_out": null,
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 20,
+   "frame": 5794,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 20,
+   "frame": 5801,
+   "type": "glass",
+   "in_out": null,
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 20,
+   "frame": 6018,
+   "type": "floor",
+   "in_out": "in",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 20,
+   "frame": 6020,
+   "type": "mesh",
+   "in_out": null,
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 20,
+   "frame": 6096,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 30,
+   "frame": 8496,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 34,
+   "frame": 10051,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 34,
+   "frame": 10342,
+   "type": "net",
+   "in_out": null,
+   "where": "at or after the rally end"
+  },
+  {
+   "shot_id": 34,
+   "frame": 10357,
+   "type": "floor",
+   "in_out": "in",
+   "where": "at or after the rally end"
+  },
+  {
+   "shot_id": 34,
+   "frame": 10389,
+   "type": "floor",
+   "in_out": "in",
+   "where": "at or after the rally end"
+  },
+  {
+   "shot_id": 43,
+   "frame": 12288,
+   "type": "floor",
+   "in_out": "in",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 45,
+   "frame": 12996,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 45,
+   "frame": 13014,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 45,
+   "frame": 13054,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 45,
+   "frame": 13261,
+   "type": "net",
+   "in_out": null,
+   "where": "at or after the rally end"
+  },
+  {
+   "shot_id": 50,
+   "frame": 14837,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 50,
+   "frame": 14879,
+   "type": "floor",
+   "in_out": "in",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 60,
+   "frame": 18034,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 62,
+   "frame": 18559,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 63,
+   "frame": 19013,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 63,
+   "frame": 19052,
+   "type": "floor",
+   "in_out": "in",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 63,
+   "frame": 19057,
+   "type": "glass",
+   "in_out": null,
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 63,
+   "frame": 19108,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 65,
+   "frame": 19329,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 65,
+   "frame": 19347,
+   "type": "floor",
+   "in_out": "in",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 65,
+   "frame": 19400,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  },
+  {
+   "shot_id": 65,
+   "frame": 19759,
+   "type": "floor",
+   "in_out": "in",
+   "where": "at or after the rally end"
+  },
+  {
+   "shot_id": 65,
+   "frame": 19778,
+   "type": "floor",
+   "in_out": "in",
+   "where": "at or after the rally end"
+  },
+  {
+   "shot_id": 65,
+   "frame": 19796,
+   "type": "floor",
+   "in_out": "in",
+   "where": "at or after the rally end"
+  },
+  {
+   "shot_id": 65,
+   "frame": 19806,
+   "type": "floor",
+   "in_out": "in",
+   "where": "at or after the rally end"
+  },
+  {
+   "shot_id": 84,
+   "frame": 25704,
+   "type": "net",
+   "in_out": null,
+   "where": "at or after the rally end"
+  },
+  {
+   "shot_id": 86,
+   "frame": 25745,
+   "type": "floor",
+   "in_out": "out",
+   "where": "before the serve hit (rally start)"
+  }
+ ]
+}
