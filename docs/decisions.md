@@ -725,3 +725,108 @@ Newest last. Dates are local (UTC+4).
   the time and commit in meta. A first comparison differed only in the rally
   logs' `meta.models`, because the scratch folder lacked the upstream
   `run.json` files that list the models; with them copied, all equal.
+
+## 2026-12-03, session E (measure, freeze and finish)
+
+Before the freeze nothing under `labels/eval/` was opened and `score_eval.py`
+was not run on eval. Nothing below was changed because of a dev number,
+except where it says "bug".
+
+- **The review page's test needed its fake video to return a promise from
+  `play()`.** Thursday's lead-up videos call `video.play().catch(...)`, which a
+  real browser supports; the node test's fake DOM returned nothing, so the
+  page logic test failed. Test fix only; the page is unchanged.
+- **The label files were rebuilt once from `data/review/answers.json`**
+  (`ReviewStore.write_labels()`, as the page does after every answer), with no
+  validation problems, then committed. Part 3 was done (100 ball frames).
+- **A contact labelled "other" means "can't tell"** (the reviewer's rule on
+  Thursday). It and the prediction the scorer's one-to-one matching gives it
+  are left out of every score (`padel.evaluation.events.without_unsure`),
+  and the candidate matched to it is left out of the contact and type fits
+  (`review_fit.sure_candidates`, `matched_types`). Matching all labels to all
+  predictions first, rather than dropping every prediction within 3 frames of
+  an "other", keeps a real bounce next to an unsure one in the score. Dev has
+  no "other" labels; the counts per split are in each report's header.
+- **Side and player are the pipeline's guesses in the labels** (the page let
+  the reviewer change a guess's type, not its side or player), so nothing
+  scores them. The bounce funnel takes each bounce's half from its labelled
+  pixel through the shot's nearest homography (`bounce_funnel.labelled_half`)
+  and counts how often that disagrees with the label's side. A wall contact
+  is above the floor and maps further away than it is, so a near wall contact
+  high up can land on the far half; floor bounces have no such bias.
+- **Detection is reported twice: the contacts the system asserts (P(real) at
+  least 0.5) as the headline, and every logged candidate.** The rally log
+  keeps every candidate with its p, including ones the learned contact step
+  calls unlikely (p 0.29 on dev shot 80, frame 24568). Counting those as
+  predictions ignores the step whose job is to say whether a candidate is a
+  contact. 0.5 is "more likely real than not", fixed without looking at a
+  curve; the every-candidate table is the candidate stage's recall ceiling.
+  Decided before the eval run. In/out is scored on every matched candidate
+  either way, because its confidence already carries the contact's p.
+- **The coverage curve and the reliability diagram are also given with each
+  call's confidence if its event is real** (`confidence_if_event_real`, which
+  the rally builder already stores). A call's logged confidence is its own
+  confidence times P(real) of its bounce or serve; every scored call is about a
+  labelled, so real, event, so the logged confidence understates how often the
+  call itself is right. Both are analysis only: the threshold and the logged
+  confidences are unchanged.
+- **The abstain threshold stays at 0.90.** Its reason, from
+  `configs/events.yaml` (set in session B, before any label): a wrong
+  officiating call is broadcast and argued over and costs trust in every later
+  call; an abstention sends the call to a person and costs time. Pricing an
+  abstention at a tenth of a wrong call gives "call only when the expected
+  cost of calling, (1 - c) x 1, is at most 0.1", so c >= 0.90. **What it
+  gives on dev:** no call is made (0 of 21 two-answer calls: 6 in/out, 12
+  serve checks, 3 legality); answering every call by its leaning would be
+  right on 5 of 6 in/out calls and 13 of 21 calls in all (61.9%; the serve
+  legality leans fault on all 3 legal serves). With the confidence if the event is real, the
+  same threshold would make 38% of the calls and be right on 87.5% of them
+  (7 of 8). So on dev the product abstains on everything; the reason is the
+  product of two probabilities, each below 1, under one threshold, not the
+  in/out geometry. Not changed: the brief forbids changing it on tonight's dev
+  numbers, and 21 calls over 5 rallies could not set it anyway. "Next" in the
+  final report says what I would change.
+- **Too few dev examples to calibrate, and what the code does then:**
+  - the in/out position sigma multiplier needs 3 matched dev bounces of each
+    answer; dev has 4 "in" and 2 "out", so it is not fitted and stays 1.0
+    (configs/events.yaml: 4 px before the homography's Jacobian);
+  - the serve checks have no learned calibration at all: 5 labelled dev
+    serves, 3 of them proposed; each check's p comes from the rules' own
+    Gaussian models (B's and E1's), and the legality from the seen checks;
+  - the rally outcome always abstains (no learned step; the rules need a
+    double bounce or a ball out that the pipeline rarely sees whole);
+  - the learned contact step was fitted on 102 dev candidates in 5 rallies
+    (37 real; 6 racket or body candidates with no label are counted false,
+    and a few may be real hits the review did not add; 0 left out for
+    "other"). It is Platt-scaled on the same rallies, so its dev scores are
+    in-sample.
+- **The learned type step is not used.** Leave-one-rally-out over the 4 dev
+  rallies with matched candidates (37 candidates: 10 floor, 8 glass, 2 mesh,
+  17 racket; mesh left out, under 5 examples): macro-F1 rules 0.730 against
+  learned 0.676, floor F1 rules 0.706 against learned 0.700. The rule fixed
+  in advance (learned at least 0.05 better and floor no worse) says keep the
+  rules.
+- **The live-play shot classifier** was trained on the 50 dev shot labels:
+  out-of-fold on dev, live precision 1.00 and recall 0.92; it calls 48 shots
+  live. The set of shots with rally logs is unchanged (46): shots 0 and 54
+  (dev, 75 and 29 frames) are live but hold no rally, and eval shots 69 and
+  89 are "uncertain" (p_live 0.77 and 0.49), as before.
+- **Identities were not rebuilt** (they come from shirt colours and the
+  player tracks, not from the rally logs); **scouting was** (it cuts tracks
+  to the rally spans and reads outcomes from the logs).
+- **Player proxies** (`scripts/player_proxies.py`, `results/players_proxy.json`):
+  there are no player labels, so the report gives the share of frames inside
+  the rally logs' spans with exactly two players on each half, and copies the
+  ID switches session A saw in QA. A frame with two per half is necessary for
+  a right answer, not proof of one.
+- **Dev checks** (`scripts/dev_checks.py`, end of `docs/results/eval_dev.md`)
+  read the reviewer's answers to C4's proposals for the 5 dev rallies only.
+  They change nothing; what they show is in the final report.
+- **Bug, fixed before the freeze: "answering every call" read the coverage
+  curve's 0.50 row.** A logged confidence is the call's own confidence times
+  its event's p, so it can be under 0.5, and the 0.50 row left those calls
+  out (on dev it said 25% on 4 calls instead of 61.9% on 21). The curve now
+  starts with a 0.00 row: every call answered by its leaning.
+- **The figures use the dataviz skill's reference palette slots 1 and 2
+  without running its validator** (`node` was refused, as for E1); both
+  series are named in a legend, so colour is never the only cue.

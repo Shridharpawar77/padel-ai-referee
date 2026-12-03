@@ -1,0 +1,201 @@
+{
+ "type_source": {
+  "rules|logged": 72,
+  "rules|matched": 22,
+  "rules|type_right": 17,
+  "flight|logged": 17,
+  "flight|matched": 9,
+  "flight|type_right": 7,
+  "physical rule|logged": 12,
+  "physical rule|matched": 6,
+  "rally structure|logged": 1
+ },
+ "rules": [
+  {
+   "shot_id": 30,
+   "frame": 8676,
+   "rule": "side wall",
+   "type_now": "mesh",
+   "type_before": null,
+   "kept_frame": null,
+   "proposed": "mesh",
+   "answer": "none",
+   "kept_answer": null
+  },
+  {
+   "shot_id": 30,
+   "frame": 8882,
+   "rule": "one bounce",
+   "type_now": "other",
+   "type_before": "floor",
+   "kept_frame": 8886,
+   "proposed": "floor",
+   "answer": "none",
+   "kept_answer": "floor"
+  },
+  {
+   "shot_id": 30,
+   "frame": 9016,
+   "rule": "one bounce",
+   "type_now": "other",
+   "type_before": "floor",
+   "kept_frame": 9024,
+   "proposed": "floor",
+   "answer": "floor",
+   "kept_answer": "glass"
+  },
+  {
+   "shot_id": 30,
+   "frame": 9032,
+   "rule": "one bounce",
+   "type_now": "other",
+   "type_before": "floor",
+   "kept_frame": 9024,
+   "proposed": "floor",
+   "answer": "racket",
+   "kept_answer": "glass"
+  },
+  {
+   "shot_id": 34,
+   "frame": 10126,
+   "rule": "one swing",
+   "type_now": "other",
+   "type_before": "racket",
+   "kept_frame": 10122,
+   "proposed": "racket",
+   "answer": "racket",
+   "kept_answer": "racket"
+  },
+  {
+   "shot_id": 50,
+   "frame": 15107,
+   "rule": "one bounce",
+   "type_now": "other",
+   "type_before": "floor",
+   "kept_frame": 15103,
+   "proposed": "floor",
+   "answer": "none",
+   "kept_answer": "none"
+  },
+  {
+   "shot_id": 80,
+   "frame": 24617,
+   "rule": "one bounce",
+   "type_now": "other",
+   "type_before": "floor",
+   "kept_frame": 24626,
+   "proposed": "floor",
+   "answer": "none",
+   "kept_answer": "none"
+  },
+  {
+   "shot_id": 80,
+   "frame": 24622,
+   "rule": "one bounce",
+   "type_now": "other",
+   "type_before": "floor",
+   "kept_frame": 24626,
+   "proposed": "floor",
+   "answer": "none",
+   "kept_answer": "none"
+  },
+  {
+   "shot_id": 80,
+   "frame": 24652,
+   "rule": "one swing",
+   "type_now": "other",
+   "type_before": "racket",
+   "kept_frame": 24646,
+   "proposed": "racket",
+   "answer": "racket",
+   "kept_answer": "none"
+  },
+  {
+   "shot_id": 80,
+   "frame": 24751,
+   "rule": "one swing",
+   "type_now": "other",
+   "type_before": "racket",
+   "kept_frame": 24756,
+   "proposed": "racket",
+   "answer": "racket",
+   "kept_answer": "none"
+  },
+  {
+   "shot_id": 80,
+   "frame": 24798,
+   "rule": "rally structure",
+   "type_now": "floor",
+   "type_before": null,
+   "kept_frame": null,
+   "proposed": "floor",
+   "answer": "none",
+   "kept_answer": null
+  },
+  {
+   "shot_id": 80,
+   "frame": 24804,
+   "rule": "one swing",
+   "type_now": "other",
+   "type_before": "racket",
+   "kept_frame": 24816,
+   "proposed": "racket",
+   "answer": "glass",
+   "kept_answer": "racket"
+  },
+  {
+   "shot_id": 80,
+   "frame": 24808,
+   "rule": "one swing",
+   "type_now": "other",
+   "type_before": "racket",
+   "kept_frame": 24816,
+   "proposed": "racket",
+   "answer": "none",
+   "kept_answer": "racket"
+  },
+  {
+   "shot_id": 80,
+   "frame": 24991,
+   "rule": "one bounce",
+   "type_now": "other",
+   "type_before": "floor",
+   "kept_frame": 24988,
+   "proposed": "floor",
+   "answer": "none",
+   "kept_answer": "none"
+  }
+ ],
+ "serves": [
+  {
+   "shot_id": 7,
+   "labelled": 1219,
+   "proposed": null,
+   "logged": null
+  },
+  {
+   "shot_id": 30,
+   "labelled": 8570,
+   "proposed": 8570,
+   "logged": 8570
+  },
+  {
+   "shot_id": 34,
+   "labelled": 10096,
+   "proposed": 10096,
+   "logged": 10096
+  },
+  {
+   "shot_id": 50,
+   "labelled": 14894,
+   "proposed": null,
+   "logged": null
+  },
+  {
+   "shot_id": 80,
+   "labelled": 24430,
+   "proposed": 24430,
+   "logged": 24430
+  }
+ ]
+}

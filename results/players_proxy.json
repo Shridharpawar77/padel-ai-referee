@@ -1,0 +1,41 @@
+{
+ "meta": {
+  "code": {
+   "commit": "d62a97b424e4ec36d0786f6062298e1ea94eaafb",
+   "dirty": true
+  },
+  "created_utc": "2026-12-03T11:25:25Z",
+  "models": [],
+  "note": "no player labels: proxies only"
+ },
+ "qa_id_switches": "session A's QA on 6-frame sheets of 4 clips (docs/overnight_report.md): shot 2, none; shot 20, one (far left #3 becomes #5) and a 1-frame spurious id; shot 37, one (a player re-enters from outside the court with a new id); shot 50, every track restarts at a missed dissolve (frame 15171) and one far player briefly takes the wrong slot",
+ "per_split": {
+  "dev": {
+   "frames": 9560,
+   "two_per_half": 9237,
+   "four": 9237,
+   "fewer_than_four": 323,
+   "shots": 25,
+   "share_two_per_half": 0.9662,
+   "share_fewer_than_four": 0.0338
+  },
+  "eval": {
+   "frames": 7580,
+   "two_per_half": 7424,
+   "four": 7424,
+   "fewer_than_four": 156,
+   "shots": 17,
+   "share_two_per_half": 0.9794,
+   "share_fewer_than_four": 0.0206
+  },
+  "straddle": {
+   "frames": 1779,
+   "two_per_half": 1705,
+   "four": 1705,
+   "fewer_than_four": 74,
+   "shots": 4,
+   "share_two_per_half": 0.9584,
+   "share_fewer_than_four": 0.0416
+  }
+ }
+}

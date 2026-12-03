@@ -1,0 +1,1473 @@
+{
+ "meta": {
+  "code_commit": "d62a97b424e4ec36d0786f6062298e1ea94eaafb",
+  "created_utc": "2026-12-03T11:20:59Z",
+  "labels": {
+   "path": "/Users/shridharpawar/Computer_vision_test/labels/shots_rotterdam.json",
+   "used": "dev entries only"
+  },
+  "threshold": 0.9,
+  "dev_out_of_fold": {
+   "live_precision": 1.0,
+   "live_recall": 0.92
+  }
+ },
+ "shots": [
+  {
+   "shot_id": 0,
+   "start_frame": 0,
+   "end_frame": 75,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0028,
+    "graphic": 0.0011,
+    "live": 0.9921,
+    "replay": 0.004
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 1,
+   "start_frame": 75,
+   "end_frame": 453,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0001,
+    "graphic": 0.9995,
+    "live": 0.0002,
+    "replay": 0.0001
+   },
+   "decision": "graphic",
+   "live": false,
+   "label": "graphic",
+   "in_training": true
+  },
+  {
+   "shot_id": 2,
+   "start_frame": 453,
+   "end_frame": 1037,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0,
+    "graphic": 0.0,
+    "live": 0.9997,
+    "replay": 0.0003
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 3,
+   "start_frame": 1037,
+   "end_frame": 1076,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.9921,
+    "graphic": 0.0003,
+    "live": 0.0022,
+    "replay": 0.0054
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 4,
+   "start_frame": 1076,
+   "end_frame": 1111,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0017,
+    "graphic": 0.0002,
+    "live": 0.0026,
+    "replay": 0.9955
+   },
+   "decision": "replay",
+   "live": false,
+   "label": "replay",
+   "in_training": true
+  },
+  {
+   "shot_id": 5,
+   "start_frame": 1111,
+   "end_frame": 1210,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.9927,
+    "graphic": 0.0002,
+    "live": 0.0008,
+    "replay": 0.0064
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 6,
+   "start_frame": 1210,
+   "end_frame": 1212,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0009,
+    "graphic": 0.0002,
+    "live": 0.0038,
+    "replay": 0.9951
+   },
+   "decision": "replay",
+   "live": false,
+   "label": "replay",
+   "in_training": true
+  },
+  {
+   "shot_id": 7,
+   "start_frame": 1213,
+   "end_frame": 1388,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.001,
+    "graphic": 0.0002,
+    "live": 0.9939,
+    "replay": 0.005
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 8,
+   "start_frame": 1388,
+   "end_frame": 1422,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.9948,
+    "graphic": 0.0001,
+    "live": 0.0011,
+    "replay": 0.004
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 9,
+   "start_frame": 1422,
+   "end_frame": 1897,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0005,
+    "graphic": 0.0001,
+    "live": 0.9988,
+    "replay": 0.0006
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 10,
+   "start_frame": 1897,
+   "end_frame": 1929,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.9942,
+    "graphic": 0.0002,
+    "live": 0.0024,
+    "replay": 0.0033
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 11,
+   "start_frame": 1929,
+   "end_frame": 2335,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0004,
+    "graphic": 0.0002,
+    "live": 0.9978,
+    "replay": 0.0016
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 12,
+   "start_frame": 2335,
+   "end_frame": 2784,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0001,
+    "graphic": 0.0,
+    "live": 0.9991,
+    "replay": 0.0007
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 13,
+   "start_frame": 2784,
+   "end_frame": 2814,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.9954,
+    "graphic": 0.0001,
+    "live": 0.0003,
+    "replay": 0.0043
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 14,
+   "start_frame": 2814,
+   "end_frame": 3118,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0001,
+    "graphic": 0.0001,
+    "live": 0.9988,
+    "replay": 0.0011
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 15,
+   "start_frame": 3118,
+   "end_frame": 3157,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.9934,
+    "graphic": 0.0003,
+    "live": 0.0023,
+    "replay": 0.004
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 16,
+   "start_frame": 3157,
+   "end_frame": 3950,
+   "split": "straddle",
+   "probabilities": {
+    "closeup": 0.0002,
+    "graphic": 0.0001,
+    "live": 0.9991,
+    "replay": 0.0007
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 17,
+   "start_frame": 3950,
+   "end_frame": 3956,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0641,
+    "graphic": 0.0007,
+    "live": 0.0425,
+    "replay": 0.8927
+   },
+   "decision": "uncertain",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 18,
+   "start_frame": 3956,
+   "end_frame": 5030,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0001,
+    "graphic": 0.0001,
+    "live": 0.9983,
+    "replay": 0.0016
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 19,
+   "start_frame": 5030,
+   "end_frame": 5677,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0001,
+    "graphic": 0.0,
+    "live": 0.9995,
+    "replay": 0.0004
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 20,
+   "start_frame": 5677,
+   "end_frame": 6795,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0007,
+    "graphic": 0.0005,
+    "live": 0.9837,
+    "replay": 0.0151
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 21,
+   "start_frame": 6795,
+   "end_frame": 6814,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0001,
+    "graphic": 0.0001,
+    "live": 0.9982,
+    "replay": 0.0016
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 22,
+   "start_frame": 6814,
+   "end_frame": 6844,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.9881,
+    "graphic": 0.0003,
+    "live": 0.005,
+    "replay": 0.0066
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 23,
+   "start_frame": 6844,
+   "end_frame": 7443,
+   "split": "straddle",
+   "probabilities": {
+    "closeup": 0.0002,
+    "graphic": 0.0001,
+    "live": 0.9973,
+    "replay": 0.0024
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 24,
+   "start_frame": 7443,
+   "end_frame": 7469,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.9961,
+    "graphic": 0.0002,
+    "live": 0.0013,
+    "replay": 0.0024
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 25,
+   "start_frame": 7469,
+   "end_frame": 7972,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0001,
+    "graphic": 0.0,
+    "live": 0.9992,
+    "replay": 0.0007
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 26,
+   "start_frame": 7972,
+   "end_frame": 7996,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0042,
+    "graphic": 0.0001,
+    "live": 0.0002,
+    "replay": 0.9955
+   },
+   "decision": "replay",
+   "live": false,
+   "label": "replay",
+   "in_training": true
+  },
+  {
+   "shot_id": 27,
+   "start_frame": 7996,
+   "end_frame": 8442,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0004,
+    "graphic": 0.0001,
+    "live": 0.9966,
+    "replay": 0.0029
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 28,
+   "start_frame": 8442,
+   "end_frame": 8446,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.9972,
+    "graphic": 0.0001,
+    "live": 0.0005,
+    "replay": 0.0022
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 29,
+   "start_frame": 8446,
+   "end_frame": 8491,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.9951,
+    "graphic": 0.0003,
+    "live": 0.003,
+    "replay": 0.0016
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 30,
+   "start_frame": 8491,
+   "end_frame": 9130,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0005,
+    "graphic": 0.0001,
+    "live": 0.9984,
+    "replay": 0.0009
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 31,
+   "start_frame": 9130,
+   "end_frame": 9159,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0013,
+    "graphic": 0.0001,
+    "live": 0.0001,
+    "replay": 0.9985
+   },
+   "decision": "replay",
+   "live": false,
+   "label": "replay",
+   "in_training": true
+  },
+  {
+   "shot_id": 32,
+   "start_frame": 9159,
+   "end_frame": 10012,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0001,
+    "graphic": 0.0001,
+    "live": 0.9979,
+    "replay": 0.002
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 33,
+   "start_frame": 10012,
+   "end_frame": 10043,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.9976,
+    "graphic": 0.0003,
+    "live": 0.001,
+    "replay": 0.0012
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 34,
+   "start_frame": 10043,
+   "end_frame": 10421,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0003,
+    "graphic": 0.0001,
+    "live": 0.998,
+    "replay": 0.0017
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 35,
+   "start_frame": 10421,
+   "end_frame": 10427,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.9788,
+    "graphic": 0.0003,
+    "live": 0.0017,
+    "replay": 0.0192
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 36,
+   "start_frame": 10427,
+   "end_frame": 10452,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0157,
+    "graphic": 0.0002,
+    "live": 0.0006,
+    "replay": 0.9835
+   },
+   "decision": "replay",
+   "live": false,
+   "label": "replay",
+   "in_training": true
+  },
+  {
+   "shot_id": 37,
+   "start_frame": 10452,
+   "end_frame": 10795,
+   "split": "straddle",
+   "probabilities": {
+    "closeup": 0.0003,
+    "graphic": 0.0001,
+    "live": 0.9989,
+    "replay": 0.0006
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 38,
+   "start_frame": 10795,
+   "end_frame": 10851,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.7702,
+    "graphic": 0.0004,
+    "live": 0.0044,
+    "replay": 0.225
+   },
+   "decision": "uncertain",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 39,
+   "start_frame": 10851,
+   "end_frame": 11473,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0004,
+    "graphic": 0.0001,
+    "live": 0.9966,
+    "replay": 0.0029
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 40,
+   "start_frame": 11473,
+   "end_frame": 11495,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.6978,
+    "graphic": 0.0006,
+    "live": 0.001,
+    "replay": 0.3007
+   },
+   "decision": "uncertain",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 41,
+   "start_frame": 11495,
+   "end_frame": 12251,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0001,
+    "graphic": 0.0001,
+    "live": 0.9992,
+    "replay": 0.0007
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 42,
+   "start_frame": 12251,
+   "end_frame": 12280,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.9877,
+    "graphic": 0.0002,
+    "live": 0.0046,
+    "replay": 0.0076
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 43,
+   "start_frame": 12280,
+   "end_frame": 12957,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0001,
+    "graphic": 0.0001,
+    "live": 0.9986,
+    "replay": 0.0012
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 44,
+   "start_frame": 12957,
+   "end_frame": 12990,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.9885,
+    "graphic": 0.0002,
+    "live": 0.0018,
+    "replay": 0.0095
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 45,
+   "start_frame": 12990,
+   "end_frame": 13350,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0003,
+    "graphic": 0.0001,
+    "live": 0.9985,
+    "replay": 0.0011
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 46,
+   "start_frame": 13350,
+   "end_frame": 13377,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.3937,
+    "graphic": 0.0008,
+    "live": 0.005,
+    "replay": 0.6005
+   },
+   "decision": "uncertain",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 47,
+   "start_frame": 13377,
+   "end_frame": 14247,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0001,
+    "graphic": 0.0001,
+    "live": 0.9972,
+    "replay": 0.0025
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 48,
+   "start_frame": 14247,
+   "end_frame": 14761,
+   "split": "straddle",
+   "probabilities": {
+    "closeup": 0.0004,
+    "graphic": 0.0001,
+    "live": 0.9992,
+    "replay": 0.0004
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 49,
+   "start_frame": 14761,
+   "end_frame": 14798,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0032,
+    "graphic": 0.0002,
+    "live": 0.002,
+    "replay": 0.9946
+   },
+   "decision": "replay",
+   "live": false,
+   "label": "replay",
+   "in_training": true
+  },
+  {
+   "shot_id": 50,
+   "start_frame": 14798,
+   "end_frame": 15264,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0007,
+    "graphic": 0.0001,
+    "live": 0.9981,
+    "replay": 0.0011
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 51,
+   "start_frame": 15264,
+   "end_frame": 15276,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.9982,
+    "graphic": 0.0001,
+    "live": 0.0007,
+    "replay": 0.001
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 52,
+   "start_frame": 15276,
+   "end_frame": 15675,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0002,
+    "graphic": 0.0,
+    "live": 0.9995,
+    "replay": 0.0002
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 53,
+   "start_frame": 15675,
+   "end_frame": 16032,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0004,
+    "graphic": 0.0001,
+    "live": 0.9984,
+    "replay": 0.0011
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 54,
+   "start_frame": 16032,
+   "end_frame": 16061,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0294,
+    "graphic": 0.0003,
+    "live": 0.9702,
+    "replay": 0.0001
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 55,
+   "start_frame": 16061,
+   "end_frame": 16462,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0006,
+    "graphic": 0.0001,
+    "live": 0.9976,
+    "replay": 0.0017
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 56,
+   "start_frame": 16462,
+   "end_frame": 16487,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.9955,
+    "graphic": 0.0002,
+    "live": 0.0014,
+    "replay": 0.0028
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 57,
+   "start_frame": 16487,
+   "end_frame": 16926,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0004,
+    "graphic": 0.0,
+    "live": 0.9993,
+    "replay": 0.0003
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 58,
+   "start_frame": 16926,
+   "end_frame": 17378,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0004,
+    "graphic": 0.0001,
+    "live": 0.9991,
+    "replay": 0.0004
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 59,
+   "start_frame": 17378,
+   "end_frame": 18008,
+   "split": "straddle",
+   "probabilities": {
+    "closeup": 0.0014,
+    "graphic": 0.0002,
+    "live": 0.9968,
+    "replay": 0.0017
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 60,
+   "start_frame": 18008,
+   "end_frame": 18511,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0011,
+    "graphic": 0.0002,
+    "live": 0.9951,
+    "replay": 0.0037
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 61,
+   "start_frame": 18511,
+   "end_frame": 18538,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.9856,
+    "graphic": 0.0003,
+    "live": 0.0051,
+    "replay": 0.009
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 62,
+   "start_frame": 18538,
+   "end_frame": 18988,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0002,
+    "graphic": 0.0,
+    "live": 0.9992,
+    "replay": 0.0006
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 63,
+   "start_frame": 18988,
+   "end_frame": 19286,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0002,
+    "graphic": 0.0001,
+    "live": 0.9993,
+    "replay": 0.0004
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 64,
+   "start_frame": 19286,
+   "end_frame": 19320,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.9183,
+    "graphic": 0.0005,
+    "live": 0.0007,
+    "replay": 0.0805
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 65,
+   "start_frame": 19320,
+   "end_frame": 19807,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0002,
+    "graphic": 0.0,
+    "live": 0.9995,
+    "replay": 0.0003
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 66,
+   "start_frame": 19807,
+   "end_frame": 19839,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.997,
+    "graphic": 0.0001,
+    "live": 0.0002,
+    "replay": 0.0028
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 67,
+   "start_frame": 19839,
+   "end_frame": 20605,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0004,
+    "graphic": 0.0001,
+    "live": 0.9984,
+    "replay": 0.0012
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 68,
+   "start_frame": 20605,
+   "end_frame": 20739,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.9734,
+    "graphic": 0.0007,
+    "live": 0.0079,
+    "replay": 0.018
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 69,
+   "start_frame": 20739,
+   "end_frame": 21129,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0353,
+    "graphic": 0.0042,
+    "live": 0.7675,
+    "replay": 0.193
+   },
+   "decision": "uncertain",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 70,
+   "start_frame": 21129,
+   "end_frame": 21781,
+   "split": "straddle",
+   "probabilities": {
+    "closeup": 0.0002,
+    "graphic": 0.0001,
+    "live": 0.9992,
+    "replay": 0.0006
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 71,
+   "start_frame": 21781,
+   "end_frame": 21790,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.993,
+    "graphic": 0.0001,
+    "live": 0.0051,
+    "replay": 0.0018
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 72,
+   "start_frame": 21790,
+   "end_frame": 22312,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0003,
+    "graphic": 0.0001,
+    "live": 0.999,
+    "replay": 0.0007
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 73,
+   "start_frame": 22312,
+   "end_frame": 22808,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0002,
+    "graphic": 0.0001,
+    "live": 0.999,
+    "replay": 0.0007
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 74,
+   "start_frame": 22808,
+   "end_frame": 22840,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.9979,
+    "graphic": 0.0001,
+    "live": 0.0011,
+    "replay": 0.0009
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 75,
+   "start_frame": 22840,
+   "end_frame": 23417,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0003,
+    "graphic": 0.0001,
+    "live": 0.9984,
+    "replay": 0.0013
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 76,
+   "start_frame": 23417,
+   "end_frame": 23436,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0021,
+    "graphic": 0.0001,
+    "live": 0.0003,
+    "replay": 0.9975
+   },
+   "decision": "replay",
+   "live": false,
+   "label": "replay",
+   "in_training": true
+  },
+  {
+   "shot_id": 77,
+   "start_frame": 23436,
+   "end_frame": 23901,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0004,
+    "graphic": 0.0002,
+    "live": 0.9986,
+    "replay": 0.0008
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 78,
+   "start_frame": 23901,
+   "end_frame": 23941,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0049,
+    "graphic": 0.0001,
+    "live": 0.0009,
+    "replay": 0.9941
+   },
+   "decision": "replay",
+   "live": false,
+   "label": "replay",
+   "in_training": true
+  },
+  {
+   "shot_id": 79,
+   "start_frame": 23941,
+   "end_frame": 24402,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0001,
+    "graphic": 0.0001,
+    "live": 0.9982,
+    "replay": 0.0016
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 80,
+   "start_frame": 24402,
+   "end_frame": 25085,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.0008,
+    "graphic": 0.0001,
+    "live": 0.9983,
+    "replay": 0.0008
+   },
+   "decision": "live",
+   "live": true,
+   "label": "live",
+   "in_training": true
+  },
+  {
+   "shot_id": 81,
+   "start_frame": 25085,
+   "end_frame": 25091,
+   "split": "dev",
+   "probabilities": {
+    "closeup": 0.9887,
+    "graphic": 0.0002,
+    "live": 0.0025,
+    "replay": 0.0085
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": "closeup",
+   "in_training": true
+  },
+  {
+   "shot_id": 82,
+   "start_frame": 25091,
+   "end_frame": 25410,
+   "split": "straddle",
+   "probabilities": {
+    "closeup": 0.0001,
+    "graphic": 0.0,
+    "live": 0.9995,
+    "replay": 0.0003
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 83,
+   "start_frame": 25410,
+   "end_frame": 25452,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.9552,
+    "graphic": 0.0003,
+    "live": 0.0005,
+    "replay": 0.044
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 84,
+   "start_frame": 25452,
+   "end_frame": 25714,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0012,
+    "graphic": 0.0002,
+    "live": 0.9971,
+    "replay": 0.0015
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 85,
+   "start_frame": 25714,
+   "end_frame": 25740,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.9962,
+    "graphic": 0.0001,
+    "live": 0.0018,
+    "replay": 0.0019
+   },
+   "decision": "closeup",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 86,
+   "start_frame": 25740,
+   "end_frame": 26323,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0017,
+    "graphic": 0.0003,
+    "live": 0.9875,
+    "replay": 0.0106
+   },
+   "decision": "live",
+   "live": true,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 87,
+   "start_frame": 26323,
+   "end_frame": 26542,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.8434,
+    "graphic": 0.0016,
+    "live": 0.0121,
+    "replay": 0.1428
+   },
+   "decision": "uncertain",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 88,
+   "start_frame": 26542,
+   "end_frame": 26622,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0005,
+    "graphic": 0.0012,
+    "live": 0.0037,
+    "replay": 0.9946
+   },
+   "decision": "replay",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 89,
+   "start_frame": 26623,
+   "end_frame": 27536,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.4092,
+    "graphic": 0.0114,
+    "live": 0.4856,
+    "replay": 0.0938
+   },
+   "decision": "uncertain",
+   "live": false,
+   "label": null,
+   "in_training": false
+  },
+  {
+   "shot_id": 90,
+   "start_frame": 27536,
+   "end_frame": 27835,
+   "split": "eval",
+   "probabilities": {
+    "closeup": 0.0199,
+    "graphic": 0.0602,
+    "live": 0.8536,
+    "replay": 0.0662
+   },
+   "decision": "uncertain",
+   "live": false,
+   "label": null,
+   "in_training": false
+  }
+ ]
+}
