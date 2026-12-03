@@ -1,0 +1,443 @@
+{
+ "meta": {
+  "video": "data/raw/MO6ZyevAtdU.mp4",
+  "tool": "review/ page via scripts/review_server.py",
+  "model_assisted": true,
+  "proposals_commit": "dca1ba9a2392bbd42ac2edd6d0d5de917f4d2792+dirty",
+  "plan_seed": 20261203,
+  "updated_utc": "2026-12-03T11:17:15Z"
+ },
+ "rallies": [
+  {
+   "rally_id": "r001219",
+   "shot_id": 7,
+   "start_frame": 1219,
+   "end_frame": 1385,
+   "starts_mid_rally": false,
+   "cut_before_end": true,
+   "contacts": [
+    {
+     "type": "racket",
+     "x": 1022.3,
+     "y": 326.5,
+     "source": "serve",
+     "frame": 1219,
+     "player_slot": "unclear",
+     "side": "near"
+    }
+   ],
+   "serve": {
+    "hit_frame": 1219,
+    "x": 1022.3,
+    "y": 326.5,
+    "server_slot": "unclear",
+    "checks": {
+     "below_waist": "yes",
+     "bounce_behind_line": "yes",
+     "server_behind_line": "yes",
+     "lands_in_box": "yes"
+    }
+   },
+   "point_won_by": "far",
+   "end_reason": "net",
+   "split": "dev"
+  },
+  {
+   "rally_id": "r008570",
+   "shot_id": 30,
+   "start_frame": 8570,
+   "end_frame": 9130,
+   "starts_mid_rally": false,
+   "cut_before_end": true,
+   "contacts": [
+    {
+     "frame": 8570,
+     "type": "racket",
+     "x": 804.0,
+     "y": 657.1,
+     "player_slot": "near_left",
+     "side": "near"
+    },
+    {
+     "frame": 8805,
+     "type": "floor",
+     "x": 808.8,
+     "y": 753.0,
+     "side": "near",
+     "in_out": "out"
+    },
+    {
+     "frame": 8819,
+     "type": "racket",
+     "x": 819.9,
+     "y": 651.7,
+     "player_slot": "near_left",
+     "side": "near"
+    },
+    {
+     "frame": 8886,
+     "type": "floor",
+     "x": 1005.6,
+     "y": 600.4,
+     "side": "near",
+     "in_out": "in"
+    },
+    {
+     "frame": 8894,
+     "type": "racket",
+     "x": 954.5,
+     "y": 572.1,
+     "player_slot": "near_left",
+     "side": "near"
+    },
+    {
+     "frame": 8938,
+     "type": "racket",
+     "x": 1177.8,
+     "y": 201.2,
+     "player_slot": "far_right",
+     "side": "far"
+    },
+    {
+     "frame": 8956,
+     "type": "mesh",
+     "x": 412.2,
+     "y": 547.2,
+     "side": "near"
+    },
+    {
+     "frame": 9016,
+     "type": "floor",
+     "x": 1027.5,
+     "y": 723.5,
+     "side": "near",
+     "in_out": "in"
+    },
+    {
+     "frame": 9024,
+     "type": "glass",
+     "x": 1100.2,
+     "y": 848.9,
+     "side": "near"
+    },
+    {
+     "frame": 9032,
+     "type": "racket",
+     "x": 1101.7,
+     "y": 793.5,
+     "player_slot": "unclear",
+     "side": "near"
+    },
+    {
+     "frame": 9037,
+     "type": "floor",
+     "x": 981.6,
+     "y": 665.5,
+     "side": "near",
+     "in_out": "in"
+    }
+   ],
+   "serve": {
+    "hit_frame": 8570,
+    "x": 804.0,
+    "y": 657.1,
+    "server_slot": "near_left",
+    "checks": {
+     "below_waist": "yes",
+     "bounce_behind_line": "yes",
+     "server_behind_line": "yes",
+     "lands_in_box": "yes"
+    }
+   },
+   "point_won_by": "far",
+   "end_reason": "double_bounce",
+   "split": "dev"
+  },
+  {
+   "rally_id": "r010096",
+   "shot_id": 34,
+   "start_frame": 10096,
+   "end_frame": 10332,
+   "starts_mid_rally": false,
+   "cut_before_end": true,
+   "contacts": [
+    {
+     "type": "racket",
+     "x": 864.9,
+     "y": 289.7,
+     "source": "serve",
+     "frame": 10096,
+     "player_slot": "far_left",
+     "side": "far"
+    },
+    {
+     "frame": 10122,
+     "type": "racket",
+     "x": 823.6,
+     "y": 265.6,
+     "player_slot": "far_left",
+     "side": "far"
+    },
+    {
+     "frame": 10126,
+     "type": "racket",
+     "x": 843.6,
+     "y": 301.6,
+     "player_slot": "far_left",
+     "side": "far"
+    },
+    {
+     "frame": 10170,
+     "type": "racket",
+     "x": 1270.7,
+     "y": 172.2,
+     "player_slot": "far_right",
+     "side": "far"
+    },
+    {
+     "frame": 10201,
+     "type": "glass",
+     "x": 358.3,
+     "y": 551.0,
+     "side": "near"
+    },
+    {
+     "frame": 10331,
+     "type": "racket",
+     "x": 1114.5,
+     "y": 227.5,
+     "player_slot": "far_right",
+     "side": "far"
+    }
+   ],
+   "serve": {
+    "hit_frame": 10096,
+    "x": 864.9,
+    "y": 289.7,
+    "server_slot": "far_left",
+    "checks": {
+     "below_waist": "yes",
+     "bounce_behind_line": "yes",
+     "server_behind_line": "yes",
+     "lands_in_box": "yes"
+    }
+   },
+   "point_won_by": "near",
+   "end_reason": "net",
+   "split": "dev"
+  },
+  {
+   "rally_id": "r014894",
+   "shot_id": 50,
+   "start_frame": 14894,
+   "end_frame": 15224,
+   "starts_mid_rally": false,
+   "cut_before_end": true,
+   "contacts": [
+    {
+     "type": "racket",
+     "x": 1256.5,
+     "y": 228.6,
+     "source": "serve",
+     "frame": 14894,
+     "player_slot": "unclear",
+     "side": "near"
+    },
+    {
+     "frame": 15121,
+     "type": "floor",
+     "x": 884.4,
+     "y": 300.3,
+     "side": "far",
+     "in_out": "out"
+    },
+    {
+     "frame": 15134,
+     "type": "glass",
+     "x": 801.7,
+     "y": 188.4,
+     "side": "far"
+    },
+    {
+     "frame": 15142,
+     "type": "glass",
+     "x": 743.1,
+     "y": 161.8,
+     "side": "far"
+    },
+    {
+     "frame": 15146,
+     "type": "glass",
+     "x": 744.8,
+     "y": 164.6,
+     "side": "far"
+    },
+    {
+     "frame": 15217,
+     "type": "mesh",
+     "x": 378.9,
+     "y": 645.3,
+     "side": "near"
+    },
+    {
+     "frame": 15223,
+     "type": "floor",
+     "x": 374.9,
+     "y": 705.2,
+     "side": "near",
+     "in_out": "in"
+    }
+   ],
+   "serve": {
+    "hit_frame": 14894,
+    "x": 1256.5,
+    "y": 228.6,
+    "server_slot": "unclear",
+    "checks": {
+     "below_waist": "yes",
+     "bounce_behind_line": "yes",
+     "server_behind_line": "yes",
+     "lands_in_box": "yes"
+    }
+   },
+   "point_won_by": "far",
+   "end_reason": "double_bounce",
+   "split": "dev"
+  },
+  {
+   "rally_id": "r024430",
+   "shot_id": 80,
+   "start_frame": 24430,
+   "end_frame": 25075,
+   "starts_mid_rally": false,
+   "cut_before_end": true,
+   "contacts": [
+    {
+     "type": "racket",
+     "x": 1032.7,
+     "y": 660.5,
+     "source": "serve",
+     "frame": 24430,
+     "player_slot": "near_right",
+     "side": "near"
+    },
+    {
+     "frame": 24563,
+     "type": "racket",
+     "x": 791.1,
+     "y": 274.6,
+     "player_slot": "far_left",
+     "side": "far"
+    },
+    {
+     "frame": 24632,
+     "type": "glass",
+     "x": 1482.7,
+     "y": 739.1,
+     "side": "near"
+    },
+    {
+     "frame": 24652,
+     "type": "racket",
+     "x": 1526.8,
+     "y": 678.5,
+     "player_slot": "near_right",
+     "side": "near"
+    },
+    {
+     "frame": 24683,
+     "type": "racket",
+     "x": 1175.1,
+     "y": 235.3,
+     "player_slot": "far_right",
+     "side": "far"
+    },
+    {
+     "frame": 24744,
+     "type": "glass",
+     "x": 1239.9,
+     "y": 146.2,
+     "side": "far"
+    },
+    {
+     "frame": 24751,
+     "type": "racket",
+     "x": 1225.0,
+     "y": 199.3,
+     "player_slot": "far_right",
+     "side": "far"
+    },
+    {
+     "frame": 24804,
+     "type": "glass",
+     "x": 973.1,
+     "y": 257.6,
+     "side": "far"
+    },
+    {
+     "frame": 24816,
+     "type": "racket",
+     "x": 967.2,
+     "y": 297.4,
+     "player_slot": "far_right",
+     "side": "far"
+    },
+    {
+     "frame": 24848,
+     "type": "racket",
+     "x": 1106.3,
+     "y": 256.4,
+     "player_slot": "far_right",
+     "side": "far"
+    },
+    {
+     "frame": 24930,
+     "type": "floor",
+     "x": 1016.3,
+     "y": 342.5,
+     "side": "far",
+     "in_out": "in"
+    },
+    {
+     "frame": 24998,
+     "type": "floor",
+     "x": 802.5,
+     "y": 452.8,
+     "side": "far",
+     "in_out": "in"
+    },
+    {
+     "frame": 25052,
+     "type": "floor",
+     "x": 595.1,
+     "y": 543.6,
+     "side": "near",
+     "in_out": "in"
+    },
+    {
+     "frame": 25074,
+     "type": "floor",
+     "x": 498.3,
+     "y": 589.5,
+     "side": "far",
+     "in_out": "in"
+    }
+   ],
+   "serve": {
+    "hit_frame": 24430,
+    "x": 1032.7,
+    "y": 660.5,
+    "server_slot": "near_right",
+    "checks": {
+     "below_waist": "yes",
+     "bounce_behind_line": "yes",
+     "server_behind_line": "yes",
+     "lands_in_box": "yes"
+    }
+   },
+   "point_won_by": "near",
+   "end_reason": "double_bounce",
+   "split": "dev"
+  }
+ ]
+}

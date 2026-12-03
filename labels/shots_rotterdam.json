@@ -1,0 +1,924 @@
+{
+ "meta": {
+  "video": "data/raw/MO6ZyevAtdU.mp4",
+  "tool": "review/ page via scripts/review_server.py",
+  "model_assisted": true,
+  "proposals_commit": "dca1ba9a2392bbd42ac2edd6d0d5de917f4d2792+dirty",
+  "plan_seed": 20261203,
+  "shots_file": "data/derived/shots.json",
+  "shots_sha256": "45d714ce3facd9a998e7b5e194ff6f560e59dfc176291c269752fdd4a15c81ab",
+  "updated_utc": "2026-12-03T11:17:15Z"
+ },
+ "shots": [
+  {
+   "shot_id": 0,
+   "start_frame": 0,
+   "end_frame": 75,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "replay"
+  },
+  {
+   "shot_id": 1,
+   "start_frame": 75,
+   "end_frame": 453,
+   "split": "dev",
+   "class": "graphic",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "graphic"
+  },
+  {
+   "shot_id": 2,
+   "start_frame": 453,
+   "end_frame": 1037,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 3,
+   "start_frame": 1037,
+   "end_frame": 1076,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 4,
+   "start_frame": 1076,
+   "end_frame": 1111,
+   "split": "dev",
+   "class": "replay",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "replay"
+  },
+  {
+   "shot_id": 5,
+   "start_frame": 1111,
+   "end_frame": 1210,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 6,
+   "start_frame": 1210,
+   "end_frame": 1212,
+   "split": "dev",
+   "class": "replay",
+   "missed_cuts": 0,
+   "false_cut": true,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 7,
+   "start_frame": 1213,
+   "end_frame": 1388,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 8,
+   "start_frame": 1388,
+   "end_frame": 1422,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 9,
+   "start_frame": 1422,
+   "end_frame": 1897,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 10,
+   "start_frame": 1897,
+   "end_frame": 1929,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 11,
+   "start_frame": 1929,
+   "end_frame": 2335,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 12,
+   "start_frame": 2335,
+   "end_frame": 2784,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 13,
+   "start_frame": 2784,
+   "end_frame": 2814,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 14,
+   "start_frame": 2814,
+   "end_frame": 3118,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 15,
+   "start_frame": 3118,
+   "end_frame": 3157,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 16,
+   "start_frame": 3157,
+   "end_frame": 3950,
+   "split": "straddle",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 17,
+   "start_frame": 3950,
+   "end_frame": 3956,
+   "split": "eval",
+   "class": "replay",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "replay"
+  },
+  {
+   "shot_id": 18,
+   "start_frame": 3956,
+   "end_frame": 5030,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 19,
+   "start_frame": 5030,
+   "end_frame": 5677,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 20,
+   "start_frame": 5677,
+   "end_frame": 6795,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 21,
+   "start_frame": 6795,
+   "end_frame": 6814,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 22,
+   "start_frame": 6814,
+   "end_frame": 6844,
+   "split": "eval",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 23,
+   "start_frame": 6844,
+   "end_frame": 7443,
+   "split": "straddle",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 24,
+   "start_frame": 7443,
+   "end_frame": 7469,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 25,
+   "start_frame": 7469,
+   "end_frame": 7972,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 26,
+   "start_frame": 7972,
+   "end_frame": 7996,
+   "split": "dev",
+   "class": "replay",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "replay"
+  },
+  {
+   "shot_id": 27,
+   "start_frame": 7996,
+   "end_frame": 8442,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 28,
+   "start_frame": 8442,
+   "end_frame": 8446,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 29,
+   "start_frame": 8446,
+   "end_frame": 8491,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 30,
+   "start_frame": 8491,
+   "end_frame": 9130,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 31,
+   "start_frame": 9130,
+   "end_frame": 9159,
+   "split": "dev",
+   "class": "replay",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "replay"
+  },
+  {
+   "shot_id": 32,
+   "start_frame": 9159,
+   "end_frame": 10012,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 33,
+   "start_frame": 10012,
+   "end_frame": 10043,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 34,
+   "start_frame": 10043,
+   "end_frame": 10421,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 35,
+   "start_frame": 10421,
+   "end_frame": 10427,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 36,
+   "start_frame": 10427,
+   "end_frame": 10452,
+   "split": "dev",
+   "class": "replay",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "replay"
+  },
+  {
+   "shot_id": 37,
+   "start_frame": 10452,
+   "end_frame": 10795,
+   "split": "straddle",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 38,
+   "start_frame": 10795,
+   "end_frame": 10851,
+   "split": "eval",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 39,
+   "start_frame": 10851,
+   "end_frame": 11473,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 40,
+   "start_frame": 11473,
+   "end_frame": 11495,
+   "split": "eval",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 41,
+   "start_frame": 11495,
+   "end_frame": 12251,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 42,
+   "start_frame": 12251,
+   "end_frame": 12280,
+   "split": "eval",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 43,
+   "start_frame": 12280,
+   "end_frame": 12957,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 44,
+   "start_frame": 12957,
+   "end_frame": 12990,
+   "split": "eval",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 45,
+   "start_frame": 12990,
+   "end_frame": 13350,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 46,
+   "start_frame": 13350,
+   "end_frame": 13377,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "replay"
+  },
+  {
+   "shot_id": 47,
+   "start_frame": 13377,
+   "end_frame": 14247,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 48,
+   "start_frame": 14247,
+   "end_frame": 14761,
+   "split": "straddle",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 49,
+   "start_frame": 14761,
+   "end_frame": 14798,
+   "split": "dev",
+   "class": "replay",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "replay"
+  },
+  {
+   "shot_id": 50,
+   "start_frame": 14798,
+   "end_frame": 15264,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 51,
+   "start_frame": 15264,
+   "end_frame": 15276,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 52,
+   "start_frame": 15276,
+   "end_frame": 15675,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 53,
+   "start_frame": 15675,
+   "end_frame": 16032,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 54,
+   "start_frame": 16032,
+   "end_frame": 16061,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 55,
+   "start_frame": 16061,
+   "end_frame": 16462,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 56,
+   "start_frame": 16462,
+   "end_frame": 16487,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 57,
+   "start_frame": 16487,
+   "end_frame": 16926,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 58,
+   "start_frame": 16926,
+   "end_frame": 17378,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 59,
+   "start_frame": 17378,
+   "end_frame": 18008,
+   "split": "straddle",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 60,
+   "start_frame": 18008,
+   "end_frame": 18511,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 61,
+   "start_frame": 18511,
+   "end_frame": 18538,
+   "split": "eval",
+   "class": "replay",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "replay"
+  },
+  {
+   "shot_id": 62,
+   "start_frame": 18538,
+   "end_frame": 18988,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 63,
+   "start_frame": 18988,
+   "end_frame": 19286,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 64,
+   "start_frame": 19286,
+   "end_frame": 19320,
+   "split": "eval",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 65,
+   "start_frame": 19320,
+   "end_frame": 19807,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 66,
+   "start_frame": 19807,
+   "end_frame": 19839,
+   "split": "eval",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 67,
+   "start_frame": 19839,
+   "end_frame": 20605,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 68,
+   "start_frame": 20605,
+   "end_frame": 20739,
+   "split": "eval",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 69,
+   "start_frame": 20739,
+   "end_frame": 21129,
+   "split": "eval",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 70,
+   "start_frame": 21129,
+   "end_frame": 21781,
+   "split": "straddle",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 71,
+   "start_frame": 21781,
+   "end_frame": 21790,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 72,
+   "start_frame": 21790,
+   "end_frame": 22312,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 73,
+   "start_frame": 22312,
+   "end_frame": 22808,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 74,
+   "start_frame": 22808,
+   "end_frame": 22840,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 75,
+   "start_frame": 22840,
+   "end_frame": 23417,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 76,
+   "start_frame": 23417,
+   "end_frame": 23436,
+   "split": "dev",
+   "class": "replay",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "replay"
+  },
+  {
+   "shot_id": 77,
+   "start_frame": 23436,
+   "end_frame": 23901,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 78,
+   "start_frame": 23901,
+   "end_frame": 23941,
+   "split": "dev",
+   "class": "replay",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "replay"
+  },
+  {
+   "shot_id": 79,
+   "start_frame": 23941,
+   "end_frame": 24402,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 80,
+   "start_frame": 24402,
+   "end_frame": 25085,
+   "split": "dev",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 81,
+   "start_frame": 25085,
+   "end_frame": 25091,
+   "split": "dev",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 82,
+   "start_frame": 25091,
+   "end_frame": 25410,
+   "split": "straddle",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 83,
+   "start_frame": 25410,
+   "end_frame": 25452,
+   "split": "eval",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 84,
+   "start_frame": 25452,
+   "end_frame": 25714,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 85,
+   "start_frame": 25714,
+   "end_frame": 25740,
+   "split": "eval",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "replay"
+  },
+  {
+   "shot_id": 86,
+   "start_frame": 25740,
+   "end_frame": 26323,
+   "split": "eval",
+   "class": "live",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 87,
+   "start_frame": 26323,
+   "end_frame": 26542,
+   "split": "eval",
+   "class": "closeup",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "closeup"
+  },
+  {
+   "shot_id": 88,
+   "start_frame": 26542,
+   "end_frame": 26622,
+   "split": "eval",
+   "class": "other",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "other"
+  },
+  {
+   "shot_id": 89,
+   "start_frame": 26623,
+   "end_frame": 27536,
+   "split": "eval",
+   "class": "other",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "live"
+  },
+  {
+   "shot_id": 90,
+   "start_frame": 27536,
+   "end_frame": 27835,
+   "split": "eval",
+   "class": "graphic",
+   "missed_cuts": 0,
+   "false_cut": false,
+   "prelabel": "graphic"
+  }
+ ]
+}
