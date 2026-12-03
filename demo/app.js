@@ -28,6 +28,11 @@ const MAX_BOUNCES_SHOWN = 4;          // the minimap shows the last 4 bounces...
 const BOUNCE_KEEP_FRAMES = 180;       // ...of the last 6 s (29.97 fps)...
 const BOUNCE_FADE_FRAMES = 90;        // ...fading out over the last 3 s of that
 const HEATMAP_PX_PER_CELL = 4;
+// Side view: the court's length (0 to 20 m) across, height (0 to 8 m) up.
+const SIDE = { pxPerM: 38, left: 20, floor: 312, heightM: 8, backGlassM: 3, backMeshM: 4, netPostM: 0.92 };
+const SIDE_DEPTH_BAND_M = 0.8;        // C3: one camera fixes depth only to about 0.8 m along its line of sight
+const SIDE_TRAIL_FRAMES = 45;         // the fitted path's trail: 1.5 s, fading
+const SIDE_CONTACT_FRAMES = 60;       // a contact's marker stays 2 s
 const COURT = { width: 10, length: 20, net: 10, serviceNear: 3.05, serviceFar: 16.95 };
 const TEAM_COLOURS = { team_A: "#ffb703", team_B: "#8ecae6" };
 const SLOT_COLOURS = { near_left: "#ffd166", near_right: "#06d6a0", far_left: "#ef476f", far_right: "#a78bfa" };
@@ -111,6 +116,7 @@ function showFrame(frame, force = false) {
   byId("scrub").value = String(frame);
   drawOverlay(frame);
   drawMinimap(frame);
+  drawSideView(frame);
   highlightRows(frame);
 }
 
@@ -435,6 +441,112 @@ function drawMinimap(frame) {
   ctx.globalAlpha = 1;
 }
 
+// --------------------------------------------------------------- side view
+
+// Court length y (m) and height z (m) to side-view pixels: the camera's (near) end on the left.
+function sideXY(y, z) {
+  return [SIDE.left + y * SIDE.pxPerM, SIDE.floor - z * SIDE.pxPerM];
+}
+
+// A marker at a side-view point (y, z in metres): filled for the ball, hollow for a contact.
+function sideDot(ctx, [y, z], radius, colour, hollow = false) {
+  ctx.beginPath();
+  ctx.arc(...sideXY(y, z), radius, 0, 2 * Math.PI);
+  if (hollow) {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = colour;
+    ctx.fill();
+  }
+}
+
+function sideLine(ctx, from, to, colour, width) {
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(...sideXY(...from));
+  ctx.lineTo(...sideXY(...to));
+  ctx.stroke();
+}
+
+// The floor, the net, and each back wall: glass to 3 m, mesh from 3 to 4 m (configs/court.yaml).
+function drawSideCourt(ctx, canvas) {
+  ctx.fillStyle = "#14213d";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  sideLine(ctx, [0, 0], [COURT.length, 0], "#ffffff", 2);
+  sideLine(ctx, [COURT.net, 0], [COURT.net, SIDE.netPostM], "#dddddd", 3);
+  for (const y of [0, COURT.length]) {
+    sideLine(ctx, [y, 0], [y, SIDE.backGlassM], WALL_COLOURS.glass, 4);
+    sideLine(ctx, [y, SIDE.backGlassM], [y, SIDE.backMeshM], WALL_COLOURS.mesh, 4);
+  }
+  ctx.fillStyle = "#bbbbbb";
+  ctx.font = "13px sans-serif";
+  ctx.fillText("near (camera end)", SIDE.left + 4, SIDE.floor + 16);
+  ctx.fillText("net", sideXY(COURT.net, 0)[0] - 9, SIDE.floor + 16);
+  ctx.fillText("far", sideXY(COURT.length, 0)[0] - 22, SIDE.floor + 16);
+  for (const z of [2, 4, 6, 8]) {
+    ctx.fillText(`${z} m`, sideXY(COURT.length, z)[0] + 6, sideXY(0, z)[1] + 4);
+  }
+}
+
+// Where a contact sits in the side view: its 3D point if the log has one, a floor bounce on the floor,
+// else the fitted flight at that frame; null when nothing places it.
+function sideContactPoint(row) {
+  if (row.court_m && row.court_m.length === 3) {
+    return [row.court_m[1], row.court_m[2]];
+  }
+  if (row.court_m && row.surface === "floor") {
+    return [row.court_m[1], 0];
+  }
+  const flight = (state.overlay.flights || []).find((f) => f.points_m && f.first <= row.frame && row.frame <= f.last);
+  return flight ? flight.points_m[row.frame - flight.first].slice(1) : null;
+}
+
+// The fitted 3D path as a band as wide as the depth uncertainty, its trail fading; no flight, no path.
+function drawSideFlights(ctx, frame) {
+  for (const flight of state.overlay.flights || []) {
+    if (!flight.points_m || frame < flight.first || frame > flight.last + SIDE_TRAIL_FRAMES) {
+      continue;
+    }
+    const upTo = Math.min(frame, flight.last) - flight.first;
+    for (let k = Math.max(1, upTo - SIDE_TRAIL_FRAMES); k <= upTo; k += 1) {
+      const age = frame - (flight.first + k);
+      const fade = Math.max(0.1, 1 - age / SIDE_TRAIL_FRAMES);
+      const [from, to] = [flight.points_m[k - 1], flight.points_m[k]];
+      ctx.globalAlpha = 0.25 * fade;
+      sideLine(ctx, from.slice(1), to.slice(1), BALL_COLOUR, SIDE_DEPTH_BAND_M * SIDE.pxPerM);
+      ctx.globalAlpha = fade;
+      sideLine(ctx, from.slice(1), to.slice(1), BALL_COLOUR, 2);
+    }
+    ctx.globalAlpha = 1;
+    if (frame <= flight.last) {
+      sideDot(ctx, flight.points_m[upTo].slice(1), 6, BALL_COLOUR);
+    }
+  }
+}
+
+function drawSideView(frame) {
+  const canvas = byId("sideview");
+  if (!canvas) {
+    return;
+  }
+  const ctx = canvas.getContext("2d");
+  drawSideCourt(ctx, canvas);
+  drawSideFlights(ctx, frame);
+  for (const row of state.events.rows) {
+    if (["bounce", "hit", "wall"].includes(row.kind) && row.frame <= frame && frame - row.frame < SIDE_CONTACT_FRAMES) {
+      const point = sideContactPoint(row);
+      if (point) {
+        ctx.globalAlpha = 1 - (frame - row.frame) / SIDE_CONTACT_FRAMES;
+        sideDot(ctx, point, 7, kindColour(row), true);
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
 // ------------------------------------------------------------ event table
 
 function describeEvent(row) {
@@ -634,6 +746,7 @@ async function loadClip(clip) {
   state.scouting = scouting;
   state.frame = null;
   byId("synthetic-banner").hidden = !clip.synthetic;
+  byId("clip-label").textContent = `This clip: ${clip.split_label || clip.split}`;
   const canvas = byId("overlay");
   canvas.width = clip.width;      // draw in source pixels; CSS scales the canvas with the video
   canvas.height = clip.height;

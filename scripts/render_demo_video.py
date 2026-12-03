@@ -2,10 +2,10 @@
 
 Reads demo/data/clips.json, each clip's overlay.json and events.json, and the
 720p clips in demo/media/ (run scripts/build_demo.py first). Writes:
-- demo/media/rendered/shot_NNN.mp4: one rendered clip per demo clip;
-- demo/media/demo_reel.mp4: a 1 s title card before each rendered clip;
-- demo/qa/d2/shot_NNN_<k>.jpg: 3 stills per clip, to check the drawing by eye
-  (session D's stills stay in demo/qa/).
+- data/demo_rendered/shot_NNN.mp4: one rendered clip per demo clip (gitignored, not served);
+- demo/media/demo_reel.mp4: the clips never tuned on (eval, another match), each after a 1 s title card;
+- demo/qa/e/shot_NNN_<k>.jpg: 3 stills per clip, to check the drawing by eye
+  (sessions D's and D2's stills stay in demo/qa/ and demo/qa/d2/).
 
 Usage:
     python scripts/render_demo_video.py
@@ -25,15 +25,22 @@ from padel.viz.render import NET_Y, TITLE_CARD_FRAMES, VideoWriter, draw_frame, 
 
 REPO = Path(__file__).resolve().parents[1]
 DEMO = REPO / "demo"
-QA = DEMO / "qa" / "d2"
+QA = DEMO / "qa" / "e"
+REEL_SPLITS = ("eval", "unseen")      # the reel shows only footage nothing was tuned on
+# The rendered clips are for watching one by one, not for the page (it draws its own overlay on the plain
+# clips), so they stay out of demo/: the page's folder must stay under a static host's 100 MB.
+RENDERED = REPO / "data" / "demo_rendered"
+# The three eval clips make a 105 s reel: at the clips' CRF 25 it is 31 MB, over a static host's 25 MB
+# file limit. Three CRF steps cost about a third of the bitrate (about 22 MB); the clips keep CRF 25.
+REEL_CRF = 28
 VIDEO_SIZE_PX = (1280, 720)
 
 
 def strip_text(clip: dict, frame: int) -> str:
-    """The top strip: shot, split, source frame (and clip frame), and the calibration caveat."""
+    """The top strip: shot, split label ("eval: never tuned on"), source frame (and clip frame)."""
     source = clip["source_start_frame"] + frame
-    return (f"Shot {clip['shot_id']:03d} · {clip['split']} · frame {source} (clip {frame}) · "
-            "pipeline output, no accuracy claim · calls uncalibrated")
+    return (f"Shot {clip['shot_id']:03d} · {clip.get('split_label', clip['split'])} · frame {source} "
+            f"(clip {frame}) · pipeline output; scores in docs/results/eval.md")
 
 
 def still_frames(rows: list[dict], n_frames: int) -> list[int]:
@@ -55,15 +62,14 @@ def still_frames(rows: list[dict], n_frames: int) -> list[int]:
 def title_lines(clip: dict, rank: int, total: int) -> tuple[str, list[str]]:
     """Title card text for one clip."""
     end = clip["source_start_frame"] + clip["n_frames"] - 1
-    return (f"Rally {rank} of {total} · shot {clip['shot_id']:03d}",
-            [f"{clip['split']} shot · source frames {clip['source_start_frame']}-{end} · "
-             f"{clip['n_frames'] / clip['fps']:.1f} s",
-             "Pipeline output only: no accuracy claim.",
-             "Every call abstains until calibration; the leanings shown are uncalibrated."])
+    return (f"Rally {rank} of {total} · shot {clip['shot_id']:03d} · {clip.get('split_label', clip['split'])}",
+            [f"source frames {clip['source_start_frame']}-{end} · {clip['n_frames'] / clip['fps']:.1f} s",
+             "Frozen pipeline output, precomputed on a laptop.",
+             "Confidences calibrated on dev; a call under 0.90 abstains (most do)."])
 
 
-def render_clip(clip: dict, rank: int, total: int, reel: VideoWriter, fps: Fraction) -> tuple[int, float]:
-    """Render one clip to demo/media/rendered/ and append it (after its title card) to the reel.
+def render_clip(clip: dict, rank: int, total: int, reel: VideoWriter | None, fps: Fraction) -> tuple[int, float]:
+    """Render one clip to data/demo_rendered/ and, unless reel is None, append it (after its title card) to the reel.
 
     Returns (frames rendered, seconds spent drawing, decoding and encoding).
     """
@@ -73,17 +79,19 @@ def render_clip(clip: dict, rank: int, total: int, reel: VideoWriter, fps: Fract
     stills = still_frames(events["rows"], clip["n_frames"])
     for old in QA.glob(f"{clip['id']}_*.jpg"):    # stills of an earlier render may be at other frames
         old.unlink()
-    title, lines = title_lines(clip, rank, total)
-    card = title_card(VIDEO_SIZE_PX, title, lines)
-    for _ in range(TITLE_CARD_FRAMES):
-        reel.write(card)
+    if reel is not None:
+        title, lines = title_lines(clip, rank, total)
+        card = title_card(VIDEO_SIZE_PX, title, lines)
+        for _ in range(TITLE_CARD_FRAMES):
+            reel.write(card)
     started = time.perf_counter()
-    writer = VideoWriter(DEMO / "media" / "rendered" / f"{clip['id']}.mp4", VIDEO_SIZE_PX, fps)
+    writer = VideoWriter(RENDERED / f"{clip['id']}.mp4", VIDEO_SIZE_PX, fps)
     count = 0
     for frame, image in iter_frames(DEMO / clip["video"]):
         draw_frame(image, index, events, frame, strip_text(clip, frame))
         writer.write(image)
-        reel.write(image)
+        if reel is not None:
+            reel.write(image)
         if frame in stills:
             cv2.imwrite(str(QA / f"{clip['id']}_{frame:04d}.jpg"), image)
         count += 1
@@ -97,10 +105,12 @@ def main() -> None:
     clips = json.loads((DEMO / "data" / "clips.json").read_text())["clips"]
     fps = Fraction(clips[0]["fps_fraction"])
     QA.mkdir(parents=True, exist_ok=True)
-    reel = VideoWriter(DEMO / "media" / "demo_reel.mp4", VIDEO_SIZE_PX, fps)
+    reel = VideoWriter(DEMO / "media" / "demo_reel.mp4", VIDEO_SIZE_PX, fps, crf=REEL_CRF)
     total_frames, total_seconds = 0, 0.0
-    for rank, clip in enumerate(clips, start=1):
-        frames, seconds = render_clip(clip, rank, len(clips), reel, fps)
+    in_reel = [clip for clip in clips if clip["split"] in REEL_SPLITS]
+    for clip in clips:
+        rank = in_reel.index(clip) + 1 if clip in in_reel else 0
+        frames, seconds = render_clip(clip, rank, len(in_reel), reel if clip in in_reel else None, fps)
         total_frames, total_seconds = total_frames + frames, total_seconds + seconds
         print(f"{clip['id']}: {frames} frames in {seconds:.1f} s ({frames / seconds:.1f} fps)")
     reel.close()

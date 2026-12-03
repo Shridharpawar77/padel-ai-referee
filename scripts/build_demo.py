@@ -31,7 +31,8 @@ from padel.io.derived import (ball_model_name, candidate_live_shot_ids, load_cam
 from padel.io.labels import save_json_atomic
 from padel.io.meta import make_meta
 from padel.viz import overlay_data as od
-from padel.viz.clips import RULE_TEXT, choose_clips, eligible_shots, read_court_verdicts, self_check_verdicts
+from padel.viz.clips import (RULE_TEXT, SPLIT_LABELS, choose_clips, eligible_shots, read_court_verdicts,
+                             self_check_verdicts)
 from padel.viz.events_data import build_events, parse_logs
 from padel.viz.inputs import InputLog, read_ball, read_json, read_names
 from padel.viz.media import check_first_frame, cut_clip, probe_clip
@@ -43,12 +44,15 @@ CLIP_SIZE_PX = (1280, 720)          # the cut clips' size
 MAX_FILE_BYTES = 25 * 1000 * 1000   # a free static host's per-file limit (Cloudflare Pages: 25 MiB)
 
 
-def clip_entry(shot: dict, rank: int, fps, prefix: str = "") -> dict:
-    """One clips.json entry: what the page needs to play a clip and line up its overlay."""
+def clip_entry(shot: dict, rank: int, fps, prefix: str = "", label: str | None = None) -> dict:
+    """One clips.json entry: what the page needs to play a clip and line up its overlay.
+    label: how the clip's split is named (padel.viz.clips.SPLIT_LABELS by default)."""
     clip_id = prefix + shot_name(shot["shot_id"], "")
+    label = label or SPLIT_LABELS[shot["split"]]
     return {
         "id": clip_id,
-        "title": f"Rally {rank} · shot {shot['shot_id']:03d} ({shot['split']}, {shot['seconds']:.1f} s)",
+        "title": f"{label} · rally {rank} · shot {shot['shot_id']:03d} ({shot['seconds']:.1f} s)",
+        "split_label": label,
         "video": f"media/{clip_id}.mp4",
         "fps": float(fps),
         "fps_fraction": f"{fps.numerator}/{fps.denominator}",
@@ -145,7 +149,9 @@ def main() -> None:
     parser.add_argument("--demo-out", type=Path, default=DEMO, help="where clips.json, data/ and media/ go")
     parser.add_argument("--prefix", default="", help="clip id prefix, e.g. kuwait_ (another video)")
     parser.add_argument("--unseen", action="store_true",
-                        help="another match: no dev-only rule, court fits judged by their own check")
+                        help="another match: no split rule, court fits judged by their own check")
+    parser.add_argument("--label", help="how another match's clips are named, e.g. 'Kuwait 2026: another match, "
+                                        "never tuned on'")
     args = parser.parse_args()
     derived = args.data / "derived"
     set_derived_dir(derived)
@@ -153,9 +159,16 @@ def main() -> None:
     fps = video_fps()
     summary = derived / "court" / "summary.csv"
     verdicts = self_check_verdicts(summary) if args.unseen else read_court_verdicts(summary)
-    eligible = eligible_shots(shots_file()["shots"], set(candidate_live_shot_ids()), verdicts, fps, args.unseen)
-    main_clips, spares = choose_clips(eligible)
-    clips = [clip_entry(shot, rank, fps, args.prefix) for rank, shot in enumerate(main_clips, start=1)]
+    # Eval first: nothing was tuned on eval shots, so they are the honest demo and the page opens on one.
+    splits = ["unseen"] if args.unseen else ["eval", "dev"]
+    main_clips, spares, eligible = [], [], []
+    clips = []
+    for split in splits:
+        found = eligible_shots(shots_file()["shots"], set(candidate_live_shot_ids()), verdicts, fps, args.unseen,
+                               split)
+        chosen, spare = choose_clips(found)
+        main_clips, spares, eligible = main_clips + chosen, spares + spare, eligible + found
+        clips += [clip_entry(shot, rank, fps, args.prefix, args.label) for rank, shot in enumerate(chosen, start=1)]
     inputs = {}
     for clip in clips:
         clip["media_check"] = cut_and_check(source_video(), clip, fps, args.recut, args.demo_out)

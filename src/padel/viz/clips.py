@@ -2,7 +2,8 @@
 
 The rule never looks at the ball track, the contacts or the calls, so the
 demo cannot be picked to flatter the pipeline:
-1. dev shots only (configs/splits.yaml), not straddling a block edge;
+1. shots of one split (configs/splits.yaml: dev, or eval after the freeze),
+   not straddling a block edge;
 2. candidate live shots (session A's rule: pre-label live, or p_live at
    least padel.io.derived.LIVE_MIN_P);
 3. a good court fit: the visual verdict in data/derived/court/summary.csv
@@ -35,11 +36,14 @@ GOOD_COURT_VERDICT_PREFIX = "ok"
 MIN_SELF_CHECK_OK_SHARE = 0.9
 
 RULE_TEXT = (
-    "dev live shots (pre-label live, or p_live >= 0.3), with a court fit whose visual verdict "
-    "in data/derived/court/summary.csv starts with 'ok', at least 6 s long, not straddling a "
-    "dev/eval block edge; the 3 longest are the clips, the next 3 are spares. "
+    "per split (dev, and eval after the freeze), live shots (pre-label live, or p_live >= 0.3), with a "
+    "court fit whose visual verdict in data/derived/court/summary.csv starts with 'ok', at least 6 s long, "
+    "not straddling a dev/eval block edge; the 3 longest are the clips, the next 3 are spares. "
     "Chosen without looking at the ball track, contacts or calls."
 )
+# How each split is named on the page, the video's top strip and the reel's title cards.
+# Nothing was tuned on eval shots or on another match, which is why those are the honest demo.
+SPLIT_LABELS = {"dev": "dev", "eval": "eval: never tuned on", "unseen": "another match, never tuned on"}
 
 
 def read_court_verdicts(summary_csv: Path) -> dict[int, str]:
@@ -61,12 +65,13 @@ def is_good_court_fit(verdict: str | None) -> bool:
 
 
 def eligible_shots(shots: list[dict], live_ids: set[int], verdicts: dict[int, str], fps: Fraction,
-                   unseen: bool = False) -> list[dict]:
+                   unseen: bool = False, split: str = "dev") -> list[dict]:
     """Shots that pass the rule, longest first.
 
     shots: shots.json entries (start_frame, end_frame exclusive); live_ids:
     candidate live shot ids; fps: the source's exact frame rate; unseen: the
-    video is another match, never tuned on (no dev-only rule; split "unseen").
+    video is another match, never tuned on (no split rule; split "unseen");
+    split: the split the shots must lie in ("dev" or "eval").
     Returns {shot_id, start_frame, end_frame, seconds, split, court_verdict} dicts.
     """
     chosen = []
@@ -74,10 +79,10 @@ def eligible_shots(shots: list[dict], live_ids: set[int], verdicts: dict[int, st
         start, end = shot["start_frame"], shot["end_frame"]
         seconds = float((end - start) / fps)
         verdict = verdicts.get(shot["shot_id"])
-        if (shot["shot_id"] in live_ids and (unseen or split_for_span(start, end) == "dev")
+        if (shot["shot_id"] in live_ids and (unseen or split_for_span(start, end) == split)
                 and is_good_court_fit(verdict) and seconds >= MIN_CLIP_SECONDS):
             chosen.append({"shot_id": shot["shot_id"], "start_frame": start, "end_frame": end,
-                           "seconds": round(seconds, 2), "split": "unseen" if unseen else "dev",
+                           "seconds": round(seconds, 2), "split": "unseen" if unseen else split,
                            "court_verdict": verdict})
     # Ties (same length) go to the earlier shot, so the choice is deterministic.
     return sorted(chosen, key=lambda s: (-(s["end_frame"] - s["start_frame"]), s["shot_id"]))

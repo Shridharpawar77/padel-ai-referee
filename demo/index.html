@@ -14,11 +14,16 @@
     </label>
   </header>
 
-  <p class="banner">
-    Precomputed pipeline output on dev shots of the Rotterdam final. <strong>No accuracy is claimed here.</strong>
-    Until the calibration step, every call <em>abstains</em> by design. The page shows which way each call
-    leans (its <code>p</code>), and that leaning is <strong>uncalibrated</strong>.
-  </p>
+  <div class="banner intro">
+    <p>A computer-vision pipeline that watches padel broadcast footage and writes officiating calls, each with a
+      confidence and the option to abstain, plus per-player scouting metrics with a trust flag on each.</p>
+    <p><strong>Precomputed on a laptop (about 4 fps end to end), so this page plays the results back.</strong>
+      The pipeline is frozen; clips marked <em>eval: never tuned on</em> were never used to tune or calibrate
+      anything, unlike the <em>dev</em> clips.</p>
+    <p>Rotterdam footage supplied by the client for this assignment. Code, labels and every result:
+      <a href="https://github.com/Shridharpawar77/padel-ai-referee">github.com/Shridharpawar77/padel-ai-referee</a>.</p>
+  </div>
+  <p id="clip-label" class="clip-label"></p>
   <p id="synthetic-banner" class="banner" hidden>
     Synthetic sample: a test pattern with a made-up rally pushed through the real rules engine.
   </p>
@@ -50,6 +55,12 @@
         <label><input type="checkbox" id="show-badges" checked> event log</label>
       </div>
       <p id="ball-note" class="hint"></p>
+      <h2>Side view of the ball's flight</h2>
+      <canvas id="sideview" width="830" height="336"></canvas>
+      <p class="hint">The court from the side (length across, height up; glass blue, mesh pink, the net in the
+        middle), with the ball's fitted 3D flight and the contacts where the pipeline put them, in the event
+        log's colours. One camera fixes depth only to about 0.8 m along its line of sight, so the path is drawn
+        as a band that wide; where no flight was fitted there is a gap, not a guess.</p>
     </section>
 
     <aside class="side-panel">
@@ -79,8 +90,10 @@
   <section>
     <h2>Calls and events</h2>
     <p id="events-status" class="banner" hidden>Calls pending: the pipeline has not written a rally log for this clip yet.</p>
-    <p class="hint">Click a row to jump to its frame. "abstained (leaning IN 0.97, uncalibrated)" means the call did not
-      decide; if forced, it would say IN, with an uncalibrated probability of 0.97.</p>
+    <p class="hint">Click a row to jump to its frame. A call's confidence is calibrated on dev rallies and is its
+      own confidence times the probability that its bounce or serve is real; under 0.90 it abstains.
+      "abstained (confidence 0.38; leans IN, 1.00 if the event is real)" means: not sure enough to call, and if
+      the bounce is real the geometry says IN. Most calls abstain (see Results).</p>
     <table id="events">
       <thead><tr><th>Time</th><th>Frame</th><th>Event</th><th>Who / where</th><th>Calls</th><th>Why</th></tr></thead>
       <tbody></tbody>
@@ -89,6 +102,37 @@
       <summary>JSON event log (rally logs as the pipeline wrote them; source frames)</summary>
       <pre id="event-json"></pre>
     </details>
+  </section>
+
+  <section id="results">
+    <h2>Results on held-out (eval) rallies</h2>
+    <p class="hint">Frozen pipeline (commit e89f7c5), scored once on 14 eval rallies labelled by a model-assisted
+      review. 95% intervals bootstrap over rallies. Full tables:
+      <a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval.md">docs/results/eval.md</a>;
+      what went wrong and why:
+      <a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/error_analysis.md">error analysis</a>.</p>
+    <table class="results">
+      <thead><tr><th>Measure</th><th>Eval</th><th>Abstain rate</th></tr></thead>
+      <tbody>
+        <tr><td>Bounce detection (floor, glass, mesh, net), asserted contacts: precision</td>
+          <td>72% [52, 92] (13/18)</td><td>n/a</td></tr>
+        <tr><td>Bounce recall among the pipeline's own proposals (no missed bounce was added to the labels)</td>
+          <td>13% [6, 21] (13/97); 58% counting every candidate</td><td>n/a</td></tr>
+        <tr><td>Racket hits: precision (a lower bound)</td><td>75% [57, 89] (18/24)</td><td>n/a</td></tr>
+        <tr><td>In/out on labelled floor bounces: share right if every call answered</td>
+          <td>63% [42, 83] (17/27)*</td><td>100% (27/27)</td></tr>
+        <tr><td>Serves: labelled serves the pipeline found and called</td>
+          <td>2 of 14 found; legality scored on 1, wrong if forced</td><td>100% (1/1)</td></tr>
+        <tr><td>All 35 calls at the 0.90 threshold</td><td>none made</td><td>100%</td></tr>
+        <tr><td>Live-play shot classification (34 eval shots)</td><td>97% [85, 99.5]</td><td>n/a</td></tr>
+        <tr><td>Ball on 78 random eval frames with a ball: final track within 15 px</td>
+          <td>60% (TrackNetV3 raw: 81%)</td><td>n/a</td></tr>
+      </tbody>
+    </table>
+    <p class="hint">*The labels' "out" follows the service line (18 of 20 labelled out lie beyond it), while in a
+      padel rally the whole enclosed floor is in: this number measures that mismatch more than the geometry.
+      So the system, as frozen, defers every call to a person; its value today is in proposing contacts and
+      their surface, not in deciding them.</p>
   </section>
 
   <section>

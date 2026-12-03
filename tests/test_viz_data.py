@@ -129,28 +129,28 @@ def test_leaning_and_call_text():
     log = synthetic_log()
     in_out = log.events[3].calls[0]
     assert leaning(in_out) == ("in", 0.97)
-    assert call_text(in_out, calibrated=False) == "abstained (leaning IN 0.97, uncalibrated)"
+    assert call_text(in_out, calibrated=False) == "abstained (confidence 0.48; leans IN, 0.97 if the event is real, uncalibrated)"
     assert leaning(log.events[5].calls[0]) == ("out", pytest.approx(0.96))
     assert call_text(log.events[5].calls[0], calibrated=True) == "OUT 0.96"
     assert leaning(log.events[1].calls[0]) == (None, 0.5)
-    assert call_text(log.events[1].calls[0], calibrated=False) == "abstained (no leaning, p 0.50, uncalibrated)"
+    assert call_text(log.events[1].calls[0], calibrated=False) == "abstained (confidence 0.25, no leaning, uncalibrated)"
     assert leaning(log.outcome) == ("far wins", 0.25)
 
 
 def test_badges_are_short_and_have_a_kind():
     log = synthetic_log()
     names = {"near_left": "team_A_left"}
-    assert badge_text(log.events[1], names) == "Serve · abstained, leans FAULT 0.80"
+    assert badge_text(log.events[1], names) == "Serve · abstained 0.40, leans FAULT"
     assert badge_text(log.events[2], names) == "Hit · team_A_left"
     assert badge_text(log.events[2], {}) == "Hit · near left"
-    assert badge_text(log.events[3], names) == "Bounce · abstained, leans IN 0.97"
+    assert badge_text(log.events[3], names) == "Bounce · abstained 0.48, leans IN"
     assert badge_text(log.events[4], names) == "Wall · glass"
     assert badge_text(log.events[0], names) is None
     assert badge_text(log.events[0], names, mid_rally=True) == "Rally start · no serve seen"
     assert [badge_kind(e) for e in log.events] == ["other", "serve", "hit", "bounce", "wall", "bounce", "other"]
-    assert badge_call_text(log.events[1].calls[0]) == "abstained, no leaning"      # p 0.5: nothing seen
+    assert badge_call_text(log.events[1].calls[0]) == "abstained 0.25"      # p 0.5: nothing seen
     rows = build_events([log], 1000, 30.0, names)["rows"]
-    assert rows[-1]["kind"] == "point" and rows[-1]["badge"] == "Point · abstained, leans FAR WINS 0.25"
+    assert rows[-1]["kind"] == "point" and rows[-1]["badge"] == "Point · abstained 0.00, leans FAR WINS"
 
 
 def test_rows_say_where_the_landing_point_came_from_and_when_no_serve_was_seen():
@@ -174,7 +174,7 @@ def test_events_adapter_rows_frames_and_minimap_classes():
     assert [r["minimap"] for r in rows if r["minimap"]] == ["abstain", "out"]
     outcome = rows[-1]
     assert outcome["event"] == "outcome" and outcome["frame"] == 30     # the rally's last frame, after rally_end
-    assert outcome["badge"] == "Point · abstained, leans FAR WINS 0.25"
+    assert outcome["badge"] == "Point · abstained 0.00, leans FAR WINS"
     assert events["rallies"][0]["rally_id"] == "r"
 
 

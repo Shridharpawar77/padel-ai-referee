@@ -312,7 +312,7 @@ LEGEND_LINES = [
     ("ball: filled detected, hollow filled-in", BALL),
     ("bounce: green in, red out, grey abstained", BOUNCE["abstain"]),
     ("boxes: amber team A, blue team B", TEAM["team_A"]),
-    ("calls uncalibrated; all abstain for now", WHITE),
+    ("calls calibrated on dev; abstain under 0.90", WHITE),
 ]
 
 

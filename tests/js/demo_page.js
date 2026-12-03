@@ -108,7 +108,8 @@ async function checkClip(index) {
   drawnText.length = 0;
   present(withBadge.frame);
   assert.ok(drawnText.includes(withBadge.badge), `badge "${withBadge.badge}" drawn at frame ${withBadge.frame}`);
-  assert.ok(drawnText.includes("Event log · leanings uncalibrated"), "the event panel's header is drawn");
+  // The frozen logs are calibrated on dev, so the header no longer says "leanings uncalibrated".
+  assert.ok(drawnText.includes("Event log"), "the event panel's header is drawn");
   const players = page(`state.index.players.get(${withBadge.frame}) || []`);
   assert.ok(players.every((p) => typeof p.minimap === "string"), "every player has a minimap status from the build");
   assert.ok(rows.every((row) => !row.badge || typeof row.kind === "string"), "every badged row has a kind");

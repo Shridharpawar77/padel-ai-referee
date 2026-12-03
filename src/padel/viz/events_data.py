@@ -63,27 +63,30 @@ def leaning(call: Call) -> tuple[str | None, float]:
 
 
 def call_text(call: Call, calibrated: bool) -> str:
-    """"IN 0.94" for a decision (its confidence), "abstained (leaning IN 1.00, uncalibrated)" for an abstention."""
+    """"IN 0.94" for a decision (its confidence); for an abstention its logged confidence and its leaning,
+    "abstained (confidence 0.38; leans IN, 1.00 if the bounce is real)"; "uncalibrated" before calibration."""
     mark = "" if calibrated else ", uncalibrated"
     if call.decision != ABSTAIN:
         return f"{call.decision.upper()} {call.confidence:.2f}" + ("" if calibrated else " (uncalibrated)")
     answer, p = leaning(call)
     if answer is None:
-        return f"abstained (no leaning, p {call.p:.2f}{mark})"
-    return f"abstained (leaning {answer.upper()} {p:.2f}{mark})"
+        return f"abstained (confidence {call.confidence:.2f}, no leaning{mark})"
+    return f"abstained (confidence {call.confidence:.2f}; leans {answer.upper()}, {p:.2f} if the event is real{mark})"
 
 
 def badge_call_text(call: Call) -> str:
-    """A call in a few words for the event panel: "IN 0.94" (a decision) or "abstained, leans IN 1.00".
+    """A call in a few words for the event panel: "IN 0.94" (a decision) or "abstained 0.38, leans IN".
 
-    No "uncalibrated" here: the panel's header says it once for every line.
+    The number is the logged confidence, the one the abstain threshold reads
+    (the call's own confidence times its event's p), so a viewer sees why it
+    abstained. The page's table also gives the leaning's p if the event is real.
     """
     if call.decision != ABSTAIN:
         return f"{call.decision.upper()} {call.confidence:.2f}"
-    answer, p = leaning(call)
+    answer, _ = leaning(call)
     if answer is None:
-        return "abstained, no leaning"
-    return f"abstained, leans {answer.upper()} {p:.2f}"
+        return f"abstained {call.confidence:.2f}"
+    return f"abstained {call.confidence:.2f}, leans {answer.upper()}"
 
 
 def who(slot: str | None, names: dict[str, str]) -> str | None:

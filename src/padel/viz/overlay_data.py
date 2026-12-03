@@ -200,17 +200,18 @@ def good_segments(flights: dict) -> list[dict]:
     return [s for s in flights.get("segments", []) if s.get("fit") and s["fit"].get("good")]
 
 
-def flight_curve(segment: dict, P_by_frame: dict[int, np.ndarray], fps: float) -> tuple[list[int], np.ndarray]:
-    """A good segment's fitted 3D path, projected at each of its frames that has a camera: (frames, (N, 2) px)."""
+def flight_curve(segment: dict, P_by_frame: dict[int, np.ndarray], fps: float
+                 ) -> tuple[list[int], np.ndarray, np.ndarray]:
+    """A good segment's fitted 3D path at each of its frames that has a camera: (frames, (N, 2) px, (N, 3) m)."""
     fit = segment["fit"]
     flight = Flight(t0_frame=fit["t0_frame"], state=np.array(fit["position_m"] + fit["velocity_mps"], dtype=float),
                     residuals_px=np.zeros(1), covariance=np.zeros((6, 6)))
     frames = [f for f in range(segment["first_frame"], segment["last_frame"] + 1) if f in P_by_frame]
     if not frames:
-        return [], np.zeros((0, 2))
+        return [], np.zeros((0, 2)), np.zeros((0, 3))
     positions = flight.states_at(frames, fps)[:, :3]
     pixels = [project_point(P_by_frame[f], p) for f, p in zip(frames, positions)]
-    return frames, np.array(pixels)
+    return frames, np.array(pixels), positions
 
 
 def project_point(P: np.ndarray, point_m) -> np.ndarray:
@@ -221,15 +222,20 @@ def project_point(P: np.ndarray, point_m) -> np.ndarray:
 
 def flight_curves(flights: dict, cam_frames: np.ndarray, cameras: list[Camera], source_start: int,
                   fps: float) -> list[dict]:
-    """[{first, last (clip frames), points_px, speed_mps, rms_px}] for each good C3 flight segment."""
+    """[{first, last (clip frames), points_px, points_m, speed_mps, rms_px}] for each good C3 flight segment.
+
+    points_m is the fitted 3D path (court metres, one point per frame from first to last) for the page's side
+    view. It rests on one camera: depth along the camera's line of sight is known only to about 0.8 m (C3).
+    """
     out = []
     for segment in good_segments(flights):
         wanted = list(range(segment["first_frame"], segment["last_frame"] + 1))
         P_by_frame = projection_matrices(wanted, cam_frames, cameras)
-        frames, pixels = flight_curve(segment, P_by_frame, fps)
+        frames, pixels, positions = flight_curve(segment, P_by_frame, fps)
         if frames:
             out.append({"first": clip_frame(frames[0], source_start), "last": clip_frame(frames[-1], source_start),
                         "points_px": [round_list(p, PIXEL_DIGITS) for p in pixels],
+                        "points_m": [round_list(p, METRE_DIGITS) for p in positions],
                         "speed_mps": segment["fit"]["speed_mps"], "rms_px": segment["fit"]["rms_px"]})
     return out
 

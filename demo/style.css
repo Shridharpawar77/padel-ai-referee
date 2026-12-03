@@ -28,6 +28,10 @@ main { display: grid; grid-template-columns: 1fr 240px; gap: 16px; margin-top: 1
 #scrub { flex: 1 1 200px; }
 .toggles { color: var(--muted); }
 #minimap { background: #2a6fdb; border-radius: 4px; }
+#sideview { width: 100%; max-width: 830px; border-radius: 4px; display: block; }
+.banner.intro p { margin: 4px 0; }
+.clip-label { font-weight: 600; margin: 8px 0 0; }
+table.results td:first-child { width: 55%; }
 .minimap-legend { margin: 2px 0 0; font-size: 13px; }
 
 /* Legend: small swatches matching the overlay colours in app.js. */

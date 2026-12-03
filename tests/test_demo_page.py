@@ -30,7 +30,8 @@ def clips() -> list[dict]:
 def test_index_loads_the_script_and_styles_that_exist():
     html = (DEMO / "index.html").read_text()
     for name in re.findall(r'(?:src|href)="([^"]+)"', html):
-        assert (DEMO / name).exists(), name
+        if not name.startswith("https://"):          # links out (the repo, the results) are not page files
+            assert (DEMO / name).exists(), name
 
 
 def test_every_clip_file_the_page_fetches_exists_and_parses():
