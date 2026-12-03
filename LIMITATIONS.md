@@ -5,6 +5,15 @@ the day it was found. Newest first within each section.
 
 Each entry says what happens, the evidence, what it affects, and its status.
 
+**What the demo draws is not what is scored (since session G, 4 Dec).** The
+page and the videos show the ball only on confirmed path segments (track
+pieces that pass the gates of `padel.viz.ball_pieces`) and the side view
+only on flights that pass its physics checks (17 of 54 on the demo clips).
+Hiding them changes no score: every scored output (`results/`, `labels/`,
+`configs/`, `data/derived/events/`, 865 files) has the same sha256 as before
+session G. The page's "raw detections" and "show rejected flights" switches
+show everything that was hidden.
+
 ## Known failures
 
 ### 2026-12-04 (session G): two thirds of the fitted flights break physics as drawn
@@ -782,6 +791,26 @@ Each entry says what happens, the evidence, what it affects, and its status.
   for this video.
 - **Status:** accepted. Re-check with a newer yt-dlp if a re-download is ever
   needed.
+
+## Version 2 (after submission): what would fix the biggest entries above
+
+Not built; the pipeline stays frozen. In order:
+
+1. **One full camera per shot** from the net tape and the glass tops as well
+   as the floor lines (session G's check found today's camera puts the tape
+   within 1.5 px, so the floor-only fit is not what sinks flights).
+2. **Each rally solved as one physics problem** anchored at its contacts,
+   with the net and the walls as hard limits, so no flight can pass under
+   the tape or behind the glass; expect depth errors of 0.2 to 0.5 m instead
+   of about 0.8 m along the camera's line of sight.
+3. **Ball tracking by whole flight pieces**, with the mirror test for glass
+   reflections, instead of one point per frame.
+4. **WASB fine-tuned on our own padel frames** (or TrackNetV3 back in the
+   ball stage), where most missed bounces are lost today.
+5. **A hosted upload page** on a pay-per-use GPU, taking uploads only:
+   YouTube blocks cloud servers, and its terms forbid downloading.
+6. **Fresh labels from other matches** to score all of it: the Rotterdam
+   eval rallies have now been looked at too often to judge a new version.
 
 ## Data caveats
 

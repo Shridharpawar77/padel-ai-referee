@@ -2,7 +2,7 @@
 
 Each figure is at most MAX_WIDTH_PX wide and MAX_BYTES on disk (JPEG
 quality stepped down until it fits). Sources:
-- an eval demo still with every overlay (demo/qa/e/, scripts/render_demo_video.py);
+- an eval demo still with every overlay (demo/qa/g/, scripts/render_demo_video.py: session G's clean ball);
 - the court fit and the camera's walls on eval shot 18 (data/qa/events/camera/, C2);
 - one rally's flights from above and from the side (dev shot 80, C3's QA);
 - per-surface precision and recall with 95% intervals, from docs/results/eval.json.
@@ -23,11 +23,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402  (after choosing the file-only backend)
 import numpy as np  # noqa: E402
 
+from padel.viz.side_figure import draw_side, passed  # noqa: E402
+
 FIGURES = Path("docs/figures")
 MAX_WIDTH_PX = 1600
 MAX_BYTES = 300 * 1000
 COPIES = {
-    "demo_still_eval_shot_018.jpg": Path("demo/qa/e/shot_018_0439.jpg"),
+    "demo_still_eval_shot_018.jpg": Path("demo/qa/g/shot_018_0439.jpg"),     # session G's clean ball, 1080p
     "court_and_walls_shot_018.jpg": Path("data/qa/events/camera/shot_018.jpg"),
     "flights_from_above_and_side_shot_080.jpg": Path("data/qa/events/c3/flights_views_shot_080.png"),
 }
@@ -83,72 +85,37 @@ def per_surface_figure(result: dict, path: Path) -> None:
     plt.close(fig)
 
 
-DEPTH_BAND_M = 0.8          # C3: depth along the camera's line of sight is known to about 0.8 m
-SIDE_KIND_COLOURS = {"bounce": "#ff6ec7", "hit": "#d4a600", "wall": "#00a5cc"}   # the event log's kinds, darkened
-
-
 def side_view_figure(clip_id: str, path: Path) -> None:
-    """The page's side view for a whole clip: every fitted flight as a 0.8 m band, contacts at their 3D point."""
+    """The page's side view for a whole clip (session G): flights that passed the physics checks solid and
+    numbered at their highest points with their labels listed above, inferred arcs dashed, failed flights left
+    out (padel.viz.side_figure)."""
     overlay = json.loads(Path(f"demo/data/{clip_id}/overlay.json").read_text())
     rows = json.loads(Path(f"demo/data/{clip_id}/events.json").read_text())["rows"]
-    fig, ax = plt.subplots(figsize=(10, 4), dpi=150)
-    ax.plot([0, 20], [0, 0], color="#333333", linewidth=2)
-    ax.plot([10, 10], [0, 0.92], color="#777777", linewidth=3)
-    for y in (0, 20):
-        ax.plot([y, y], [0, 3], color="#00a5cc", linewidth=4)
-        ax.plot([y, y], [3, 4], color="#d63384", linewidth=4)
-    points_per_m = 72 * 10 / 21              # figure points per metre along the court (10 in for about 21 m)
-    for k, flight in enumerate(overlay["flights"], start=1):
-        ys, zs = zip(*[(p[1], p[2]) for p in flight["points_m"]])
-        ax.plot(ys, zs, color="#ffcf33", linewidth=DEPTH_BAND_M * points_per_m, alpha=0.35, solid_capstyle="round")
-        ax.plot(ys, zs, color="#b08800", linewidth=1.2)
+    counts = overlay["side_view"]["counts"]
+    fig, ax = plt.subplots(figsize=(10, 4.6), dpi=150)
+    arcs = f"{counts['inferred']} inferred arc" + ("" if counts["inferred"] == 1 else "s")
+    title = (f"Side view, {clip_id} (eval): {counts['drawn']} of {counts['flights']} fitted flights pass the physics "
+             f"checks, {counts['hidden']} hidden; {arcs} dashed")
+    draw_side(ax, overlay, rows, title, checked=True)
+    ax.legend(frameon=False, fontsize=7, loc="upper right", bbox_to_anchor=(1.0, 0.78), ncol=3)   # under the list
+    drawn = [f for i, f in enumerate(overlay["flights"]) if passed(overlay, i)]
+    for k, flight in enumerate(drawn, start=1):
         top = flight["points_m"][flight["apex_index"]]
         ax.annotate(str(k), (top[1], top[2]), textcoords="offset points", xytext=(0, 5), ha="center", fontsize=7)
-    flight_list(ax, overlay["flights"])
-    for row in rows:
-        point = side_point(row, overlay["flights"])
-        if row["kind"] in SIDE_KIND_COLOURS and point:
-            ax.scatter(*point, s=40, facecolors="none", edgecolors=SIDE_KIND_COLOURS[row["kind"]], linewidths=1.8)
-    for kind, colour in SIDE_KIND_COLOURS.items():
-        ax.scatter([], [], s=40, facecolors="none", edgecolors=colour, linewidths=1.8, label=kind)
-    ax.set_xlim(-0.5, 20.5)
-    ax.set_ylim(-0.3, 8)
-    ax.set_aspect("equal")
-    ax.set_xlabel("court length (m), camera end on the left", fontsize=8)
-    ax.set_ylabel("height (m)", fontsize=8)
-    ax.set_title(f"Side view of the fitted flights, {clip_id} (eval); band = 0.8 m depth uncertainty, gaps = no fit",
-                 fontsize=9, loc="left")
-    ax.legend(frameon=False, fontsize=7, loc="upper right", bbox_to_anchor=(1.0, 0.8), ncol=3)
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
+    flight_list(ax, drawn)
+    ax.set_ylim(-0.3, 9)
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
 
 
 def flight_list(ax, flights: list[dict]) -> None:
-    """The flights' labels (padel.viz.overlay_data.flight_numbers), numbered as at their highest points, in two
-    columns above the flights: labels at the tops themselves would overlap where flights peak near the net."""
+    """The flights' labels (padel.viz.overlay_data.flight_numbers), numbered as at their highest points, above
+    the flights: labels at the tops themselves would overlap where flights peak near the net."""
     lines = [f"{k}: {flight['label']}" for k, flight in enumerate(flights, start=1)]
-    half = (len(lines) + 1) // 2
-    ax.text(0.0, 7.8, "Each flight: speed just after the contact that started it · highest point "
+    ax.text(0.0, 8.9, "Each drawn flight: speed just after the contact that started it · highest point "
             "(\"uncertain\" where the fit's own uncertainty is 15% or more)", fontsize=7, va="top", color="#333333")
-    for column, chunk in enumerate((lines[:half], lines[half:])):
-        ax.text(0.3 + 6.5 * column, 7.3, "\n".join(chunk), fontsize=7, va="top", color="#333333")
-
-
-def side_point(row: dict, flights: list[dict]) -> tuple[float, float] | None:
-    """A contact's (y, z) as the page places it: its 3D point, a floor bounce on the floor, else the flight."""
-    court = row.get("court_m")
-    if court and len(court) == 3:
-        return court[1], court[2]
-    if court and row.get("surface") == "floor":
-        return court[1], 0.0
-    for f in flights:
-        if f["first"] <= row["frame"] <= f["last"]:
-            p = f["points_m"][row["frame"] - f["first"]]
-            return p[1], p[2]
-    return None
+    ax.text(0.3, 8.4, "   ".join(lines), fontsize=7, va="top", color="#333333")
 
 
 def main() -> None:

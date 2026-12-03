@@ -74,6 +74,14 @@ def contact_point(row: dict, overlay: dict, checked: bool) -> tuple[float, float
 def side_still(overlay: dict, rows: list[dict], title: str, path: Path, checked: bool) -> None:
     """Write one clip's side view (every flight over the whole clip) as a PNG."""
     fig, ax = plt.subplots(figsize=(10, 4), dpi=150)
+    draw_side(ax, overlay, rows, title, checked)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def draw_side(ax, overlay: dict, rows: list[dict], title: str, checked: bool) -> None:
+    """One clip's side view on a matplotlib axis: court, paths, contacts, legend and title."""
     draw_court(ax)
     draw_paths(ax, overlay, checked)
     for row in rows:
@@ -94,6 +102,3 @@ def side_still(overlay: dict, rows: list[dict], title: str, path: Path, checked:
     ax.legend(frameon=False, fontsize=7, loc="upper right", ncol=3)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
-    fig.tight_layout()
-    fig.savefig(path)
-    plt.close(fig)
