@@ -82,11 +82,66 @@ def per_surface_figure(result: dict, path: Path) -> None:
     plt.close(fig)
 
 
+DEPTH_BAND_M = 0.8          # C3: depth along the camera's line of sight is known to about 0.8 m
+SIDE_KIND_COLOURS = {"bounce": "#ff6ec7", "hit": "#d4a600", "wall": "#00a5cc"}   # the event log's kinds, darkened
+
+
+def side_view_figure(clip_id: str, path: Path) -> None:
+    """The page's side view for a whole clip: every fitted flight as a 0.8 m band, contacts at their 3D point."""
+    overlay = json.loads(Path(f"demo/data/{clip_id}/overlay.json").read_text())
+    rows = json.loads(Path(f"demo/data/{clip_id}/events.json").read_text())["rows"]
+    fig, ax = plt.subplots(figsize=(10, 4), dpi=150)
+    ax.plot([0, 20], [0, 0], color="#333333", linewidth=2)
+    ax.plot([10, 10], [0, 0.92], color="#777777", linewidth=3)
+    for y in (0, 20):
+        ax.plot([y, y], [0, 3], color="#00a5cc", linewidth=4)
+        ax.plot([y, y], [3, 4], color="#d63384", linewidth=4)
+    points_per_m = 72 * 10 / 21              # figure points per metre along the court (10 in for about 21 m)
+    for flight in overlay["flights"]:
+        ys, zs = zip(*[(p[1], p[2]) for p in flight["points_m"]])
+        ax.plot(ys, zs, color="#ffcf33", linewidth=DEPTH_BAND_M * points_per_m, alpha=0.35, solid_capstyle="round")
+        ax.plot(ys, zs, color="#b08800", linewidth=1.2)
+    for row in rows:
+        point = side_point(row, overlay["flights"])
+        if row["kind"] in SIDE_KIND_COLOURS and point:
+            ax.scatter(*point, s=40, facecolors="none", edgecolors=SIDE_KIND_COLOURS[row["kind"]], linewidths=1.8)
+    for kind, colour in SIDE_KIND_COLOURS.items():
+        ax.scatter([], [], s=40, facecolors="none", edgecolors=colour, linewidths=1.8, label=kind)
+    ax.set_xlim(-0.5, 20.5)
+    ax.set_ylim(-0.3, 8)
+    ax.set_aspect("equal")
+    ax.set_xlabel("court length (m), camera end on the left", fontsize=8)
+    ax.set_ylabel("height (m)", fontsize=8)
+    ax.set_title(f"Side view of the fitted flights, {clip_id} (eval); band = 0.8 m depth uncertainty, gaps = no fit",
+                 fontsize=9, loc="left")
+    ax.legend(frameon=False, fontsize=7, loc="upper center", ncol=3)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def side_point(row: dict, flights: list[dict]) -> tuple[float, float] | None:
+    """A contact's (y, z) as the page places it: its 3D point, a floor bounce on the floor, else the flight."""
+    court = row.get("court_m")
+    if court and len(court) == 3:
+        return court[1], court[2]
+    if court and row.get("surface") == "floor":
+        return court[1], 0.0
+    for f in flights:
+        if f["first"] <= row["frame"] <= f["last"]:
+            p = f["points_m"][row["frame"] - f["first"]]
+            return p[1], p[2]
+    return None
+
+
 def main() -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
     for name, source in COPIES.items():
         save_small(cv2.imread(str(source)), FIGURES / name)
     per_surface_figure(json.loads(Path("docs/results/eval.json").read_text()), FIGURES / "per_surface_eval.png")
+    side_view_figure("shot_018", FIGURES / "side_view_eval_shot_018.png")
     for path in sorted(FIGURES.iterdir()):
         image = cv2.imread(str(path))
         size = path.stat().st_size
