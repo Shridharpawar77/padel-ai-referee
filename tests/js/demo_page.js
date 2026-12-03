@@ -53,6 +53,7 @@ function element(id) {
   return elements[id];
 }
 element("show-walls").checked = true;   // draw everything in the test, including the optional walls
+element("show-raw").checked = false;    // the page opens on session G's clean ball
 
 function fakeFetch(url) {
   const file = path.join(DEMO, url);
@@ -122,6 +123,18 @@ async function checkClip(index) {
     present(labelled.first);
     assert.ok(drawnText.includes(labelled.label), `side-view label "${labelled.label}" drawn`);
   }
+
+  // The clean ball by default, its note saying so; the raw switch brings back every detection, and back again.
+  assert.ok(page("state.overlay.ball_clean.pieces.length") > 0, "the build wrote the clean ball's pieces");
+  assert.match(element("ball-note").textContent, /^Ball: confirmed path segments only/);
+  const ringFrame = page("state.overlay.ball_clean.ring.length ? state.overlay.ball_clean.ring[0][0] : 0");
+  present(ringFrame);
+  element("show-raw").checked = true;
+  element("show-raw").listeners.change();
+  assert.match(element("ball-note").textContent, /^Ball: raw detections/);
+  element("show-raw").checked = false;
+  element("show-raw").listeners.change();
+  assert.match(element("ball-note").textContent, /^Ball: confirmed path segments only/);
 
   // Clicking the last row seeks to the middle of its frame; "seeked" then shows exactly that frame.
   const last = tbody.children[tbody.children.length - 1];

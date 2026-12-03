@@ -28,6 +28,15 @@ const MAX_BOUNCES_SHOWN = 4;          // the minimap shows the last 4 bounces...
 const BOUNCE_KEEP_FRAMES = 180;       // ...of the last 6 s (29.97 fps)...
 const BOUNCE_FADE_FRAMES = 90;        // ...fading out over the last 3 s of that
 const HEATMAP_PX_PER_CELL = 4;
+// Session G's clean ball (padel.viz.ball_pieces; the video draws the same, src/padel/viz/render.py): one fitted
+// trail per confirmed piece over the last 0.35 s, fading and tapering from about 6 px to 1 px; one ring where a
+// detection sits on the trail; a floor ellipse at each floor bounce for about 1 s. Sizes in source pixels.
+const CLEAN_TRAIL_SECONDS = 0.35;
+const CLEAN_TRAIL_WIDTH_PX = { newest: 6, oldest: 1 };
+const CLEAN_RING_RADIUS_PX = 12;      // 24 px across: 1.5 to 2 times the ball (12 to 16 px across, mid-court)
+const CLEAN_RING_WIDTH_PX = 3;
+const BOUNCE_MARK_FRAMES = 30;        // a floor bounce's ellipse stays about 1 s...
+const BOUNCE_MARK_FADE_FRAMES = 10;   // ...fading over its last third
 // Side view: the court's length (0 to 20 m) across, height (0 to 8 m) up.
 const SIDE = { pxPerM: 38, left: 20, floor: 312, heightM: 8, backGlassM: 3, backMeshM: 4, netPostM: 0.92 };
 const SIDE_DEPTH_BAND_M = 0.8;        // C3: one camera fixes depth only to about 0.8 m along its line of sight
@@ -67,6 +76,7 @@ function buildIndex(overlay) {
     players: new Map(overlay.players.map((entry) => [entry.frame, entry.players])),
     court: overlay.court,
     walls: overlay.walls,
+    ring: new Map(((overlay.ball_clean || {}).ring || []).map(([frame, x, y, alpha]) => [frame, { x, y, alpha }])),
   };
 }
 
@@ -251,6 +261,83 @@ function drawFlights(ctx, frame) {
   }
 }
 
+// Session G's clean ball, the default. Each shown piece's fitted curve over the last CLEAN_TRAIL_SECONDS,
+// one stroke per piece (pieces end at contacts, so a bounce reads as a V), older parts fainter and thinner.
+function drawCleanTrail(ctx, frame) {
+  const trailFrames = Math.round(CLEAN_TRAIL_SECONDS * state.clip.fps);
+  const width = CLEAN_TRAIL_WIDTH_PX;
+  ctx.lineCap = "round";
+  for (const piece of state.overlay.ball_clean.pieces) {
+    if (!piece.curve || piece.curve[0][0] > frame || piece.curve[piece.curve.length - 1][0] <= frame - trailFrames) {
+      continue;
+    }
+    for (let i = 1; i < piece.curve.length; i += 1) {
+      const [f, x, y] = piece.curve[i];
+      const age = frame - f;
+      if (age < 0 || age >= trailFrames) {
+        continue;
+      }
+      const fresh = 1 - age / trailFrames;
+      ctx.globalAlpha = fresh;
+      ctx.strokeStyle = BALL_COLOUR;
+      ctx.lineWidth = width.oldest + (width.newest - width.oldest) * fresh;
+      ctx.beginPath();
+      ctx.moveTo(piece.curve[i - 1][1], piece.curve[i - 1][2]);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineCap = "butt";
+}
+
+// The one ring: full strength where a detection sits on the fitted curve, dimmed then faded through a gap.
+function drawCleanRing(ctx, frame) {
+  const ring = state.index.ring.get(frame);
+  if (!ring) {
+    return;
+  }
+  ctx.globalAlpha = ring.alpha;
+  ctx.strokeStyle = BALL_COLOUR;
+  ctx.lineWidth = CLEAN_RING_WIDTH_PX;
+  ctx.beginPath();
+  ctx.arc(ring.x, ring.y, CLEAN_RING_RADIUS_PX, 0, 2 * Math.PI);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+// A floor ellipse at each floor bounce of the rally log, in its call's colour, for about 1 s.
+function drawBounceMarks(ctx, frame) {
+  ctx.lineWidth = 3;
+  for (const mark of state.overlay.ball_clean.bounces) {
+    const age = frame - mark.frame;
+    if (age < 0 || age >= BOUNCE_MARK_FRAMES) {
+      continue;
+    }
+    ctx.globalAlpha = Math.min(1, (BOUNCE_MARK_FRAMES - age) / BOUNCE_MARK_FADE_FRAMES);
+    ctx.strokeStyle = BOUNCE_COLOURS[mark.colour] || BOUNCE_COLOURS.abstain;
+    drawPolyline(ctx, mark.px, true);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// The ball layer: the clean ball by default; with "raw detections" ticked, the overlay as it was before session G
+// (every per-frame point with its trail, the dashed 3D flights, landing rings and a ring at every contact).
+function rawBall() {
+  return byId("show-raw").checked || !state.overlay.ball_clean;
+}
+
+function drawBallLayer(ctx, frame) {
+  if (rawBall()) {
+    drawFlights(ctx, frame);
+    drawBall(ctx, frame);
+    return;
+  }
+  drawBounceMarks(ctx, frame);
+  drawCleanTrail(ctx, frame);
+  drawCleanRing(ctx, frame);
+}
+
 function kindColour(row) {
   return KIND_COLOURS[row.kind] || KIND_COLOURS.other;
 }
@@ -349,11 +436,12 @@ function drawOverlay(frame) {
     drawPlayers(ctx, frame);
   }
   if (byId("show-ball").checked) {
-    drawFlights(ctx, frame);
-    drawBall(ctx, frame);
+    drawBallLayer(ctx, frame);
   }
   if (byId("show-badges").checked) {
-    drawContactRings(ctx, frame);
+    if (rawBall()) {
+      drawContactRings(ctx, frame);
+    }
     drawEventPanel(ctx, frame);
   }
 }
@@ -749,7 +837,15 @@ function ballNote(overlay) {
     return "Ball: no ball data for this shot.";
   }
   const flights = (overlay.flights || []).length;
-  return `Ball: tracked (hollow points are filled in, not detected)${flights ? `; ${flights} fitted 3D flights dashed green` : ""}.`;
+  if (rawBall() || !overlay.ball_clean) {
+    return `Ball: raw detections, every per-frame track point (hollow points are filled in, not detected)` +
+      `${flights ? `; ${flights} fitted 3D flights dashed green` : ""}.`;
+  }
+  const counts = overlay.ball_clean.counts;
+  return `Ball: confirmed path segments only, ${counts.shown} of ${counts.pieces} track pieces in this clip ` +
+    "(each piece needs 8 detected frames, 60% of its frames detected, its fitted curve within 5 px, real " +
+    "movement, and no start on a player's head or feet). The hidden pieces stay in the scored track: the " +
+    "scores are unchanged. Tick \"raw detections\" to see every detection.";
 }
 
 async function loadClip(clip) {
@@ -797,6 +893,10 @@ function wireControls(clips) {
   for (const id of ["show-court", "show-walls", "show-ball", "show-players", "show-badges"]) {
     byId(id).addEventListener("change", redraw);
   }
+  byId("show-raw").addEventListener("change", () => {
+    byId("ball-note").textContent = ballNote(state.overlay);
+    redraw();
+  });
   byId("play").addEventListener("click", togglePlay);
   byId("speed").addEventListener("change", () => { byId("video").playbackRate = Number(byId("speed").value); });
   byId("step-back").addEventListener("click", () => seekToFrame(state.frame - 1));

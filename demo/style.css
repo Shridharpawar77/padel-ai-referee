@@ -56,6 +56,7 @@ table.results td:first-child { width: 55%; }
 .dot.kind-point { background: #ffffff; border: 1px solid #999; }
 .dot.landing { background: transparent; border: 2px solid #555; }
 .swatch.line { background: #999; }
+.swatch.trail { background: linear-gradient(to right, rgba(255, 230, 0, 0.2), #ffe600); }
 .swatch.team-a { background: #ffb703; height: 10px; }
 .swatch.team-b { background: #8ecae6; height: 10px; }
 .swatch.glass { background: #00dcff; }

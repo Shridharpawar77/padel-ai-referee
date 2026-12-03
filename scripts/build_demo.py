@@ -32,6 +32,7 @@ from padel.io.derived import (ball_model_name, candidate_live_shot_ids, load_cam
 from padel.io.labels import save_json_atomic
 from padel.io.meta import make_meta
 from padel.viz import overlay_data as od
+from padel.viz.ball_pieces import clean_ball
 from padel.viz.clips import (RULE_TEXT, SPLIT_LABELS, choose_clips, eligible_shots, not_a_point,
                              read_court_verdicts, self_check_verdicts)
 from padel.viz.events_data import build_events, parse_logs
@@ -141,6 +142,8 @@ def build_clip(clip: dict, derived: Path, with_c3: bool, demo: Path = DEMO) -> d
     rally_file = read_json(derived / "events" / "rallies" / shot_name(clip["shot_id"], ".json"), log)
     events = build_events(parse_logs(rally_file) if rally_file else None, clip["source_start_frame"],
                           clip["fps"], names)
+    # Session G: the one clean ball the page and the video draw by default (display only; the raw track stays).
+    overlay["ball_clean"] = clean_ball(overlay, events["rows"], *load_court_samples(clip["shot_id"]))
     scouting = build_scouting(derived, log)
     out = demo / "data" / clip["id"]
     meta = make_meta(inputs=log.files, with_c3=with_c3)

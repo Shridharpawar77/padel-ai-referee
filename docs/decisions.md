@@ -1049,3 +1049,79 @@ reviewer's second look) and how they are scored.
   (36 files, 89.9 MB, largest 13.2 MB; every file served by `http.server`
   and fetched once). `label_agreement.md` gained one line by hand; its
   script does not write it.
+
+## 2026-12-04, session G (one clean ball, a side view that obeys physics, a local app)
+
+Display only. The pipeline stays frozen at `e89f7c5`; nothing below writes
+under `results/`, `labels/`, `configs/` or `data/derived/events/`. Before any
+change, the sha256 of all 865 files there went to
+`~/padel-overnight/logs/G.scored.sha256` (`~/padel-overnight/g_fingerprint.py`),
+and it is checked after each item. F.done was there at the start and the
+working tree was clean, so there was nothing of F's to commit.
+
+### Item 1: one clean ball on the video
+
+- **Where it is decided:** `padel.viz.ball_pieces`, at demo build time
+  (`build_demo.py` adds a `ball_clean` block to each clip's overlay.json).
+  The page and the renderer only draw it, so both show exactly the same
+  pieces, ring and floor marks. The old per-frame points stay in
+  overlay.json for the page's "raw detections" switch.
+- **The split:** at gaps over 6 frames, at the clip's ends (each clip is one
+  shot) and at every contact in the clip's rally log (`contact` and `serve`
+  rows). **Then two neighbouring pieces split only by a contact are joined
+  again when one quadratic fits both within the same 5 px.** Why: most logged
+  contacts are untyped candidates (about 37% of every candidate matches a
+  labelled bounce on eval), and cutting a smooth flight at each of them left
+  pieces under 8 frames, so on the dev clips the ring showed on 18%, 23% and
+  44% of frames. Splitting only at asserted contacts (P(real) >= 0.5) or only
+  at typed ones was worse (6%, 4%, 10% and 15%, 14%, 37%): the pieces then run
+  through real turns and fail the curve gate. With the join, 24%, 28%, 49%. A
+  real bounce or hit bends the path, so its two sides stay apart and the
+  trail still makes a V there. This changes the split rule, not a gate, and
+  the contacts stay in the log and on the event panel.
+- **The gates are the brief's starting values, unchanged** (8 detected
+  frames, 60% detected, 5 px RMS, 12 px of travel, no start on a head or the
+  feet unless it carries on a shown piece). On the dev clips the losses are
+  mostly "fewer than 8 detected frames" and "off its fitted curve" (RMS 5 to
+  10 px on real-looking flights, where WASB's point leads a fast ball). I did
+  not loosen them to raise the ring's share; the clips where it is under 40%
+  are listed in the report and in LIMITATIONS.md, as the brief asks.
+- **Head and feet** are the top 18% and the bottom 12% of a player's box (a
+  head is about a seventh of a standing body; a shoe sits in the box's last
+  tenth). Not given by the brief; chosen once, not tuned.
+- **The curve** is C3's reprojected 3D flight only where one good flight
+  spans every detected frame of the piece; otherwise a quadratic in image x
+  and y over time, fitted to the detected frames only (gap-filled points are
+  not observations). It is carried up to an adjacent contact at most 3
+  frames away, so the two strokes meet at a bounce.
+- **The reflection note** marks a piece whose 3D flight leaves the court's
+  floor plan (behind a glass wall); it hides nothing. The brief's other test,
+  "mirrors a stronger piece across a glass wall", cannot fire inside one
+  track: the track holds one point per frame, so two pieces never overlap in
+  time. It would need WASB's other peaks (E's mirror test does that per frame,
+  `padel.evaluation.reflection_check`); left for version 2.
+- **What the clean view draws:** the trail (last 0.35 s, 6 to 1 px, fading,
+  one stroke per piece), one ring (24 px across, about 1.5 to 2 times a
+  mid-court ball) at full strength where a detection is within 8 px of the
+  curve, dimmed through up to 3 missing frames, then fading over 6, and a
+  floor ellipse (a 0.25 m circle on the floor through the nearest court
+  sample's homography) at every floor contact of the log, in its call's
+  colour, for 1 s. **Every logged floor contact gets one, not only the
+  asserted ones:** the same set as the minimap's crosses and the event panel,
+  so the three never disagree. The contact rings, the dashed 3D flights and
+  the trail dots are drawn only with "raw detections" ticked.
+- **The video is drawn on the source's own 1080p frames**, not on the page's
+  720p cuts, anti-aliased at 1/16 px, into a lossless file, then encoded once
+  per CRF from 18 up until the file is under 25 MB (x264 `-preset slow`).
+  The render reads the Kuwait clips from the video their run read.
+- **The reel is one file per eval clip** (`demo/media/demo_reel_1.mp4` to
+  `_3.mp4`, each its title card then the clip). At 1080p one 23 s clip is
+  23.5 MB at CRF 18, so the three eval clips together would be about 60 MB at
+  CRF 23: one file cannot be native, at CRF 23 or lower, and under 25 MB.
+  Splitting keeps all three rules; the old 720p `demo_reel.mp4` was removed
+  (a copy is in `data/demo_rendered_before_g/`).
+- **The rebuild changed only overlay.json:** the rebuilt events.json,
+  scouting.json and clips.json differed from F's in meta only and were put
+  back, so the commit holds only the new `ball_clean` blocks. F's rendered
+  clips, reel and demo data were copied to `data/demo_rendered_before_g/` and
+  `data/demo_data_before_g/` first, for the before/after QA.

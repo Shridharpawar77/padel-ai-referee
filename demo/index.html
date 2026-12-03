@@ -54,6 +54,8 @@
         <label><input type="checkbox" id="show-ball" checked> ball</label>
         <label><input type="checkbox" id="show-players" checked> players</label>
         <label><input type="checkbox" id="show-badges" checked> event log</label>
+        <label title="every per-frame ball detection, as drawn before session G"><input type="checkbox"
+          id="show-raw"> raw detections</label>
       </div>
       <p id="ball-note" class="hint"></p>
       <h2>Side view of the ball's flight</h2>
@@ -74,9 +76,12 @@
         <h3>Legend</h3>
         <ul>
           <li><span class="swatch line"></span> court lines (from the per-shot homography)</li>
-          <li><span class="dot ball"></span> ball, detected</li>
-          <li><span class="dot ball hollow"></span> ball, filled in (interpolated or flight)</li>
-          <li><span class="dot raw"></span> raw detection (no track)</li>
+          <li><span class="swatch trail"></span> ball: one fitted path, confirmed pieces only;
+            <span class="dot ball hollow"></span> ring where a detection sits on it</li>
+          <li>Floor bounce: an ellipse on the floor, <span class="cross in">green</span> in,
+            <span class="cross out">red</span> out, <span class="cross abstain">grey</span> abstained</li>
+          <li>With "raw detections": <span class="dot ball"></span> detected,
+            <span class="dot ball hollow"></span> filled in, <span class="dot raw"></span> raw (no track)</li>
           <li><span class="swatch team-a"></span> team A (dark kit) <span class="swatch team-b"></span> team B (white kit)</li>
           <li>Minimap, last 4 bounces of the last 6 s: <span class="cross in">✕</span> in
             <span class="cross out">✕</span> out <span class="cross abstain">✕</span> abstained</li>

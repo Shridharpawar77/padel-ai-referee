@@ -1,18 +1,22 @@
-"""Render the demo video: each demo clip with the pipeline's overlays, and a reel of all of them with title cards.
+"""Render the demo video: each demo clip with the pipeline's overlays, and a reel of the eval clips with title cards.
 
-Reads demo/data/clips.json, each clip's overlay.json and events.json, and the
-720p clips in demo/media/ (run scripts/build_demo.py first). Writes:
+Reads demo/data/clips.json and each clip's overlay.json and events.json (run
+scripts/build_demo.py first), and draws on the source video's own frames at
+their native 1920x1080 (session G), not on the page's 720p cuts. Each file is
+drawn once into a lossless file, then encoded at the lowest x264 CRF from 18
+to 23 that keeps it under a static host's 25 MB file limit. Writes:
 - data/demo_rendered/shot_NNN.mp4: one rendered clip per demo clip (gitignored, not served);
-- demo/media/demo_reel.mp4: the eval clips (never tuned on), each after a 1 s title card;
-- demo/qa/f/shot_NNN_<k>.jpg: 3 stills per clip, to check the drawing by eye
-  (session F's; E's stay in demo/qa/e/, D's and D2's in demo/qa/ and demo/qa/d2/).
+- demo/media/demo_reel_<k>.mp4: the reel, one file per eval clip (never tuned on), each after a 1 s title card;
+- demo/qa/g/<clip>_<k>.jpg: 3 stills per clip, to check the drawing by eye;
+- data/demo_rendered/encoding.json: each file's CRF and size.
 
 Usage:
-    python scripts/render_demo_video.py
+    python scripts/render_demo_video.py [--clips shot_030 ...]
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import time
 from fractions import Fraction
@@ -20,39 +24,45 @@ from pathlib import Path
 
 import cv2
 
+from padel.io.derived import source_video
 from padel.io.video import iter_frames
-from padel.viz.render import NET_Y, TITLE_CARD_FRAMES, VideoWriter, draw_frame, index_overlay, title_card
+from padel.viz.render import (NET_Y, OUTPUT_SIZE_PX, TITLE_CARD_FRAMES, VideoWriter, draw_frame, encode,
+                              index_overlay, title_card)
 
 REPO = Path(__file__).resolve().parents[1]
 DEMO = REPO / "demo"
-QA = DEMO / "qa" / "f"
-# The reel shows only eval clips: footage nothing was tuned on. Another match's clip (split "unseen")
-# would take the reel over 25 MB at the same quality, so it plays on the page only.
+QA = DEMO / "qa" / "g"
+# The reel shows only eval clips: footage nothing was tuned on.
 REEL_SPLITS = ("eval",)
 # The rendered clips are for watching one by one, not for the page (it draws its own overlay on the plain
 # clips), so they stay out of demo/: the page's folder must stay under a static host's 100 MB.
 RENDERED = REPO / "data" / "demo_rendered"
-# The three eval clips make a 105 s reel: at the clips' CRF 25 it is 31 MB, over a static host's 25 MB
-# file limit. Three CRF steps cost about a third of the bitrate (about 22 MB); the clips keep CRF 25.
-REEL_CRF = 28
-VIDEO_SIZE_PX = (1280, 720)
+LOSSLESS = RENDERED / "lossless"           # deleted once each file is encoded
+# Session G's brief: the lowest CRF from 18 (visually lossless) to 23 (x264's default) under the file limit.
+CRF_RANGE = range(18, 24)
+MAX_FILE_BYTES = 25 * 1000 * 1000          # a free static host's per-file limit (Cloudflare Pages: 25 MiB)
+# Clips of another match carry its id prefix; their source video is the one its run_video.py run read.
+OTHER_RUNS = {"kuwait_": REPO / "data" / "runs" / "kuwait_2026"}
+
+
+def clip_source(clip: dict) -> Path:
+    """The full-resolution video a clip was cut from: another run's video for a prefixed id, else Rotterdam's."""
+    for prefix, run in OTHER_RUNS.items():
+        if clip["id"].startswith(prefix):
+            return Path(json.loads((run / "run_video.json").read_text())["video"])
+    return source_video()
 
 
 def strip_text(clip: dict, frame: int) -> str:
     """The top strip: shot, split label ("eval: never tuned on"), source frame (and clip frame)."""
     source = clip["source_start_frame"] + frame
     return (f"Shot {clip['shot_id']:03d} · {clip.get('split_label', clip['split'])} · frame {source} "
-            f"(clip {frame}) · pipeline output; scores in docs/results/eval.md")
+            f"(clip {frame}) · ball: confirmed path pieces only · scores in docs/results/eval.md")
 
 
 def still_frames(rows: list[dict], n_frames: int) -> list[int]:
     """Three frames to look at: the first far-half floor bounce (else the first bounce), the middle, and the
-    last racket hit (else quarter points).
-
-    The far bounce checks that the minimap shows bounces on the far half
-    (session C4's work). The bounce and the hit are taken at their own frame,
-    so the ring can be checked against the ball for being a frame early or late.
-    """
+    last racket hit (else quarter points)."""
     bounces = [r for r in rows if r.get("minimap")]
     far = [r["frame"] for r in bounces if r.get("court_m") and r["court_m"][1] >= NET_Y]
     hits = [r["frame"] for r in rows if r.get("surface") == "racket"]
@@ -66,15 +76,13 @@ def title_lines(clip: dict, rank: int, total: int) -> tuple[str, list[str]]:
     end = clip["source_start_frame"] + clip["n_frames"] - 1
     return (f"Rally {rank} of {total} · shot {clip['shot_id']:03d} · {clip.get('split_label', clip['split'])}",
             [f"source frames {clip['source_start_frame']}-{end} · {clip['n_frames'] / clip['fps']:.1f} s",
-             "Frozen pipeline output, precomputed on a laptop.",
+             "Frozen pipeline output, precomputed on a laptop. The ball: confirmed path pieces only.",
              "Confidences calibrated on dev; a call under 0.90 abstains (most do)."])
 
 
 def render_clip(clip: dict, rank: int, total: int, reel: VideoWriter | None, fps: Fraction) -> tuple[int, float]:
-    """Render one clip to data/demo_rendered/ and, unless reel is None, append it (after its title card) to the reel.
-
-    Returns (frames rendered, seconds spent drawing, decoding and encoding).
-    """
+    """Draw one clip into its lossless file and, unless reel is None, append it (after its title card) to the
+    reel's. Returns (frames rendered, seconds spent decoding, drawing and writing)."""
     overlay = json.loads((DEMO / "data" / clip["id"] / "overlay.json").read_text())
     events = json.loads((DEMO / "data" / clip["id"] / "events.json").read_text())
     index = index_overlay(overlay)
@@ -83,19 +91,20 @@ def render_clip(clip: dict, rank: int, total: int, reel: VideoWriter | None, fps
         old.unlink()
     if reel is not None:
         title, lines = title_lines(clip, rank, total)
-        card = title_card(VIDEO_SIZE_PX, title, lines)
+        card = title_card(OUTPUT_SIZE_PX, title, lines)
         for _ in range(TITLE_CARD_FRAMES):
             reel.write(card)
     started = time.perf_counter()
-    writer = VideoWriter(RENDERED / f"{clip['id']}.mp4", VIDEO_SIZE_PX, fps)
-    count = 0
-    for frame, image in iter_frames(DEMO / clip["video"]):
-        draw_frame(image, index, events, frame, strip_text(clip, frame))
+    writer = VideoWriter(LOSSLESS / f"{clip['id']}.mkv", OUTPUT_SIZE_PX, fps)
+    start, count = clip["source_start_frame"], 0
+    for source_frame, image in iter_frames(clip_source(clip), start, start + clip["n_frames"]):
+        frame = source_frame - start
+        draw_frame(image, index, events, frame, strip_text(clip, frame), clip["fps"])
         writer.write(image)
         if reel is not None:
             reel.write(image)
         if frame in stills:
-            cv2.imwrite(str(QA / f"{clip['id']}_{frame:04d}.jpg"), image)
+            cv2.imwrite(str(QA / f"{clip['id']}_{frame:04d}.jpg"), image, [cv2.IMWRITE_JPEG_QUALITY, 92])
         count += 1
     writer.close()
     if count != clip["n_frames"]:
@@ -103,21 +112,46 @@ def render_clip(clip: dict, rank: int, total: int, reel: VideoWriter | None, fps
     return count, time.perf_counter() - started
 
 
+def encode_under_limit(lossless: Path, out: Path) -> dict:
+    """Encode at the lowest CRF in CRF_RANGE whose file is under MAX_FILE_BYTES, then delete the lossless file.
+
+    If even the highest CRF is over the limit, that file is kept and marked over_limit, so the caller can say so.
+    """
+    for crf in CRF_RANGE:
+        size = encode(lossless, out, crf)
+        if size < MAX_FILE_BYTES:
+            break
+    lossless.unlink()
+    return {"crf": crf, "megabytes": round(size / 1e6, 1), "over_limit": size >= MAX_FILE_BYTES}
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--clips", nargs="*", help="render only these clip ids (no reel)")
+    args = parser.parse_args()
     clips = json.loads((DEMO / "data" / "clips.json").read_text())["clips"]
     fps = Fraction(clips[0]["fps_fraction"])
     QA.mkdir(parents=True, exist_ok=True)
-    reel = VideoWriter(DEMO / "media" / "demo_reel.mp4", VIDEO_SIZE_PX, fps, crf=REEL_CRF)
-    total_frames, total_seconds = 0, 0.0
-    in_reel = [clip for clip in clips if clip["split"] in REEL_SPLITS]
+    report_path = RENDERED / "encoding.json"
+    report = json.loads(report_path.read_text()) if report_path.exists() else {}
+    in_reel = [] if args.clips else [clip for clip in clips if clip["split"] in REEL_SPLITS]
     for clip in clips:
+        if args.clips and clip["id"] not in args.clips:
+            continue
         rank = in_reel.index(clip) + 1 if clip in in_reel else 0
-        frames, seconds = render_clip(clip, rank, len(in_reel), reel if clip in in_reel else None, fps)
-        total_frames, total_seconds = total_frames + frames, total_seconds + seconds
-        print(f"{clip['id']}: {frames} frames in {seconds:.1f} s ({frames / seconds:.1f} fps)")
-    reel.close()
-    print(f"render speed: {total_frames / total_seconds:.1f} fps over {total_frames} frames "
-          f"(decode, draw and two encodes: the clip and the reel)")
+        # At 1080p and CRF 23 the three eval clips together come to about 60 MB, so the reel is one file per
+        # clip (its title card, then the clip), each under the 25 MB limit.
+        part = VideoWriter(LOSSLESS / f"demo_reel_{rank}.mkv", OUTPUT_SIZE_PX, fps) if rank else None
+        frames, seconds = render_clip(clip, rank, len(in_reel), part, fps)
+        report[clip["id"]] = encode_under_limit(LOSSLESS / f"{clip['id']}.mkv", RENDERED / f"{clip['id']}.mp4")
+        print(f"{clip['id']}: {frames} frames drawn in {seconds:.1f} s ({frames / seconds:.1f} fps); "
+              f"{report[clip['id']]}", flush=True)
+        if part is not None:
+            part.close()
+            name = f"demo_reel_{rank}"
+            report[name] = encode_under_limit(LOSSLESS / f"{name}.mkv", DEMO / "media" / f"{name}.mp4")
+            print(f"{name}: {report[name]}", flush=True)
+    report_path.write_text(json.dumps(report, indent=1) + "\n")
 
 
 if __name__ == "__main__":

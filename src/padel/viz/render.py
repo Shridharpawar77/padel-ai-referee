@@ -1,8 +1,16 @@
-"""Draw the demo overlays onto 720p clip frames with OpenCV (the demo video; the page draws the same in JS).
+"""Draw the demo overlays onto source frames with OpenCV (the demo video; the page draws the same in JS).
 
 Inputs are a clip's overlay.json and events.json (padel.viz.overlay_data,
-padel.viz.events_data): clip frames, source pixels at 1920x1080. Here every
-pixel is scaled by SCALE (720 / 1080 = 2/3) onto the 1280x720 clip.
+padel.viz.events_data, padel.viz.ball_pieces): clip frames, source pixels at
+1920x1080. Since session G the video is drawn at the source's native size,
+anti-aliased with sub-pixel positions, so SCALE (source -> output pixels) is
+1. The panels were laid out on a 720p frame (sessions D and D2); every size
+in them is that 720p size times UI.
+
+The ball is session G's clean ball only: one fitted trail per confirmed
+piece, one ring where a detection sits on it, and a floor ellipse at each
+floor bounce. Every per-frame detection is drawn only on the page, behind
+its "raw detections" switch.
 
 Layout, chosen on the Rotterdam broadcast frame to cover as little play as
 possible: a strip across the top (over the crowd), the event panel on the
@@ -22,15 +30,20 @@ import numpy as np
 
 from padel.viz.events_data import stats_line
 
-SCALE = 720 / 1080                 # source pixels -> 720p clip pixels
-TRAIL_FRAMES = 10                  # ball positions in the trail (a third of a second), as on the page
+OUTPUT_SIZE_PX = (1920, 1080)      # the source's native size (session G)
+SCALE = OUTPUT_SIZE_PX[1] / 1080   # source pixels -> output pixels
+UI = OUTPUT_SIZE_PX[1] / 720       # the panels' sizes were chosen on a 720p frame
+SUBPIXEL_BITS = 4                  # OpenCV draws at 1/16 px, so a fitted curve stays smooth
+TRAIL_SECONDS = 0.35               # the clean ball's trail (session G's brief), fading and tapering...
+TRAIL_WIDTH_PX = (6, 1)            # ...from about 6 px (newest) to 1 px (oldest)
+RING_RADIUS_PX = 12                # 24 px across: 1.5 to 2 times the ball (12 to 16 px across, mid-court)
+RING_WIDTH_PX = 3
+BOUNCE_MARK_FRAMES = 30            # a floor bounce's ellipse stays about 1 s...
+BOUNCE_MARK_FADE_FRAMES = 10       # ...fading over its last third
 BADGE_FRAMES = 75                  # an event panel line stays about 2.5 s, as on the page
 MAX_BADGES = 4                     # lines in the event panel
-RING_FRAMES = 30                   # the ring on a contact or a fitted landing point stays about 1 s
 SAMPLE_HOLD_FRAMES = 5             # court samples are every 10 frames: use one up to 5 frames away
-FLIGHT_HOLD_FRAMES = 15            # a fitted flight stays half a second after its last frame
 TITLE_CARD_FRAMES = 30             # about 1 s at 29.97 fps
-VIDEO_CRF = 25                     # x264 quality: keeps the 75 s reel under a static host's 25 MB file limit
 KEYFRAME_INTERVAL_FRAMES = 15      # a keyframe every half second, so players seek quickly
 
 FONT = cv2.FONT_HERSHEY_SIMPLEX
@@ -39,57 +52,61 @@ TEXT_REPLACEMENTS = {"·": "|", "–": "-", "×": "x", "≥": ">="}
 
 # BGR colours, matching demo/app.js.
 WHITE, BLACK = (255, 255, 255), (0, 0, 0)
-BALL, RAW_BALL = (0, 230, 255), (0, 140, 255)
+BALL = (0, 230, 255)
 TEAM = {"team_A": (3, 183, 255), "team_B": (230, 202, 142)}
 SLOT = {"near_left": (102, 209, 255), "near_right": (160, 214, 6), "far_left": (111, 71, 239), "far_right": (250, 139, 167)}
 BOUNCE = {"in": (113, 204, 46), "out": (60, 76, 231), "abstain": (187, 187, 187)}
 # The event panel's marker before each line, by the row's kind (pink, yellow, cyan, violet, white, grey).
 KIND = {"bounce": (199, 110, 255), "hit": BALL, "wall": (255, 212, 0), "serve": (255, 136, 179),
         "point": WHITE, "other": (158, 158, 158)}
-FLIGHT = (120, 255, 120)
 COURT_W, COURT_L, NET_Y, SERVICE_NEAR, SERVICE_FAR = 10.0, 20.0, 10.0, 3.05, 16.95
 
-# The event panel (720p px). Its bottom edge sits just above the sponsor
-# boards and it grows upwards with its lines. Of the spots in x 12-380,
-# y 440-620 (the brief), this lowest one overlapped the fewest player boxes
-# and ball points on the three demo clips (docs/demo_report_D2.md).
-PANEL_LEFT, PANEL_BOTTOM = 12, 620
-PANEL_MIN_WIDTH = 356              # fits the longest usual line, "Point | abstained, leans NEAR WINS 0.75"
-PANEL_TEXT_SCALE = 0.6             # Hershey scale: 16 px capitals + 4 px descenders, about 20 px text
-PANEL_LINE_PX = 30
-PANEL_HEADER_PX = 22
-PANEL_PAD_PX = 6
+
+def ui(size_720p: float) -> int:
+    """A panel size chosen on a 720p frame, in output pixels."""
+    return int(round(size_720p * UI))
+
+
+# The event panel. Its bottom edge sits just above the sponsor boards and it
+# grows upwards with its lines. Of the spots in x 12-380, y 440-620 (720p
+# pixels, D2's brief), this lowest one overlapped the fewest player boxes and
+# ball points on the three demo clips (docs/demo_report_D2.md).
+PANEL_LEFT, PANEL_BOTTOM = ui(12), ui(620)
+PANEL_MIN_WIDTH = ui(356)          # fits the longest usual line, "Point | abstained, leans NEAR WINS 0.75"
+PANEL_TEXT_SCALE = 0.6             # Hershey scale at 720p: 16 px capitals + 4 px descenders, about 20 px text
+PANEL_LINE_PX = ui(30)
+PANEL_HEADER_PX = ui(22)
+PANEL_PAD_PX = ui(6)
 # The rally-stats line under the header ("Rally 1 | 0:12 | hits A 4, B 3 |
-# bounces 4 near, 2 far"): a little smaller than the event lines, so its
-# usual length fits about 430 px.
-PANEL_STATS_PX = 26
+# bounces 4 near, 2 far"): a little smaller than the event lines.
+PANEL_STATS_PX = ui(26)
 PANEL_STATS_SCALE = 0.5
 
-# The minimap: 1.4 x session D's (8 px/m), still beside the right glass wall, below the channel logo.
-MINIMAP_PX_PER_M = 11.2            # 10 m x 20 m court -> 112 x 224 px
-MINIMAP_MARGIN_PX = 6
+# The minimap: 1.4 x session D's (8 px/m at 720p), still beside the right glass wall, below the channel logo.
+MINIMAP_PX_PER_M = 11.2 * UI       # 10 m x 20 m court -> 168 x 336 px at 1080p
+MINIMAP_MARGIN_PX = ui(6)
 MINIMAP_SIZE = (int(COURT_W * MINIMAP_PX_PER_M) + 2 * MINIMAP_MARGIN_PX,
                 int(COURT_L * MINIMAP_PX_PER_M) + 2 * MINIMAP_MARGIN_PX)
-MINIMAP_ORIGIN = (1280 - 8 - MINIMAP_SIZE[0], 96)   # top-left corner (px): 8 px from the 720p frame's right edge
+MINIMAP_ORIGIN = (OUTPUT_SIZE_PX[0] - ui(8) - MINIMAP_SIZE[0], ui(96))   # top-left corner, 8 px (720p) from the edge
 MINIMAP_BG = (160, 90, 30)
-PLAYER_DOT_PX = 6                  # a player's filled dot (radius)
-BOUNCE_CROSS_PX = 3                # a bounce cross's half-width: about half a player dot
-LANDING_RING_PX = 4                # a fitted landing point's ring (radius)
+PLAYER_DOT_PX = ui(6)              # a player's filled dot (radius)
+BOUNCE_CROSS_PX = ui(3)            # a bounce cross's half-width: about half a player dot
+LANDING_RING_PX = ui(4)            # a fitted landing point's ring (radius)
 MAX_BOUNCES_SHOWN = 4              # the minimap shows the last 4 bounces...
 BOUNCE_KEEP_FRAMES = 180           # ...of the last 6 s (29.97 fps)...
 BOUNCE_FADE_FRAMES = 90            # ...fading out over the last 3 s of that
 
 
 def text(img: np.ndarray, words: str, org: tuple[int, int], scale: float, colour, thickness: int = 1) -> None:
-    """Anti-aliased text at org (bottom left, px)."""
+    """Anti-aliased text at org (bottom left, output px); scale and thickness as chosen at 720p."""
     for old, new in TEXT_REPLACEMENTS.items():
         words = words.replace(old, new)
-    cv2.putText(img, words, org, FONT, scale, colour, thickness, cv2.LINE_AA)
+    cv2.putText(img, words, org, FONT, scale * UI, colour, max(1, ui(thickness)), cv2.LINE_AA)
 
 
 def text_width(words: str, scale: float, thickness: int = 1) -> int:
-    """Width in px of text drawn with text()."""
-    return cv2.getTextSize(words, FONT, scale, thickness)[0][0]
+    """Width in output px of text drawn with text()."""
+    return cv2.getTextSize(words, FONT, scale * UI, max(1, ui(thickness)))[0][0]
 
 
 def shade(img: np.ndarray, x0: int, y0: int, x1: int, y1: int, alpha: float = 0.6) -> None:
@@ -100,15 +117,22 @@ def shade(img: np.ndarray, x0: int, y0: int, x1: int, y1: int, alpha: float = 0.
 
 
 def px(point) -> tuple[int, int]:
-    """A source-pixel point (1920x1080) as an integer 720p pixel."""
+    """A source-pixel point (1920x1080) as an integer output pixel."""
     return int(round(point[0] * SCALE)), int(round(point[1] * SCALE))
 
 
+def fixed(point) -> tuple[int, int]:
+    """A source-pixel point as OpenCV's fixed-point output coordinates (SUBPIXEL_BITS fractional bits)."""
+    return int(round(point[0] * SCALE * (1 << SUBPIXEL_BITS))), int(round(point[1] * SCALE * (1 << SUBPIXEL_BITS)))
+
+
 def index_overlay(overlay: dict) -> dict:
-    """Look-ups by clip frame: ball {frame: (x, y, kind)}, players {frame: [...]}, and the court samples."""
-    return {"ball": {f: (x, y, kind) for f, x, y, kind in overlay["ball"]},
-            "players": {entry["frame"]: entry["players"] for entry in overlay["players"]},
-            "court": overlay["court"], "flights": overlay.get("flights", []),
+    """Look-ups by clip frame: players {frame: [...]}, the clean ring {frame: (x, y, alpha)}, court samples,
+    the clean ball's pieces and floor-bounce marks."""
+    clean = overlay.get("ball_clean") or {"pieces": [], "ring": [], "bounces": []}
+    return {"players": {entry["frame"]: entry["players"] for entry in overlay["players"]},
+            "court": overlay["court"], "pieces": [p for p in clean["pieces"] if p.get("curve")],
+            "ring": {f: (x, y, alpha) for f, x, y, alpha in clean["ring"]}, "bounces": clean["bounces"],
             "landings": overlay.get("landings", [])}
 
 
@@ -131,7 +155,7 @@ def draw_court(img: np.ndarray, sample: dict | None) -> None:
         return
     layer = img.copy()
     for x1, y1, x2, y2 in sample["lines"]:
-        cv2.line(layer, px((x1, y1)), px((x2, y2)), WHITE, 2, cv2.LINE_AA)
+        cv2.line(layer, fixed((x1, y1)), fixed((x2, y2)), WHITE, ui(2), cv2.LINE_AA, SUBPIXEL_BITS)
     cv2.addWeighted(layer, 0.7, img, 0.3, 0, dst=img)      # 70% opaque, so the painted lines show through
 
 
@@ -140,38 +164,83 @@ def draw_players(img: np.ndarray, players: list[dict]) -> None:
     for player in players:
         x1, y1, x2, y2 = player["box"]
         colour = player_colour(player)
-        cv2.rectangle(img, px((x1, y1)), px((x2, y2)), colour, 2, cv2.LINE_AA)
+        cv2.rectangle(img, px((x1, y1)), px((x2, y2)), colour, ui(2), cv2.LINE_AA)
         x, y = px((x1, y1))
         name = player.get("name") or player.get("slot") or "?"
         # A dark backing: the light team colour is unreadable over the white net tape and the glass.
-        shade(img, x - 2, max(y - 19, 0), x + text_width(name, 0.45) + 3, max(y - 2, 17), 0.6)
-        text(img, name, (x, max(y - 6, 12)), 0.45, colour, 1)
+        shade(img, x - ui(2), max(y - ui(19), 0), x + text_width(name, 0.45) + ui(3), max(y - ui(2), ui(17)), 0.6)
+        text(img, name, (x, max(y - ui(6), ui(12))), 0.45, colour, 1)
 
 
-def draw_ball(img: np.ndarray, ball: dict, frame: int) -> None:
-    """The ball and its trail of the last TRAIL_FRAMES frames; filled-in points (interpolated, flight) hollow."""
-    for back in range(TRAIL_FRAMES, -1, -1):
-        point = ball.get(frame - back)
-        if point is None:
+def blend(img: np.ndarray, bounds: tuple[float, float, float, float], alpha: float, draw) -> None:
+    """Run draw(layer, offset) on a copy of the part of img inside bounds (x0, y0, x1, y1, output px) and mix it
+    back with the given opacity. offset: the part's top-left corner, to subtract from the drawing's points."""
+    x0, y0 = max(int(bounds[0]), 0), max(int(bounds[1]), 0)
+    x1, y1 = min(int(bounds[2]) + 1, img.shape[1]), min(int(bounds[3]) + 1, img.shape[0])
+    if x1 <= x0 or y1 <= y0 or alpha <= 0:
+        return
+    part = img[y0:y1, x0:x1]
+    layer = part.copy()
+    draw(layer, (x0, y0))
+    cv2.addWeighted(layer, alpha, part, 1.0 - alpha, 0, dst=part)
+
+
+def shifted(point, offset) -> tuple[int, int]:
+    """A source-pixel point as fixed-point coordinates inside a part of the image whose corner is offset."""
+    return fixed((point[0] - offset[0] / SCALE, point[1] - offset[1] / SCALE))
+
+
+def draw_trail(img: np.ndarray, pieces: list[dict], frame: int, fps: float) -> None:
+    """Each shown piece's fitted curve over the last TRAIL_SECONDS: one stroke per piece, so a bounce reads as a
+    V, older segments fainter and thinner (TRAIL_WIDTH_PX)."""
+    trail_frames = int(round(TRAIL_SECONDS * fps))
+    newest, oldest = TRAIL_WIDTH_PX
+    for piece in pieces:
+        curve = piece["curve"]
+        for (_, xa, ya), (f, xb, yb) in zip(curve[:-1], curve[1:]):
+            age = frame - f
+            if not 0 <= age < trail_frames:
+                continue
+            fresh = 1.0 - age / trail_frames
+            width = max(1, int(round(oldest + (newest - oldest) * fresh)))
+            pad = width + 2
+            bounds = (min(xa, xb) * SCALE - pad, min(ya, yb) * SCALE - pad,
+                      max(xa, xb) * SCALE + pad, max(ya, yb) * SCALE + pad)
+            blend(img, bounds, fresh, lambda layer, o, a=(xa, ya), b=(xb, yb), w=width: cv2.line(
+                layer, shifted(a, o), shifted(b, o), BALL, w, cv2.LINE_AA, SUBPIXEL_BITS))
+
+
+def draw_ring(img: np.ndarray, ring: dict, frame: int) -> None:
+    """The one ring, at its strength for this frame (padel.viz.ball_pieces.ring_frames); none if absent."""
+    if frame not in ring:
+        return
+    x, y, alpha = ring[frame]
+    reach = RING_RADIUS_PX + RING_WIDTH_PX + 2
+    bounds = (x * SCALE - reach, y * SCALE - reach, x * SCALE + reach, y * SCALE + reach)
+    radius = int(round(RING_RADIUS_PX * (1 << SUBPIXEL_BITS)))
+    blend(img, bounds, alpha, lambda layer, o: cv2.circle(layer, shifted((x, y), o), radius, BALL, RING_WIDTH_PX,
+                                                          cv2.LINE_AA, SUBPIXEL_BITS))
+
+
+def draw_bounce_marks(img: np.ndarray, marks: list[dict], frame: int) -> None:
+    """A floor ellipse at each floor bounce in its call's colour, for BOUNCE_MARK_FRAMES, fading at the end."""
+    for mark in marks:
+        age = frame - mark["frame"]
+        if not 0 <= age < BOUNCE_MARK_FRAMES:
             continue
-        x, y, kind = point
-        colour = RAW_BALL if kind == "raw" else BALL
-        radius = 7 if back == 0 else 4
-        fade = 1.0 - back / (TRAIL_FRAMES + 1)
-        shaded = tuple(int(c * fade) for c in colour)        # older points darker, like the page's fading alpha
-        hollow = kind in ("interpolated", "flight")
-        cv2.circle(img, px((x, y)), radius, shaded, 2 if hollow else -1, cv2.LINE_AA)
+        points = np.array(mark["px"], dtype=float) * SCALE
+        bounds = (*(points.min(axis=0) - 4), *(points.max(axis=0) + 4))
+        colour = BOUNCE.get(mark["colour"], BOUNCE["abstain"])
+        alpha = min(1.0, (BOUNCE_MARK_FRAMES - age) / BOUNCE_MARK_FADE_FRAMES)
+        blend(img, bounds, alpha, lambda layer, o, p=mark["px"], c=colour: cv2.polylines(
+            layer, [np.array([shifted(q, o) for q in p], dtype=np.int32)], True, c, 3, cv2.LINE_AA, SUBPIXEL_BITS))
 
 
-def draw_flights(img: np.ndarray, flights: list[dict], landings: list[dict], frame: int) -> None:
-    """C3's fitted flights (while they last, plus FLIGHT_HOLD_FRAMES) and fitted landing points (for a badge's time)."""
-    for flight in flights:
-        if flight["first"] <= frame <= flight["last"] + FLIGHT_HOLD_FRAMES:
-            points = np.array([px(p) for p in flight["points_px"]], dtype=np.int32)
-            cv2.polylines(img, [points], False, FLIGHT, 2, cv2.LINE_AA)
-    for landing in landings:
-        if landing.get("px") and landing["frame"] <= frame < landing["frame"] + RING_FRAMES:
-            cv2.circle(img, px(landing["px"]), 10, WHITE, 2, cv2.LINE_AA)
+def draw_clean_ball(img: np.ndarray, index: dict, frame: int, fps: float) -> None:
+    """Session G's ball: floor-bounce ellipses, then the fitted trail, then the ring on top."""
+    draw_bounce_marks(img, index["bounces"], frame)
+    draw_trail(img, index["pieces"], frame, fps)
+    draw_ring(img, index["ring"], frame)
 
 
 # ----------------------------------------------------------------- event panel
@@ -199,31 +268,25 @@ def draw_event_panel(img: np.ndarray, rows: list[dict], frame: int, calibrated: 
     if not live and stats is None:
         return
     stats_px = PANEL_STATS_PX if stats else 0
-    width = max([PANEL_MIN_WIDTH] + [text_width(row["badge"], PANEL_TEXT_SCALE) + 36 for row in live]
-                + [text_width(stats, PANEL_STATS_SCALE) + 16 if stats else 0])
+    width = max([PANEL_MIN_WIDTH] + [text_width(row["badge"], PANEL_TEXT_SCALE) + ui(36) for row in live]
+                + [text_width(stats, PANEL_STATS_SCALE) + ui(16) if stats else 0])
     top = PANEL_BOTTOM - 2 * PANEL_PAD_PX - PANEL_HEADER_PX - stats_px - PANEL_LINE_PX * len(live)
     shade(img, PANEL_LEFT, top, PANEL_LEFT + width, PANEL_BOTTOM, 0.6)
-    text(img, panel_header(calibrated), (PANEL_LEFT + 8, top + PANEL_PAD_PX + 15), 0.45, (200, 200, 200), 1)
+    text(img, panel_header(calibrated), (PANEL_LEFT + ui(8), top + PANEL_PAD_PX + ui(15)), 0.45, (200, 200, 200), 1)
     if stats:
-        text(img, stats, (PANEL_LEFT + 8, top + PANEL_PAD_PX + PANEL_HEADER_PX + 18), PANEL_STATS_SCALE, WHITE, 1)
+        text(img, stats, (PANEL_LEFT + ui(8), top + PANEL_PAD_PX + PANEL_HEADER_PX + ui(18)), PANEL_STATS_SCALE,
+             WHITE, 1)
     for i, row in enumerate(live):
         slot_top = top + PANEL_PAD_PX + PANEL_HEADER_PX + stats_px + PANEL_LINE_PX * i
-        cv2.circle(img, (PANEL_LEFT + 14, slot_top + 14), 6, kind_colour(row), -1, cv2.LINE_AA)
-        text(img, row["badge"], (PANEL_LEFT + 28, slot_top + 21), PANEL_TEXT_SCALE, WHITE, 1)
-
-
-def draw_contact_rings(img: np.ndarray, rows: list[dict], frame: int) -> None:
-    """A ring in the kind's colour at the pixel position of each badged row of the last RING_FRAMES."""
-    for row in rows:
-        if row.get("badge") and row.get("position_px") and row["frame"] <= frame < row["frame"] + RING_FRAMES:
-            cv2.circle(img, px(row["position_px"]), 15, kind_colour(row), 2, cv2.LINE_AA)
+        cv2.circle(img, (PANEL_LEFT + ui(14), slot_top + ui(14)), ui(6), kind_colour(row), -1, cv2.LINE_AA)
+        text(img, row["badge"], (PANEL_LEFT + ui(28), slot_top + ui(21)), PANEL_TEXT_SCALE, WHITE, 1)
 
 
 # ----------------------------------------------------------------- frame furniture
 def draw_top_strip(img: np.ndarray, words: str) -> None:
     """A dark strip across the top with one line of text."""
-    shade(img, 0, 0, img.shape[1], 26, 0.65)
-    text(img, words, (10, 18), 0.5, WHITE, 1)
+    shade(img, 0, 0, img.shape[1], ui(26), 0.65)
+    text(img, words, (ui(10), ui(18)), 0.5, WHITE, 1)
 
 
 def court_to_minimap(x: float, y: float) -> tuple[int, int]:
@@ -241,8 +304,8 @@ def draw_minimap_court(img: np.ndarray) -> None:
              (0, SERVICE_NEAR, COURT_W, SERVICE_NEAR), (0, SERVICE_FAR, COURT_W, SERVICE_FAR),
              (COURT_W / 2, SERVICE_NEAR, COURT_W / 2, SERVICE_FAR)]
     for x1, y1, x2, y2 in lines:
-        cv2.line(img, court_to_minimap(x1, y1), court_to_minimap(x2, y2), WHITE, 1, cv2.LINE_AA)
-    cv2.line(img, court_to_minimap(0, NET_Y), court_to_minimap(COURT_W, NET_Y), WHITE, 2, cv2.LINE_AA)
+        cv2.line(img, court_to_minimap(x1, y1), court_to_minimap(x2, y2), WHITE, ui(1), cv2.LINE_AA)
+    cv2.line(img, court_to_minimap(0, NET_Y), court_to_minimap(COURT_W, NET_Y), WHITE, ui(2), cv2.LINE_AA)
 
 
 def recent_markers(items: list[dict], frame: int) -> list[tuple[dict, float]]:
@@ -266,8 +329,8 @@ def faded(colour, opacity: float) -> tuple[int, int, int]:
 def draw_cross(img: np.ndarray, centre: tuple[int, int], colour, half: int = BOUNCE_CROSS_PX) -> None:
     """A small diagonal cross (x) centred on a pixel: the minimap's bounce marker."""
     x, y = centre
-    cv2.line(img, (x - half, y - half), (x + half, y + half), colour, 2, cv2.LINE_AA)
-    cv2.line(img, (x - half, y + half), (x + half, y - half), colour, 2, cv2.LINE_AA)
+    cv2.line(img, (x - half, y - half), (x + half, y + half), colour, ui(2), cv2.LINE_AA)
+    cv2.line(img, (x - half, y + half), (x + half, y - half), colour, ui(2), cv2.LINE_AA)
 
 
 def draw_minimap(img: np.ndarray, rows: list[dict], players: list[dict], landings: list[dict], frame: int) -> None:
@@ -284,7 +347,8 @@ def draw_minimap(img: np.ndarray, rows: list[dict], players: list[dict], landing
     for row, opacity in recent_markers(bounces, frame):
         draw_cross(img, court_to_minimap(*row["court_m"][:2]), faded(BOUNCE[row["minimap"]], opacity))
     for landing, opacity in recent_markers(landings, frame):
-        cv2.circle(img, court_to_minimap(*landing["court_m"]), LANDING_RING_PX, faded(WHITE, opacity), 1, cv2.LINE_AA)
+        cv2.circle(img, court_to_minimap(*landing["court_m"]), LANDING_RING_PX, faded(WHITE, opacity), ui(1),
+                   cv2.LINE_AA)
     draw_minimap_legend(img)
 
 
@@ -294,23 +358,23 @@ def draw_minimap_legend(img: np.ndarray) -> None:
     Right-aligned with the minimap; Hershey fonts have no ● ✕ ○ glyphs.
     """
     ox, oy = MINIMAP_ORIGIN
-    right, top, scale, grey = ox + MINIMAP_SIZE[0], oy + MINIMAP_SIZE[1] + 4, 0.42, (230, 230, 230)
-    width = 18 + text_width("players", scale) + 14 + 10 + text_width("bounces", scale) + 6
+    right, top, scale, grey = ox + MINIMAP_SIZE[0], oy + MINIMAP_SIZE[1] + ui(4), 0.42, (230, 230, 230)
+    width = ui(18) + text_width("players", scale) + ui(14) + ui(10) + text_width("bounces", scale) + ui(6)
     left = right - width
-    shade(img, left, top, right, top + 42, 0.65)
-    first, second = top + 13, top + 31                      # centre heights of the two lines
-    cv2.circle(img, (left + 9, first), PLAYER_DOT_PX - 1, grey, -1, cv2.LINE_AA)
-    text(img, "players", (left + 18, first + 5), scale, WHITE)
-    cross_x = left + 18 + text_width("players", scale) + 14
+    shade(img, left, top, right, top + ui(42), 0.65)
+    first, second = top + ui(13), top + ui(31)                # centre heights of the two lines
+    cv2.circle(img, (left + ui(9), first), PLAYER_DOT_PX - 1, grey, -1, cv2.LINE_AA)
+    text(img, "players", (left + ui(18), first + ui(5)), scale, WHITE)
+    cross_x = left + ui(18) + text_width("players", scale) + ui(14)
     draw_cross(img, (cross_x, first), grey)
-    text(img, "bounces", (cross_x + 10, first + 5), scale, WHITE)
-    cv2.circle(img, (left + 9, second), LANDING_RING_PX, grey, 1, cv2.LINE_AA)
-    text(img, "landing (3D fit)", (left + 18, second + 5), scale, WHITE)
+    text(img, "bounces", (cross_x + ui(10), first + ui(5)), scale, WHITE)
+    cv2.circle(img, (left + ui(9), second), LANDING_RING_PX, grey, ui(1), cv2.LINE_AA)
+    text(img, "landing (3D fit)", (left + ui(18), second + ui(5)), scale, WHITE)
 
 
 LEGEND_LINES = [
-    ("ball: filled detected, hollow filled-in", BALL),
-    ("bounce: green in, red out, grey abstained", BOUNCE["abstain"]),
+    ("ball: fitted path, confirmed pieces only", BALL),
+    ("floor bounce: green in, red out, grey abstained", BOUNCE["abstain"]),
     ("boxes: amber team A, blue team B", TEAM["team_A"]),
     ("calls calibrated on dev; abstain under 0.90", WHITE),
 ]
@@ -318,15 +382,15 @@ LEGEND_LINES = [
 
 def draw_legend(img: np.ndarray) -> None:
     """A small legend in the bottom-right corner, over the sponsor boards."""
-    width = max(text_width(words, 0.42) for words, _ in LEGEND_LINES) + 16
-    x0, y0 = img.shape[1] - width - 8, img.shape[0] - 8 - 18 * len(LEGEND_LINES) - 6
-    shade(img, x0, y0, img.shape[1] - 8, img.shape[0] - 8, 0.65)
+    width = max(text_width(words, 0.42) for words, _ in LEGEND_LINES) + ui(16)
+    x0, y0 = img.shape[1] - width - ui(8), img.shape[0] - ui(8) - ui(18) * len(LEGEND_LINES) - ui(6)
+    shade(img, x0, y0, img.shape[1] - ui(8), img.shape[0] - ui(8), 0.65)
     for i, (words, colour) in enumerate(LEGEND_LINES):
-        text(img, words, (x0 + 8, y0 + 18 * (i + 1)), 0.42, colour, 1)
+        text(img, words, (x0 + ui(8), y0 + ui(18) * (i + 1)), 0.42, colour, 1)
 
 
-def draw_frame(img: np.ndarray, index: dict, events: dict, frame: int, strip: str) -> np.ndarray:
-    """Every overlay of one clip frame, drawn in place on a 720p BGR image; returns the image.
+def draw_frame(img: np.ndarray, index: dict, events: dict, frame: int, strip: str, fps: float) -> np.ndarray:
+    """Every overlay of one clip frame, drawn in place on an OUTPUT_SIZE_PX BGR image; returns the image.
 
     events: the clip's events.json (its "rows", whether its calls are "calibrated", its "rally_stats").
     """
@@ -334,9 +398,7 @@ def draw_frame(img: np.ndarray, index: dict, events: dict, frame: int, strip: st
     draw_court(img, nearest_sample(index["court"], frame))
     players = index["players"].get(frame, [])
     draw_players(img, players)
-    draw_flights(img, index["flights"], index["landings"], frame)
-    draw_ball(img, index["ball"], frame)
-    draw_contact_rings(img, rows, frame)
+    draw_clean_ball(img, index, frame, fps)
     stats = stats_line(events["rally_stats"], frame) if events.get("rally_stats") else None
     draw_event_panel(img, rows, frame, events.get("calibrated", False), stats)
     draw_top_strip(img, strip)
@@ -348,27 +410,28 @@ def draw_frame(img: np.ndarray, index: dict, events: dict, frame: int, strip: st
 def title_card(size: tuple[int, int], title: str, lines: list[str]) -> np.ndarray:
     """A dark card (width, height px) with a big title and smaller lines under it."""
     card = np.full((size[1], size[0], 3), 24, dtype=np.uint8)
-    text(card, title, ((size[0] - text_width(title, 1.4, 2)) // 2, size[1] // 2 - 30), 1.4, WHITE, 2)
+    text(card, title, ((size[0] - text_width(title, 1.4, 2)) // 2, size[1] // 2 - ui(30)), 1.4, WHITE, 2)
     for i, line in enumerate(lines):
-        text(card, line, ((size[0] - text_width(line, 0.6)) // 2, size[1] // 2 + 20 + 30 * i), 0.6, (200, 200, 200), 1)
+        text(card, line, ((size[0] - text_width(line, 0.6)) // 2, size[1] // 2 + ui(20) + ui(30) * i), 0.6,
+             (200, 200, 200), 1)
     return card
 
 
 class VideoWriter:
-    """An ffmpeg libx264 pipe for BGR frames of one size (width, height px): browser-friendly MP4.
+    """An ffmpeg libx264 pipe for BGR frames of one size (width, height px).
 
-    Like padel.io.h264.H264Writer, but with a chosen quality and keyframe
-    interval: at H264Writer's fixed CRF 23 the reel would be about 24 MB,
-    too close to a static host's 25 MB file limit.
+    Lossless (-qp 0): the rendered frames are kept exactly, so the final
+    file can be encoded once at the lowest CRF that fits the size limit
+    (scripts/render_demo_video.py), without drawing everything again per try.
     """
 
-    def __init__(self, path: Path, size: tuple[int, int], fps: Fraction, crf: int = VIDEO_CRF):
+    def __init__(self, path: Path, size: tuple[int, int], fps: Fraction):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.size = size
         self.process = subprocess.Popen(
             ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{size[0]}x{size[1]}",
-             "-r", f"{fps.numerator}/{fps.denominator}", "-i", "-", "-c:v", "libx264", "-crf", str(crf),
-             "-g", str(KEYFRAME_INTERVAL_FRAMES), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path)],
+             "-r", f"{fps.numerator}/{fps.denominator}", "-i", "-", "-c:v", "libx264", "-qp", "0",
+             "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(path)],
             stdin=subprocess.PIPE)
 
     def write(self, frame: np.ndarray) -> None:
@@ -381,4 +444,12 @@ class VideoWriter:
         """Finish the file and wait for ffmpeg."""
         self.process.stdin.close()
         if self.process.wait() != 0:
-            raise RuntimeError("ffmpeg failed to encode the demo video")
+            raise RuntimeError("ffmpeg failed to write the lossless render")
+
+
+def encode(lossless: Path, out: Path, crf: int) -> int:
+    """Encode a lossless render as a browser-friendly H.264 MP4 at one CRF; returns the file's size in bytes."""
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(lossless), "-c:v", "libx264", "-crf", str(crf),
+                    "-preset", "slow", "-g", str(KEYFRAME_INTERVAL_FRAMES), "-pix_fmt", "yuv420p",
+                    "-movflags", "+faststart", str(out)], check=True)
+    return out.stat().st_size
