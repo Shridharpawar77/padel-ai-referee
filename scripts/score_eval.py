@@ -16,7 +16,9 @@ over rallies (padel.evaluation.rally_scores):
 - the live-play shot classification, from labels/shots_rotterdam.json and the
   classifier's output (--shots-pred), when both exist;
 - the end-to-end throughput line of docs/results/speed.md.
-Unfinished labelled rallies (end_frame null) are left out and counted. The
+Unfinished labelled rallies (end_frame null) are left out and counted, and so
+are contacts labelled "other" (the reviewer could not tell) with the
+predictions matched to them. The
 counts in the report are those the labels hold. Matching rules are in
 padel.evaluation.events.
 
@@ -68,7 +70,7 @@ def evaluate(labelled: list[dict], logs: list[RallyLog]) -> dict:
     """
     rally_pairs = score.match_rallies(labelled, logs)
     pairs, label_count, considered = score.contact_pairs(labelled, logs)
-    label_types = [c["type"] for r in labelled for c in r["contacts"]]
+    label_types = [c["type"] for r in labelled for c in r["contacts"] if c["type"] != score.UNSURE_TYPE]
     return {
         "rallies": score.segmentation_scores(rally_pairs, labelled),
         "report": rally_report(labelled, {rally["rally_id"]: log for rally, log in rally_pairs}, logs),
@@ -137,7 +139,9 @@ def header_lines(result: dict, split: str, meta: dict) -> list[str]:
         f"`scripts/score_eval.py` at {meta['created_utc']}, scorer commit `{meta['code_commit']}`; "
         f"{meta['predicted_logs']} rally logs from `{meta['rallies_dir']}` (pipeline commit `{pipeline}`).", "",
         f"**Labels:** {counts['rallies']} finished labelled rallies ({meta['unfinished_labelled_rallies']} unfinished "
-        f"left out), with {bounces} contacts and {counts['serves']} serves. Intervals are 95% bootstrap intervals "
+        f"left out), with {bounces} contacts and {counts['serves']} serves. {counts['unsure_other']} contacts "
+        f"labelled \"other\" (the reviewer could not tell) are left out of every score, with the "
+        f"{counts['predictions_left_out_with_unsure']} predictions matched to them. Intervals are 95% bootstrap intervals "
         f"over the {counts['rallies']} rallies ({boot['draws']} resamples, seed {boot['seed']}); counts are in "
         "brackets.", "",
         "**How the labels limit the scores:** the labels are model-assisted (the pipeline proposed, a person "

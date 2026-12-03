@@ -9,6 +9,8 @@ Three fits, each refused when the dev labels cannot support it:
   rule fixed in that module;
 - the position sigma multiplier (padel.events.calibration): from predicted
   floor contacts matched to labelled floor contacts marked in or out.
+A candidate matched to a contact labelled "other" (the reviewer could not
+tell what it was) is left out of the contact and type fits.
 Nothing here opens labels/eval/: callers pass the dev rallies in.
 """
 
@@ -16,9 +18,9 @@ from __future__ import annotations
 
 import json
 
-from padel.evaluation.events import CONTACT_TOLERANCE_FRAMES, match_contacts
+from padel.evaluation.events import CONTACT_TOLERANCE_FRAMES, UNSURE_TYPE, match_contacts
 from padel.events.calibration import fit_sigma_multiplier
-from padel.events.contact_model import MIN_PER_CLASS, match_to_labels, train_contact_model
+from padel.events.contact_model import MIN_PER_CLASS, train_contact_model
 from padel.events.in_out import COURT_RECT, court_sigma
 from padel.events.rally_builder import landing_sigma_m
 from padel.events.shot_contacts import contacts_path
@@ -50,18 +52,32 @@ def unlabelled_hits(candidates: list[dict], real: list[bool]) -> int:
     return sum(c["type"] in ("racket", "player") and not is_real for c, is_real in zip(candidates, real))
 
 
+def sure_candidates(rally: dict) -> tuple[list[dict], list[bool], int]:
+    """The rally's candidates, whether each matched a labelled contact (Hungarian, within the scorer's
+    tolerance), and how many were left out for matching an unsure label ("other")."""
+    inside, labels = candidates_in(rally), rally["contacts"]
+    pairs = match_contacts([c["frame"] for c in labels], [c["frame"] for c in inside])
+    unsure = {j for i, j in pairs if labels[i]["type"] == UNSURE_TYPE}
+    matched = {j for _, j in pairs}
+    kept = [j for j in range(len(inside)) if j not in unsure]
+    return [inside[j] for j in kept], [j in matched for j in kept], len(unsure)
+
+
 def fit_contact_model(dev_rallies: list[dict]) -> tuple[dict | None, str]:
     """(model, note): the learned contact step from dev candidates, or None with the reason.
 
     A candidate with no label is false (session E's brief: fit it as it is);
-    the note says how many racket and body candidates that makes false.
+    the note says how many racket and body candidates that makes false, and
+    how many candidates were left out for matching an "other" label.
     """
-    candidates, real = [], []
+    candidates, real, unsure = [], [], 0
     for rally in dev_only(dev_rallies):
-        inside = candidates_in(rally)
-        candidates += inside
-        real += match_to_labels(inside, [c["frame"] for c in rally["contacts"]])
-    hits = f"{unlabelled_hits(candidates, real)} racket or body candidates have no label"
+        kept, is_real, left_out = sure_candidates(rally)
+        candidates += kept
+        real += is_real
+        unsure += left_out
+    hits = (f"{unlabelled_hits(candidates, real)} racket or body candidates have no label; "
+            f"{unsure} candidates matched to an \"other\" label left out")
     try:
         model = train_contact_model(candidates, real)
     except ValueError as problem:          # too few real or false candidates to learn from
@@ -70,10 +86,12 @@ def fit_contact_model(dev_rallies: list[dict]) -> tuple[dict | None, str]:
 
 
 def matched_types(rally: dict) -> tuple[list[dict], list[str]]:
-    """The rally's candidates matched to a labelled contact (within the scorer's tolerance), and the labels' types."""
-    inside = candidates_in(rally)
-    pairs = match_contacts([c["frame"] for c in rally["contacts"]], [c["frame"] for c in inside])
-    return [inside[j] for _, j in pairs], [rally["contacts"][i]["type"] for i, _ in pairs]
+    """The rally's candidates matched to a labelled contact (within the scorer's tolerance), and the labels'
+    types; pairs whose label is "other" (unsure) are left out."""
+    inside, labels = candidates_in(rally), rally["contacts"]
+    pairs = [(i, j) for i, j in match_contacts([c["frame"] for c in labels], [c["frame"] for c in inside])
+             if labels[i]["type"] != UNSURE_TYPE]
+    return [inside[j] for _, j in pairs], [labels[i]["type"] for i, _ in pairs]
 
 
 def fit_type_model(dev_rallies: list[dict]) -> tuple[dict | None, str]:

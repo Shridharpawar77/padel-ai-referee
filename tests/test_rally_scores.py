@@ -49,7 +49,8 @@ def world():
 def test_bounce_surfaces_only_and_hits_as_a_precision_lower_bound():
     labelled, _, logs = world()
     report = rally_report(labelled, {"r004000": logs[0], "r006000": logs[1]}, logs)
-    assert report["label_counts"] == {"rallies": 2, "serves": 0, "bounces": {"floor": 3, "glass": 1, "mesh": 0, "net": 0}}
+    assert report["label_counts"] == {"rallies": 2, "serves": 0, "bounces": {"floor": 3, "glass": 1, "mesh": 0, "net": 0},
+                                      "unsure_other": 0, "predictions_left_out_with_unsure": 0}
     detection = report["bounces"]["detection"]
     assert (detection["precision"]["numerator"], detection["precision"]["denominator"]) == (4, 5)
     assert detection["recall"]["value"] == 1.0
@@ -59,6 +60,27 @@ def test_bounce_surfaces_only_and_hits_as_a_precision_lower_bound():
     racket = report["hits"]["racket"]
     assert racket["predicted"] == 2 and racket["precision_lower_bound"]["value"] == 0.5
     assert "recall" not in json.dumps(report["hits"])
+
+
+def test_an_other_label_and_the_prediction_matched_to_it_are_left_out_of_every_score():
+    labelled, _, logs = world()
+    # The reviewer could not tell what the false bounce at 4050 was, and typed it O.
+    labelled[0]["contacts"].append(contact(4049, "other"))
+    report = rally_report(labelled, {"r004000": logs[0], "r006000": logs[1]}, logs)
+    assert report["label_counts"]["unsure_other"] == 1
+    assert report["label_counts"]["predictions_left_out_with_unsure"] == 1
+    detection = report["bounces"]["detection"]
+    assert (detection["precision"]["numerator"], detection["precision"]["denominator"]) == (4, 4)
+    assert report["bounces"]["per_surface"]["floor"]["precision"]["value"] == 1.0
+
+
+def test_an_other_label_with_no_prediction_near_it_drops_nothing_else():
+    labelled, _, logs = world()
+    labelled[1]["contacts"].append(contact(6050, "other"))
+    report = rally_report(labelled, {"r004000": logs[0], "r006000": logs[1]}, logs)
+    assert report["label_counts"]["unsure_other"] == 1
+    assert report["label_counts"]["predictions_left_out_with_unsure"] == 0
+    assert report["bounces"]["detection"]["precision"]["denominator"] == 5
 
 
 def test_calls_carry_abstain_rates_and_intervals_over_rallies():

@@ -7,7 +7,9 @@ How the rallies were labelled (session E's brief) decides what is scored:
   are matched to predicted contacts typed with a bounce surface;
 - racket and player contacts get precision only, as a lower bound: a real
   hit nobody added counts as a false positive. No recall.
-- unfinished rallies (end_frame null) are left out by the caller.
+- unfinished rallies (end_frame null) are left out by the caller;
+- a contact typed "other" means the reviewer could not tell what it was: it,
+  and the prediction matched to it, are left out of every score, and counted.
 
 Every number is a ratio of sums over rallies, so a bootstrap that resamples
 rallies with replacement gives its 95% interval: the set is small and its
@@ -22,7 +24,7 @@ from collections import Counter
 
 import numpy as np
 
-from padel.evaluation.events import contacts_in_span, match_contacts, serve_label_legality
+from padel.evaluation.events import contacts_in_span, match_contacts, serve_label_legality, without_unsure
 from padel.io.event_log import ABSTAIN, RallyLog
 from padel.io.labels import SERVE_CHECKS
 
@@ -42,10 +44,12 @@ def matched_pairs(labels: list[dict], events: list, surfaces: tuple[str, ...]) -
 
 
 def contact_counts(rally: dict, logs: list[RallyLog]) -> tuple[Counter, list]:
-    """One labelled rally's bounce and hit counts, and its matched bounce pairs (for the in/out calls)."""
+    """One labelled rally's bounce and hit counts, and its matched bounce pairs (for the in/out calls).
+    Unsure labels ("other") and the predictions matched to them are left out, and counted."""
     events = contacts_in_span(logs, rally["start_frame"], rally["end_frame"])
-    counts = Counter()
-    labels, predicted, pairs = matched_pairs(rally["contacts"], events, BOUNCE_SURFACES)
+    sure, events, dropped = without_unsure(rally["contacts"], events)
+    counts = Counter(unsure_labelled=len(rally["contacts"]) - len(sure), unsure_predictions_dropped=dropped)
+    labels, predicted, pairs = matched_pairs(sure, events, BOUNCE_SURFACES)
     counts.update(bounce_labelled=len(labels), bounce_predicted=len(predicted), bounce_matched=len(pairs))
     for surface in BOUNCE_SURFACES:
         counts[f"{surface}_labelled"] = sum(c["type"] == surface for c in labels)
@@ -191,7 +195,9 @@ def label_counts(records: list[dict]) -> dict:
     """What the labels hold: rallies, bounces per surface, serves (taken from the labels, never assumed)."""
     counts = [r["counts"] for r in records]
     return {"rallies": len(records), "serves": sum(c["serves_labelled"] for c in counts),
-            "bounces": {s: sum(c[f"{s}_labelled"] for c in counts) for s in BOUNCE_SURFACES}}
+            "bounces": {s: sum(c[f"{s}_labelled"] for c in counts) for s in BOUNCE_SURFACES},
+            "unsure_other": sum(c["unsure_labelled"] for c in counts),
+            "predictions_left_out_with_unsure": sum(c["unsure_predictions_dropped"] for c in counts)}
 
 
 def rally_report(labelled: list[dict], paired: dict, logs: list[RallyLog]) -> dict:

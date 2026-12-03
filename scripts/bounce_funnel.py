@@ -24,11 +24,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402  (after choosing the file-only backend)
 
-from padel.evaluation.bounce_funnel import CHAIN, FUNNEL_FRAMES, FUNNEL_PX, STAGES, funnel_rows, funnel_table  # noqa: E402
+from padel.evaluation.bounce_funnel import (CHAIN, FUNNEL_FRAMES, FUNNEL_PX, STAGES, funnel_rows,  # noqa: E402
+                                           funnel_table, half_disagreements)
 from padel.events.shot_contacts import contacts_path, track_path  # noqa: E402
 from padel.io.ball_candidates import read_candidates  # noqa: E402
 from padel.io.ball_tracks import read_track  # noqa: E402
-from padel.io.derived import ball_model_name, derived_dir, set_derived_dir, shot_name  # noqa: E402
+from padel.io.derived import ball_model_name, derived_dir, load_court_samples, set_derived_dir, shot_name  # noqa: E402
 from padel.io.event_log import RallyLog  # noqa: E402
 from padel.io.labels import load_rallies  # noqa: E402
 
@@ -55,17 +56,22 @@ def shot_data_reader(rallies_dir: Path):
                 "track": read_track(track) if track.exists() else None,
                 "contacts": json.loads(contacts_path(shot_id).read_text())["contacts"]
                 if contacts_path(shot_id).exists() else [],
-                "events": RallyLog.from_json(log.read_text()).contacts() if log.exists() else []}
+                "events": RallyLog.from_json(log.read_text()).contacts() if log.exists() else [],
+                "court": load_court_samples(shot_id)}
     return shot_data
 
 
-def markdown(table: dict, split: str, unfinished: int) -> str:
+def markdown(table: dict, split: str, unfinished: int, disagreements: dict) -> str:
     """The funnel as a table per half: yes / asked per stage, and where bounces were lost."""
     lines = [f"# Where each labelled bounce was lost ({split})", "",
              f"Labelled bounces (floor, glass, mesh, net) of finished {split} rallies ({unfinished} unfinished rallies "
              f"left out). A peak or track point counts within {FUNNEL_PX:.0f} px of the labelled ball, within "
              f"±{FUNNEL_FRAMES} frame. Each cell: yes / asked (a stage is not asked when the label has no pixel, or, "
              "for in/out, when it is not a floor bounce labelled in or out).", "",
+             "A bounce's half comes from its labelled pixel through the shot's homography, not from the label's "
+             "side (the pipeline's own guess, which the review page could not correct). The two disagree on "
+             f"{disagreements['disagree']} of {disagreements['compared']} near or far bounces. A wall contact is "
+             "above the floor, so a near one high up can map to the far half.", "",
              "| Stage | " + " | ".join(table) + " |", "| --- " * (len(table) + 1) + "|"]
     lines += [f"| {STAGE_NAMES[s]} | " + " | ".join(f"{t['yes'][s]} / {t['asked'][s]}" for t in table.values()) + " |"
               for s in STAGES]
@@ -120,9 +126,11 @@ def main() -> None:
     unfinished = sum(r["end_frame"] is None for r in rallies)
     out = args.out or Path("docs/results") / f"bounce_funnel_{args.split}"
     out.parent.mkdir(parents=True, exist_ok=True)
+    disagreements = half_disagreements(rows)
     out.with_suffix(".json").write_text(json.dumps({"split": args.split, "unfinished_rallies": unfinished,
-                                                    "table": table, "bounces": rows}, indent=1) + "\n")
-    out.with_suffix(".md").write_text(markdown(table, args.split, unfinished))
+                                                    "half_vs_label_side": disagreements, "table": table,
+                                                    "bounces": rows}, indent=1) + "\n")
+    out.with_suffix(".md").write_text(markdown(table, args.split, unfinished, disagreements))
     figure(table, args.split, args.figure or Path("docs/figures") / f"bounce_funnel_{args.split}.png")
     print(f"{len(rows)} labelled bounces; wrote {out}.json, .md and the figure")
 

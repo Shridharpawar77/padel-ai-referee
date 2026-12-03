@@ -29,6 +29,11 @@ from padel.io.labels import SERVE_CHECKS
 CONTACT_TOLERANCE_FRAMES = 3
 ECE_BINS = 10
 NO_MATCH_COST = 1e6
+# The reviewer typed O ("other") when they could not tell what a contact was,
+# for example a ball in the air that only looks like it is on the floor from
+# this camera (session E's brief). Such a label is unsure: it, and the
+# prediction matched to it, are left out of every score.
+UNSURE_TYPE = "other"
 
 
 # ------------------------------------------------------------------ rallies
@@ -85,13 +90,28 @@ def contacts_in_span(log_list: list[RallyLog], start: int, end: int) -> list:
     return sorted((e for log in log_list for e in log.contacts() if low <= e.frame < high), key=lambda e: e.frame)
 
 
+def without_unsure(labels: list[dict], events: list) -> tuple[list[dict], list, int]:
+    """One rally's labels and predicted events without the unsure labels (UNSURE_TYPE) and the predictions
+    matched to them; also how many predictions were dropped.
+
+    Every label is matched to every prediction first (as contact_pairs does),
+    so a prediction counts as "matched to" an unsure label only if the
+    one-to-one matching gave it to that label.
+    """
+    pairs = match_contacts([c["frame"] for c in labels], [e.frame for e in events])
+    dropped = {j for i, j in pairs if labels[i]["type"] == UNSURE_TYPE}
+    kept = [e for j, e in enumerate(events) if j not in dropped]
+    return [c for c in labels if c["type"] != UNSURE_TYPE], kept, len(dropped)
+
+
 def contact_pairs(labelled: list[dict], predicted: list[RallyLog]) -> tuple[list[tuple[dict, object]], int, list]:
     """Matched (label contact, predicted event) pairs over all labelled rallies,
-    the number of labelled contacts, and every predicted contact considered."""
+    the number of labelled contacts, and every predicted contact considered.
+    Unsure labels and the predictions matched to them are left out (without_unsure)."""
     pairs, label_count, considered = [], 0, []
     for rally in labelled:
-        labels = rally["contacts"]
         events = contacts_in_span(predicted, rally["start_frame"], rally["end_frame"])
+        labels, events, _ = without_unsure(rally["contacts"], events)
         label_count += len(labels)
         considered += events
         for i, j in match_contacts([c["frame"] for c in labels], [e.frame for e in events]):

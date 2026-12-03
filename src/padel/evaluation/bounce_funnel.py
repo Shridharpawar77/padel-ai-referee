@@ -18,6 +18,14 @@ of the chain that says no. A stage that does not apply is None: bounces
 whose label has no pixel (the contact was certain but hidden) skip the
 pixel stages, and only floor bounces labelled in or out reach stage 6.
 
+A bounce's half (near or far) comes from its labelled pixel through the
+shot's nearest homography, not from the label's `side`: the review page let
+the reviewer correct a guess's type but not its side, so `side` is the
+pipeline's own guess. The label's side is kept beside it, to count how often
+the two disagree. A wall contact's pixel is above the floor, and a point in
+the air maps further from the camera than it is, so a near wall contact high
+up can be placed on the far half; floor bounces have no such bias.
+
 Units: frames, pixels at 1080p.
 """
 
@@ -30,6 +38,8 @@ import numpy as np
 from padel.ball.scoring import WITHIN_PX_1080P
 from padel.evaluation.events import CONTACT_TOLERANCE_FRAMES
 from padel.evaluation.rally_scores import BOUNCE_SURFACES
+from padel.events.in_out import NET_Y_M, apply_homography
+from padel.io.derived import nearest_sample
 
 # The ball can be a frame off the labelled contact (the label is the nearest
 # frame), and moves 10 to 30 px in a frame near a bounce, so the looser of
@@ -70,8 +80,20 @@ def in_out_leaning(events: list, frame: int) -> str | None:
     return None if nearest is None else ("in" if nearest.call("in_out").p >= 0.5 else "out")
 
 
+def labelled_half(label: dict, court: tuple) -> str:
+    """near or far from the labelled pixel through the nearest court sample ((frames, homographies)); "net" for a
+    net contact; "unplaced" when the label has no pixel or the shot has no court fit near the frame."""
+    if label["type"] == "net":
+        return "net"
+    H = nearest_sample(label["frame"], *court) if court else None
+    if label.get("x") is None or H is None:
+        return "unplaced"
+    return "near" if apply_homography(H, (label["x"], label["y"]))[1] < NET_Y_M else "far"
+
+
 def bounce_stages(label: dict, shot: dict) -> dict:
-    """One labelled bounce through the funnel. shot: wasb and tracknet peaks, track, contacts, events.
+    """One labelled bounce through the funnel. shot: wasb and tracknet peaks, track, contacts, events, and the
+    court samples (frames, homographies) for the bounce's half.
 
     A stage that does not apply is None: the pixel stages for a label with no
     pixel, in/out for anything but a floor bounce labelled in or out.
@@ -87,8 +109,8 @@ def bounce_stages(label: dict, shot: dict) -> dict:
     if label["type"] == "floor" and label.get("in_out") in ("in", "out"):
         stages["in_out_right"] = in_out_leaning(shot["events"], frame) == label["in_out"]
     lost = next((stage for stage in CHAIN if stages[stage] is False), None)
-    return {"frame": frame, "type": label["type"], "half": label.get("side") or "net", "has_pixel": pixel is not None,
-            **stages, "lost_at": lost}
+    return {"frame": frame, "type": label["type"], "half": labelled_half(label, shot.get("court")),
+            "side_in_label": label.get("side"), "has_pixel": pixel is not None, **stages, "lost_at": lost}
 
 
 def funnel_rows(labelled: list[dict], shot_data) -> list[dict]:
@@ -103,10 +125,19 @@ def funnel_rows(labelled: list[dict], shot_data) -> list[dict]:
     return rows
 
 
+def half_disagreements(rows: list[dict]) -> dict:
+    """How often the half from the labelled pixel and the label's side (the pipeline's guess) disagree,
+    over the near and far bounces that have both."""
+    both = [r for r in rows if r["half"] in ("near", "far") and r["side_in_label"] in ("near", "far")]
+    return {"compared": len(both), "disagree": sum(r["half"] != r["side_in_label"] for r in both)}
+
+
 def funnel_table(rows: list[dict]) -> dict:
-    """Per half (near, far, net) and overall: bounces, those with a pixel, yes-counts per stage, losses per stage."""
+    """Per half (near, far, net, and unplaced if any) and overall: bounces, those with a pixel, yes-counts per
+    stage, losses per stage."""
     table = {}
-    for half in ("near", "far", "net", "all"):
+    halves = ("near", "far", "net") + (("unplaced",) if any(r["half"] == "unplaced" for r in rows) else ())
+    for half in (*halves, "all"):
         group = [r for r in rows if half == "all" or r["half"] == half]
         table[half] = {"bounces": len(group), "with_pixel": sum(r["has_pixel"] for r in group),
                        "yes": {s: sum(r[s] is True for r in group) for s in STAGES},
