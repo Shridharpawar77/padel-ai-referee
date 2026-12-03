@@ -582,8 +582,8 @@ function drawSideCourt(ctx, canvas) {
   ctx.fillText("near (camera end)", SIDE.left + 4, SIDE.floor + 16);
   ctx.fillText("net", sideXY(COURT.net, 0)[0] - 9, SIDE.floor + 16);
   ctx.fillText("far", sideXY(COURT.length, 0)[0] - 22, SIDE.floor + 16);
-  for (const y of [COURT.serviceNear, COURT.serviceFar]) {
-    ctx.fillText("service", sideXY(y, 0)[0] - 22, SIDE.floor + 16);
+  for (const y of [COURT.serviceNear, COURT.serviceFar]) {      // above the floor: "near (camera end)" is below
+    ctx.fillText("service line", sideXY(y, 0)[0] - 34, sideXY(y, 0.15)[1] - 4);
   }
   for (const z of [2, 4, 6, 8]) {
     ctx.fillText(`${z} m`, sideXY(COURT.length, z)[0] + 6, sideXY(0, z)[1] + 4);
@@ -725,7 +725,8 @@ function sideCaption(overlay) {
   const why = Object.entries(counts.hidden_by_check).map(([check, n]) => `${check} ${n}`).join(", ");
   return `This clip: ${counts.drawn} of ${counts.flights} fitted flights drawn solid (they passed every check); ` +
     `${counts.hidden} hidden${why ? ` (${why}; a flight can fail more than one)` : ""}; ${counts.inferred} ` +
-    `inferred arcs dashed (${counts.inferred_rejected} more failed the checks and are not drawn).`;
+    `inferred arc${counts.inferred === 1 ? "" : "s"} dashed (${counts.inferred_rejected} more failed the checks ` +
+    "and are not drawn).";
 }
 
 function drawSideView(frame) {
