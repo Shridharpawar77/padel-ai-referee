@@ -1,0 +1,1718 @@
+{
+ "summary": {
+  "dev": {
+   "compared": 28,
+   "agree": 27,
+   "added_compared": 18,
+   "added_agree": 18,
+   "disagree": [
+    {
+     "shot_id": 80,
+     "frame": 24930,
+     "label": "in",
+     "source": "proposal",
+     "court_m": [
+      5.75,
+      17.42
+     ],
+     "behind_service_line": true,
+     "agree": false
+    }
+   ]
+  },
+  "eval": {
+   "compared": 106,
+   "agree": 100,
+   "added_compared": 57,
+   "added_agree": 55,
+   "disagree": [
+    {
+     "shot_id": 18,
+     "frame": 4395,
+     "label": "in",
+     "source": "proposal",
+     "court_m": [
+      5.53,
+      17.28
+     ],
+     "behind_service_line": true,
+     "agree": false
+    },
+    {
+     "shot_id": 18,
+     "frame": 5017,
+     "label": "out",
+     "source": "proposal",
+     "court_m": [
+      6.65,
+      3.48
+     ],
+     "behind_service_line": false,
+     "agree": false
+    },
+    {
+     "shot_id": 62,
+     "frame": 18921,
+     "label": "in",
+     "source": "proposal",
+     "court_m": [
+      2.93,
+      17.56
+     ],
+     "behind_service_line": true,
+     "agree": false
+    },
+    {
+     "shot_id": 84,
+     "frame": 25467,
+     "label": "out",
+     "source": "proposal",
+     "court_m": [
+      5.72,
+      3.38
+     ],
+     "behind_service_line": false,
+     "agree": false
+    },
+    {
+     "shot_id": 84,
+     "frame": 25508,
+     "label": "in",
+     "source": "added",
+     "court_m": [
+      0.32,
+      17.18
+     ],
+     "behind_service_line": true,
+     "agree": false
+    },
+    {
+     "shot_id": 86,
+     "frame": 26065,
+     "label": "in",
+     "source": "added",
+     "court_m": [
+      8.62,
+      1.04
+     ],
+     "behind_service_line": true,
+     "agree": false
+    }
+   ]
+  }
+ },
+ "rows": {
+  "dev": [
+   {
+    "shot_id": 7,
+    "frame": 1257,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     0.8,
+     3.97
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 7,
+    "frame": 1301,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     1.18,
+     10.31
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 7,
+    "frame": 1330,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     1.38,
+     9.4
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 7,
+    "frame": 1362,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     1.52,
+     9.05
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 30,
+    "frame": 8805,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     3.75,
+     3.01
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 30,
+    "frame": 8844,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     7.81,
+     14.49
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 30,
+    "frame": 8886,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     5.41,
+     6.87
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 30,
+    "frame": 8951,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     1.05,
+     7.54
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 30,
+    "frame": 9016,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     5.53,
+     3.66
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 30,
+    "frame": 9037,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     5.16,
+     5.07
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 30,
+    "frame": 9054,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     2.43,
+     7.09
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 34,
+    "frame": 10124,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     8.98,
+     3.89
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 34,
+    "frame": 10283,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     4.47,
+     5.96
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 50,
+    "frame": 14970,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     8.14,
+     16.18
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 50,
+    "frame": 15034,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     7.76,
+     17.52
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 50,
+    "frame": 15121,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     3.95,
+     20.04
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 50,
+    "frame": 15223,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     0.0,
+     4.08
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 80,
+    "frame": 24460,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     0.35,
+     16.81
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 80,
+    "frame": 24546,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     3.23,
+     13.9
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 80,
+    "frame": 24625,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     8.27,
+     0.28
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 80,
+    "frame": 24716,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     8.88,
+     19.3
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 80,
+    "frame": 24882,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     2.05,
+     0.44
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 80,
+    "frame": 24929,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     5.7,
+     16.6
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 80,
+    "frame": 24930,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     5.75,
+     17.42
+    ],
+    "behind_service_line": true,
+    "agree": false
+   },
+   {
+    "shot_id": 80,
+    "frame": 24998,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     3.21,
+     12.04
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 80,
+    "frame": 25017,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     2.94,
+     14.03
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 80,
+    "frame": 25052,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     1.33,
+     8.63
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 80,
+    "frame": 25074,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     0.59,
+     7.16
+    ],
+    "behind_service_line": false,
+    "agree": true
+   }
+  ],
+  "eval": [
+   {
+    "shot_id": 18,
+    "frame": 4056,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     0.98,
+     16.4
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 18,
+    "frame": 4133,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     2.83,
+     2.12
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 18,
+    "frame": 4249,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     2.86,
+     16.82
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 18,
+    "frame": 4347,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     3.92,
+     1.1
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 18,
+    "frame": 4395,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     5.53,
+     17.28
+    ],
+    "behind_service_line": true,
+    "agree": false
+   },
+   {
+    "shot_id": 18,
+    "frame": 4463,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     9.34,
+     17.83
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 18,
+    "frame": 4541,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     3.31,
+     13.96
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 18,
+    "frame": 4587,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     9.18,
+     16.01
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 18,
+    "frame": 4668,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     1.24,
+     0.95
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 18,
+    "frame": 4776,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     4.84,
+     4.73
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 18,
+    "frame": 4860,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     8.52,
+     5.41
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 18,
+    "frame": 4950,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     8.55,
+     6.57
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 18,
+    "frame": 5013,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     6.82,
+     2.97
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 18,
+    "frame": 5017,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     6.65,
+     3.48
+    ],
+    "behind_service_line": false,
+    "agree": false
+   },
+   {
+    "shot_id": 18,
+    "frame": 5021,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     6.49,
+     3.59
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 19,
+    "frame": 5125,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     5.23,
+     18.15
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 19,
+    "frame": 5205,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     4.92,
+     1.73
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 19,
+    "frame": 5261,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     4.42,
+     15.28
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 19,
+    "frame": 5382,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     4.55,
+     14.02
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 19,
+    "frame": 5456,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     5.61,
+     13.93
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 19,
+    "frame": 5521,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     5.4,
+     8.99
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 19,
+    "frame": 5608,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     0.6,
+     20.58
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 19,
+    "frame": 5612,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     0.48,
+     18.98
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 19,
+    "frame": 5643,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     0.21,
+     13.87
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 20,
+    "frame": 6176,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     1.3,
+     17.76
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 20,
+    "frame": 6228,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     8.66,
+     15.54
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 20,
+    "frame": 6282,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     4.71,
+     15.9
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 20,
+    "frame": 6364,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     2.13,
+     1.42
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 20,
+    "frame": 6411,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     7.27,
+     19.31
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 20,
+    "frame": 6456,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     3.27,
+     3.4
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 20,
+    "frame": 6550,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     5.96,
+     6.57
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 20,
+    "frame": 6604,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     0.49,
+     5.45
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 20,
+    "frame": 6663,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     4.44,
+     8.4
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 20,
+    "frame": 6742,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     9.54,
+     2.77
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 20,
+    "frame": 6770,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     9.33,
+     1.26
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 20,
+    "frame": 6782,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     9.05,
+     1.76
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 20,
+    "frame": 6782,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     9.04,
+     1.8
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 20,
+    "frame": 6786,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     9.02,
+     2.25
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 20,
+    "frame": 6791,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     8.8,
+     2.28
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 39,
+    "frame": 10857,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     6.51,
+     17.7
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 39,
+    "frame": 10876,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     6.49,
+     17.52
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 39,
+    "frame": 10894,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     6.49,
+     17.69
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 39,
+    "frame": 10932,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     6.17,
+     17.87
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 39,
+    "frame": 10974,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     1.31,
+     4.75
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 39,
+    "frame": 11057,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     6.34,
+     5.03
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 39,
+    "frame": 11103,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     4.68,
+     5.39
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 39,
+    "frame": 11246,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     -0.1,
+     3.38
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 39,
+    "frame": 11351,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     2.32,
+     3.69
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 39,
+    "frame": 11400,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     1.92,
+     15.63
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 41,
+    "frame": 11536,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     0.92,
+     3.31
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 41,
+    "frame": 11696,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     8.33,
+     5.49
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 41,
+    "frame": 11789,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     7.78,
+     6.34
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 41,
+    "frame": 11998,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     5.03,
+     6.47
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 41,
+    "frame": 12086,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     7.81,
+     4.68
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 41,
+    "frame": 12167,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     3.41,
+     5.06
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 41,
+    "frame": 12193,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     1.55,
+     1.61
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 41,
+    "frame": 12194,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     1.52,
+     1.59
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 41,
+    "frame": 12217,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     0.56,
+     1.26
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 43,
+    "frame": 12351,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     8.17,
+     5.42
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 43,
+    "frame": 12417,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     5.56,
+     1.14
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 43,
+    "frame": 12480,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     1.69,
+     15.25
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 43,
+    "frame": 12687,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     1.46,
+     19.04
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 43,
+    "frame": 12803,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     3.45,
+     15.36
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 60,
+    "frame": 18071,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     9.26,
+     15.54
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 60,
+    "frame": 18156,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     9.21,
+     14.28
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 60,
+    "frame": 18232,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     8.82,
+     15.28
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 60,
+    "frame": 18391,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     3.39,
+     6.65
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 62,
+    "frame": 18601,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     7.69,
+     15.16
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 62,
+    "frame": 18921,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     2.93,
+     17.56
+    ],
+    "behind_service_line": true,
+    "agree": false
+   },
+   {
+    "shot_id": 62,
+    "frame": 18972,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     6.85,
+     19.69
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 62,
+    "frame": 18974,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     6.92,
+     19.9
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 62,
+    "frame": 18984,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     7.52,
+     19.24
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 63,
+    "frame": 19161,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     8.7,
+     13.86
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 63,
+    "frame": 19228,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     9.79,
+     5.76
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 63,
+    "frame": 19266,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     9.94,
+     4.48
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 65,
+    "frame": 19441,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     7.89,
+     6.1
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 65,
+    "frame": 19521,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     8.76,
+     20.23
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 65,
+    "frame": 19647,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     3.77,
+     14.17
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 65,
+    "frame": 19716,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     3.29,
+     10.31
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 65,
+    "frame": 19738,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     4.91,
+     9.49
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 65,
+    "frame": 19745,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     5.33,
+     9.28
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 65,
+    "frame": 19750,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     5.63,
+     8.88
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 65,
+    "frame": 19754,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     5.87,
+     8.72
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 67,
+    "frame": 19854,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     5.58,
+     5.91
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 67,
+    "frame": 20028,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     4.41,
+     5.46
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 67,
+    "frame": 20106,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     6.84,
+     14.6
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 67,
+    "frame": 20132,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     8.39,
+     4.33
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 67,
+    "frame": 20297,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     8.58,
+     5.75
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 67,
+    "frame": 20383,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     5.92,
+     4.49
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 67,
+    "frame": 20435,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     1.24,
+     12.79
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 67,
+    "frame": 20476,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     10.0,
+     7.49
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 67,
+    "frame": 20547,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     5.47,
+     6.42
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 67,
+    "frame": 20565,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     5.24,
+     0.99
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 84,
+    "frame": 25467,
+    "label": "out",
+    "source": "proposal",
+    "court_m": [
+     5.72,
+     3.38
+    ],
+    "behind_service_line": false,
+    "agree": false
+   },
+   {
+    "shot_id": 84,
+    "frame": 25469,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     5.67,
+     2.86
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 84,
+    "frame": 25508,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     0.32,
+     17.18
+    ],
+    "behind_service_line": true,
+    "agree": false
+   },
+   {
+    "shot_id": 84,
+    "frame": 25578,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     8.46,
+     1.37
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 84,
+    "frame": 25648,
+    "label": "out",
+    "source": "added",
+    "court_m": [
+     3.32,
+     17.4
+    ],
+    "behind_service_line": true,
+    "agree": true
+   },
+   {
+    "shot_id": 84,
+    "frame": 25663,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     2.71,
+     15.15
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 84,
+    "frame": 25668,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     2.58,
+     14.88
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 84,
+    "frame": 25674,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     2.44,
+     13.18
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 84,
+    "frame": 25678,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     2.27,
+     13.16
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 84,
+    "frame": 25684,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     2.17,
+     11.96
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 84,
+    "frame": 25688,
+    "label": "in",
+    "source": "proposal",
+    "court_m": [
+     1.97,
+     11.65
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 86,
+    "frame": 25789,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     7.5,
+     15.54
+    ],
+    "behind_service_line": false,
+    "agree": true
+   },
+   {
+    "shot_id": 86,
+    "frame": 26065,
+    "label": "in",
+    "source": "added",
+    "court_m": [
+     8.62,
+     1.04
+    ],
+    "behind_service_line": true,
+    "agree": false
+   }
+  ]
+ }
+}

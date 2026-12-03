@@ -34,6 +34,7 @@ NO_MATCH_COST = 1e6
 # this camera (session E's brief). Such a label is unsure: it, and the
 # prediction matched to it, are left out of every score.
 UNSURE_TYPE = "other"
+ADDED_SOURCE = "added"        # a contact the reviewer added by hand (labels/SCHEMA.md)
 
 
 # ------------------------------------------------------------------ rallies
@@ -102,6 +103,23 @@ def without_unsure(labels: list[dict], events: list) -> tuple[list[dict], list, 
     dropped = {j for i, j in pairs if labels[i]["type"] == UNSURE_TYPE}
     kept = [e for j, e in enumerate(events) if j not in dropped]
     return [c for c in labels if c["type"] != UNSURE_TYPE], kept, len(dropped)
+
+
+def without_added(contacts: list[dict]) -> list[dict]:
+    """A rally's contacts without those added by hand (source "added"): the labels before the second look."""
+    return [c for c in contacts if c.get("source") != ADDED_SOURCE]
+
+
+def without_double_added(contacts: list[dict], tolerance: int = CONTACT_TOLERANCE_FRAMES) -> list[dict]:
+    """A rally's contacts without the added ones that lie within tolerance frames of a kept contact of the same
+    type: one event labelled twice, as a confirmed proposal and again on the second look (or added twice).
+    Within the scorer's tolerance one prediction can match only one of the two, so the other would count as a
+    miss. Proposals are always kept; added contacts are kept in frame order."""
+    kept = without_added(contacts)
+    for c in sorted((c for c in contacts if c.get("source") == ADDED_SOURCE), key=lambda c: c["frame"]):
+        if not any(k["type"] == c["type"] and abs(k["frame"] - c["frame"]) <= tolerance for k in kept):
+            kept.append(c)
+    return sorted(kept, key=lambda c: c["frame"])
 
 
 def contact_pairs(labelled: list[dict], predicted: list[RallyLog]) -> tuple[list[tuple[dict, object]], int, list]:

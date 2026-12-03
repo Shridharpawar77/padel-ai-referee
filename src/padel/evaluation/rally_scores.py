@@ -1,12 +1,21 @@
 """Per-rally counts for the eval report, 95% bootstrap intervals over rallies, and coverage curves.
 
-How the rallies were labelled (session E's brief) decides what is scored:
-- the review added missed bounces (floor, glass, mesh, net) but mostly not
-  missed racket or body hits. So contact detection, and per-surface
-  precision and recall, cover the bounce surfaces only: labelled bounces
-  are matched to predicted contacts typed with a bounce surface;
+How the rallies were labelled decides what is scored:
+- missed bounces (floor, glass, mesh, net) were added on a second look at
+  every rally (3 Dec); missed racket or body hits never were. So contact
+  detection, and per-surface precision and recall, cover the bounce
+  surfaces only: labelled bounces are matched to predicted contacts typed
+  with a bounce surface;
 - racket and player contacts get precision only, as a lower bound: a real
   hit nobody added counts as a false positive. No recall.
+- the in/out answers mean "in front of or behind the service line", which is
+  the padel rule for a serve's bounce only. So in/out is scored on serves,
+  as the serve's "lands in box" check; rally bounces get only the check
+  whose truth comes from the rally itself (padel.evaluation.in_out_checks);
+- near and far halves: a label's side (the page set it from the clicked
+  pixel through the homography for an added bounce; for a confirmed proposal
+  it is the pipeline's guess, which the page could not change) and a
+  prediction's logged side;
 - unfinished rallies (end_frame null) are left out by the caller;
 - a contact typed "other" means the reviewer could not tell what it was: it,
   and the prediction matched to it, are left out of every score, and counted.
@@ -25,11 +34,15 @@ from collections import Counter
 import numpy as np
 
 from padel.evaluation.events import contacts_in_span, match_contacts, serve_label_legality, without_unsure
+from padel.evaluation.in_out_checks import play_continued
 from padel.io.event_log import ABSTAIN, RallyLog
 from padel.io.labels import SERVE_CHECKS
 
 BOUNCE_SURFACES = ("floor", "glass", "mesh", "net")
 HIT_SURFACES = ("racket", "player")
+HALVES = ("near", "far")
+# The scored calls: the four serve checks (lands_in_box is the serve's in/out) and the legality.
+CALL_KINDS = (*SERVE_CHECKS, "legality")
 BOOTSTRAP_DRAWS = 2000
 BOOTSTRAP_SEED = 0
 # 0.00 first: answer every call by its leaning. A logged confidence is the
@@ -69,6 +82,12 @@ def contact_counts(rally: dict, logs: list[RallyLog], min_p: float = 0.0) -> tup
         counts[f"{surface}_labelled"] = sum(c["type"] == surface for c in labels)
         counts[f"{surface}_predicted"] = sum(e.surface == surface for e in predicted)
         counts[f"{surface}_tp"] = sum(label["type"] == event.surface == surface for label, event in pairs)
+    # Per half, after the one matching above: recall by the label's side, precision by the prediction's side.
+    for half in HALVES:
+        counts[f"{half}_labelled"] = sum(c.get("side") == half for c in labels)
+        counts[f"{half}_predicted"] = sum(e.side == half for e in predicted)
+        counts[f"{half}_tp_labelled"] = sum(label.get("side") == half for label, _ in pairs)
+        counts[f"{half}_tp_predicted"] = sum(event.side == half for _, event in pairs)
     _, hits, hit_pairs = matched_pairs(sure, events, HIT_SURFACES)
     for surface in HIT_SURFACES:
         counts[f"{surface}_predicted"] = sum(e.surface == surface for e in hits)
@@ -96,15 +115,21 @@ def serve_calls(rally: dict, log: RallyLog | None) -> dict[str, list]:
 
 
 def rally_record(rally: dict, log: RallyLog | None, logs: list[RallyLog]) -> dict:
-    """Everything scored on one labelled rally: contact counts (asserted contacts, and every candidate) and
-    (call, truth is the first answer) pairs. In/out is scored on every matched candidate: its confidence
-    already carries the contact's p."""
+    """Everything scored on one labelled rally: contact counts (asserted contacts, and every candidate), the
+    serve calls as (call, truth is the first answer) pairs, and the in/out calls on labelled floor bounces the
+    rally shows were in (another labelled contact follows), each paired with truth "in".
+
+    The in/out answers are not used: they mean "in front of or behind the
+    service line" (padel.evaluation.in_out_checks). In/out is taken on every
+    matched candidate: its confidence already carries the contact's p.
+    """
     counts, _ = contact_counts(rally, logs, CONTACT_DECISION_P)
     counts_all, pairs = contact_counts(rally, logs)
-    in_out = [(event.call("in_out"), label["in_out"] == "in") for label, event in pairs
-              if label["type"] == "floor" and label.get("in_out") in ("in", "out") and event.call("in_out")]
+    known_in = [(event.call("in_out"), True) for label, event in pairs
+                if label["type"] == "floor" and event.call("in_out") and play_continued(rally, label)]
     counts["serves_labelled"] = int(rally.get("serve") is not None)
-    return {"counts": counts, "counts_all": counts_all, "calls": {"in_out": in_out, **serve_calls(rally, log)}}
+    return {"counts": counts, "counts_all": counts_all, "calls": serve_calls(rally, log),
+            "in_out_play_continued": known_in}
 
 
 def call_counts(pairs: list) -> Counter:
@@ -165,6 +190,11 @@ def bounce_scores(records: list[dict], draws: np.ndarray, key: str = "counts") -
             "predicted": sum(c[f"{surface}_predicted"] for c in counts),
             "precision": with_interval(counts, f"{surface}_tp", f"{surface}_predicted", draws),
             "recall": with_interval(counts, f"{surface}_tp", f"{surface}_labelled", draws)}
+    out["per_half"] = {half: {"labelled": sum(c[f"{half}_labelled"] for c in counts),
+                              "predicted": sum(c[f"{half}_predicted"] for c in counts),
+                              "precision": with_interval(counts, f"{half}_tp_predicted", f"{half}_predicted", draws),
+                              "recall": with_interval(counts, f"{half}_tp_labelled", f"{half}_labelled", draws)}
+                       for half in HALVES}
     return out
 
 
@@ -178,7 +208,13 @@ def hit_scores(records: list[dict], draws: np.ndarray, key: str = "counts") -> d
 
 def call_kind_scores(records: list[dict], kind: str, draws: np.ndarray) -> dict:
     """One call type: accuracy on calls made and abstain rate (each with its interval), forced accuracy."""
-    per_rally = [call_counts(r["calls"][kind]) for r in records]
+    return call_pair_scores([r["calls"][kind] for r in records], draws)
+
+
+def call_pair_scores(pairs_per_rally: list[list], draws: np.ndarray) -> dict:
+    """Accuracy on calls made and abstain rate (each with its interval), forced accuracy, from each rally's
+    (call, truth is the first answer) pairs."""
+    per_rally = [call_counts(pairs) for pairs in pairs_per_rally]
     return {"n": sum(c["n"] for c in per_rally), "rallies_with_calls": sum(c["n"] > 0 for c in per_rally),
             "accuracy_on_calls_made": with_interval(per_rally, "correct", "made", draws),
             "abstain_rate": with_interval(per_rally, "abstained", "n", draws),
@@ -261,12 +297,12 @@ def rally_report(labelled: list[dict], paired: dict, logs: list[RallyLog]) -> di
     """
     records = [rally_record(r, paired.get(r["rally_id"]), logs) for r in labelled]
     draws = bootstrap_draws(len(records))
-    kinds = ("in_out", *SERVE_CHECKS, "legality")
     return {"label_counts": label_counts(records), "contact_decision_p": CONTACT_DECISION_P,
             "bounces": bounce_scores(records, draws), "hits": hit_scores(records, draws),
             "bounces_all_candidates": bounce_scores(records, draws, "counts_all"),
             "hits_all_candidates": hit_scores(records, draws, "counts_all"),
-            "calls": {k: call_kind_scores(records, k, draws) for k in kinds},
+            "calls": {k: call_kind_scores(records, k, draws) for k in CALL_KINDS},
+            "in_out_play_continued": call_pair_scores([r["in_out_play_continued"] for r in records], draws),
             "coverage": coverage_scores(records), "coverage_if_event_real": coverage_scores(records, True),
             "reliability": reliability_scores(records),
             "bootstrap": {"draws": BOOTSTRAP_DRAWS, "seed": BOOTSTRAP_SEED, "unit": "labelled rally"}}

@@ -936,3 +936,51 @@ reviewer's second look) and how they are scored.
   `--split eval` is `docs/results/eval_eval.json`; E ran it with `--out
   docs/results/eval.json`, which the headline, the figures and the README
   read, so the one run tonight uses the same `--out`.
+- **In/out is scored on serves only** (the reviewer's answer: I and K meant
+  in front of and behind the service line). The serve's in/out is its
+  lands-in-box check, which the scorer already scored with the serve checks;
+  it is now named so in the headline. Rally in/out is out of the scored
+  calls, the pooled coverage curve and the reliability figure, so those now
+  pool the serve checks and legality only (a few calls per split). E's
+  rally in/out numbers stay in the first-score file, marked as measuring a
+  different question.
+- **Three in/out checks that do not read I/K as in/out**
+  (`padel.evaluation.in_out_checks`):
+  - the serve's bounce (the first labelled contact after the serve hit, a
+    net touch or an "other" skipped; nothing if a wall or a hit comes first)
+    against the lands-in-box answer, labels against labels;
+  - the labelled position through the homography against the service line,
+    dev and eval, in its own script (`scripts/in_out_label_check.py`),
+    because it needs the court fits and the scorer runs without `data/`
+    (E's fresh-clone check);
+  - with no labels: the pipeline's floor calls leaning out that are
+    followed in the same log by a contact the system asserts (P(real) at
+    least 0.5); a ball out ends the point.
+  And one score whose truth comes from the rally, not from I/K: a labelled
+  floor bounce followed by another labelled contact was in, so the
+  pipeline's in/out on it can only be right by leaning in. It measures false
+  "out" calls only, so it stays in the body of eval.md, not the headline.
+- **Near and far halves in the scorer** come from the label's `side` and
+  the prediction's logged side, after the one global matching (recall by
+  the label's half, precision by the prediction's). The page set an added
+  bounce's side from its click through the homography; a confirmed
+  proposal's side is the pipeline's guess (it disagreed with the pixel's
+  half on 1 of 94 eval bounces in E's funnel). Using the label keeps the
+  scorer free of `data/`; the funnel's count of disagreements is reported.
+- **The first labels are scored in the same run** (`first_labels`: each
+  rally's contacts without `source: added`), same rallies, logs and
+  matching. On dev it reproduces E's first dev score exactly (bounces, every
+  candidate, label counts, calls, hits, segmentation), so the eval
+  comparison is like for like and needs no second eval run.
+- **Double labels, a sensitivity check fixed before the eval run.** Reading
+  the labels (not any score) for item 1's per-rally list showed added
+  bounces a frame or two from a confirmed proposal of the same type (dev
+  shot 80, 24929 and 24930, both floor). Within the scorer's ±3 frames one
+  prediction can match only one of them, so the other counts as a miss. The
+  labels are not changed; the scorer also reports recall and precision
+  with every added bounce that lies within ±3 frames of a kept label of the
+  same type left out (`events.without_double_added`; proposals always kept,
+  added ones in frame order). 1 on dev.
+- **`dev_checks.py` was re-run** on the frozen logs with the new dev labels:
+  re-scoring dev rewrites `eval_dev.md`, and the dev checks section sits at
+  its end. Dev may be scored as often as needed.

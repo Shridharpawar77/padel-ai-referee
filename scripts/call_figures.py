@@ -1,13 +1,17 @@
 """Deck figures for the calls of one split, from score_eval.py's JSON: reliability diagrams and the coverage curve.
 
-- docs/figures/reliability_<split>.png: per call type (in/out, the four serve
-  checks pooled, serve legality), the share of calls whose leading answer was
+- docs/figures/reliability_<split>.png: per call type (the serve's lands in
+  box, which is its in/out; the other three serve checks pooled; serve
+  legality), the share of calls whose leading answer was
   right against their mean confidence, per confidence bin, for the stored
   confidence and for the confidence if the event is real. Points are sized
   and labelled by their number of calls: the sets are small.
 - docs/figures/coverage_<split>.png: accuracy against the share of calls made
-  as the threshold moves (all calls pooled), both confidences, with the frozen
-  threshold marked.
+  as the threshold moves (the serve calls pooled), both confidences, with the
+  frozen threshold marked.
+
+In/out on rally bounces is not scored (session F): the reviewer's in/out
+answers mean in front of or behind the service line, the rule for a serve.
 
 Colours: slots 1 and 2 of the dataviz skill's validated reference palette
 (light mode); every series is named in a legend, so colour is never the only cue.
@@ -30,7 +34,8 @@ import matplotlib.pyplot as plt  # noqa: E402  (after choosing the file-only bac
 STORED, IF_REAL = "#2a78d6", "#eb6834"
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e5e5e5"
 SERVE_CHECKS = ("below_waist", "bounce_behind_line", "server_behind_line", "lands_in_box")
-PANELS = {"in/out": ("in_out",), "serve checks (4 pooled)": SERVE_CHECKS, "serve legality": ("legality",)}
+PANELS = {"serve lands in box (its in/out)": ("lands_in_box",), "other serve checks (3 pooled)": SERVE_CHECKS[:3],
+          "serve legality": ("legality",)}
 SERIES = {"stored": ("stored confidence", STORED), "if_event_real": ("confidence if the event is real", IF_REAL)}
 
 
@@ -98,7 +103,7 @@ def coverage_figure(result: dict, split: str, threshold: float, path: Path) -> N
             ax.annotate(f"threshold {threshold:.2f}: {frozen['calls_made']} calls", (frozen["coverage"],
                         frozen["accuracy"]), textcoords="offset points", xytext=(8, 6), fontsize=8, color=INK)
     n = report["coverage"]["all calls"][0]["calls_made"] if report["coverage"]["all calls"] else 0
-    style(ax, f"Accuracy against the share of calls made ({split}, {n} calls pooled)")
+    style(ax, f"Accuracy against the share of serve calls made ({split}, {n} pooled)")
     ax.set_xlim(0, 1.05)
     ax.set_ylim(0, 1.05)
     ax.set_xlabel("share of calls made (threshold from 1.00 on the left down to 0.50, then 0: answer all)",

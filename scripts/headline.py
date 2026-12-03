@@ -5,8 +5,13 @@ on the frozen logs, docs/results/eval_dev.json) and writes nothing new about
 either split: every number is copied, with its interval and counts. Running it
 again replaces the block between HEAD_MARK and END_MARK.
 
+After the second look (3 Dec) it also says the labels were corrected, links
+the first score (--first), and puts the bounce scores on the first labels
+beside today's (both from the same scorer run: see score_eval.py).
+
 Usage:
     python scripts/headline.py --freeze e89f7c5 [--eval docs/results/eval.json] [--dev docs/results/eval_dev.json]
+                               [--first docs/results/eval_first_labels.md]
 """
 
 from __future__ import annotations
@@ -58,7 +63,8 @@ def rows(result: dict) -> dict[str, str]:
         out[f"{surface}: precision / recall, asserted"] = f"{cell(s['precision'])} / {cell(s['recall'])}"
         out[f"{surface}: precision / recall, every candidate"] = f"{cell(a['precision'])} / {cell(a['recall'])}"
     out["Racket precision, a lower bound (asserted)"] = cell(report["hits"]["racket"]["precision_lower_bound"])
-    for kind, name in (("in_out", "In/out"), ("legality", "Serve legality")):
+    for kind, name in (("lands_in_box", "In/out, serves only (the serve's lands-in-box check)"),
+                       ("legality", "Serve legality")):
         c = calls[kind]
         out[f"{name}: accuracy on calls made"] = cell(c["accuracy_on_calls_made"])
         out[f"{name}: abstain rate"] = cell(c["abstain_rate"])
@@ -82,24 +88,71 @@ def added_contacts(labels_path: Path) -> int:
     return sum(c.get("source") == "added" for r in rallies if r["end_frame"] is not None for c in r["contacts"])
 
 
-def block(freeze: str, eval_result: dict, dev_result: dict, eval_added: int) -> str:
-    """The headline block: freeze commit, what is scored, a correction if needed, and the eval-beside-dev table."""
+def labels_lines(eval_added: int, first_md: str | None) -> list[str]:
+    """What the labels are: corrected after the first score (with its link), or the old correction."""
+    if eval_added and first_md:
+        return [f"**Labels corrected after the freeze: {eval_added} missed bounces added on a second look (3 Dec), "
+                "pipeline unchanged.** The reviewer reopened every finished rally and added the floor, glass, mesh "
+                "and net contacts the pipeline had not proposed (never racket or player hits); eval was scored once "
+                "more, with the same frozen logs and the same scorer. The first score, from labels with no missed "
+                f"bounce: [`{Path(first_md).name}`]({Path(first_md).name}). In/out is now scored on serves only: "
+                "the reviewer's in/out answers mean in front of or behind the service line.", ""]
+    if eval_added:
+        return []
+    return ["**Correction to the scorer's header below** (written by the one eval run, before this was found): it "
+            "says missed bounces were added by hand. The eval labels hold no added contact (0 in 14 rallies; dev "
+            "the same), so every recall below is recall among the pipeline's own proposals, and true detection "
+            "recall is not measured here (`docs/results/error_analysis.md`, `docs/results/ball_models.md`). The "
+            "scorer's wording now comes from the labels.", ""]
+
+
+def pct(value: float | None) -> str:
+    """0.873 -> "87%"; None -> "n/a"."""
+    return "n/a" if value is None else f"{100 * value:.0f}%"
+
+
+def p_r(s: dict) -> str:
+    """"precision / recall" cells of one group, each with its interval and counts."""
+    return f"{cell(s['precision'])} / {cell(s['recall'])}"
+
+
+def comparison_lines(eval_result: dict, dev_result: dict) -> list[str]:
+    """Bounce precision / recall on the first labels (without the added bounces) beside today's, eval and dev,
+    per surface and per half, for the asserted contacts and for every candidate."""
+    if "first_labels" not in eval_result:
+        return []
+    lines = ["## The first labels beside today's", "",
+             "Same frozen logs, same scorer, same matching; the first labels are today's without the bounces "
+             "added on the second look. Each cell: precision / recall, 95% interval, counts.", "",
+             "| Contacts | Group | Eval, first labels | Eval, today | Dev, first labels | Dev, today |",
+             "| --- | --- | --- | --- | --- | --- |"]
+    for key, name in (("bounces", "asserted"), ("bounces_all_candidates", "every candidate")):
+        for group in ("any", "floor", "glass", "mesh", "net", "near half", "far half"):
+            cells = []
+            for result in (eval_result, dev_result):
+                for report in (result["first_labels"], result["report"]):
+                    b = report[key]
+                    s = (b["detection"] if group == "any" else b["per_half"][group.split()[0]] if "half" in group
+                         else b["per_surface"][group])
+                    cells.append(p_r(s))
+            lines.append(f"| {name} | {group} | " + " | ".join(cells) + " |")
+    return lines + [""]
+
+
+def block(freeze: str, eval_result: dict, dev_result: dict, eval_added: int, first_md: str | None = None) -> str:
+    """The headline block: freeze commit, what the labels are, the eval-beside-dev table, and the first labels
+    beside today's."""
     ev, dv = rows(eval_result), rows(dev_result)
-    correction = [] if eval_added else [
-        "**Correction to the scorer's header below** (written by the one eval run, before this was found): it "
-        "says missed bounces were added by hand. The eval labels hold no added contact (0 in 14 rallies; dev "
-        "the same), so every recall below is recall among the pipeline's own proposals, and true detection "
-        "recall is not measured here (`docs/results/error_analysis.md`, `docs/results/ball_models.md`). The "
-        "scorer's wording now comes from the labels.", ""]
     lines = [HEAD_MARK, "",
-             f"**Frozen pipeline: commit `{freeze}`.** The eval rallies were scored once, on the rally logs in "
+             f"**Frozen pipeline: commit `{freeze}`.** The eval rallies were scored on the rally logs in "
              "`results/rallies/` written at that commit. Nothing was tuned on eval. Dev is shown beside eval; the "
              "contact model and the shot classifier were fitted on the dev labels, so dev numbers are in-sample.",
-             "", *correction, "## Headline: eval beside dev", "",
+             "", *labels_lines(eval_added, first_md), "## Headline: eval beside dev", "",
              "Intervals are 95% bootstraps over rallies (Wilson for shots); counts in brackets.", "",
              "| Measure | Eval | Dev |", "| --- | --- | --- |"]
     lines += [f"| {name} | {ev[name]} | {dv.get(name, 'n/a')} |" for name in ev]
-    return "\n".join(lines + ["", *product_lines(eval_result), END_MARK, ""])
+    return "\n".join(lines + ["", *comparison_lines(eval_result, dev_result), *product_lines(eval_result),
+                              END_MARK, ""])
 
 
 def product_lines(result: dict) -> list[str]:
@@ -108,16 +161,19 @@ def product_lines(result: dict) -> list[str]:
     curve = {round(r["threshold"], 2): r for r in report["coverage"]["all calls"]}
     frozen, forced = curve[round(threshold, 2)], curve[0.0]
     real = {round(r["threshold"], 2): r for r in report["coverage_if_event_real"]["all calls"]}[round(threshold, 2)]
+    asserted = report["bounces"]["detection"]
+    every = report["bounces_all_candidates"]["detection"]
     return ["## Which product this is", "",
             f"The brief contrasts a system right 95% of the time on the 40% of calls it makes with one that answers "
-            f"everything at 80%. At the frozen threshold ({threshold:.2f}) this one makes "
-            f"{100 * frozen['coverage']:.0f}% of its {forced['calls_made']} eval calls: it defers every in/out and "
-            f"serve call to a person. Answering everything by its leaning it would be right on "
-            f"{100 * forced['accuracy']:.0f}%. The reason is the logged confidence, the call's own confidence times "
-            f"P(real) of its bounce: the contact step rarely gives a bounce P(real) near 1. Given that the bounce "
-            f"is real, the in/out geometry is overconfident instead: {real['calls_made']} calls clear "
-            f"{threshold:.2f}, right on {100 * real['accuracy']:.0f}%. So we built a candidate generator with an "
-            "honest abstain, not a referee.", "",
+            f"everything at 80%. The calls the labels can score are the serve's four checks and its legality "
+            f"({forced['calls_made']} eval calls; in/out on rally bounces is not scored against the labels). At the "
+            f"frozen threshold ({threshold:.2f}) the system makes {pct(frozen['coverage'])} of them; answering "
+            f"everything by its leaning it would be right on {pct(forced['accuracy'])}. Given that the serve is "
+            f"real, {real['calls_made']} calls clear {threshold:.2f}, right on {pct(real['accuracy'])}. The bounces "
+            f"it asserts are right {pct(asserted['precision']['value'])} of the time but are "
+            f"{pct(asserted['recall']['value'])} of the labelled bounces, and every candidate together finds "
+            f"{pct(every['recall']['value'])}. So we built a contact proposer with an honest abstain, not a "
+            "referee.", "",
             f"Throughput: {result['meta'].get('speed') or 'see docs/results/speed.md'}", ""]
 
 
@@ -127,13 +183,14 @@ def main() -> None:
     parser.add_argument("--eval", type=Path, default=Path("docs/results/eval.json"))
     parser.add_argument("--dev", type=Path, default=Path("docs/results/eval_dev.json"))
     parser.add_argument("--md", type=Path, default=Path("docs/results/eval.md"))
+    parser.add_argument("--first", help="the first score's markdown, linked when the labels were corrected since")
     args = parser.parse_args()
     text = args.md.read_text()
     if HEAD_MARK in text:
         text = text.split(HEAD_MARK)[0] + text.split(END_MARK)[1].lstrip("\n")
     title, rest = text.split("\n", 1)
     new = block(args.freeze, json.loads(args.eval.read_text()), json.loads(args.dev.read_text()),
-                added_contacts(Path("labels/eval/rallies.json")))
+                added_contacts(Path("labels/eval/rallies.json")), args.first)
     args.md.write_text(f"{title}\n\n{new}\n{rest.lstrip()}")
     print(new)
 

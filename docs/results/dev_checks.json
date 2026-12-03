@@ -1,13 +1,13 @@
 {
  "type_source": {
   "rules|logged": 72,
-  "rules|matched": 22,
-  "rules|type_right": 17,
+  "rules|matched": 25,
+  "rules|type_right": 19,
   "flight|logged": 17,
   "flight|matched": 9,
   "flight|type_right": 7,
   "physical rule|logged": 12,
-  "physical rule|matched": 6,
+  "physical rule|matched": 7,
   "rally structure|logged": 1
  },
  "rules": [

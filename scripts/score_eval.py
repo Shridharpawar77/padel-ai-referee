@@ -5,15 +5,22 @@ and labels/<split>/rallies.json, and reports, with 95% bootstrap intervals
 over rallies (padel.evaluation.rally_scores):
 - rally segmentation (start and end frame error);
 - bounce detection and per-surface precision and recall, bounce surfaces
-  only (floor, glass, mesh, net): the review added missed bounces but mostly
-  not missed hits. The headline counts the contacts the system asserts
-  (P(real) at least 0.5); a second table counts every logged candidate;
+  only (floor, glass, mesh, net), and per half: missed bounces were added on
+  a second look at every rally, missed hits never were. The headline counts
+  the contacts the system asserts (P(real) at least 0.5); a second table
+  counts every logged candidate. The same bounce scores on the labels
+  without the added bounces (the first labels) are kept beside them;
 - racket and player precision, as a lower bound (an unlabelled real hit is a
   false positive), and no recall;
-- in/out, the four serve checks and legality, and the rally outcome, each as
-  accuracy on calls made with the abstain rate beside it, plus calibration
-  (ECE, Brier, reliability bins) and a coverage curve (accuracy against the
-  share of calls made as the threshold moves);
+- the four serve checks (lands_in_box is the serve's in/out) and legality,
+  and the rally outcome, each as accuracy on calls made with the abstain
+  rate beside it, plus calibration (ECE, Brier, reliability bins) and a
+  coverage curve (accuracy against the share of calls made as the threshold
+  moves);
+- in/out on rally bounces only where the rally itself gives the truth, and
+  the label-only and label-free in/out checks of padel.evaluation.in_out_checks:
+  the in/out answers mean "in front of or behind the service line", so they
+  are never scored against the pipeline's rally in/out;
 - the live-play shot classification, from labels/shots_rotterdam.json and the
   classifier's output (--shots-pred), when both exist;
 - the player proxies of results/players_proxy.json (scripts/player_proxies.py;
@@ -39,8 +46,9 @@ import json
 from pathlib import Path
 
 from padel.evaluation import events as score
+from padel.evaluation.in_out_checks import out_calls_followed_by_play, serve_bounce_agreement
 from padel.evaluation.meta import output_meta, sha256_of
-from padel.evaluation.rally_scores import BOUNCE_SURFACES, rally_report
+from padel.evaluation.rally_scores import BOUNCE_SURFACES, CONTACT_DECISION_P, HALVES, rally_report
 from padel.evaluation.shots import live_play_scores
 from padel.events.decision import default_threshold
 from padel.io.event_log import RallyLog
@@ -72,17 +80,36 @@ def evaluate(labelled: list[dict], logs: list[RallyLog]) -> dict:
     recall means nothing, because missed hits were mostly not labelled.
     """
     rally_pairs = score.match_rallies(labelled, logs)
+    paired = {rally["rally_id"]: log for rally, log in rally_pairs}
     pairs, label_count, considered = score.contact_pairs(labelled, logs)
     label_types = [c["type"] for r in labelled for c in r["contacts"] if c["type"] != score.UNSURE_TYPE]
     return {
         "rallies": score.segmentation_scores(rally_pairs, labelled),
-        "report": rally_report(labelled, {rally["rally_id"]: log for rally, log in rally_pairs}, logs),
+        "report": rally_report(labelled, paired, logs),
+        "first_labels": bounce_scores_with(labelled, paired, logs, score.without_added),
+        "without_double_added": bounce_scores_with(labelled, paired, logs, score.without_double_added),
         "contacts": score.detection_scores(pairs, label_count, len(considered)),
         "surfaces": score.surface_scores(pairs, label_types, [e.surface for e in considered]),
-        "in_out": score.in_out_scores(pairs),
         "serve": score.serve_scores(rally_pairs),
+        "in_out_checks": {"serve_bounce_vs_lands_in_box": serve_bounce_agreement(labelled)},
         "outcome": score.outcome_scores(rally_pairs),
     }
+
+
+def bounce_scores_with(labelled: list[dict], paired: dict, logs: list[RallyLog], keep) -> dict:
+    """The bounce scores on the same rallies and logs with each rally's contacts filtered by keep(contacts):
+    score.without_added gives the first labels (before the second look), score.without_double_added leaves
+    out added bounces that double a labelled contact within the matching tolerance."""
+    rallies = [{**r, "contacts": keep(r["contacts"])} for r in labelled]
+    report = rally_report(rallies, paired, logs)
+    left_out = sum(len(r["contacts"]) - len(k["contacts"]) for r, k in zip(labelled, rallies))
+    return {"contacts_left_out": left_out, **{key: report[key] for key in
+                                              ("label_counts", "bounces", "bounces_all_candidates")}}
+
+
+def split_logs(logs: list[RallyLog], split: str) -> list[RallyLog]:
+    """The rally logs of one split (the split each log's meta names)."""
+    return [log for log in logs if log.meta.get("split") == split]
 
 
 def shot_scores(labels_dir: Path, classified_path: Path, split: str) -> dict | None:
@@ -137,7 +164,8 @@ def added_sentence(added: int) -> str:
     if added == 0:
         return ("No missed contact was added by hand, so every labelled contact is a proposal and every recall is "
                 "recall among the pipeline's own proposals.")
-    return f"{added} missed contacts were added by hand (bounces mostly; missed racket and body hits mostly not)."
+    return (f"{added} missed bounces were added by hand on a second look at every rally (3 Dec, after the first "
+            "eval score; the pipeline unchanged); missed racket and body hits never were.")
 
 
 def header_lines(result: dict, split: str, meta: dict) -> list[str]:
@@ -174,13 +202,41 @@ def segmentation_lines(seg: dict) -> list[str]:
 
 
 def bounce_table(bounces: dict) -> list[str]:
-    """Any-surface detection and the per-surface table of one bounce report."""
+    """Any-surface detection, and the table per surface and per half, of one bounce report."""
     detection = bounces["detection"]
+    rows = [*bounces["per_surface"].items(), *[(f"{half} half", s) for half, s in bounces.get("per_half", {}).items()]]
     return [f"Any bounce surface: precision {with_ci(detection['precision'])}, recall {with_ci(detection['recall'])}.",
-            "", "| Surface | Labelled | Predicted | Precision [95%] (TP/predicted) | Recall [95%] (TP/labelled) |",
+            "", "| Surface or half | Labelled | Predicted | Precision [95%] (TP/predicted) | Recall [95%] (TP/labelled) |",
             "| --- | --- | --- | --- | --- |",
             *[f"| {name} | {s['labelled']} | {s['predicted']} | {with_ci(s['precision'])} | {with_ci(s['recall'])} |"
-              for name, s in bounces["per_surface"].items()], ""]
+              for name, s in rows], ""]
+
+
+def first_label_lines(result: dict) -> list[str]:
+    """Bounce precision and recall on the first labels (no added bounces) beside the same on today's labels."""
+    first, now = result.get("first_labels"), result["report"]
+    if not first:
+        return []
+    lines = ["## Bounces: the first labels beside today's", "",
+             "The first labels are today's without the bounces added on the second look; same rallies, logs and "
+             "matching. Each cell: precision / recall.", "",
+             "| Contacts | Surface or half | First labels | Today's labels |", "| --- | --- | --- | --- |"]
+    for key, name in (("bounces", "asserted"), ("bounces_all_candidates", "every candidate")):
+        groups = [("any", first[key]["detection"], now[key]["detection"]),
+                  *[(s, first[key]["per_surface"][s], now[key]["per_surface"][s]) for s in BOUNCE_SURFACES],
+                  *[(f"{h} half", first[key]["per_half"][h], now[key]["per_half"][h]) for h in HALVES]]
+        lines += [f"| {name} | {g} | {with_ci(a['precision'])} / {with_ci(a['recall'])} | "
+                  f"{with_ci(b['precision'])} / {with_ci(b['recall'])} |" for g, a, b in groups]
+    double = result.get("without_double_added")
+    if double:
+        lines += ["", f"**Double labels:** {double['contacts_left_out']} added bounces lie within "
+                      f"±{score.CONTACT_TOLERANCE_FRAMES} frames of a labelled contact of the same type, most likely "
+                      "one event labelled twice (one prediction can match only one of them). Leaving them out, the "
+                      f"bounce recall is {with_ci(double['bounces']['detection']['recall'])} asserted and "
+                      f"{with_ci(double['bounces_all_candidates']['detection']['recall'])} every candidate, and the "
+                      f"precision {with_ci(double['bounces']['detection']['precision'])} asserted. A sensitivity "
+                      "check with a rule fixed before this run; the labels are not changed."]
+    return lines + [""]
 
 
 def hit_table(hits: dict) -> list[str]:
@@ -206,41 +262,80 @@ def contact_lines(report: dict) -> list[str]:
     ]
 
 
+def call_name(kind: str) -> str:
+    """The table name of a scored call."""
+    return "serve: lands_in_box (the serve's in/out)" if kind == "lands_in_box" else f"serve: {kind}"
+
+
 def call_lines(result: dict) -> list[str]:
     """Every call type with its abstain rate beside its accuracy, and the rally outcome."""
-    calls, old = result["report"]["calls"], {"in_out": result["in_out"], **result["serve"]}
+    calls, old = result["report"]["calls"], result["serve"]
     outcome = result["outcome"]
     return [
         "## Calls: accuracy on calls made, with the abstain rate beside it", "",
+        "In/out is scored on serves only, as the serve's lands-in-box check: the in/out answers on floor bounces "
+        "mean in front of or behind the service line, which is the padel rule for a serve's bounce only (next "
+        "section).", "",
         "| Call | n | Rallies | Accuracy on calls made [95%] | Abstain rate [95%] | Accuracy if forced [95%] | ECE | "
         "Brier |", "| --- | --- | --- | --- | --- | --- | --- | --- |",
-        *[call_row("in/out" if kind == "in_out" else f"serve: {kind}", s, old[kind]) for kind, s in calls.items()], "",
+        *[call_row(call_name(kind), s, old[kind]) for kind, s in calls.items()], "",
         f"Rally outcome (who won the point): {outcome['n']} rallies with a labelled winner, {outcome['calls_made']} "
         f"calls made, accuracy on calls made {share(outcome['accuracy_on_calls_made'])}, abstain rate "
         f"{share(outcome['abstain_rate'])}.", "",
     ]
 
 
+def in_out_lines(result: dict) -> list[str]:
+    """In/out: what the labels can check, and the label-free check on the pipeline's own out calls."""
+    serve = result["in_out_checks"]["serve_bounce_vs_lands_in_box"]
+    known_in = result["report"]["in_out_play_continued"]
+    lines = ["## In/out: what these labels can check", "",
+             "The reviewer's in/out answer on a floor bounce means in front of the service line (in) or behind it "
+             "(out). That is the padel rule for a serve's bounce; inside the court's lines a rally bounce is always "
+             "in. So the pipeline's in/out (inside the 10 × 20 m lines) is never scored against those answers.", "",
+             f"- **Serves:** in/out is the serve's lands-in-box check in the table above. Where the serve's bounce "
+             f"(the first labelled contact after the hit, net aside) is a floor bounce with an in/out answer, that "
+             f"answer agrees with the lands-in-box answer on {serve['agree']} of {serve['compared']} serves "
+             f"({serve['serves_labelled']} labelled). The in/out answer cannot show a serve that lands in the wrong "
+             "box across the centre line (rare).",
+             "- **Rally bounces the rally shows were in:** a labelled floor bounce followed by another labelled "
+             "contact was in (a bounce outside the lines ends the point). On those, the pipeline's in/out call "
+             f"leans in on {with_ci(known_in['accuracy_if_forced'])}; abstain rate "
+             f"{with_ci(known_in['abstain_rate'])}; accuracy on calls made {with_ci(known_in['accuracy_on_calls_made'])}. "
+             "The truth is always \"in\" here, so this measures false \"out\" calls only.",
+             "- **Whether each labelled position lies on the side of the service line its answer says** (a check of "
+             "the court fit and of the clicks): `docs/results/in_out_labels.md` (it needs the homographies)."]
+    checks = result["in_out_checks"].get("out_calls_followed_by_play")
+    if checks:
+        every, asserted = checks["every_floor_candidate"], checks["asserted_floor_contacts"]
+        lines += [f"- **No labels needed:** of the {every['in_out_calls']} in/out calls on logged floor candidates "
+                  f"in this split's rally logs, {every['leaning_out']} lean out, and {every['leaning_out_followed_by_play']} "
+                  f"of those are followed by a contact the system asserts in the same log, which a ball out would "
+                  f"have ended; {every['called_out']} were called out at the threshold. On the asserted floor "
+                  f"contacts alone: {asserted['in_out_calls']} calls, {asserted['leaning_out']} lean out, "
+                  f"{asserted['leaning_out_followed_by_play']} followed by play."]
+    return lines + [""]
+
+
 def coverage_lines(report: dict, threshold: float) -> list[str]:
-    """The coverage curves of all calls pooled and of in/out, with the stored confidence and with the confidence
-    if the event is real, and the frozen threshold's point."""
-    pooled, in_out = report["coverage"].get("all calls", []), report["coverage"].get("in_out", [])
+    """The coverage curve of the serve calls pooled, with the stored confidence and with the confidence if the
+    event is real, and the frozen threshold's point."""
+    pooled = report["coverage"].get("all calls", [])
     real = report.get("coverage_if_event_real", {}).get("all calls", [])
     at = next((row for row in pooled if abs(row["threshold"] - threshold) < 1e-9), None)
     at_real = next((row for row in real if abs(row["threshold"] - threshold) < 1e-9), None)
     forced = pooled[0] if pooled else None
     lines = ["## Coverage: accuracy against the share of calls made", "",
              "Each row moves the confidence threshold; the frozen threshold stays at "
-             f"{threshold:.2f}. Calls pooled: in/out, the four serve checks and legality. A call's stored "
-             "confidence is its own confidence times P(real) of the bounce or serve it is about; every scored "
-             "call is about a labelled (real) event, so the last two columns also show the confidence given "
-             "that the event is real (as if a person had confirmed it).", "",
-             "| Threshold | All calls: share made | All calls: accuracy | In/out: share made | In/out: accuracy | "
-             "If event real, all calls: share made | If event real: accuracy |",
-             "| --- | --- | --- | --- | --- | --- | --- |"]
-    lines += [f"| {a['threshold']:.2f} | {share(a['coverage'])} | {share(a['accuracy'])} | {share(b['coverage'])} | "
-              f"{share(b['accuracy'])} | {share(c['coverage'])} | {share(c['accuracy'])} |"
-              for a, b, c in zip(pooled, in_out, real)]
+             f"{threshold:.2f}. Calls pooled: the four serve checks and legality (in/out on rally bounces is not "
+             "scored against the labels, above). A call's stored confidence is its own confidence times P(real) "
+             "of the serve it is about; every scored call is about a labelled (real) serve, so the last two "
+             "columns also show the confidence given that the event is real (as if a person had confirmed it).", "",
+             "| Threshold | All calls: share made | All calls: accuracy | "
+             "If event real: share made | If event real: accuracy |",
+             "| --- | --- | --- | --- | --- |"]
+    lines += [f"| {a['threshold']:.2f} | {share(a['coverage'])} | {share(a['accuracy'])} | "
+              f"{share(c['coverage'])} | {share(c['accuracy'])} |" for a, c in zip(pooled, real)]
     if at and forced:
         lines += ["", f"At the frozen threshold the system makes {share(at['coverage'])} of its calls and is right on "
                       f"{share(at['accuracy'])} of them; answering every call it would be right on "
@@ -310,8 +405,9 @@ def shot_lines(shots: dict | None, speed: str | None) -> list[str]:
 def markdown(result: dict, split: str, meta: dict) -> str:
     """docs/results/eval_<split>.md."""
     return "\n".join([*header_lines(result, split, meta), *segmentation_lines(result["rallies"]),
-                      *contact_lines(result["report"]), *call_lines(result),
-                      *coverage_lines(result["report"], meta["threshold"]), *reliability_lines(result["report"]),
+                      *contact_lines(result["report"]), *first_label_lines(result), *call_lines(result),
+                      *in_out_lines(result), *coverage_lines(result["report"], meta["threshold"]),
+                      *reliability_lines(result["report"]),
                       *confusion_lines(result["surfaces"]), *shot_lines(result.get("shots"), meta.get("speed")),
                       *player_lines(result.get("players"), split)])
 
@@ -337,6 +433,8 @@ def main() -> None:
     for note in rejected:
         print(f"WARNING: skipped invalid log {note}")
     result = evaluate(finished, logs)
+    result["in_out_checks"]["out_calls_followed_by_play"] = out_calls_followed_by_play(
+        split_logs(logs, args.split), CONTACT_DECISION_P)
     result["shots"] = shot_scores(args.labels_dir, args.shots_pred, args.split)
     result["players"] = load_json(args.players_proxy) if args.players_proxy.exists() else None
     meta = output_meta(labels={"path": str(labels_path), "sha256": sha256_of(labels_path)},

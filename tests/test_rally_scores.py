@@ -92,38 +92,76 @@ def test_a_contact_under_the_decision_p_counts_only_among_all_candidates():
     assert report["bounces"]["detection"]["recall"]["value"] == 1.0
 
 
-def test_coverage_and_reliability_can_use_the_confidence_if_the_event_is_real():
+SERVE_CHECKS = ("below_waist", "bounce_behind_line", "server_behind_line", "lands_in_box")
+
+
+def with_serves(labelled, logs, box_calls):
+    """Give both finished rallies a labelled serve (every check yes) and a logged serve whose lands_in_box call
+    is box_calls[k]; the other checks are left uncalled."""
+    for k, (rally, log) in enumerate(zip(labelled, logs)):
+        rally["serve"] = {"hit_frame": rally["start_frame"], "x": 1.0, "y": 1.0, "server_slot": "far_left",
+                          "checks": {name: "yes" for name in SERVE_CHECKS}}
+        log.events.insert(0, Event(f"s{k}", "serve", rally["start_frame"], 0.0, 0.9, calls=[box_calls[k]]))
+    return labelled, logs
+
+
+def box(decision, p, confidence, if_real=None):
+    evidence = {"frame": 1} if if_real is None else {"frame": 1, "confidence_if_event_real": if_real}
+    return Call("lands_in_box", decision, p, confidence, evidence)
+
+
+def test_in_out_answers_are_never_scored_but_bounces_the_rally_shows_were_in_are():
     labelled, _, logs = world()
-    call = Call("in_out", "abstain", 0.97, 0.97 * 0.5, {"frame": 1, "confidence_if_event_real": 0.97})
-    logs[1].events[0] = event(7, 6011, "floor", [call])
     report = rally_report(labelled, {"r004000": logs[0], "r006000": logs[1]}, logs)
-    stored = {row["threshold"]: row for row in report["coverage"]["in_out"]}
-    real = {row["threshold"]: row for row in report["coverage_if_event_real"]["in_out"]}
+    assert "in_out" not in report["calls"] and "in_out" not in report["coverage"]
+    # 4020 is followed by the glass at 4030: in, and 4022 leans in. 4060 and 6010 end their rallies: unknown.
+    known_in = report["in_out_play_continued"]
+    assert known_in["accuracy_if_forced"]["numerator"] == 1 == known_in["accuracy_if_forced"]["denominator"]
+    logs[0].events[1] = event(2, 4022, "floor", [in_out("abstain", 0.3, 0.7)])     # now leans out: wrong
+    report = rally_report(labelled, {"r004000": logs[0], "r006000": logs[1]}, logs)
+    assert report["in_out_play_continued"]["accuracy_if_forced"]["value"] == 0.0
+
+
+def test_bounces_are_counted_per_half_by_the_label_side_and_the_logged_side():
+    labelled, _, logs = world()
+    labelled[0]["contacts"][1]["side"] = "near"                     # the floor at 4020, matched by 4022 (far)
+    report = rally_report(labelled, {"r004000": logs[0], "r006000": logs[1]}, logs)
+    halves = report["bounces_all_candidates"]["per_half"]
+    assert (halves["near"]["labelled"], halves["near"]["predicted"]) == (1, 0)
+    assert halves["near"]["recall"]["value"] == 1.0 and halves["near"]["precision"]["value"] is None
+    assert halves["far"]["recall"]["value"] == 1.0 and halves["far"]["precision"]["value"] == 0.8
+
+
+def test_coverage_and_reliability_can_use_the_confidence_if_the_event_is_real():
+    labelled, logs = with_serves(*world()[::2], [box("yes", 0.97, 0.95), box("abstain", 0.97, 0.97 * 0.5, 0.97)])
+    report = rally_report(labelled, {"r004000": logs[0], "r006000": logs[1]}, logs)
+    stored = {row["threshold"]: row for row in report["coverage"]["lands_in_box"]}
+    real = {row["threshold"]: row for row in report["coverage_if_event_real"]["lands_in_box"]}
     assert stored[0.9]["calls_made"] == 1 and real[0.9]["calls_made"] == 2
-    bins = report["reliability"]["in_out"]
-    assert sum(b["n"] for b in bins["stored"]) == 3 and bins["stored"][0]["high"] == 0.5
+    bins = report["reliability"]["lands_in_box"]
+    assert sum(b["n"] for b in bins["stored"]) == 2 and bins["stored"][0]["high"] == 0.5
     assert all(b["low"] >= 0.5 for b in bins["if_event_real"])
 
 
 def test_calls_carry_abstain_rates_and_intervals_over_rallies():
-    labelled, _, logs = world()
+    labelled, logs = with_serves(*world()[::2], [box("yes", 0.97, 0.97), box("abstain", 0.4, 0.6)])
     report = rally_report(labelled, {"r004000": logs[0], "r006000": logs[1]}, logs)
-    calls = report["calls"]["in_out"]
-    assert calls["n"] == 3 and calls["rallies_with_calls"] == 2
+    calls = report["calls"]["lands_in_box"]
+    assert calls["n"] == 2 and calls["rallies_with_calls"] == 2
     assert calls["accuracy_on_calls_made"]["value"] == 1.0
-    assert calls["abstain_rate"]["value"] == pytest.approx(1 / 3)
+    assert calls["abstain_rate"]["value"] == pytest.approx(1 / 2)
     low, high = calls["abstain_rate"]["ci95"]
-    assert 0.0 <= low <= 1 / 3 <= high <= 1.0
-    assert calls["accuracy_if_forced"]["value"] == 1.0
+    assert 0.0 <= low <= 1 / 2 <= high <= 1.0
+    assert calls["accuracy_if_forced"]["value"] == pytest.approx(1 / 2)    # the abstention leans "no": wrong
 
 
 def test_the_coverage_curve_moves_the_threshold():
-    labelled, _, logs = world()
-    curve = rally_report(labelled, {"r004000": logs[0], "r006000": logs[1]}, logs)["coverage"]["in_out"]
+    labelled, logs = with_serves(*world()[::2], [box("yes", 0.97, 0.97), box("yes", 0.92, 0.92)])
+    curve = rally_report(labelled, {"r004000": logs[0], "r006000": logs[1]}, logs)["coverage"]["all calls"]
     by_threshold = {row["threshold"]: row for row in curve}
     assert by_threshold[0.5]["coverage"] == 1.0 and by_threshold[0.5]["accuracy"] == 1.0
     assert by_threshold[0.0]["coverage"] == 1.0          # threshold 0: every call answered by its leaning
-    assert by_threshold[0.95]["calls_made"] == 2
+    assert by_threshold[0.95]["calls_made"] == 1
     assert by_threshold[1.0]["coverage"] == 0.0 and by_threshold[1.0]["accuracy"] is None
 
 

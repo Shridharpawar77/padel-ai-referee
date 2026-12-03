@@ -107,7 +107,7 @@ def test_evaluate_known_answers():
     labelled = [label_rally(4000, 4100, [
         contact(4000, "racket", "near", player_slot="near_left"),
         contact(4020, "floor", in_out="in"),
-        contact(4030, "glass"),
+        contact(4030, "glass", source="added"),
         contact(4060, "floor", in_out="out"),
     ], serve_checks={name: "yes" for name in SERVE_CHECKS})]
     serve_event = Event("s", "serve", 4000, 133.3, 0.9, calls=[yes(n) for n in SERVE_CHECKS] +
@@ -124,8 +124,14 @@ def test_evaluate_known_answers():
     floor = result["surfaces"]["per_surface"]["floor"]
     assert (floor["labelled"], floor["predicted"], floor["true_positives"]) == (2, 3, 2)
     assert result["surfaces"]["per_surface"]["glass"]["recall"] == 0.0
-    assert result["in_out"]["n"] == 2 and result["in_out"]["abstain_rate"] == 0.5
-    assert result["in_out"]["accuracy_on_calls_made"] == 1.0
+    # In/out answers are never scored; the floor at 4020 is followed by the glass, so it was in, and 4022 says in.
+    assert "in_out" not in result and "in_out" not in result["report"]["calls"]
+    known_in = result["report"]["in_out_play_continued"]
+    assert known_in["accuracy_on_calls_made"]["numerator"] == 1 == known_in["accuracy_on_calls_made"]["denominator"]
+    serve_bounce = result["in_out_checks"]["serve_bounce_vs_lands_in_box"]
+    assert (serve_bounce["compared"], serve_bounce["agree"]) == (1, 1)
+    assert result["first_labels"]["label_counts"]["bounces"]["glass"] == 0           # the added glass
+    assert result["report"]["label_counts"]["bounces"]["glass"] == 1
     assert result["serve"]["legality"]["accuracy_on_calls_made"] == 1.0      # let counts as legal
     assert result["rallies"]["start_error_frames"]["median"] == 2.0
     assert result["rallies"]["end_error_frames"]["median"] == 5.0
@@ -147,3 +153,12 @@ def test_score_eval_script_writes_json_and_markdown(tmp_path, monkeypatch):
     tool.main()
     page = (tmp_path / "eval.md").read_text()
     assert "Rally segmentation" in page and "| floor | 1 | 1 | 100.0% [100.0, 100.0] (1/1) |" in page
+
+
+def test_an_added_bounce_doubling_a_labelled_one_of_the_same_type_is_left_out_of_the_sensitivity_check():
+    contacts = [contact(100, "glass"), contact(102, "glass", source="added"),     # doubles the proposal at 100
+                contact(150, "floor", source="added"), contact(152, "floor", source="added"),  # added twice
+                contact(160, "floor", source="added"), contact(161, "glass", source="added")]  # two surfaces: kept
+    kept = score.without_double_added(contacts)
+    assert [(c["frame"], c["type"]) for c in kept] == [(100, "glass"), (150, "floor"), (160, "floor"), (161, "glass")]
+    assert score.without_added(contacts) == [contacts[0]]
