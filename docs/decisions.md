@@ -1240,3 +1240,28 @@ working tree was clean, so there was nothing of F's to commit.
   that step either way). This is the kind of plumbing E's item 9 allowed;
   the brief's "two dev shots" proof is replaced by the stronger whole-video
   one for (1), and (2) cannot reach Rotterdam.
+- **The link path was tried once, with the full Kuwait highlights**
+  (https://www.youtube.com/watch?v=FqOTXaY-i_w, already in SOURCES.md): it
+  is 9.97 minutes long, so it passed the 10-minute check, downloaded (227 MB
+  in about a minute) and was being rewritten when I stopped the app, to
+  keep the Mac free for the timed runs. The app has no cancel button; the
+  run is marked "interrupted" when the app starts again. The length is now
+  read from yt-dlp's metadata first, so a longer video is refused before
+  anything downloads.
+
+### Item 6 (optional): the camera check
+
+- **Done early, because it is light** (6 stills, no pipeline stage):
+  `scripts/camera_check.py` projects the net tape and the glass tops with
+  the per-shot camera onto the middle frame of dev shots 30, 32 and 80 and
+  Kuwait shots 3, 15 and 9 (no eval frame), and measures the tape as the
+  brightest row within 12 px of its projection, median over the columns
+  where it is bright enough to be seen (grey at least 170; a player in front
+  hides it), leaving out the outer 10% at each post.
+- **Result:** the camera puts the tape 1.0 to 1.4 px too low in the picture
+  on Rotterdam and 1.1 px low to 0.4 px high on Kuwait, over about 160
+  columns each: about 1 to 1.5 cm of height at the net. Under the brief's
+  3 px, so no height-bias entry in LIMITATIONS.md. The glass tops lie on the
+  glass edges by eye. So the camera is not what sinks flights under the
+  net: the depth along its line of sight is, which is what version 2 must
+  fix first.
