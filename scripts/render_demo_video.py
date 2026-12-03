@@ -117,17 +117,44 @@ def render_clip(clip: dict, rank: int, total: int, reel: VideoWriter | None, fps
     return count, time.perf_counter() - started
 
 
-def encode_under_limit(lossless: Path, out: Path) -> dict:
+def encode_under_limit(lossless: Path, out: Path, start_crf: int = CRF_RANGE[0]) -> dict:
     """Encode at the lowest CRF in CRF_RANGE (then FALLBACK_CRF_RANGE) whose file is under MAX_FILE_BYTES, then
     delete the lossless file. Returns the CRF, the size, whether the CRF left the brief's range, and whether even
-    the last CRF was over the limit."""
-    for crf in [*CRF_RANGE, *FALLBACK_CRF_RANGE]:
-        size = encode(lossless, out, crf)
-        if size < MAX_FILE_BYTES:
-            break
+    the last CRF was over the limit.
+
+    start_crf: where to start looking (the CRF this file needed last time). A higher CRF never makes a larger
+    file, so the search steps up from there while the file is too big, or down while it still fits, and ends
+    with the same CRF as a search from 18, in about two encodes instead of up to eleven.
+    """
+    crfs = [*CRF_RANGE, *FALLBACK_CRF_RANGE]
+    tried = {}                                         # CRF -> (its file, its size in bytes)
+
+    def size_at(crf: int) -> int:
+        if crf not in tried:
+            path = out.with_name(f"{out.stem}.crf{crf}{out.suffix}")
+            tried[crf] = (path, encode(lossless, path, crf))
+        return tried[crf][1]
+
+    k = crfs.index(start_crf) if start_crf in crfs else 0
+    while size_at(crfs[k]) >= MAX_FILE_BYTES and k + 1 < len(crfs):   # too big: a higher CRF
+        k += 1
+    while k > 0 and size_at(crfs[k - 1]) < MAX_FILE_BYTES:            # fits: does a lower CRF fit too?
+        k -= 1
+    crf = crfs[k]
+    for other, (path, _) in tried.items():
+        if other == crf:
+            path.replace(out)
+        else:
+            path.unlink()
     lossless.unlink()
+    size = tried[crf][1]
     return {"crf": crf, "megabytes": round(size / 1e6, 1), "outside_brief_range": crf not in CRF_RANGE,
             "over_limit": size >= MAX_FILE_BYTES}
+
+
+def last_crf(report: dict, name: str) -> int:
+    """The CRF a file needed at its last render (encoding.json), where the search starts; else the range's start."""
+    return report.get(name, {}).get("crf", CRF_RANGE[0])
 
 
 def main() -> None:
@@ -148,13 +175,15 @@ def main() -> None:
         # clip (its title card, then the clip), each under the 25 MB limit.
         part = VideoWriter(LOSSLESS / f"demo_reel_{rank}.mkv", OUTPUT_SIZE_PX, fps) if rank else None
         frames, seconds = render_clip(clip, rank, len(in_reel), part, fps)
-        report[clip["id"]] = encode_under_limit(LOSSLESS / f"{clip['id']}.mkv", RENDERED / f"{clip['id']}.mp4")
+        report[clip["id"]] = encode_under_limit(LOSSLESS / f"{clip['id']}.mkv", RENDERED / f"{clip['id']}.mp4",
+                                                last_crf(report, clip["id"]))
         print(f"{clip['id']}: {frames} frames drawn in {seconds:.1f} s ({frames / seconds:.1f} fps); "
               f"{report[clip['id']]}", flush=True)
         if part is not None:
             part.close()
             name = f"demo_reel_{rank}"
-            report[name] = encode_under_limit(LOSSLESS / f"{name}.mkv", DEMO / "media" / f"{name}.mp4")
+            report[name] = encode_under_limit(LOSSLESS / f"{name}.mkv", DEMO / "media" / f"{name}.mp4",
+                                              last_crf(report, name))
             print(f"{name}: {report[name]}", flush=True)
     report_path.write_text(json.dumps(report, indent=1) + "\n")
 
