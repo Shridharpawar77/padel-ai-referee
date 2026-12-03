@@ -122,6 +122,7 @@ def test_the_coverage_curve_moves_the_threshold():
     curve = rally_report(labelled, {"r004000": logs[0], "r006000": logs[1]}, logs)["coverage"]["in_out"]
     by_threshold = {row["threshold"]: row for row in curve}
     assert by_threshold[0.5]["coverage"] == 1.0 and by_threshold[0.5]["accuracy"] == 1.0
+    assert by_threshold[0.0]["coverage"] == 1.0          # threshold 0: every call answered by its leaning
     assert by_threshold[0.95]["calls_made"] == 2
     assert by_threshold[1.0]["coverage"] == 0.0 and by_threshold[1.0]["accuracy"] is None
 

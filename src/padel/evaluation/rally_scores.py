@@ -32,7 +32,10 @@ BOUNCE_SURFACES = ("floor", "glass", "mesh", "net")
 HIT_SURFACES = ("racket", "player")
 BOOTSTRAP_DRAWS = 2000
 BOOTSTRAP_SEED = 0
-COVERAGE_THRESHOLDS = tuple(round(t, 2) for t in np.arange(0.50, 1.0001, 0.05))
+# 0.00 first: answer every call by its leaning. A logged confidence is the
+# call's own confidence times its event's p, so it can be under 0.5 and the
+# 0.50 row is not "every call".
+COVERAGE_THRESHOLDS = (0.0, *(round(t, 2) for t in np.arange(0.50, 1.0001, 0.05)))
 # A contact is asserted when the learned contact step gives it P(real) of at
 # least 0.5: more likely real than not. Every candidate stays in the rally log
 # with its p, so detection is reported twice: the asserted contacts (the

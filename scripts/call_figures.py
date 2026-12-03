@@ -101,8 +101,8 @@ def coverage_figure(result: dict, split: str, threshold: float, path: Path) -> N
     style(ax, f"Accuracy against the share of calls made ({split}, {n} calls pooled)")
     ax.set_xlim(0, 1.05)
     ax.set_ylim(0, 1.05)
-    ax.set_xlabel("share of calls made (threshold from 1.00 on the left to 0.50 on the right)", fontsize=8,
-                  color=MUTED)
+    ax.set_xlabel("share of calls made (threshold from 1.00 on the left down to 0.50, then 0: answer all)",
+                  fontsize=8, color=MUTED)
     ax.set_ylabel("accuracy on the calls made", fontsize=8, color=MUTED)
     ax.legend(frameon=False, fontsize=8, loc="lower left")
     fig.tight_layout()
