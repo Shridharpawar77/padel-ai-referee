@@ -1005,3 +1005,24 @@ reviewer's second look) and how they are scored.
   failure, the one-bounce rule, now has a strip. The missed bounces' strip
   is cropped at the labelled ball, since most have no candidate.
   `errors_out_inside_lines.jpg` now includes added bounces labelled out.
+- **The clip rule leaves out shots the reviewer marked as not a live point**
+  (`padel.viz.clips.not_a_point`): a rally answered "skipped" (Z) in
+  `data/review/answers.json`, or a shot whose Part 1 label in
+  `labels/shots_rotterdam.json` is not "live". It reads the review, never the
+  pipeline's outputs, and changes no pipeline output. Rotterdam's eval clips
+  are now shots 20, 18 and 67 (shot 47 left out; 67 was the first spare);
+  dev unchanged (32, 80, 30). A video nobody reviewed has nothing left out.
+  The left-out shots are listed in `clips.json`'s meta.
+- **The demo was rebuilt as E did** (`build_demo.py --with-c3`, then
+  `add_demo_clips.py --from data/runs/kuwait_2026/demo --max-clips 2`, which
+  puts the two Kuwait clips back). The five unchanged clips' JSON differed
+  only in meta (`code`, `created_utc`) and were put back as committed;
+  shot 47's demo data and cut clip were removed. The render's stills now go
+  to `demo/qa/f/` (E's stay in `demo/qa/e/`).
+- **Frame sync on the new clip, as D checked it:** the cut clip equals the
+  source at offset 0 on six mid-clip frames (mean pixel difference against
+  source frames k-1, k, k+1), and the overlay's points are WASB's detections
+  at the same source frame. On the fastest frames WASB's peak can lead the
+  ball along its path by about 25 px (shot 67, clip frames 285 and 475),
+  where TrackNetV3's lies between: a detection error at speed, not a sync
+  error (`demo/qa/f/sync_check_shot_067.jpg`).

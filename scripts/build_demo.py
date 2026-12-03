@@ -23,6 +23,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 from padel.court.model import model_lines
@@ -31,8 +32,8 @@ from padel.io.derived import (ball_model_name, candidate_live_shot_ids, load_cam
 from padel.io.labels import save_json_atomic
 from padel.io.meta import make_meta
 from padel.viz import overlay_data as od
-from padel.viz.clips import (RULE_TEXT, SPLIT_LABELS, choose_clips, eligible_shots, read_court_verdicts,
-                             self_check_verdicts)
+from padel.viz.clips import (RULE_TEXT, SPLIT_LABELS, choose_clips, eligible_shots, not_a_point,
+                             read_court_verdicts, self_check_verdicts)
 from padel.viz.events_data import build_events, parse_logs
 from padel.viz.inputs import InputLog, read_ball, read_json, read_names
 from padel.viz.media import check_first_frame, cut_clip, probe_clip
@@ -42,6 +43,7 @@ DEMO = REPO / "demo"
 SOURCE_SIZE_PX = (1920, 1080)       # overlay coordinates stay in source pixels (CLAUDE.md)
 CLIP_SIZE_PX = (1280, 720)          # the cut clips' size
 MAX_FILE_BYTES = 25 * 1000 * 1000   # a free static host's per-file limit (Cloudflare Pages: 25 MiB)
+SHOT_LABELS = REPO / "labels" / "shots_rotterdam.json"
 
 
 def clip_entry(shot: dict, rank: int, fps, prefix: str = "", label: str | None = None) -> dict:
@@ -112,6 +114,15 @@ def build_overlay(clip: dict, derived: Path, names: dict[str, str], with_c3: boo
     }
 
 
+def reviewed_not_a_point(data: Path) -> set[int]:
+    """Shots the review marked as not a live point (padel.viz.clips.not_a_point), from <data>/review/answers.json
+    and labels/shots_rotterdam.json; empty for a video nobody reviewed."""
+    answers_path = data / "review" / "answers.json"
+    answers = json.loads(answers_path.read_text())["answers"] if answers_path.exists() else {}
+    shots = json.loads(SHOT_LABELS.read_text())["shots"] if SHOT_LABELS.exists() else []
+    return not_a_point(answers, shots)
+
+
 def build_scouting(derived: Path, log: InputLog) -> dict:
     """scouting.json: C2's match-wide scouting with its trust flags, or "pending" without it."""
     data = read_json(derived / "events" / "scouting.json", log)
@@ -161,11 +172,12 @@ def main() -> None:
     verdicts = self_check_verdicts(summary) if args.unseen else read_court_verdicts(summary)
     # Eval first: nothing was tuned on eval shots, so they are the honest demo and the page opens on one.
     splits = ["unseen"] if args.unseen else ["eval", "dev"]
+    left_out = set() if args.unseen else reviewed_not_a_point(args.data)
     main_clips, spares, eligible = [], [], []
     clips = []
     for split in splits:
         found = eligible_shots(shots_file()["shots"], set(candidate_live_shot_ids()), verdicts, fps, args.unseen,
-                               split)
+                               split, left_out)
         chosen, spare = choose_clips(found)
         main_clips, spares, eligible = main_clips + chosen, spares + spare, eligible + found
         clips += [clip_entry(shot, rank, fps, args.prefix, args.label) for rank, shot in enumerate(chosen, start=1)]
@@ -176,7 +188,7 @@ def main() -> None:
         print(f"{clip['id']}: {clip['media_check']['ffprobe']['size_bytes'] / 1e6:.1f} MB, "
               f"first frame offset {clip['media_check']['first_frame']['best_offset']}")
     meta = make_meta(rule=RULE_TEXT, chosen=main_clips, spares=spares, eligible_count=len(eligible),
-                     with_c3=args.with_c3, inputs=inputs)
+                     left_out_not_a_point=sorted(left_out), with_c3=args.with_c3, inputs=inputs)
     save_json_atomic(args.demo_out / "data" / "clips.json", {"meta": meta, "clips": clips})
     print("clips:", [c["id"] for c in clips], "spares:", [s["shot_id"] for s in spares])
 

@@ -1,12 +1,12 @@
 {
  "meta": {
   "code": {
-   "commit": "833ad74cbf42e7b0afaaf6534f0b75e600384805",
+   "commit": "0c8ede3d459d1fade324c82676776e3ea7ccb932",
    "dirty": true
   },
-  "created_utc": "2026-12-03T11:49:08Z",
+  "created_utc": "2026-12-03T17:49:09Z",
   "models": [],
-  "rule": "per split (dev, and eval after the freeze), live shots (pre-label live, or p_live >= 0.3), with a court fit whose visual verdict in data/derived/court/summary.csv starts with 'ok', at least 6 s long, not straddling a dev/eval block edge; the 3 longest are the clips, the next 3 are spares. Chosen without looking at the ball track, contacts or calls.",
+  "rule": "per split (dev, and eval after the freeze), live shots (pre-label live, or p_live >= 0.3), with a court fit whose visual verdict in data/derived/court/summary.csv starts with 'ok', at least 6 s long, not straddling a dev/eval block edge, and not marked by the reviewer as not a live point (rally skipped, or shot label not live); the 3 longest are the clips, the next 3 are spares. Chosen without looking at the ball track, contacts or calls.",
   "chosen": [
    {
     "shot_id": 20,
@@ -25,10 +25,10 @@
     "court_verdict": "ok (montage)"
    },
    {
-    "shot_id": 47,
-    "start_frame": 13377,
-    "end_frame": 14247,
-    "seconds": 29.03,
+    "shot_id": 67,
+    "start_frame": 19839,
+    "end_frame": 20605,
+    "seconds": 25.56,
     "split": "eval",
     "court_verdict": "ok (montage)"
    },
@@ -59,14 +59,6 @@
   ],
   "spares": [
    {
-    "shot_id": 67,
-    "start_frame": 19839,
-    "end_frame": 20605,
-    "seconds": 25.56,
-    "split": "eval",
-    "court_verdict": "ok (montage)"
-   },
-   {
     "shot_id": 41,
     "start_frame": 11495,
     "end_frame": 12251,
@@ -79,6 +71,14 @@
     "start_frame": 12280,
     "end_frame": 12957,
     "seconds": 22.59,
+    "split": "eval",
+    "court_verdict": "ok (montage)"
+   },
+   {
+    "shot_id": 19,
+    "start_frame": 5030,
+    "end_frame": 5677,
+    "seconds": 21.59,
     "split": "eval",
     "court_verdict": "ok (montage)"
    },
@@ -107,7 +107,52 @@
     "court_verdict": "ok (montage)"
    }
   ],
-  "eligible_count": 37,
+  "eligible_count": 36,
+  "left_out_not_a_point": [
+   1,
+   3,
+   4,
+   5,
+   6,
+   8,
+   10,
+   13,
+   15,
+   17,
+   22,
+   24,
+   26,
+   28,
+   29,
+   31,
+   33,
+   35,
+   36,
+   38,
+   40,
+   42,
+   44,
+   47,
+   49,
+   51,
+   56,
+   61,
+   64,
+   66,
+   68,
+   69,
+   71,
+   74,
+   76,
+   78,
+   81,
+   83,
+   85,
+   87,
+   88,
+   89,
+   90
+  ],
   "with_c3": true,
   "inputs": {
    "shot_020": {
@@ -130,14 +175,14 @@
     "derived/events/rallies/shot_018.json": "2026-12-03T11:31:10Z",
     "derived/events/scouting.json": "2026-12-03T11:22:08Z"
    },
-   "shot_047": {
+   "shot_067": {
     "derived/events/identities.json": "2026-12-02T05:44:54Z",
-    "derived/events/flight_tracks/wasb_tennis/shot_047.csv": "2026-12-02T13:13:30Z",
-    "derived/events/flights/shot_047.json": "2026-12-02T13:13:30Z",
-    "derived/court/shot_047.json": "2026-12-01T20:54:43Z",
-    "derived/events/camera/shot_047.json": "2026-12-02T13:10:35Z",
-    "derived/players/shot_047.jsonl": "2026-12-01T22:17:25Z",
-    "derived/events/rallies/shot_047.json": "2026-12-03T11:31:11Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_067.csv": "2026-12-02T13:14:30Z",
+    "derived/events/flights/shot_067.json": "2026-12-02T13:14:30Z",
+    "derived/court/shot_067.json": "2026-12-01T20:55:42Z",
+    "derived/events/camera/shot_067.json": "2026-12-02T13:10:36Z",
+    "derived/players/shot_067.jsonl": "2026-12-01T22:30:23Z",
+    "derived/events/rallies/shot_067.json": "2026-12-03T11:31:12Z",
     "derived/events/scouting.json": "2026-12-03T11:22:08Z"
    },
    "shot_032": {
@@ -289,19 +334,19 @@
    }
   },
   {
-   "id": "shot_047",
-   "title": "eval: never tuned on \u00b7 rally 3 \u00b7 shot 047 (29.0 s)",
+   "id": "shot_067",
+   "title": "eval: never tuned on \u00b7 rally 3 \u00b7 shot 067 (25.6 s)",
    "split_label": "eval: never tuned on",
-   "video": "media/shot_047.mp4",
+   "video": "media/shot_067.mp4",
    "fps": 29.97002997002997,
    "fps_fraction": "30000/1001",
    "width": 1920,
    "height": 1080,
    "video_width": 1280,
    "video_height": 720,
-   "source_start_frame": 13377,
-   "n_frames": 870,
-   "shot_id": 47,
+   "source_start_frame": 19839,
+   "n_frames": 766,
+   "shot_id": 67,
    "split": "eval",
    "synthetic": false,
    "media_check": {
@@ -310,19 +355,19 @@
      "pix_fmt": "yuv420p",
      "r_frame_rate": "30000/1001",
      "avg_frame_rate": "30000/1001",
-     "frames": 870,
+     "frames": 766,
      "start_time_s": 0.0,
      "width": 1280,
      "height": 720,
-     "size_bytes": 9017513
+     "size_bytes": 7828425
     },
     "first_frame": {
      "differences": {
-      "-2": 60.981,
-      "-1": 60.837,
-      "0": 2.367,
-      "1": 2.491,
-      "2": 2.656
+      "-2": 57.818,
+      "-1": 58.517,
+      "0": 2.243,
+      "1": 2.601,
+      "2": 2.901
      },
      "best_offset": 0
     }

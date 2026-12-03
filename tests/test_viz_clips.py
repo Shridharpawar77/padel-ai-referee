@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from padel.viz.clips import choose_clips, eligible_shots, is_good_court_fit
+from padel.viz.clips import choose_clips, eligible_shots, is_good_court_fit, not_a_point
 
 FPS = Fraction(30000, 1001)
 BLOCK_FRAMES = 3596      # first frame of the eval block at 120 s: ceil(120 * 30000 / 1001)
@@ -35,3 +35,14 @@ def test_rule_keeps_dev_live_well_fitted_long_shots_longest_first():
     assert [s["shot_id"] for s in eligible] == [2, 8, 1]
     main, spares = choose_clips(eligible)
     assert [s["shot_id"] for s in main] == [2, 8, 1] and spares == []
+
+
+def test_shots_the_reviewer_marked_as_not_a_point_are_left_out():
+    answers = {"rally:2": {"status": "skipped"}, "rally:8": {"status": "done"}, "shot:2": {"class": "live"}}
+    shot_labels = [{"shot_id": 1, "class": "live"}, {"shot_id": 8, "class": "replay"}]
+    left_out = not_a_point(answers, shot_labels)
+    assert left_out == {2, 8}                      # 2: rally skipped (Z); 8: labelled a replay
+    shots = [shot(1, 0, 10.0), shot(2, 400, 20.0), shot(8, 2500, 12.0)]
+    eligible = eligible_shots(shots, {1, 2, 8}, {1: "ok", 2: "ok", 8: "ok"}, FPS, left_out=left_out)
+    assert [s["shot_id"] for s in eligible] == [1]
+    assert not_a_point({}, []) == set()            # a video nobody reviewed: nothing left out
