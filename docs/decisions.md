@@ -830,3 +830,11 @@ except where it says "bug".
 - **The figures use the dataviz skill's reference palette slots 1 and 2
   without running its validator** (`node` was refused, as for E1); both
   series are named in a legend, so colour is never the only cue.
+- **The freeze.** The commit named "Freeze the pipeline" fixes the code, the
+  configs (`configs/*.yaml`, with the dev calibration), the abstain threshold
+  (0.90), the ball model (WASB tennis), the contact rules, the physical rules
+  and the decision not to use the learned type step. After it the events
+  stages are re-run once at that commit for the 47 shots the classifier calls
+  live and that have perception data, the logs are checked equal to the ones
+  `after_review.py` wrote (apart from meta), and copied to `results/rallies/`;
+  then `score_eval.py --split eval` runs once.
