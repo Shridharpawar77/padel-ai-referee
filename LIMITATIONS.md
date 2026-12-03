@@ -7,6 +7,28 @@ Each entry says what happens, the evidence, what it affects, and its status.
 
 ## Known failures
 
+### 2026-12-04 (session G): two thirds of the fitted flights break physics as drawn
+
+- **What:** of the 54 fitted 3D flights E's side view drew on the 8 demo
+  clips, 37 fail at least one of session G's checks and are now hidden: 23
+  start more than 2 frames from any logged contact (12 fail only that), 11
+  start behind the near glass, 4 behind the far glass and 3 more go behind
+  it, 4 pass under the net, 4 leave through a side wall or over a wall top.
+  17 are drawn. This is the one-camera depth problem: a fit can slide a
+  flight along the camera's line of sight, under the net or behind the
+  glass, and still match the pixels.
+- **Inferred arcs** (the flight joining two asserted contacts where the
+  track was lost) are drawn on 10 gaps, and one more was rejected (a 12.5 m
+  lob between two hits 3 s apart, most likely across a missed bounce). They
+  assume the two contacts are real and that nothing touched the ball in
+  between; a hit's height is a wrist lifted onto the foot's plane (reads 10
+  to 20% low), else 1 m.
+- **Evidence:** `demo/qa/g/side_view_qa.json`, `demo/qa/g/side_shot_0{20,18,67}_{before,after}.png`.
+- **Affects:** the side view and its deck still only; F's speed and height
+  labels are shown on drawn flights only; no score uses any of it.
+- **Status:** open. Version 2 solves each rally as one physics problem
+  anchored at its contacts, with the net and walls as limits.
+
 ### 2026-12-04 (session G): the clean ball is on screen for only 14 to 43% of a clip's frames
 
 - **What:** the demo now draws the ball only on track pieces that pass every

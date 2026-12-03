@@ -27,12 +27,16 @@ import json
 from pathlib import Path
 
 from padel.court.model import model_lines
+import numpy as np
+
 from padel.io.derived import (ball_model_name, candidate_live_shot_ids, load_cameras, load_court_samples,
-                              load_players, set_derived_dir, shot_name, shots_file, source_video, video_fps)
+                              load_players, nearest_sample, set_derived_dir, shot_name, shots_file, source_video,
+                              video_fps)
 from padel.io.labels import save_json_atomic
 from padel.io.meta import make_meta
 from padel.viz import overlay_data as od
 from padel.viz.ball_pieces import clean_ball
+from padel.viz.side_view import hit_heights, side_view
 from padel.viz.clips import (RULE_TEXT, SPLIT_LABELS, choose_clips, eligible_shots, not_a_point,
                              read_court_verdicts, self_check_verdicts)
 from padel.viz.events_data import build_events, parse_logs
@@ -134,6 +138,19 @@ def build_scouting(derived: Path, log: InputLog) -> dict:
     return {"status": "ready", "scope": scope, **data}
 
 
+def build_side_view(clip: dict, overlay: dict, events: dict, names: dict[str, str]) -> dict:
+    """Session G's side-view block (padel.viz.side_view): each flight's physics checks and the inferred arcs.
+    The camera's centre is the median over the clip's camera samples; hits are lifted to the wrist's height."""
+    start, n = clip["source_start_frame"], clip["n_frames"]
+    cam_frames, cameras = load_cameras(clip["shot_id"])
+    inside = [cam for frame, cam in zip(cam_frames, cameras) if start <= frame < start + n]
+    centre = np.median([cam.centre_m for cam in inside], axis=0) if inside else None
+    heights = hit_heights(events["rows"], names, load_players(clip["shot_id"]),
+                          lambda frame: nearest_sample(frame, cam_frames, cameras))
+    spans = [(r["start"], r["end"]) for r in (events.get("rally_stats") or {"rallies": []})["rallies"]]
+    return side_view(overlay, events["rows"], spans, heights, centre, clip["fps"])
+
+
 def build_clip(clip: dict, derived: Path, with_c3: bool, demo: Path = DEMO) -> dict:
     """Write one clip's three JSON files into the demo folder; returns the inputs it read (path -> modification time)."""
     log = InputLog(derived.parent)
@@ -144,6 +161,7 @@ def build_clip(clip: dict, derived: Path, with_c3: bool, demo: Path = DEMO) -> d
                           clip["fps"], names)
     # Session G: the one clean ball the page and the video draw by default (display only; the raw track stays).
     overlay["ball_clean"] = clean_ball(overlay, events["rows"], *load_court_samples(clip["shot_id"]))
+    overlay["side_view"] = build_side_view(clip, overlay, events, names)
     scouting = build_scouting(derived, log)
     out = demo / "data" / clip["id"]
     meta = make_meta(inputs=log.files, with_c3=with_c3)

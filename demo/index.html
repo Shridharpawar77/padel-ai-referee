@@ -60,12 +60,22 @@
       <p id="ball-note" class="hint"></p>
       <h2>Side view of the ball's flight</h2>
       <canvas id="sideview" width="830" height="336"></canvas>
-      <p class="hint">The court from the side (length across, height up; glass blue, mesh pink, the net in the
-        middle), with the ball's fitted 3D flight and the contacts where the pipeline put them, in the event
-        log's colours. One camera fixes depth only to about 0.8 m along its line of sight, so the path is drawn
-        as a band that wide; where no flight was fitted there is a gap, not a guess. Each flight is labelled
-        with its speed just after the contact that started it and its highest point, where the fit's own
-        uncertainty on that number is under 15%; otherwise it says "uncertain".</p>
+      <div class="controls toggles">
+        <label><input type="checkbox" id="show-uncertainty"> show uncertainty</label>
+        <label><input type="checkbox" id="show-rejected"> show rejected flights (<span id="rejected-count">0</span>)</label>
+      </div>
+      <p class="hint">The court from the side (length across, height up; glass blue, mesh pink; the net 0.92 m at
+        the posts, its tape 0.88 m at the centre; the service lines on the floor), with the contacts where the
+        pipeline put them, in the event log's colours. <strong>Solid:</strong> a fitted 3D flight that passed
+        every physics check (it clears the net, stays inside the walls and above the floor, starts at a contact,
+        and is at most 45 m/s), labelled with its speed just after the contact that started it and its highest
+        point where the fit's own uncertainty is under 15% ("uncertain" otherwise). <strong>Dashed:</strong> an
+        inferred arc, the flight under gravity and drag that joins two contacts where the track was lost (no
+        detections), drawn only if it passes the same checks. <strong>Hidden:</strong> fitted flights that failed
+        a check; tick "show rejected flights" to see them in grey with the check they failed. One camera measures
+        depth poorly (about 0.8 m along its line of sight, "show uncertainty"), and that is how a fit ends up
+        under the net or behind the glass.</p>
+      <p id="side-caption" class="hint"></p>
     </section>
 
     <aside class="side-panel">

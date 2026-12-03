@@ -78,8 +78,50 @@ the ball. Crop sheets: `demo/qa/g/shot_0{20,18,67}_ring_{before,after}.jpg`
 (a "dim" tag marks a dimmed ring); stills of the rendered frames, before on
 top and after below: `demo/qa/g/shot_0{20,18,67}_before_after_*.jpg`.
 
-**A bug found while measuring:** the first version held the fading ring
+**A bug found while measuring (item 1):** the first version held the fading ring
 still at a piece's end while the ball flew on (and once past the clip's
 last frame). Seen on the eval crop sheet, confirmed on dev clip 80, fixed
 (the ring now lives only on the curve's frames); every number above is
 after the fix.
+
+## 2. A side view that obeys physics
+
+Still two-dimensional (court length across, height up), now with the net
+(0.92 m post, 0.88 m tape), the service lines at 3.05 and 16.95 m, and both
+back walls (glass to 3 m, mesh to 4 m). Every flight E's view drew is checked
+as fitted (nothing refitted): it clears the tape plus the ball's radius
+unless the next contact is the net; it stays inside the walls, above the
+floor (5 cm slack) and under the wall tops, unless a player is outside the
+court; it starts within 2 frames of a logged contact or the clip's start;
+at most 45 m/s; under the fit's own 12 m ceiling. Passing flights are a
+crisp 2 px line with F's speed and height labels; "show uncertainty" adds a
+dashed outline 0.4 m each way along the camera's line of sight; "show
+rejected flights (n)" shows the others in grey with the check they failed.
+Dashed arcs labelled "inferred, no detections" join two consecutive
+asserted contacts (P(real) >= 0.5) where no flight was drawn, under gravity
+and drag, and are drawn only if they pass the same checks. The caption says
+all of this and gives the clip's counts.
+
+| Clip | Fitted flights | Drawn | Hidden (by check; a flight can fail two) | Inferred drawn / rejected |
+| --- | --- | --- | --- | --- |
+| eval 20 | 8 | 2 | 6: starts away from a contact 5, under the net 2, behind the near wall 2, outside a side wall 1 | 0 / 0 |
+| eval 18 | 8 | 3 | 5: away from a contact 3, behind the near wall 4 | 1 / 1 (higher than 12 m) |
+| eval 67 | 6 | 1 | 5: away from a contact 4, behind the far wall 1, behind the near wall 1 | 2 / 0 |
+| Kuwait 3 | 6 | 2 | 4: away from a contact 2, behind the near wall 2, behind the far wall 1 | 3 / 0 |
+| Kuwait 15 | 6 | 2 | 4: behind the far wall 2, under the net 1, away from a contact 1, behind the near wall 1 | 0 / 0 |
+| dev 32 | 11 | 5 | 6: away from a contact 3, behind the near wall 2, behind the far wall 1, over the wall top 1 | 1 / 0 |
+| dev 80 | 6 | 1 | 5: away from a contact 3, behind the far wall 2 | 2 / 0 |
+| dev 30 | 3 | 1 | 2: away from a contact 2, under the net 1, outside a side wall 1 | 1 / 0 |
+| **All** | **54** | **17** | **37** (12 only for starting away from a contact) | **10 / 1** |
+
+Stills, whole clip, before (E's band, every flight) and after:
+`demo/qa/g/side_shot_0{20,18,67}_{before,after}.png`. The before stills
+show what the brief described: flights starting behind the near glass at 2
+to 4 m, and arcs that cross the net plane below the tape.
+
+**Two choices worth a look:** inferred arcs join only asserted contacts
+(with every logged candidate, shot 18 had 14 dashed arcs, some looping 6 m
+high between far-half candidates a few cm apart); and "starts away from a
+contact" hides 12 flights that pass every other check: C3 cut its segments
+at its own candidates, which the rally log later dropped. Both are in
+decisions.md; the second is the brief's check as written.

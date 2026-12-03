@@ -37,11 +37,14 @@ const CLEAN_RING_RADIUS_PX = 12;      // 24 px across: 1.5 to 2 times the ball (
 const CLEAN_RING_WIDTH_PX = 3;
 const BOUNCE_MARK_FRAMES = 30;        // a floor bounce's ellipse stays about 1 s...
 const BOUNCE_MARK_FADE_FRAMES = 10;   // ...fading over its last third
-// Side view: the court's length (0 to 20 m) across, height (0 to 8 m) up.
-const SIDE = { pxPerM: 38, left: 20, floor: 312, heightM: 8, backGlassM: 3, backMeshM: 4, netPostM: 0.92 };
-const SIDE_DEPTH_BAND_M = 0.8;        // C3: one camera fixes depth only to about 0.8 m along its line of sight
+// Side view: the court's length (0 to 20 m) across, height (0 to 8 m) up. Net 0.88 m at the centre and 0.92 m at
+// the posts; back walls glass to 3 m, mesh to 4 m (configs/court.yaml).
+const SIDE = { pxPerM: 38, left: 20, floor: 312, heightM: 8, backGlassM: 3, backMeshM: 4, netPostM: 0.92,
+               netCentreM: 0.88 };
 const SIDE_TRAIL_FRAMES = 45;         // the fitted path's trail: 1.5 s, fading
 const SIDE_CONTACT_FRAMES = 60;       // a contact's marker stays 2 s
+const SIDE_REJECTED_COLOUR = "#9a9a9a";
+const SIDE_DASH = [7, 5];             // inferred arcs and the depth outline are dashed
 const COURT = { width: 10, length: 20, net: 10, serviceNear: 3.05, serviceFar: 16.95 };
 const TEAM_COLOURS = { team_A: "#ffb703", team_B: "#8ecae6" };
 const SLOT_COLOURS = { near_left: "#ffd166", near_right: "#06d6a0", far_left: "#ef476f", far_right: "#a78bfa" };
@@ -559,12 +562,17 @@ function sideLine(ctx, from, to, colour, width) {
   ctx.stroke();
 }
 
-// The floor, the net, and each back wall: glass to 3 m, mesh from 3 to 4 m (configs/court.yaml).
+// The floor with the service lines (6.95 m either side of the net), the net (0.92 m at the posts, the tape
+// 0.88 m at the centre), and each back wall: glass to 3 m, mesh from 3 to 4 m (configs/court.yaml).
 function drawSideCourt(ctx, canvas) {
   ctx.fillStyle = "#14213d";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   sideLine(ctx, [0, 0], [COURT.length, 0], "#ffffff", 2);
-  sideLine(ctx, [COURT.net, 0], [COURT.net, SIDE.netPostM], "#dddddd", 3);
+  for (const y of [COURT.serviceNear, COURT.serviceFar]) {
+    sideLine(ctx, [y, 0], [y, 0.12], "#ffffff", 2);
+  }
+  sideLine(ctx, [COURT.net, 0], [COURT.net, SIDE.netPostM], "#888888", 2);
+  sideLine(ctx, [COURT.net - 0.25, SIDE.netCentreM], [COURT.net + 0.25, SIDE.netCentreM], "#ffffff", 3);
   for (const y of [0, COURT.length]) {
     sideLine(ctx, [y, 0], [y, SIDE.backGlassM], WALL_COLOURS.glass, 4);
     sideLine(ctx, [y, SIDE.backGlassM], [y, SIDE.backMeshM], WALL_COLOURS.mesh, 4);
@@ -574,13 +582,22 @@ function drawSideCourt(ctx, canvas) {
   ctx.fillText("near (camera end)", SIDE.left + 4, SIDE.floor + 16);
   ctx.fillText("net", sideXY(COURT.net, 0)[0] - 9, SIDE.floor + 16);
   ctx.fillText("far", sideXY(COURT.length, 0)[0] - 22, SIDE.floor + 16);
+  for (const y of [COURT.serviceNear, COURT.serviceFar]) {
+    ctx.fillText("service", sideXY(y, 0)[0] - 22, SIDE.floor + 16);
+  }
   for (const z of [2, 4, 6, 8]) {
     ctx.fillText(`${z} m`, sideXY(COURT.length, z)[0] + 6, sideXY(0, z)[1] + 4);
   }
 }
 
+// Did flight i pass every physics check (padel.viz.side_view)? Data built before session G has no checks.
+function flightPassed(i) {
+  const sideView = state.overlay.side_view;
+  return !sideView || sideView.checks[i].failed.length === 0;
+}
+
 // Where a contact sits in the side view: its 3D point if the log has one, a floor bounce on the floor,
-// else the fitted flight at that frame; null when nothing places it.
+// else a flight that passed the checks at that frame; null when nothing places it.
 function sideContactPoint(row) {
   if (row.court_m && row.court_m.length === 3) {
     return [row.court_m[1], row.court_m[2]];
@@ -588,31 +605,98 @@ function sideContactPoint(row) {
   if (row.court_m && row.surface === "floor") {
     return [row.court_m[1], 0];
   }
-  const flight = (state.overlay.flights || []).find((f) => f.points_m && f.first <= row.frame && row.frame <= f.last);
+  const flight = (state.overlay.flights || []).find((f, i) => flightPassed(i) && f.points_m && f.first <= row.frame &&
+                                                              row.frame <= f.last);
   return flight ? flight.points_m[row.frame - flight.first].slice(1) : null;
 }
 
-// The fitted 3D path as a band as wide as the depth uncertainty, its trail fading; no flight, no path.
+// A path (one [x, y, z] point per frame from `first`) up to the current frame, as one polyline whose opacity
+// fades once the path has ended; for the rejected flights, the inferred arcs and the depth outline.
+function drawSidePolyline(ctx, points, first, frame, colour, width, dash) {
+  const upTo = Math.min(frame - first, points.length - 1);
+  if (upTo < 1) {
+    return;
+  }
+  ctx.globalAlpha = Math.max(0.1, 1 - Math.max(0, frame - first - (points.length - 1)) / SIDE_TRAIL_FRAMES);
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = width;
+  ctx.setLineDash(dash);
+  drawPolyline(ctx, points.slice(0, upTo + 1).map((p) => sideXY(p[1], p[2])), false);
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+}
+
+// One edge of the depth uncertainty: each point moved `metres` along the camera's line of sight through it.
+function depthEdge(points, camera, metres) {
+  return points.map((p) => {
+    const ray = [p[0] - camera[0], p[1] - camera[1], p[2] - camera[2]];
+    const length = Math.hypot(...ray);
+    return p.map((v, k) => v + metres * ray[k] / length);
+  });
+}
+
+function sideVisible(path, frame) {
+  return frame >= path.first && frame <= path.last + SIDE_TRAIL_FRAMES;
+}
+
+// Flights that passed the checks: a crisp 2 px line, its trail fading, the ball's position while it flies; with
+// "show uncertainty", a faint dashed outline as wide as the depth uncertainty along the camera's line of sight.
 function drawSideFlights(ctx, frame) {
-  for (const flight of state.overlay.flights || []) {
-    if (!flight.points_m || frame < flight.first || frame > flight.last + SIDE_TRAIL_FRAMES) {
-      continue;
+  const sideView = state.overlay.side_view;
+  (state.overlay.flights || []).forEach((flight, i) => {
+    if (!flight.points_m || !flightPassed(i) || !sideVisible(flight, frame)) {
+      return;
+    }
+    if (byId("show-uncertainty").checked && sideView && sideView.camera_m) {
+      for (const sign of [-0.5, 0.5]) {
+        const edge = depthEdge(flight.points_m, sideView.camera_m, sign * sideView.depth_band_m);
+        drawSidePolyline(ctx, edge, flight.first, frame, "rgba(255, 230, 0, 0.45)", 1, SIDE_DASH);
+      }
     }
     const upTo = Math.min(frame, flight.last) - flight.first;
     for (let k = Math.max(1, upTo - SIDE_TRAIL_FRAMES); k <= upTo; k += 1) {
       const age = frame - (flight.first + k);
-      const fade = Math.max(0.1, 1 - age / SIDE_TRAIL_FRAMES);
-      const [from, to] = [flight.points_m[k - 1], flight.points_m[k]];
-      ctx.globalAlpha = 0.25 * fade;
-      sideLine(ctx, from.slice(1), to.slice(1), BALL_COLOUR, SIDE_DEPTH_BAND_M * SIDE.pxPerM);
-      ctx.globalAlpha = fade;
-      sideLine(ctx, from.slice(1), to.slice(1), BALL_COLOUR, 2);
+      ctx.globalAlpha = Math.max(0.1, 1 - age / SIDE_TRAIL_FRAMES);
+      sideLine(ctx, flight.points_m[k - 1].slice(1), flight.points_m[k].slice(1), BALL_COLOUR, 2);
     }
     ctx.globalAlpha = 1;
     if (frame <= flight.last) {
       sideDot(ctx, flight.points_m[upTo].slice(1), 6, BALL_COLOUR);
     }
+  });
+}
+
+// Flights that failed a check, only with "show rejected flights": grey, each labelled with what it failed.
+// Inferred arcs between contacts the track lost: dashed, labelled "inferred, no detections".
+function drawSideOthers(ctx, canvas, frame) {
+  const sideView = state.overlay.side_view;
+  if (!sideView) {
+    return;
   }
+  if (byId("show-rejected").checked) {
+    (state.overlay.flights || []).forEach((flight, i) => {
+      if (!flightPassed(i) && sideVisible(flight, frame)) {
+        drawSidePolyline(ctx, flight.points_m, flight.first, frame, SIDE_REJECTED_COLOUR, 2, []);
+        sideText(ctx, canvas, sideView.checks[i].failed.join(", "), flight.points_m, SIDE_REJECTED_COLOUR);
+      }
+    });
+  }
+  for (const arc of sideView.inferred) {
+    if (sideVisible(arc, frame)) {
+      drawSidePolyline(ctx, arc.points_m, arc.first, frame, BALL_COLOUR, 2, SIDE_DASH);
+      sideText(ctx, canvas, "inferred, no detections", arc.points_m, BALL_COLOUR);
+    }
+  }
+}
+
+// A label above a path's highest point, kept inside the canvas.
+function sideText(ctx, canvas, text, points, colour) {
+  const top = points.reduce((best, p) => (p[2] > best[2] ? p : best), points[0]);
+  const [x, y] = sideXY(top[1], top[2]);
+  ctx.font = "13px sans-serif";
+  ctx.fillStyle = colour;
+  const width = ctx.measureText(text).width;
+  ctx.fillText(text, Math.min(Math.max(x - width / 2, 4), canvas.width - width - 4), Math.max(y - 12, 14));
 }
 
 // Each drawn flight's numbers above its highest point: the speed just after the contact that started it and
@@ -620,15 +704,28 @@ function drawSideFlights(ctx, frame) {
 function drawSideLabels(ctx, canvas, frame) {
   ctx.fillStyle = "#ffffff";
   ctx.font = "13px sans-serif";
-  for (const flight of state.overlay.flights || []) {
-    if (!flight.label || !flight.points_m || frame < flight.first || frame > flight.last + SIDE_TRAIL_FRAMES) {
-      continue;
+  (state.overlay.flights || []).forEach((flight, i) => {
+    if (!flight.label || !flight.points_m || !flightPassed(i) || !sideVisible(flight, frame)) {
+      return;
     }
     const [x, y] = sideXY(...flight.points_m[flight.apex_index].slice(1));
     const width = ctx.measureText(flight.label).width;
     const left = Math.min(Math.max(x - width / 2, 4), canvas.width - width - 4);
     ctx.fillText(flight.label, left, Math.max(y - 12, 14));
+  });
+}
+
+// The caption under the side view: this clip's counts of drawn, hidden (by check) and inferred paths.
+function sideCaption(overlay) {
+  const sideView = overlay.side_view;
+  if (!sideView) {
+    return "";
   }
+  const counts = sideView.counts;
+  const why = Object.entries(counts.hidden_by_check).map(([check, n]) => `${check} ${n}`).join(", ");
+  return `This clip: ${counts.drawn} of ${counts.flights} fitted flights drawn solid (they passed every check); ` +
+    `${counts.hidden} hidden${why ? ` (${why}; a flight can fail more than one)` : ""}; ${counts.inferred} ` +
+    `inferred arcs dashed (${counts.inferred_rejected} more failed the checks and are not drawn).`;
 }
 
 function drawSideView(frame) {
@@ -638,6 +735,7 @@ function drawSideView(frame) {
   }
   const ctx = canvas.getContext("2d");
   drawSideCourt(ctx, canvas);
+  drawSideOthers(ctx, canvas, frame);
   drawSideFlights(ctx, frame);
   drawSideLabels(ctx, canvas, frame);
   for (const row of state.events.rows) {
@@ -865,6 +963,8 @@ async function loadClip(clip) {
   canvas.height = clip.height;
   byId("scrub").max = String(clip.n_frames - 1);
   byId("ball-note").textContent = ballNote(overlay);
+  byId("side-caption").textContent = sideCaption(overlay);
+  byId("rejected-count").textContent = overlay.side_view ? String(overlay.side_view.counts.hidden) : "0";
   byId("video").src = clip.video;
   byId("video").playbackRate = Number(byId("speed").value);
   renderEventTable();
@@ -890,7 +990,8 @@ function wireControls(clips) {
     picker.append(option);
   });
   picker.addEventListener("change", () => loadClip(clips[Number(picker.value)]).catch(showLoadError));
-  for (const id of ["show-court", "show-walls", "show-ball", "show-players", "show-badges"]) {
+  for (const id of ["show-court", "show-walls", "show-ball", "show-players", "show-badges", "show-uncertainty",
+                    "show-rejected"]) {
     byId(id).addEventListener("change", redraw);
   }
   byId("show-raw").addEventListener("change", () => {

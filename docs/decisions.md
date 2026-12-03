@@ -1141,3 +1141,53 @@ working tree was clean, so there was nothing of F's to commit.
   back, so the commit holds only the new `ball_clean` blocks. F's rendered
   clips, reel and demo data were copied to `data/demo_rendered_before_g/` and
   `data/demo_data_before_g/` first, for the before/after QA.
+- **The QA stills stay local.** `demo/qa/` is gitignored (E's and F's
+  stills there were never committed), so `demo/qa/g/` is too; the numbers
+  are in the report, and the deck figures go to `docs/figures/` (item 4).
+- **The render's clean-up of old stills deleted the QA sheets** (it removed
+  every `demo/qa/g/<clip>_*.jpg`); it now removes only its own
+  `<clip>_<frame>.jpg` stills, and the sheets were made again (the same
+  crops: every k-th ring frame).
+
+### Item 2: a side view that obeys physics
+
+- **Where it is decided:** `padel.viz.side_view`, at demo build time (a
+  `side_view` block in overlay.json: each flight's failed checks, the
+  inferred arcs, the camera's centre, the counts). The page only draws it;
+  `padel.viz.side_figure` draws the same for the stills and the deck.
+- **The checks are the brief's, applied to E's drawn flights as fitted**
+  (nothing refitted): the net (tape height from the parabolic sag already in
+  `padel.court.walls`, 0.92 m at the posts to 0.88 m at the centre, plus the
+  ball's 3.3 cm radius, unless the next logged contact is a net contact),
+  the court (inside 0 to 10 m and 0 to 20 m, above the floor, under the wall
+  tops within 0.1 m of a wall; skipped while any player's foot point is
+  outside the court), the start (within 2 frames of any logged contact or of
+  the clip's start), the speed (45 m/s between frames). **Changed after
+  looking at dev clip 80:** "above the floor" allows 5 cm below it (a fit
+  starting at a bounce had z = -0.01 m, and an arc ending on the floor
+  misses it by a millimetre; one camera's height error is tens of cm).
+  **Added:** the 3D fit's own 12 m ceiling (`padel.ball.flight.MAX_HEIGHT_M`)
+  after an inferred arc joined two hits 3 s apart with a 12.5 m lob.
+- **A path that touches the net plane exactly** counts as crossing it (a
+  test found the first version let such a path through).
+- **Inferred arcs join only asserted contacts** (P(real) at least 0.5, the
+  headline's bar), consecutive among those, in the same rally, 3 frames to
+  3 s apart, with no drawn flight between them. Anchors as the brief says:
+  a floor bounce on the floor at its court point, a glass or mesh contact at
+  its 3D point on the wall, a hit above the hitter's foot point at the wrist
+  lifted onto the foot's plane (C2's lift, `serve_calls.lifted_height`,
+  which reads heights 10 to 20% low on this camera), clipped to 0.3 to
+  2.5 m, else 1 m. The flight joining them is shot under gravity and C3's
+  drag (12 corrections of the launch velocity). **Why asserted only:** with
+  every logged candidate as an anchor, eval shot 18 got 14 dashed arcs, some
+  looping 6 m high between far-half candidates a few cm apart (most far-half
+  candidates are false: error analysis); with asserted ones, 0 to 3 arcs
+  per clip. **Also:** two wall contacts in a row on the same wall are never
+  joined (after a wall bounce the ball moves away from it, and gravity and
+  drag never turn it back).
+- **The depth outline** ("show uncertainty", off by default) moves each
+  point 0.4 m each way along the line from the camera's centre (the median
+  over the clip's camera samples) through it: E's 0.8 m band, now along the
+  direction one camera cannot see, as two faint dashed lines.
+- **No version 2 preview:** no refit of any measured flight with the
+  anchors; that needs its own validation (version 2).

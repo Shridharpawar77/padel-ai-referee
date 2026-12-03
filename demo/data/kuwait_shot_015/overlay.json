@@ -1,10 +1,10 @@
 {
  "meta": {
   "code": {
-   "commit": "77b8715d7d9fd241f956dbf59237c697ff92003d",
+   "commit": "7938739d8b108997ee2608ae62a8f283bcd84ad2",
    "dirty": true
   },
-  "created_utc": "2026-12-03T19:29:55Z",
+  "created_utc": "2026-12-03T19:39:51Z",
   "models": [],
   "inputs": {
    "derived/events/identities.json": "2026-12-03T12:07:26Z",
@@ -124447,6 +124447,59 @@
     "under 60% of its frames detected": 5
    },
    "reflection_notes": 0
+  }
+ },
+ "side_view": {
+  "checks": [
+   {
+    "failed": []
+   },
+   {
+    "failed": []
+   },
+   {
+    "failed": [
+     "passes under the net",
+     "starts away from a contact"
+    ]
+   },
+   {
+    "failed": [
+     "starts behind the far wall"
+    ]
+   },
+   {
+    "failed": [
+     "starts behind the far wall"
+    ]
+   },
+   {
+    "failed": [
+     "starts behind the near wall"
+    ]
+   }
+  ],
+  "inferred": [],
+  "inferred_rejected": [],
+  "camera_m": [
+   5.01,
+   -17.77,
+   8.25
+  ],
+  "depth_band_m": 0.8,
+  "counts": {
+   "flights": 6,
+   "drawn": 2,
+   "hidden": 4,
+   "hidden_by_check": {
+    "passes under the net": 1,
+    "starts away from a contact": 1,
+    "starts behind the far wall": 2,
+    "starts behind the near wall": 1
+   },
+   "inferred": 0,
+   "inferred_rejected": 0,
+   "inferred_rejected_by_check": {}
   }
  }
 }

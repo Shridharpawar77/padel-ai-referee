@@ -116,13 +116,36 @@ async function checkClip(index) {
   assert.ok(rows.every((row) => !row.badge || typeof row.kind === "string"), "every badged row has a kind");
   assert.ok(element("frame-readout").textContent.includes(`source frame ${withBadge.frame + clip.source_start_frame}`));
 
-  // A presented frame inside a labelled flight draws its numbers (speed, height or "uncertain") in the side view.
-  const labelled = (page("state.overlay.flights") || []).find((flight) => flight.label);
+  // A presented frame inside a labelled flight that passed the physics checks draws its numbers (speed, height or
+  // "uncertain") in the side view; a flight that failed draws nothing until "show rejected flights" is ticked,
+  // then its failed check in grey; an inferred arc is labelled "inferred, no detections".
+  const flights = page("state.overlay.flights") || [];
+  const checks = page("state.overlay.side_view.checks");
+  const labelled = flights.find((flight, i) => flight.label && checks[i].failed.length === 0);
   if (labelled) {
     drawnText.length = 0;
     present(labelled.first);
     assert.ok(drawnText.includes(labelled.label), `side-view label "${labelled.label}" drawn`);
   }
+  const rejectedAt = checks.findIndex((check) => check.failed.length > 0);
+  if (rejectedAt >= 0) {
+    const rejected = flights[rejectedAt];
+    element("show-rejected").checked = false;
+    drawnText.length = 0;
+    present(rejected.first + 1);
+    assert.ok(!drawnText.includes(rejected.label), "a rejected flight's numbers are not drawn");
+    element("show-rejected").checked = true;
+    drawnText.length = 0;
+    present(rejected.first + 2);
+    assert.ok(drawnText.includes(checks[rejectedAt].failed.join(", ")), "the rejected flight's check is drawn");
+  }
+  const arc = (page("state.overlay.side_view.inferred") || [])[0];
+  if (arc) {
+    drawnText.length = 0;
+    present(arc.first + 1);
+    assert.ok(drawnText.includes("inferred, no detections"), "an inferred arc is labelled");
+  }
+  assert.match(element("side-caption").textContent, /^This clip: \d+ of \d+ fitted flights drawn solid/);
 
   // The clean ball by default, its note saying so; the raw switch brings back every detection, and back again.
   assert.ok(page("state.overlay.ball_clean.pieces.length") > 0, "the build wrote the clean ball's pieces");
