@@ -126,7 +126,8 @@ the file with ffprobe, rewrites it at a constant 29.97 fps in 1080p, runs the
 frozen pipeline on it into `data/uploads/<name>/` (gitignored), shows each
 stage with an estimate of the time left, and opens the referee page for the
 video's clips: the clean ball, the event log, the side view and the
-scouting panel. Nothing is scored: your video has no labels.
+scouting panel. Nothing is scored: your video has no labels. "Cancel this
+run" stops a running run and every process it started, and keeps its folder.
 
 - **Time on the M4, upload to page:** 10.2 minutes for a 60 s Rotterdam
   clip (each stage loads its models, which weighs on a short clip), 20.0
@@ -255,8 +256,10 @@ G: 43 to 88%), and by eye it sits off the ball for 0.8 to 1.7 s per minute
 on the eval clips (3.3 to 6.1 before G). `BALL_MODE = "strict"` in
 `src/padel/viz/ball_track.py` brings back G and H's drawing; the page's
 "raw detections" switch shows every detection again. **Tags** show only
-typed contacts (floor, glass, mesh, net, racket, body), one per burst of the
-same kind within 5 frames, plus the serve checks and the point call; the
+typed contacts (floor, glass, mesh, net, racket), one per burst of the
+same kind within 5 frames, plus the serve checks and the point call; body
+contacts are hidden with the untyped ones (the log marks all six "other",
+and every one is followed by racket hits in the same rally). The
 "all contacts" switch shows every one, and the scores count every contact.
 The side view draws only the fitted flights that
 **obey physics** (clear the net, stay inside the walls and above the floor,

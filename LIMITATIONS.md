@@ -19,6 +19,36 @@ flights" switches show everything that was hidden.
 
 ## Known failures
 
+### 2026-12-05 (session I): no display rule found that shows more of the ball without more false circles
+
+- **What:** two ways to put the ring on more frames were tried on the dev
+  clips (30, 32, 80) and turned down, so the ring stays under 60% of the
+  frames on every Rotterdam clip (session H3's entry below). Keeping a
+  detection at a logged contact (the fix proposed for eval shot 67, frame
+  285) added rings that were off the ball in about 9 of 30 crops. Joining
+  two runs across a gap of up to 12 frames put the dimmed ring on a player's
+  body or the crowd in most of about 78 bridged frames: where the track
+  loses the ball for that long, the ball is usually hidden.
+- **Why it cannot be fixed in the drawing:** the frames without a ring are
+  mostly in gaps of more than 12 frames with no track point at all; every
+  frame with any track point is only 43% of dev 30 and 58% of dev 32.
+- **Evidence:** `demo/qa/i/dev_added_contacts.jpg`,
+  `demo/qa/i/dev_added_gap12.jpg`, docs/decisions.md (session I).
+- **Affects:** what the page and the videos show; no score. Eval shot 67,
+  frame 285 still shows a dimmed ring about 38 px from the ball for one frame.
+- **Status:** open. Version 2: more detections (TrackNetV3 as a second
+  opinion in WASB's gaps, or a ball model trained on padel).
+
+### 2026-12-05 (session I): body contacts are no longer tagged
+
+- **What:** the six body contacts in the demo clips are logged with kind
+  "other", and racket hits follow every one in the same rally, though a ball
+  hitting a player ends the point. They are now hidden with the untyped
+  contacts (`padel.viz.tags.FAMILY`); "all contacts" shows them.
+- **Affects:** the page's and the videos' tags only; no score.
+- **Status:** a body contact the pipeline gets right is hidden too. The
+  typing of body contacts was never scored on its own.
+
 ### 2026-12-04 (session H3): the ring is on screen more, but under 60% of the frames on every Rotterdam clip
 
 - **What:** the default ball drawing is now "track" (`padel.viz.ball_track`):
@@ -45,7 +75,8 @@ flights" switches show everything that was hidden.
   neighbours, about 38 px from the ball, for one frame. Found on an eval
   still, so the rule was not changed in session H3 (that would be tuning
   on eval); the fix to try on dev is never to drop a detection at a logged
-  contact.
+  contact (tried in session I on the dev clips: it added more false circles
+  than real ball, so it is not used; entry above).
 - **Rally-end tags cannot name their rule:** the rally log's outcome reason
   is "play continues after frame N, which the rules read as point-ending",
   so the "Point" tag says who it leans to, not "double bounce" or "mesh

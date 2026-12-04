@@ -2,7 +2,8 @@
 
 Display only. Each row of a clip's events.json gets a "tag" field:
 - "shown": its line shows in the event panel and the event list;
-- "untyped": a contact the pipeline could not type (surface "other"), hidden;
+- "untyped": a contact the pipeline could not type (surface "other", and
+  since session I a body contact, which the log also marks kind "other"), hidden;
 - "merged": a typed contact within BURST_FRAMES of another of the same family
   (a ball high at the far fence logs "mesh, mesh, mesh, glass"), hidden
   behind the burst's most probable contact.
@@ -15,9 +16,10 @@ from __future__ import annotations
 
 TAGS = "typed"          # "all": every contact's tag, "other" included
 BURST_FRAMES = 5        # same-family contacts this close (frames) are one burst, one tag
-# The contact surfaces the rally log types, by family: a burst is a run of one family. A body contact ("player")
-# is typed too: the ball hitting a player ends the point.
-FAMILY = {"floor": "bounce", "glass": "wall", "mesh": "wall", "net": "net", "racket": "hit", "player": "player"}
+# The contact surfaces the rally log types, by family: a burst is a run of one family. Session I left out the body
+# contacts ("player"; session H3 showed them): all six in the demo clips carry the log's kind "other", and the
+# rally log has racket hits after every one in the same rally, though a ball hitting a player ends the point.
+FAMILY = {"floor": "bounce", "glass": "wall", "mesh": "wall", "net": "net", "racket": "hit"}
 
 
 def contact_family(row: dict) -> str | None:

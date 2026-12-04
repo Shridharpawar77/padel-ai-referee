@@ -828,7 +828,8 @@ function tagsNote(events) {
   }
   return `${counts.untyped_hidden} untyped contacts hidden; ${counts.merged} merged into a burst's tag ` +
     "(same kind within 5 frames: the most probable shows). Tags show typed contacts only (floor, glass, mesh, " +
-    "net, racket, body) and the calls; the scores count every contact. Tick \"all contacts\" to see them all.";
+    "net, racket) and the calls; body contacts count as untyped (the log marks them \"other\"). The scores " +
+    "count every contact. Tick \"all contacts\" to see them all.";
 }
 
 function renderEventTable() {

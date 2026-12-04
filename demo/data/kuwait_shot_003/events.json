@@ -3632,7 +3632,7 @@
    "kind": "other",
    "minimap": null,
    "calls": [],
-   "tag": "shown"
+   "tag": "untyped"
   },
   {
    "frame": 438,
@@ -3861,7 +3861,7 @@
    "kind": "other",
    "minimap": null,
    "calls": [],
-   "tag": "shown"
+   "tag": "untyped"
   },
   {
    "frame": 522,
@@ -5666,8 +5666,8 @@
  },
  "tag_counts": {
   "mode": "typed",
-  "shown": 60,
-  "untyped_hidden": 40,
+  "shown": 58,
+  "untyped_hidden": 42,
   "merged": 5
  }
 }

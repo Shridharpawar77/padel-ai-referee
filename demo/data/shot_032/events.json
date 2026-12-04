@@ -1558,7 +1558,7 @@
    "kind": "other",
    "minimap": null,
    "calls": [],
-   "tag": "shown"
+   "tag": "untyped"
   },
   {
    "frame": 535,
@@ -2133,8 +2133,8 @@
  },
  "tag_counts": {
   "mode": "typed",
-  "shown": 26,
-  "untyped_hidden": 13,
+  "shown": 25,
+  "untyped_hidden": 14,
   "merged": 2
  }
 }
