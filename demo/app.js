@@ -31,6 +31,7 @@ const HEATMAP_PX_PER_CELL = 4;
 // Session G's clean ball (padel.viz.ball_pieces; the video draws the same, src/padel/viz/render.py): one fitted
 // trail per confirmed piece over the last 0.35 s, fading and tapering from about 6 px to 1 px; one ring where a
 // detection sits on the trail; a floor ellipse at each floor bounce for about 1 s. Sizes in source pixels.
+// Session H3's "track" drawing (padel.viz.ball_track) carries its own trail length and width in ball_clean.
 const CLEAN_TRAIL_SECONDS = 0.35;
 const CLEAN_TRAIL_WIDTH_PX = { newest: 6, oldest: 1 };
 const CLEAN_RING_RADIUS_PX = 12;      // 24 px across: 1.5 to 2 times the ball (12 to 16 px across, mid-court)
@@ -267,8 +268,10 @@ function drawFlights(ctx, frame) {
 // Session G's clean ball, the default. Each shown piece's fitted curve over the last CLEAN_TRAIL_SECONDS,
 // one stroke per piece (pieces end at contacts, so a bounce reads as a V), older parts fainter and thinner.
 function drawCleanTrail(ctx, frame) {
-  const trailFrames = Math.round(CLEAN_TRAIL_SECONDS * state.clip.fps);
-  const width = CLEAN_TRAIL_WIDTH_PX;
+  const clean = state.overlay.ball_clean;
+  const trailFrames = Math.round((clean.trail_seconds || CLEAN_TRAIL_SECONDS) * state.clip.fps);
+  const width = clean.trail_width_px ? { newest: clean.trail_width_px[0], oldest: clean.trail_width_px[1] }
+    : CLEAN_TRAIL_WIDTH_PX;
   ctx.lineCap = "round";
   for (const piece of state.overlay.ball_clean.pieces) {
     if (!piece.curve || piece.curve[0][0] > frame || piece.curve[piece.curve.length - 1][0] <= frame - trailFrames) {
@@ -947,6 +950,14 @@ function ballNote(overlay) {
       `${flights ? `; ${flights} fitted 3D flights dashed green` : ""}.`;
   }
   const counts = overlay.ball_clean.counts;
+  if (counts.mode === "track") {
+    return `Ball: shown wherever its track is consistent, ${counts.shown} of ${counts.pieces} runs in this clip ` +
+      "(a run needs 4 detections in a row, each where the last two predict it; jumps that come straight back, " +
+      "things that do not move and runs on a player's head or feet are hidden; the ring is dimmed through a gap " +
+      "of up to 3 frames). The trail is the run's detections, smoothed, restarting at contacts and sharp turns. " +
+      "Hidden detections stay in the scored track: the scores are unchanged. Tick \"raw detections\" to see " +
+      "every detection.";
+  }
   return `Ball: confirmed path segments only, ${counts.shown} of ${counts.pieces} track pieces in this clip ` +
     "(each piece needs 8 detected frames, 60% of its frames detected, its fitted curve within 5 px, up to 10 px " +
     "for a fast ball, real movement, and no start on a player's head or feet; a piece is also cut where its " +

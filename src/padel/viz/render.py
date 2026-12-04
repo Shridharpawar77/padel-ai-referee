@@ -28,6 +28,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from padel.viz.ball_track import BALL_MODE
 from padel.viz.events_data import stats_line
 
 OUTPUT_SIZE_PX = (1920, 1080)      # the source's native size (session G)
@@ -130,9 +131,11 @@ def index_overlay(overlay: dict) -> dict:
     """Look-ups by clip frame: players {frame: [...]}, the clean ring {frame: (x, y, alpha)}, court samples,
     the clean ball's pieces and floor-bounce marks."""
     clean = overlay.get("ball_clean") or {"pieces": [], "ring": [], "bounces": []}
+    # Session H3's "track" drawing carries its own trail (1 s, thin); the "strict" one uses G's (0.35 s).
     return {"players": {entry["frame"]: entry["players"] for entry in overlay["players"]},
             "court": overlay["court"], "pieces": [p for p in clean["pieces"] if p.get("curve")],
             "ring": {f: (x, y, alpha) for f, x, y, alpha in clean["ring"]}, "bounces": clean["bounces"],
+            "trail": (clean.get("trail_seconds", TRAIL_SECONDS), tuple(clean.get("trail_width_px", TRAIL_WIDTH_PX))),
             "landings": overlay.get("landings", [])}
 
 
@@ -190,11 +193,12 @@ def shifted(point, offset) -> tuple[int, int]:
     return fixed((point[0] - offset[0] / SCALE, point[1] - offset[1] / SCALE))
 
 
-def draw_trail(img: np.ndarray, pieces: list[dict], frame: int, fps: float) -> None:
-    """Each shown piece's fitted curve over the last TRAIL_SECONDS: one stroke per piece, so a bounce reads as a
-    V, older segments fainter and thinner (TRAIL_WIDTH_PX)."""
-    trail_frames = int(round(TRAIL_SECONDS * fps))
-    newest, oldest = TRAIL_WIDTH_PX
+def draw_trail(img: np.ndarray, pieces: list[dict], frame: int, fps: float,
+               trail: tuple = (TRAIL_SECONDS, TRAIL_WIDTH_PX)) -> None:
+    """Each shown piece's curve over the last trail[0] seconds: one stroke per piece, so a bounce reads as a
+    V, older segments fainter and thinner (trail[1]: newest and oldest width, px)."""
+    trail_frames = int(round(trail[0] * fps))
+    newest, oldest = trail[1]
     for piece in pieces:
         curve = piece["curve"]
         for (_, xa, ya), (f, xb, yb) in zip(curve[:-1], curve[1:]):
@@ -239,7 +243,7 @@ def draw_bounce_marks(img: np.ndarray, marks: list[dict], frame: int) -> None:
 def draw_clean_ball(img: np.ndarray, index: dict, frame: int, fps: float) -> None:
     """Session G's ball: floor-bounce ellipses, then the fitted trail, then the ring on top."""
     draw_bounce_marks(img, index["bounces"], frame)
-    draw_trail(img, index["pieces"], frame, fps)
+    draw_trail(img, index["pieces"], frame, fps, index.get("trail", (TRAIL_SECONDS, TRAIL_WIDTH_PX)))
     draw_ring(img, index["ring"], frame)
 
 
@@ -372,8 +376,10 @@ def draw_minimap_legend(img: np.ndarray) -> None:
     text(img, "landing (3D fit)", (left + ui(18), second + ui(5)), scale, WHITE)
 
 
+# What the ball layer shows, in words, per drawing (padel.viz.ball_track.BALL_MODE); also in the strip and title.
+BALL_WORDS = {"track": "where its track is consistent", "strict": "confirmed path pieces only"}[BALL_MODE]
 LEGEND_LINES = [
-    ("ball: fitted path, confirmed pieces only", BALL),
+    (f"ball: {BALL_WORDS}", BALL),
     ("floor bounce: green in, red out, grey abstained", BOUNCE["abstain"]),
     ("boxes: amber team A, blue team B", TEAM["team_A"]),
     ("calls calibrated on dev; abstain under 0.90", WHITE),

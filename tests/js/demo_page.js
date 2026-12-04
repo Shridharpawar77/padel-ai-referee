@@ -149,7 +149,9 @@ async function checkClip(index) {
 
   // The clean ball by default, its note saying so; the raw switch brings back every detection, and back again.
   assert.ok(page("state.overlay.ball_clean.pieces.length") > 0, "the build wrote the clean ball's pieces");
-  assert.match(element("ball-note").textContent, /^Ball: confirmed path segments only/);
+  // Session H3: "track" mode's note, or "strict" mode's (sessions G and H) when the switch is set back.
+  assert.match(element("ball-note").textContent,
+               /^Ball: (shown wherever its track is consistent|confirmed path segments only)/);
   const ringFrame = page("state.overlay.ball_clean.ring.length ? state.overlay.ball_clean.ring[0][0] : 0");
   present(ringFrame);
   element("show-raw").checked = true;
@@ -157,7 +159,9 @@ async function checkClip(index) {
   assert.match(element("ball-note").textContent, /^Ball: raw detections/);
   element("show-raw").checked = false;
   element("show-raw").listeners.change();
-  assert.match(element("ball-note").textContent, /^Ball: confirmed path segments only/);
+  // Session H3: "track" mode's note, or "strict" mode's (sessions G and H) when the switch is set back.
+  assert.match(element("ball-note").textContent,
+               /^Ball: (shown wherever its track is consistent|confirmed path segments only)/);
 
   // Clicking the last row seeks to the middle of its frame; "seeked" then shows exactly that frame.
   const last = tbody.children[tbody.children.length - 1];

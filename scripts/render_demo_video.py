@@ -26,8 +26,8 @@ import cv2
 
 from padel.io.derived import source_video
 from padel.io.video import iter_frames
-from padel.viz.render import (NET_Y, OUTPUT_SIZE_PX, TITLE_CARD_FRAMES, VideoWriter, draw_frame, encode,
-                              index_overlay, title_card)
+from padel.viz.render import (BALL_WORDS, NET_Y, OUTPUT_SIZE_PX, TITLE_CARD_FRAMES, VideoWriter, draw_frame,
+                              encode, index_overlay, title_card)
 
 REPO = Path(__file__).resolve().parents[1]
 DEMO = REPO / "demo"
@@ -61,7 +61,7 @@ def strip_text(clip: dict, frame: int) -> str:
     """The top strip: shot, split label ("eval: never tuned on"), source frame (and clip frame)."""
     source = clip["source_start_frame"] + frame
     return (f"Shot {clip['shot_id']:03d} · {clip.get('split_label', clip['split'])} · frame {source} "
-            f"(clip {frame}) · ball: confirmed path pieces only · scores in docs/results/eval.md")
+            f"(clip {frame}) · ball: {BALL_WORDS} · scores in docs/results/eval.md")
 
 
 def still_frames(rows: list[dict], n_frames: int) -> list[int]:
@@ -80,7 +80,7 @@ def title_lines(clip: dict, rank: int, total: int) -> tuple[str, list[str]]:
     end = clip["source_start_frame"] + clip["n_frames"] - 1
     return (f"Rally {rank} of {total} · shot {clip['shot_id']:03d} · {clip.get('split_label', clip['split'])}",
             [f"source frames {clip['source_start_frame']}-{end} · {clip['n_frames'] / clip['fps']:.1f} s",
-             "Frozen pipeline output, precomputed on a laptop. The ball: confirmed path pieces only.",
+             f"Frozen pipeline output, precomputed on a laptop. The ball: {BALL_WORDS}.",
              "Confidences calibrated on dev; a call under 0.90 abstains (most do)."])
 
 

@@ -122076,40 +122076,102 @@
   }
  ],
  "ball_clean": {
+  "mode": "track",
   "pieces": [
    {
     "first": 57,
-    "last": 63,
-    "detected": 7,
-    "curve_source": "quadratic",
-    "rms_px": 1.59,
-    "shown": false,
-    "failed": [
-     "fewer than 8 detected frames"
-    ],
+    "last": 64,
+    "detected": 11,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      57,
+      853.7,
+      330.6
+     ],
+     [
+      58,
+      858.3,
+      322.1
+     ],
+     [
+      59,
+      860.6,
+      315.3
+     ],
+     [
+      60,
+      861.6,
+      309.3
+     ],
+     [
+      61,
+      862.2,
+      304.2
+     ],
+     [
+      62,
+      863.2,
+      299.8
+     ],
+     [
+      63,
+      864.8,
+      296.1
+     ],
+     [
+      64,
+      866.9,
+      292.0
+     ]
+    ]
    },
    {
     "first": 64,
     "last": 68,
-    "detected": 5,
-    "curve_source": "quadratic",
-    "rms_px": 12.54,
-    "shown": false,
-    "failed": [
-     "fewer than 8 detected frames",
-     "off its fitted curve"
-    ],
+    "detected": 11,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      64,
+      866.6,
+      291.9
+     ],
+     [
+      65,
+      867.4,
+      286.8
+     ],
+     [
+      66,
+      867.0,
+      283.9
+     ],
+     [
+      67,
+      866.3,
+      284.0
+     ],
+     [
+      68,
+      865.3,
+      287.1
+     ]
+    ]
    },
    {
     "first": 81,
-    "last": 90,
-    "detected": 10,
-    "curve_source": "quadratic",
-    "rms_px": 6.82,
+    "last": 86,
+    "detected": 6,
+    "curve_source": "track",
     "shown": true,
     "failed": [],
     "reflection_note": null,
@@ -122117,149 +122179,493 @@
     "curve": [
      [
       81,
-      1105.4,
-      407.2
+      1105.7,
+      408.6
      ],
      [
       82,
-      1127.0,
-      421.3
+      1128.2,
+      420.5
      ],
      [
       83,
-      1149.9,
-      437.8
+      1152.6,
+      440.1
      ],
      [
       84,
-      1174.1,
-      456.5
+      1175.5,
+      457.9
      ],
      [
       85,
-      1199.7,
-      477.6
+      1198.9,
+      477.3
      ],
      [
       86,
-      1226.5,
-      501.1
-     ],
+      1216.7,
+      490.6
+     ]
+    ]
+   },
+   {
+    "first": 87,
+    "last": 91,
+    "detected": 7,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
      [
       87,
-      1254.7,
-      526.8
+      1259.6,
+      530.4
      ],
      [
       88,
-      1284.2,
-      554.9
+      1286.1,
+      557.2
      ],
      [
       89,
       1315.1,
-      585.3
+      585.9
      ],
      [
       90,
       1347.2,
-      618.0
+      616.8
      ],
      [
       91,
-      1380.7,
-      653.0
+      1384.4,
+      650.5
      ]
     ]
    },
    {
     "first": 91,
-    "last": 98,
-    "detected": 4,
-    "curve_source": "quadratic",
-    "rms_px": 4.44,
+    "last": 93,
+    "detected": 7,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      91,
+      1383.2,
+      650.0
+     ],
+     [
+      92,
+      1404.7,
+      674.9
+     ],
+     [
+      93,
+      1422.5,
+      688.4
+     ]
+    ]
+   },
+   {
+    "first": 94,
+    "last": 94,
+    "detected": 1,
+    "curve_source": "track",
     "shown": false,
     "failed": [
-     "fewer than 8 detected frames",
-     "under 60% of its frames detected"
+     "fewer than 4 consistent detections"
     ],
     "reflection_note": null,
     "starts_at_bend": false
    },
    {
     "first": 99,
-    "last": 102,
-    "detected": 4,
-    "curve_source": "quadratic",
-    "rms_px": 6.6,
-    "shown": false,
-    "failed": [
-     "fewer than 8 detected frames"
-    ],
+    "last": 103,
+    "detected": 38,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      99,
+      1530.5,
+      648.7
+     ],
+     [
+      100,
+      1517.6,
+      603.9
+     ],
+     [
+      101,
+      1504.7,
+      563.7
+     ],
+     [
+      102,
+      1492.2,
+      528.6
+     ],
+     [
+      103,
+      1481.0,
+      499.9
+     ]
+    ]
    },
    {
     "first": 103,
-    "last": 132,
-    "detected": 30,
-    "curve_source": "quadratic",
-    "rms_px": 7.48,
+    "last": 133,
+    "detected": 38,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      103,
+      1481.4,
+      499.6
+     ],
+     [
+      104,
+      1464.9,
+      456.3
+     ],
+     [
+      105,
+      1451.9,
+      419.4
+     ],
+     [
+      106,
+      1439.4,
+      388.9
+     ],
+     [
+      107,
+      1427.5,
+      362.3
+     ],
+     [
+      108,
+      1416.9,
+      338.3
+     ],
+     [
+      109,
+      1406.7,
+      316.3
+     ],
+     [
+      110,
+      1395.0,
+      294.0
+     ],
+     [
+      111,
+      1386.2,
+      274.3
+     ],
+     [
+      112,
+      1377.0,
+      257.2
+     ],
+     [
+      113,
+      1368.6,
+      241.9
+     ],
+     [
+      114,
+      1360.9,
+      229.6
+     ],
+     [
+      115,
+      1353.1,
+      217.1
+     ],
+     [
+      116,
+      1344.7,
+      206.3
+     ],
+     [
+      117,
+      1336.3,
+      195.4
+     ],
+     [
+      118,
+      1327.1,
+      184.7
+     ],
+     [
+      119,
+      1318.7,
+      175.7
+     ],
+     [
+      120,
+      1310.5,
+      169.5
+     ],
+     [
+      121,
+      1303.2,
+      162.8
+     ],
+     [
+      122,
+      1297.0,
+      158.7
+     ],
+     [
+      123,
+      1291.2,
+      155.1
+     ],
+     [
+      124,
+      1285.2,
+      152.9
+     ],
+     [
+      125,
+      1280.0,
+      151.8
+     ],
+     [
+      126,
+      1272.5,
+      151.4
+     ],
+     [
+      127,
+      1266.3,
+      151.5
+     ],
+     [
+      128,
+      1260.4,
+      152.7
+     ],
+     [
+      129,
+      1253.4,
+      155.0
+     ],
+     [
+      130,
+      1246.2,
+      159.2
+     ],
+     [
+      131,
+      1239.8,
+      163.5
+     ],
+     [
+      132,
+      1232.0,
+      168.6
+     ],
+     [
+      133,
+      1227.5,
+      172.5
+     ]
+    ]
+   },
+   {
+    "first": 133,
+    "last": 140,
+    "detected": 38,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      133,
+      1227.5,
+      172.6
+     ],
+     [
+      134,
+      1226.3,
+      179.2
+     ],
+     [
+      135,
+      1225.6,
+      186.9
+     ],
+     [
+      136,
+      1223.2,
+      195.6
+     ],
+     [
+      137,
+      1223.3,
+      205.4
+     ],
+     [
+      138,
+      1226.7,
+      216.8
+     ],
+     [
+      139,
+      1233.7,
+      229.4
+     ],
+     [
+      140,
+      1241.5,
+      243.5
+     ]
+    ]
+   },
+   {
+    "first": 147,
+    "last": 149,
+    "detected": 3,
+    "curve_source": "track",
     "shown": false,
     "failed": [
-     "off its fitted curve"
+     "fewer than 4 consistent detections"
     ],
     "reflection_note": null,
     "starts_at_bend": false
    },
    {
-    "first": 133,
-    "last": 151,
-    "detected": 10,
-    "curve_source": "quadratic",
-    "rms_px": 44.02,
-    "shown": false,
-    "failed": [
-     "under 60% of its frames detected",
-     "off its fitted curve"
-    ],
+    "first": 150,
+    "last": 152,
+    "detected": 4,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      150,
+      1293.0,
+      442.1
+     ],
+     [
+      151,
+      1300.5,
+      480.1
+     ],
+     [
+      152,
+      1305.0,
+      495.0
+     ]
+    ]
    },
    {
     "first": 152,
     "last": 155,
     "detected": 4,
-    "curve_source": "quadratic",
-    "rms_px": 1.47,
-    "shown": false,
-    "failed": [
-     "fewer than 8 detected frames"
-    ],
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      152,
+      1305.0,
+      495.0
+     ],
+     [
+      153,
+      1308.6,
+      511.2
+     ],
+     [
+      154,
+      1312.2,
+      527.5
+     ],
+     [
+      155,
+      1315.8,
+      543.7
+     ]
+    ]
    },
    {
     "first": 168,
-    "last": 180,
-    "detected": 7,
-    "curve_source": "quadratic",
-    "rms_px": 7.46,
+    "last": 170,
+    "detected": 3,
+    "curve_source": "track",
     "shown": false,
     "failed": [
-     "fewer than 8 detected frames",
-     "under 60% of its frames detected",
-     "off its fitted curve"
+     "fewer than 4 consistent detections"
     ],
     "reflection_note": null,
     "starts_at_bend": false
    },
    {
+    "first": 177,
+    "last": 181,
+    "detected": 15,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      177,
+      1309.9,
+      397.5
+     ],
+     [
+      178,
+      1305.0,
+      390.0
+     ],
+     [
+      179,
+      1300.0,
+      380.2
+     ],
+     [
+      180,
+      1294.3,
+      368.5
+     ],
+     [
+      181,
+      1287.3,
+      355.3
+     ]
+    ]
+   },
+   {
     "first": 181,
-    "last": 191,
-    "detected": 11,
-    "curve_source": "quadratic",
-    "rms_px": 1.43,
+    "last": 189,
+    "detected": 15,
+    "curve_source": "track",
     "shown": true,
     "failed": [],
     "reflection_note": null,
@@ -122267,145 +122673,657 @@
     "curve": [
      [
       181,
-      1287.2,
-      355.6
+      1286.9,
+      355.5
      ],
      [
       182,
-      1283.8,
-      349.7
+      1284.3,
+      350.0
      ],
      [
       183,
-      1280.3,
+      1280.5,
       344.5
      ],
      [
       184,
-      1276.8,
-      340.0
+      1277.0,
+      339.9
      ],
      [
       185,
       1273.1,
-      336.4
+      336.6
      ],
      [
       186,
-      1269.4,
-      333.4
+      1269.2,
+      333.6
      ],
      [
       187,
-      1265.6,
-      331.2
+      1265.3,
+      331.4
      ],
      [
       188,
       1261.7,
-      329.8
+      330.1
      ],
      [
       189,
-      1257.7,
-      329.1
+      1256.8,
+      327.2
+     ]
+    ]
+   },
+   {
+    "first": 189,
+    "last": 191,
+    "detected": 15,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      189,
+      1256.5,
+      327.4
      ],
      [
       190,
-      1253.6,
-      329.1
+      1254.9,
+      329.7
      ],
      [
       191,
-      1249.4,
-      329.9
+      1249.0,
+      330.2
      ]
     ]
    },
    {
     "first": 204,
+    "last": 209,
+    "detected": 5,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      204,
+      1113.9,
+      468.9
+     ],
+     [
+      205,
+      1096.5,
+      488.8
+     ],
+     [
+      206,
+      1079.5,
+      513.8
+     ],
+     [
+      207,
+      1063.8,
+      535.4
+     ],
+     [
+      208,
+      1049.4,
+      556.7
+     ],
+     [
+      209,
+      1034.7,
+      574.4
+     ]
+    ]
+   },
+   {
+    "first": 210,
     "last": 212,
-    "detected": 9,
-    "curve_source": "quadratic",
-    "rms_px": 11.6,
+    "detected": 3,
+    "curve_source": "track",
     "shown": false,
     "failed": [
-     "off its fitted curve"
+     "fewer than 4 consistent detections"
     ],
     "reflection_note": null,
     "starts_at_bend": false
    },
    {
     "first": 213,
-    "last": 216,
-    "detected": 4,
-    "curve_source": "quadratic",
-    "rms_px": 4.69,
+    "last": 214,
+    "detected": 2,
+    "curve_source": "track",
     "shown": false,
     "failed": [
-     "fewer than 8 detected frames"
+     "fewer than 4 consistent detections"
     ],
     "reflection_note": null,
     "starts_at_bend": false
+   },
+   {
+    "first": 215,
+    "last": 217,
+    "detected": 16,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      215,
+      912.9,
+      763.4
+     ],
+     [
+      216,
+      892.2,
+      793.4
+     ],
+     [
+      217,
+      867.4,
+      799.7
+     ]
+    ]
    },
    {
     "first": 217,
-    "last": 220,
-    "detected": 4,
-    "curve_source": "quadratic",
-    "rms_px": 3.05,
-    "shown": false,
-    "failed": [
-     "fewer than 8 detected frames"
-    ],
+    "last": 221,
+    "detected": 16,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      217,
+      868.7,
+      799.3
+     ],
+     [
+      218,
+      855.8,
+      806.9
+     ],
+     [
+      219,
+      839.6,
+      814.7
+     ],
+     [
+      220,
+      821.0,
+      822.2
+     ],
+     [
+      221,
+      801.5,
+      829.1
+     ]
+    ]
    },
    {
     "first": 221,
-    "last": 293,
-    "detected": 59,
-    "curve_source": "quadratic",
-    "rms_px": 50.59,
-    "shown": false,
-    "failed": [
-     "off its fitted curve"
-    ],
+    "last": 223,
+    "detected": 16,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      221,
+      801.0,
+      829.2
+     ],
+     [
+      222,
+      783.2,
+      844.1
+     ],
+     [
+      223,
+      772.1,
+      840.0
+     ]
+    ]
+   },
+   {
+    "first": 223,
+    "last": 230,
+    "detected": 16,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      223,
+      772.4,
+      839.7
+     ],
+     [
+      224,
+      767.4,
+      822.6
+     ],
+     [
+      225,
+      765.0,
+      808.1
+     ],
+     [
+      226,
+      762.9,
+      796.7
+     ],
+     [
+      227,
+      760.7,
+      786.6
+     ],
+     [
+      228,
+      758.3,
+      777.6
+     ],
+     [
+      229,
+      753.9,
+      769.8
+     ],
+     [
+      230,
+      748.1,
+      762.0
+     ]
+    ]
+   },
+   {
+    "first": 237,
+    "last": 240,
+    "detected": 4,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      237,
+      856.2,
+      492.6
+     ],
+     [
+      238,
+      879.2,
+      445.2
+     ],
+     [
+      239,
+      893.7,
+      408.5
+     ],
+     [
+      240,
+      899.7,
+      382.2
+     ]
+    ]
+   },
+   {
+    "first": 241,
+    "last": 272,
+    "detected": 32,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      241,
+      920.9,
+      349.0
+     ],
+     [
+      242,
+      934.0,
+      325.9
+     ],
+     [
+      243,
+      947.1,
+      300.4
+     ],
+     [
+      244,
+      960.0,
+      275.6
+     ],
+     [
+      245,
+      974.9,
+      249.7
+     ],
+     [
+      246,
+      987.7,
+      228.4
+     ],
+     [
+      247,
+      1001.9,
+      207.0
+     ],
+     [
+      248,
+      1016.2,
+      187.7
+     ],
+     [
+      249,
+      1027.4,
+      173.3
+     ],
+     [
+      250,
+      1037.0,
+      160.6
+     ],
+     [
+      251,
+      1047.3,
+      148.3
+     ],
+     [
+      252,
+      1056.9,
+      137.7
+     ],
+     [
+      253,
+      1066.7,
+      126.0
+     ],
+     [
+      254,
+      1077.5,
+      116.1
+     ],
+     [
+      255,
+      1087.5,
+      109.8
+     ],
+     [
+      256,
+      1096.9,
+      104.7
+     ],
+     [
+      257,
+      1106.0,
+      100.4
+     ],
+     [
+      258,
+      1113.7,
+      97.3
+     ],
+     [
+      259,
+      1120.9,
+      95.0
+     ],
+     [
+      260,
+      1128.5,
+      93.7
+     ],
+     [
+      261,
+      1136.1,
+      93.2
+     ],
+     [
+      262,
+      1143.6,
+      93.5
+     ],
+     [
+      263,
+      1151.0,
+      94.6
+     ],
+     [
+      264,
+      1159.3,
+      96.9
+     ],
+     [
+      265,
+      1167.2,
+      100.7
+     ],
+     [
+      266,
+      1175.2,
+      106.2
+     ],
+     [
+      267,
+      1181.8,
+      111.7
+     ],
+     [
+      268,
+      1187.9,
+      117.8
+     ],
+     [
+      269,
+      1193.5,
+      124.5
+     ],
+     [
+      270,
+      1199.2,
+      131.3
+     ],
+     [
+      271,
+      1204.0,
+      138.7
+     ],
+     [
+      272,
+      1207.5,
+      146.4
+     ]
+    ]
+   },
+   {
+    "first": 279,
+    "last": 294,
+    "detected": 16,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      279,
+      1195.9,
+      221.8
+     ],
+     [
+      280,
+      1189.0,
+      233.6
+     ],
+     [
+      281,
+      1181.6,
+      247.2
+     ],
+     [
+      282,
+      1175.0,
+      261.4
+     ],
+     [
+      283,
+      1168.1,
+      277.1
+     ],
+     [
+      284,
+      1161.1,
+      293.3
+     ],
+     [
+      285,
+      1154.1,
+      311.1
+     ],
+     [
+      286,
+      1147.8,
+      329.9
+     ],
+     [
+      287,
+      1140.5,
+      352.2
+     ],
+     [
+      288,
+      1132.0,
+      381.2
+     ],
+     [
+      289,
+      1125.8,
+      405.9
+     ],
+     [
+      290,
+      1120.7,
+      432.9
+     ],
+     [
+      291,
+      1113.4,
+      463.7
+     ],
+     [
+      292,
+      1106.9,
+      492.5
+     ],
+     [
+      293,
+      1099.0,
+      523.1
+     ],
+     [
+      294,
+      1090.1,
+      551.3
+     ]
+    ]
    },
    {
     "first": 294,
-    "last": 297,
-    "detected": 4,
-    "curve_source": "quadratic",
-    "rms_px": 8.62,
-    "shown": false,
-    "failed": [
-     "fewer than 8 detected frames"
-    ],
+    "last": 298,
+    "detected": 16,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      294,
+      1090.7,
+      551.0
+     ],
+     [
+      295,
+      1085.4,
+      580.5
+     ],
+     [
+      296,
+      1079.2,
+      611.9
+     ],
+     [
+      297,
+      1072.1,
+      645.1
+     ],
+     [
+      298,
+      1064.0,
+      680.1
+     ]
+    ]
    },
    {
-    "first": 298,
+    "first": 299,
     "last": 302,
-    "detected": 5,
-    "curve_source": "quadratic",
-    "rms_px": 1.52,
-    "shown": false,
-    "failed": [
-     "fewer than 8 detected frames"
-    ],
+    "detected": 4,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      299,
+      1057.1,
+      675.9
+     ],
+     [
+      300,
+      1052.2,
+      677.0
+     ],
+     [
+      301,
+      1046.5,
+      674.9
+     ],
+     [
+      302,
+      1039.9,
+      669.6
+     ]
+    ]
    },
    {
     "first": 333,
-    "last": 361,
-    "detected": 21,
-    "curve_source": "quadratic",
-    "rms_px": 4.5,
+    "last": 338,
+    "detected": 16,
+    "curve_source": "track",
     "shown": true,
     "failed": [],
     "reflection_note": null,
@@ -122413,162 +123331,150 @@
     "curve": [
      [
       333,
-      844.9,
-      413.0
+      845.8,
+      408.1
      ],
      [
       334,
-      840.9,
-      379.1
+      840.3,
+      379.7
      ],
      [
       335,
-      837.0,
-      346.8
+      836.5,
+      346.9
      ],
      [
       336,
-      833.1,
-      315.9
+      833.2,
+      318.0
      ],
      [
       337,
-      829.3,
-      286.4
+      831.1,
+      288.8
      ],
      [
       338,
-      825.6,
-      258.4
+      827.5,
+      267.9
+     ]
+    ]
+   },
+   {
+    "first": 338,
+    "last": 348,
+    "detected": 16,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      338,
+      827.9,
+      269.3
      ],
      [
       339,
-      822.0,
-      231.9
+      821.6,
+      233.0
      ],
      [
       340,
-      818.4,
-      206.9
+      817.8,
+      204.3
      ],
      [
       341,
-      814.9,
-      183.3
+      814.3,
+      179.5
      ],
      [
       342,
-      811.5,
-      161.2
+      810.9,
+      158.6
      ],
      [
       343,
-      808.1,
-      140.5
+      807.6,
+      139.1
      ],
      [
       344,
-      804.8,
-      121.3
+      804.4,
+      120.2
      ],
      [
       345,
-      801.6,
-      103.6
+      800.5,
+      101.8
      ],
      [
       346,
-      798.5,
-      87.4
+      798.1,
+      86.1
      ],
      [
       347,
-      795.4,
-      72.6
+      795.9,
+      72.2
      ],
      [
       348,
-      792.4,
-      59.2
-     ],
-     [
-      349,
-      789.4,
-      47.4
-     ],
-     [
-      350,
-      786.5,
-      37.0
-     ],
-     [
-      351,
-      783.7,
-      28.0
-     ],
-     [
-      352,
-      781.0,
-      20.6
-     ],
-     [
-      353,
-      778.3,
-      14.6
-     ],
-     [
-      354,
-      775.7,
-      10.0
-     ],
-     [
-      355,
-      773.2,
-      6.9
-     ],
-     [
-      356,
-      770.8,
-      5.3
-     ],
+      794.3,
+      61.3
+     ]
+    ]
+   },
+   {
+    "first": 357,
+    "last": 362,
+    "detected": 23,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
      [
       357,
-      768.4,
-      5.2
+      769.2,
+      6.2
      ],
      [
       358,
-      766.1,
-      6.5
+      766.5,
+      11.2
      ],
      [
       359,
-      763.8,
-      9.3
+      765.3,
+      11.8
      ],
      [
       360,
-      761.7,
+      761.6,
       13.5
      ],
      [
       361,
-      759.6,
-      19.2
+      756.7,
+      13.7
      ],
      [
       362,
-      757.5,
-      26.4
+      747.8,
+      18.4
      ]
     ]
    },
    {
     "first": 362,
-    "last": 379,
-    "detected": 18,
-    "curve_source": "quadratic",
-    "rms_px": 4.96,
+    "last": 376,
+    "detected": 23,
+    "curve_source": "track",
     "shown": true,
     "failed": [],
     "reflection_note": null,
@@ -122576,165 +123482,192 @@
     "curve": [
      [
       362,
-      753.7,
-      14.5
+      748.8,
+      18.5
      ],
      [
       363,
-      753.1,
-      20.9
+      754.2,
+      22.1
      ],
      [
       364,
-      752.3,
-      27.8
+      754.7,
+      27.3
      ],
      [
       365,
-      751.5,
-      35.2
+      753.6,
+      33.7
      ],
      [
       366,
-      750.5,
-      43.1
+      751.1,
+      41.8
      ],
      [
       367,
-      749.6,
-      51.4
+      749.7,
+      49.4
      ],
      [
       368,
-      748.5,
-      60.2
+      748.2,
+      58.2
      ],
      [
       369,
-      747.4,
-      69.5
+      747.3,
+      66.9
      ],
      [
       370,
-      746.2,
-      79.2
+      745.9,
+      77.2
      ],
      [
       371,
-      744.9,
-      89.4
+      744.0,
+      88.5
      ],
      [
       372,
-      743.6,
-      100.1
+      742.4,
+      100.5
      ],
      [
       373,
-      742.2,
-      111.3
+      740.7,
+      111.8
      ],
      [
       374,
-      740.7,
-      122.9
+      739.1,
+      124.9
      ],
      [
       375,
-      739.1,
-      135.1
+      738.7,
+      137.5
      ],
      [
       376,
-      737.5,
-      147.7
-     ],
-     [
-      377,
-      735.8,
-      160.7
-     ],
-     [
-      378,
-      734.1,
-      174.3
-     ],
-     [
-      379,
-      732.2,
-      188.3
-     ],
-     [
-      380,
-      730.3,
-      202.8
+      738.3,
+      152.9
      ]
     ]
    },
    {
-    "first": 380,
-    "last": 389,
-    "detected": 9,
-    "curve_source": "flight",
-    "rms_px": 6.72,
+    "first": 376,
+    "last": 377,
+    "detected": 23,
+    "curve_source": "track",
     "shown": true,
     "failed": [],
-    "reflection_note": "3D fit behind the glass",
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      376,
+      738.3,
+      152.8
+     ],
+     [
+      377,
+      737.8,
+      169.0
+     ]
+    ]
+   },
+   {
+    "first": 377,
+    "last": 379,
+    "detected": 23,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      377,
+      737.8,
+      169.0
+     ],
+     [
+      378,
+      740.1,
+      175.4
+     ],
+     [
+      379,
+      727.0,
+      176.5
+     ]
+    ]
+   },
+   {
+    "first": 381,
+    "last": 389,
+    "detected": 9,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
     "starts_at_bend": false,
     "curve": [
      [
       381,
-      810.6,
-      220.3
+      815.9,
+      220.0
      ],
      [
       382,
-      835.1,
-      233.5
+      836.9,
+      235.0
      ],
      [
       383,
-      860.4,
-      247.9
+      863.2,
+      250.4
      ],
      [
       384,
-      886.7,
-      263.8
+      886.9,
+      265.0
      ],
      [
       385,
-      914.0,
-      281.1
+      913.1,
+      280.2
      ],
      [
       386,
-      942.4,
-      299.9
+      940.2,
+      297.6
      ],
      [
       387,
-      972.0,
-      320.4
+      971.5,
+      320.2
      ],
      [
       388,
-      1002.7,
-      342.7
+      1004.5,
+      343.8
      ],
      [
       389,
-      1034.7,
-      366.8
+      1042.5,
+      374.1
      ]
     ]
    },
    {
     "first": 408,
-    "last": 422,
-    "detected": 15,
-    "curve_source": "flight",
-    "rms_px": 3.44,
+    "last": 423,
+    "detected": 16,
+    "curve_source": "track",
     "shown": true,
     "failed": [],
     "reflection_note": null,
@@ -122742,220 +123675,423 @@
     "curve": [
      [
       408,
-      1011.2,
-      325.2
+      1014.2,
+      328.9
      ],
      [
       409,
-      994.0,
-      313.0
+      996.1,
+      313.4
      ],
      [
       410,
-      977.4,
-      302.1
+      976.4,
+      301.0
      ],
      [
       411,
-      961.3,
-      292.3
+      960.2,
+      291.2
      ],
      [
       412,
       945.7,
-      283.6
+      283.1
      ],
      [
       413,
-      930.5,
-      276.0
+      931.8,
+      276.7
      ],
      [
       414,
-      915.8,
-      269.4
+      919.1,
+      271.4
      ],
      [
       415,
-      901.4,
-      263.9
+      903.8,
+      265.5
      ],
      [
       416,
-      887.4,
-      259.3
+      887.5,
+      260.1
      ],
      [
       417,
-      873.8,
-      255.6
+      872.5,
+      256.0
      ],
      [
       418,
-      860.6,
-      252.9
+      860.0,
+      252.2
      ],
      [
       419,
-      847.7,
-      251.0
-     ],
-     [
-      420,
-      835.2,
+      848.9,
       250.0
      ],
      [
+      420,
+      837.9,
+      251.1
+     ],
+     [
       421,
-      822.8,
-      249.9
+      823.4,
+      249.8
      ],
      [
       422,
-      810.8,
-      250.6
+      804.9,
+      246.6
+     ],
+     [
+      423,
+      778.7,
+      237.3
      ]
     ]
    },
    {
-    "first": 423,
-    "last": 428,
-    "detected": 6,
-    "curve_source": "quadratic",
-    "rms_px": 8.96,
+    "first": 424,
+    "last": 426,
+    "detected": 3,
+    "curve_source": "track",
     "shown": false,
     "failed": [
-     "fewer than 8 detected frames"
+     "fewer than 4 consistent detections"
+    ],
+    "reflection_note": null,
+    "starts_at_bend": false
+   },
+   {
+    "first": 427,
+    "last": 428,
+    "detected": 2,
+    "curve_source": "track",
+    "shown": false,
+    "failed": [
+     "fewer than 4 consistent detections"
     ],
     "reflection_note": null,
     "starts_at_bend": false
    },
    {
     "first": 444,
-    "last": 448,
-    "detected": 5,
-    "curve_source": "quadratic",
-    "rms_px": 4.64,
+    "last": 446,
+    "detected": 3,
+    "curve_source": "track",
     "shown": false,
     "failed": [
-     "fewer than 8 detected frames"
+     "fewer than 4 consistent detections"
+    ],
+    "reflection_note": null,
+    "starts_at_bend": false
+   },
+   {
+    "first": 447,
+    "last": 448,
+    "detected": 2,
+    "curve_source": "track",
+    "shown": false,
+    "failed": [
+     "fewer than 4 consistent detections"
     ],
     "reflection_note": null,
     "starts_at_bend": false
    },
    {
     "first": 487,
-    "last": 492,
-    "detected": 6,
-    "curve_source": "quadratic",
-    "rms_px": 7.62,
+    "last": 489,
+    "detected": 3,
+    "curve_source": "track",
     "shown": false,
     "failed": [
-     "fewer than 8 detected frames"
+     "fewer than 4 consistent detections"
     ],
     "reflection_note": null,
     "starts_at_bend": false
    },
    {
-    "first": 493,
-    "last": 496,
-    "detected": 3,
-    "curve_source": "quadratic",
-    "rms_px": 0.0,
+    "first": 490,
+    "last": 491,
+    "detected": 2,
+    "curve_source": "track",
     "shown": false,
     "failed": [
-     "fewer than 8 detected frames"
+     "fewer than 4 consistent detections"
     ],
     "reflection_note": null,
     "starts_at_bend": false
+   },
+   {
+    "first": 492,
+    "last": 493,
+    "detected": 2,
+    "curve_source": "track",
+    "shown": false,
+    "failed": [
+     "fewer than 4 consistent detections"
+    ],
+    "reflection_note": null,
+    "starts_at_bend": false
+   },
+   {
+    "first": 495,
+    "last": 497,
+    "detected": 6,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      495,
+      230.0,
+      660.1
+     ],
+     [
+      496,
+      232.0,
+      662.6
+     ],
+     [
+      497,
+      234.8,
+      665.4
+     ]
+    ]
    },
    {
     "first": 497,
     "last": 500,
-    "detected": 4,
-    "curve_source": "quadratic",
-    "rms_px": 0.57,
-    "shown": false,
-    "failed": [
-     "fewer than 8 detected frames"
-    ],
+    "detected": 6,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      497,
+      235.0,
+      665.3
+     ],
+     [
+      498,
+      235.6,
+      666.5
+     ],
+     [
+      499,
+      238.3,
+      670.5
+     ],
+     [
+      500,
+      243.1,
+      677.5
+     ]
+    ]
    },
    {
     "first": 501,
-    "last": 505,
-    "detected": 5,
-    "curve_source": "quadratic",
-    "rms_px": 3.36,
-    "shown": false,
-    "failed": [
-     "fewer than 8 detected frames"
-    ],
+    "last": 506,
+    "detected": 6,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      501,
+      395.6,
+      679.1
+     ],
+     [
+      502,
+      375.2,
+      690.9
+     ],
+     [
+      503,
+      355.4,
+      701.2
+     ],
+     [
+      504,
+      331.7,
+      714.6
+     ],
+     [
+      505,
+      305.2,
+      730.1
+     ],
+     [
+      506,
+      274.9,
+      749.3
+     ]
+    ]
    },
    {
-    "first": 506,
-    "last": 510,
-    "detected": 5,
-    "curve_source": "quadratic",
-    "rms_px": 2.02,
-    "shown": false,
-    "failed": [
-     "fewer than 8 detected frames"
-    ],
+    "first": 507,
+    "last": 511,
+    "detected": 8,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      507,
+      274.2,
+      756.0
+     ],
+     [
+      508,
+      278.8,
+      768.0
+     ],
+     [
+      509,
+      282.9,
+      782.7
+     ],
+     [
+      510,
+      287.8,
+      801.2
+     ],
+     [
+      511,
+      294.4,
+      824.1
+     ]
+    ]
    },
    {
     "first": 511,
     "last": 514,
-    "detected": 4,
-    "curve_source": "quadratic",
-    "rms_px": 3.1,
-    "shown": false,
-    "failed": [
-     "fewer than 8 detected frames"
-    ],
+    "detected": 8,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      511,
+      294.6,
+      826.1
+     ],
+     [
+      512,
+      309.7,
+      824.0
+     ],
+     [
+      513,
+      323.0,
+      817.4
+     ],
+     [
+      514,
+      334.7,
+      806.3
+     ]
+    ]
    },
    {
     "first": 525,
-    "last": 529,
-    "detected": 5,
-    "curve_source": "quadratic",
-    "rms_px": 8.15,
+    "last": 528,
+    "detected": 4,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      525,
+      545.3,
+      551.9
+     ],
+     [
+      526,
+      550.5,
+      553.9
+     ],
+     [
+      527,
+      557.4,
+      539.0
+     ],
+     [
+      528,
+      565.7,
+      507.5
+     ]
+    ]
+   },
+   {
+    "first": 529,
+    "last": 531,
+    "detected": 2,
+    "curve_source": "track",
     "shown": false,
     "failed": [
-     "fewer than 8 detected frames",
-     "off its fitted curve"
+     "fewer than 4 consistent detections"
     ],
     "reflection_note": null,
     "starts_at_bend": false
    },
    {
-    "first": 530,
-    "last": 534,
-    "detected": 4,
-    "curve_source": "quadratic",
-    "rms_px": 19.57,
+    "first": 532,
+    "last": 532,
+    "detected": 1,
+    "curve_source": "track",
     "shown": false,
     "failed": [
-     "fewer than 8 detected frames",
-     "off its fitted curve",
-     "starts on a player's head or feet"
+     "fewer than 4 consistent detections"
     ],
     "reflection_note": null,
     "starts_at_bend": false
+   },
+   {
+    "first": 534,
+    "last": 535,
+    "detected": 34,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      534,
+      648.1,
+      312.5
+     ],
+     [
+      535,
+      652.8,
+      303.4
+     ]
+    ]
    },
    {
     "first": 535,
-    "last": 560,
-    "detected": 26,
-    "curve_source": "quadratic",
-    "rms_px": 3.42,
+    "last": 561,
+    "detected": 34,
+    "curve_source": "track",
     "shown": true,
     "failed": [],
     "reflection_note": null,
@@ -122963,381 +124099,490 @@
     "curve": [
      [
       535,
-      654.9,
-      295.2
+      652.2,
+      304.5
      ],
      [
       536,
-      664.7,
-      278.6
+      665.1,
+      279.5
      ],
      [
       537,
-      674.4,
-      263.0
+      675.3,
+      261.9
      ],
      [
       538,
-      683.8,
-      248.5
+      684.6,
+      246.8
      ],
      [
       539,
-      693.1,
-      235.1
+      692.5,
+      233.6
      ],
      [
       540,
-      702.2,
-      222.8
+      701.0,
+      221.6
      ],
      [
       541,
-      711.1,
-      211.5
+      711.5,
+      208.3
      ],
      [
       542,
-      719.8,
-      201.3
+      720.3,
+      198.3
      ],
      [
       543,
-      728.3,
-      192.2
+      729.1,
+      190.0
      ],
      [
       544,
-      736.6,
-      184.2
+      737.3,
+      182.6
      ],
      [
       545,
-      744.8,
-      177.2
+      744.6,
+      176.2
      ],
      [
       546,
-      752.7,
-      171.3
+      752.9,
+      170.2
      ],
      [
       547,
-      760.4,
-      166.5
+      761.2,
+      165.7
      ],
      [
       548,
-      768.0,
-      162.7
+      768.6,
+      162.9
      ],
      [
       549,
       775.4,
-      160.0
+      161.4
      ],
      [
       550,
       782.5,
-      158.4
+      160.5
      ],
      [
       551,
       789.5,
-      157.9
+      160.7
      ],
      [
       552,
-      796.3,
-      158.4
+      795.9,
+      161.2
      ],
      [
       553,
-      802.9,
-      160.0
+      802.1,
+      162.8
      ],
      [
       554,
-      809.3,
-      162.6
+      808.4,
+      164.6
      ],
      [
       555,
-      815.5,
-      166.4
+      814.5,
+      168.1
      ],
      [
       556,
-      821.6,
-      171.2
+      821.0,
+      172.6
      ],
      [
       557,
-      827.4,
-      177.1
+      826.8,
+      177.2
      ],
      [
       558,
-      833.0,
-      184.0
+      833.2,
+      183.3
      ],
      [
       559,
-      838.5,
-      192.1
+      838.7,
+      190.0
      ],
      [
       560,
-      843.7,
-      201.2
+      844.1,
+      196.0
      ],
      [
       561,
-      848.8,
-      211.3
+      848.6,
+      203.2
      ]
     ]
    },
    {
     "first": 561,
-    "last": 564,
-    "detected": 4,
-    "curve_source": "quadratic",
-    "rms_px": 4.65,
-    "shown": false,
-    "failed": [
-     "fewer than 8 detected frames"
-    ],
-    "reflection_note": null,
-    "starts_at_bend": false
-   },
-   {
-    "first": 565,
-    "last": 578,
-    "detected": 8,
-    "curve_source": "quadratic",
-    "rms_px": 36.82,
-    "shown": false,
-    "failed": [
-     "under 60% of its frames detected",
-     "off its fitted curve",
-     "starts on a player's head or feet"
-    ],
-    "reflection_note": null,
-    "starts_at_bend": false
-   },
-   {
-    "first": 579,
-    "last": 611,
-    "detected": 27,
-    "curve_source": "quadratic",
-    "rms_px": 3.08,
+    "last": 566,
+    "detected": 34,
+    "curve_source": "track",
     "shown": true,
     "failed": [],
     "reflection_note": null,
     "starts_at_bend": false,
     "curve": [
      [
-      579,
-      1250.7,
-      536.2
+      561,
+      848.0,
+      202.8
      ],
      [
-      580,
-      1248.0,
-      512.1
+      562,
+      855.1,
+      209.9
      ],
      [
-      581,
-      1245.4,
-      489.1
+      563,
+      862.5,
+      220.2
      ],
      [
-      582,
-      1242.8,
-      467.1
+      564,
+      873.7,
+      231.3
      ],
      [
-      583,
-      1240.3,
-      446.1
+      565,
+      886.6,
+      244.8
      ],
      [
-      584,
-      1237.9,
-      426.2
+      566,
+      904.7,
+      258.2
+     ]
+    ]
+   },
+   {
+    "first": 566,
+    "last": 569,
+    "detected": 34,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      566,
+      905.7,
+      258.6
      ],
+     [
+      567,
+      930.6,
+      272.9
+     ],
+     [
+      568,
+      953.2,
+      290.0
+     ],
+     [
+      569,
+      973.4,
+      310.2
+     ]
+    ]
+   },
+   {
+    "first": 576,
+    "last": 578,
+    "detected": 2,
+    "curve_source": "track",
+    "shown": false,
+    "failed": [
+     "fewer than 4 consistent detections"
+    ],
+    "reflection_note": null,
+    "starts_at_bend": false
+   },
+   {
+    "first": 585,
+    "last": 600,
+    "detected": 27,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
      [
       585,
-      1235.5,
-      407.3
+      1236.8,
+      407.8
      ],
      [
       586,
-      1233.2,
-      389.5
+      1234.4,
+      391.8
      ],
      [
       587,
-      1230.9,
-      372.6
+      1231.5,
+      373.3
      ],
      [
       588,
-      1228.7,
-      356.8
+      1228.4,
+      358.7
      ],
      [
       589,
-      1226.6,
-      342.1
+      1225.7,
+      342.5
      ],
      [
       590,
-      1224.5,
-      328.3
+      1223.1,
+      327.8
      ],
      [
       591,
-      1222.5,
-      315.6
+      1221.6,
+      313.8
      ],
      [
       592,
-      1220.5,
-      303.9
+      1220.3,
+      300.5
      ],
      [
       593,
-      1218.6,
-      293.3
+      1218.5,
+      288.7
      ],
      [
       594,
-      1216.8,
-      283.7
+      1216.1,
+      280.9
      ],
      [
       595,
-      1215.0,
-      275.1
+      1214.0,
+      273.4
      ],
      [
       596,
-      1213.3,
-      267.5
+      1212.3,
+      266.9
      ],
      [
       597,
-      1211.6,
-      261.0
+      1210.5,
+      260.8
      ],
      [
       598,
-      1210.0,
-      255.5
+      1209.7,
+      255.6
      ],
      [
       599,
-      1208.5,
-      251.1
+      1208.3,
+      251.5
      ],
      [
       600,
       1207.0,
-      247.7
+      248.2
+     ]
+    ]
+   },
+   {
+    "first": 600,
+    "last": 611,
+    "detected": 27,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      600,
+      1207.5,
+      248.5
      ],
      [
       601,
-      1205.6,
-      245.3
+      1206.2,
+      246.5
      ],
      [
       602,
-      1204.3,
-      243.9
-     ],
-     [
-      603,
-      1203.0,
-      243.6
-     ],
-     [
-      604,
-      1201.8,
-      244.3
-     ],
-     [
-      605,
-      1200.6,
+      1204.9,
       246.0
      ],
      [
+      603,
+      1203.8,
+      245.9
+     ],
+     [
+      604,
+      1203.3,
+      246.6
+     ],
+     [
+      605,
+      1202.4,
+      248.9
+     ],
+     [
       606,
-      1199.5,
-      248.8
+      1200.4,
+      250.7
      ],
      [
       607,
-      1198.4,
-      252.6
+      1199.2,
+      253.6
      ],
      [
       608,
-      1197.5,
-      257.4
+      1198.6,
+      257.8
      ],
      [
       609,
-      1196.5,
-      263.3
+      1197.0,
+      262.3
      ],
      [
       610,
-      1195.7,
-      270.1
+      1195.5,
+      267.7
      ],
      [
       611,
-      1194.9,
-      278.1
+      1189.4,
+      273.8
      ]
     ]
    },
    {
     "first": 621,
-    "last": 625,
-    "detected": 5,
-    "curve_source": "quadratic",
-    "rms_px": 20.28,
-    "shown": false,
-    "failed": [
-     "fewer than 8 detected frames",
-     "off its fitted curve"
-    ],
+    "last": 626,
+    "detected": 20,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      621,
+      1196.1,
+      268.0
+     ],
+     [
+      622,
+      1198.0,
+      264.3
+     ],
+     [
+      623,
+      1201.9,
+      258.6
+     ],
+     [
+      624,
+      1204.2,
+      252.9
+     ],
+     [
+      625,
+      1206.2,
+      246.3
+     ],
+     [
+      626,
+      1205.6,
+      240.9
+     ]
+    ]
    },
    {
     "first": 626,
-    "last": 632,
-    "detected": 7,
-    "curve_source": "quadratic",
-    "rms_px": 11.84,
-    "shown": false,
-    "failed": [
-     "fewer than 8 detected frames",
-     "off its fitted curve"
-    ],
+    "last": 633,
+    "detected": 20,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      626,
+      1205.8,
+      240.8
+     ],
+     [
+      627,
+      1209.5,
+      239.6
+     ],
+     [
+      628,
+      1211.3,
+      235.8
+     ],
+     [
+      629,
+      1211.0,
+      229.7
+     ],
+     [
+      630,
+      1211.6,
+      227.9
+     ],
+     [
+      631,
+      1211.6,
+      224.3
+     ],
+     [
+      632,
+      1211.4,
+      229.1
+     ],
+     [
+      633,
+      1211.5,
+      228.9
+     ]
+    ]
    },
    {
     "first": 633,
-    "last": 643,
-    "detected": 11,
-    "curve_source": "quadratic",
-    "rms_px": 1.46,
+    "last": 638,
+    "detected": 20,
+    "curve_source": "track",
     "shown": true,
     "failed": [],
     "reflection_note": null,
@@ -123345,235 +124590,252 @@
     "curve": [
      [
       633,
-      1211.4,
-      228.8
+      1211.2,
+      228.5
      ],
      [
       634,
-      1212.2,
-      230.7
+      1212.3,
+      231.0
      ],
      [
       635,
-      1213.0,
-      233.1
+      1212.9,
+      233.4
      ],
      [
       636,
-      1213.8,
-      236.2
+      1213.5,
+      236.4
      ],
      [
       637,
-      1214.4,
+      1214.1,
       239.9
      ],
      [
       638,
-      1215.0,
-      244.3
-     ],
-     [
-      639,
-      1215.6,
-      249.2
-     ],
-     [
-      640,
-      1216.0,
-      254.9
-     ],
-     [
-      641,
-      1216.4,
-      261.1
-     ],
-     [
-      642,
-      1216.7,
-      268.0
-     ],
-     [
-      643,
-      1217.0,
-      275.5
-     ],
-     [
-      644,
-      1217.2,
-      283.6
+      1215.3,
+      243.6
      ]
     ]
    },
    {
-    "first": 644,
-    "last": 672,
-    "detected": 27,
-    "curve_source": "quadratic",
-    "rms_px": 3.18,
+    "first": 638,
+    "last": 644,
+    "detected": 20,
+    "curve_source": "track",
     "shown": true,
     "failed": [],
     "reflection_note": null,
     "starts_at_bend": false,
     "curve": [
      [
-      644,
-      1214.0,
-      294.6
+      638,
+      1214.7,
+      244.0
      ],
      [
-      645,
-      1215.5,
-      273.7
+      639,
+      1216.1,
+      248.8
      ],
      [
-      646,
+      640,
+      1216.5,
+      255.2
+     ],
+     [
+      641,
+      1217.2,
+      260.9
+     ],
+     [
+      642,
       1216.9,
-      253.5
+      268.0
      ],
+     [
+      643,
+      1215.3,
+      277.3
+     ],
+     [
+      644,
+      1212.7,
+      288.3
+     ]
+    ]
+   },
+   {
+    "first": 647,
+    "last": 669,
+    "detected": 49,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
      [
       647,
-      1218.3,
-      234.2
+      1218.6,
+      232.5
      ],
      [
       648,
-      1219.7,
-      215.6
+      1220.0,
+      214.7
      ],
      [
       649,
-      1221.1,
+      1222.2,
       197.9
      ],
      [
       650,
-      1222.4,
-      181.0
+      1222.8,
+      182.6
      ],
      [
       651,
-      1223.8,
-      164.9
+      1224.5,
+      167.6
      ],
      [
       652,
-      1225.0,
-      149.6
+      1225.4,
+      154.0
      ],
      [
       653,
       1226.3,
-      135.2
+      139.8
      ],
      [
       654,
-      1227.5,
-      121.5
+      1226.8,
+      124.9
      ],
      [
       655,
       1228.7,
-      108.7
+      110.9
      ],
      [
       656,
-      1229.9,
-      96.6
+      1229.7,
+      97.9
      ],
      [
       657,
-      1231.0,
-      85.4
+      1231.8,
+      85.3
      ],
      [
       658,
-      1232.1,
-      75.0
+      1233.2,
+      75.3
      ],
      [
       659,
-      1233.2,
-      65.4
+      1233.5,
+      64.8
      ],
      [
       660,
-      1234.2,
-      56.6
+      1234.4,
+      54.7
      ],
      [
       661,
-      1235.2,
-      48.7
+      1234.9,
+      46.3
      ],
      [
       662,
-      1236.2,
-      41.5
+      1235.7,
+      38.8
      ],
      [
       663,
-      1237.2,
-      35.2
+      1236.2,
+      31.9
      ],
      [
       664,
-      1238.1,
-      29.6
+      1237.1,
+      27.4
      ],
      [
       665,
-      1239.0,
-      24.9
+      1238.0,
+      23.2
      ],
      [
       666,
-      1239.9,
-      21.0
+      1239.7,
+      18.9
      ],
      [
       667,
-      1240.7,
-      17.9
+      1240.6,
+      16.1
      ],
      [
       668,
-      1241.6,
-      15.6
+      1241.4,
+      13.4
      ],
      [
       669,
-      1242.3,
-      14.1
+      1241.4,
+      11.9
+     ]
+    ]
+   },
+   {
+    "first": 669,
+    "last": 673,
+    "detected": 49,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      669,
+      1241.5,
+      12.2
      ],
      [
       670,
-      1243.1,
-      13.5
+      1243.8,
+      15.3
      ],
      [
       671,
-      1243.8,
-      13.6
+      1245.0,
+      17.8
      ],
      [
       672,
-      1244.5,
-      14.6
+      1245.4,
+      20.0
      ],
      [
       673,
       1245.2,
-      16.4
+      22.6
      ]
     ]
    },
    {
     "first": 673,
-    "last": 699,
-    "detected": 27,
-    "curve_source": "quadratic",
-    "rms_px": 5.21,
+    "last": 697,
+    "detected": 49,
+    "curve_source": "track",
     "shown": true,
     "failed": [],
     "reflection_note": null,
@@ -123581,169 +124843,215 @@
     "curve": [
      [
       673,
-      1245.1,
-      23.5
+      1244.9,
+      22.6
      ],
      [
       674,
       1246.2,
-      28.0
+      27.0
      ],
      [
       675,
-      1247.2,
-      34.1
+      1247.5,
+      34.3
      ],
      [
       676,
-      1248.2,
-      41.7
+      1248.0,
+      42.1
      ],
      [
       677,
       1249.2,
-      50.8
+      51.1
      ],
      [
       678,
-      1250.1,
-      61.5
+      1250.0,
+      60.6
      ],
      [
       679,
-      1250.9,
-      73.6
+      1251.4,
+      73.7
      ],
      [
       680,
       1251.7,
-      87.3
+      87.1
      ],
      [
       681,
-      1252.5,
-      102.6
+      1252.2,
+      102.7
      ],
      [
       682,
-      1253.2,
-      119.3
+      1252.7,
+      120.4
      ],
      [
       683,
-      1253.8,
-      137.6
+      1253.7,
+      138.7
      ],
      [
       684,
-      1254.4,
-      157.5
+      1254.9,
+      157.8
      ],
      [
       685,
-      1255.0,
-      178.8
+      1256.0,
+      181.3
      ],
      [
       686,
-      1255.5,
-      201.7
+      1255.7,
+      202.2
      ],
      [
       687,
-      1255.9,
-      226.1
+      1255.8,
+      226.2
      ],
      [
       688,
-      1256.3,
-      252.0
+      1255.9,
+      253.6
      ],
      [
       689,
-      1256.7,
-      279.5
+      1255.8,
+      281.4
      ],
      [
       690,
-      1257.0,
-      308.5
+      1256.7,
+      308.7
      ],
      [
       691,
       1257.2,
-      339.0
+      340.3
      ],
      [
       692,
-      1257.4,
-      371.1
+      1257.5,
+      370.7
      ],
      [
       693,
-      1257.6,
-      404.6
+      1257.7,
+      406.1
      ],
      [
       694,
-      1257.7,
-      439.8
+      1257.5,
+      447.1
      ],
      [
       695,
-      1257.7,
-      476.4
+      1256.0,
+      489.2
      ],
      [
       696,
-      1257.7,
-      514.6
+      1257.0,
+      521.5
      ],
      [
       697,
-      1257.6,
-      554.2
-     ],
+      1256.9,
+      544.0
+     ]
+    ]
+   },
+   {
+    "first": 698,
+    "last": 700,
+    "detected": 5,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
      [
       698,
-      1257.5,
-      595.5
+      1259.8,
+      595.9
      ],
      [
       699,
-      1257.4,
-      638.2
+      1255.8,
+      649.1
      ],
      [
       700,
-      1257.2,
-      682.5
+      1255.2,
+      708.4
      ]
     ]
    },
    {
     "first": 700,
-    "last": 702,
-    "detected": 3,
-    "curve_source": "flight",
-    "rms_px": 9.11,
+    "last": 704,
+    "detected": 5,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      700,
+      1255.2,
+      708.4
+     ],
+     [
+      701,
+      1259.1,
+      738.7
+     ],
+     [
+      702,
+      1260.7,
+      767.2
+     ],
+     [
+      703,
+      1260.1,
+      793.8
+     ],
+     [
+      704,
+      1257.1,
+      818.5
+     ]
+    ]
+   },
+   {
+    "first": 705,
+    "last": 706,
+    "detected": 2,
+    "curve_source": "track",
     "shown": false,
     "failed": [
-     "fewer than 8 detected frames"
+     "fewer than 4 consistent detections"
     ],
     "reflection_note": null,
     "starts_at_bend": false
    },
    {
-    "first": 703,
+    "first": 714,
     "last": 716,
-    "detected": 7,
-    "curve_source": "quadratic",
-    "rms_px": 3.08,
+    "detected": 3,
+    "curve_source": "track",
     "shown": false,
     "failed": [
-     "fewer than 8 detected frames",
-     "under 60% of its frames detected"
+     "fewer than 4 consistent detections"
     ],
     "reflection_note": null,
     "starts_at_bend": false
@@ -123751,22 +125059,57 @@
    {
     "first": 756,
     "last": 758,
-    "detected": 3,
-    "curve_source": "quadratic",
-    "rms_px": 0.0,
-    "shown": false,
-    "failed": [
-     "fewer than 8 detected frames"
-    ],
+    "detected": 16,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
     "reflection_note": null,
-    "starts_at_bend": false
+    "starts_at_bend": false,
+    "curve": [
+     [
+      756,
+      596.7,
+      339.0
+     ],
+     [
+      757,
+      592.0,
+      327.2
+     ],
+     [
+      758,
+      584.5,
+      315.5
+     ]
+    ]
+   },
+   {
+    "first": 758,
+    "last": 759,
+    "detected": 16,
+    "curve_source": "track",
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      758,
+      584.5,
+      315.5
+     ],
+     [
+      759,
+      588.9,
+      304.2
+     ]
+    ]
    },
    {
     "first": 759,
     "last": 771,
-    "detected": 13,
-    "curve_source": "quadratic",
-    "rms_px": 3.94,
+    "detected": 16,
+    "curve_source": "track",
     "shown": true,
     "failed": [],
     "reflection_note": null,
@@ -123774,1439 +125117,2585 @@
     "curve": [
      [
       759,
-      589.6,
-      303.0
+      587.8,
+      305.7
      ],
      [
       760,
-      602.4,
-      295.7
+      602.5,
+      294.8
      ],
      [
       761,
-      614.8,
-      289.1
+      615.9,
+      287.4
      ],
      [
       762,
-      627.0,
-      283.4
+      628.9,
+      281.8
      ],
      [
       763,
-      638.8,
-      278.4
+      640.2,
+      276.7
      ],
      [
       764,
-      650.2,
-      274.3
+      649.7,
+      274.9
      ],
      [
       765,
-      661.4,
-      270.9
+      660.0,
+      271.3
      ],
      [
       766,
-      672.2,
-      268.3
+      670.3,
+      268.5
      ],
      [
       767,
-      682.7,
-      266.5
+      680.4,
+      267.3
      ],
      [
       768,
-      692.8,
-      265.5
+      693.8,
+      267.0
      ],
      [
       769,
-      702.6,
-      265.3
+      704.2,
+      266.3
      ],
      [
       770,
-      712.1,
-      265.9
+      713.9,
+      266.2
      ],
      [
       771,
-      721.2,
-      267.3
+      718.4,
+      264.7
      ]
     ]
    }
   ],
   "ring": [
    [
+    57,
+    853.7,
+    330.6,
+    1.0
+   ],
+   [
+    58,
+    858.3,
+    322.1,
+    1.0
+   ],
+   [
+    59,
+    860.6,
+    315.3,
+    1.0
+   ],
+   [
+    60,
+    861.6,
+    309.3,
+    1.0
+   ],
+   [
+    61,
+    862.2,
+    304.2,
+    1.0
+   ],
+   [
+    62,
+    863.2,
+    299.8,
+    1.0
+   ],
+   [
+    63,
+    864.8,
+    296.1,
+    1.0
+   ],
+   [
+    64,
+    866.9,
+    292.0,
+    1.0
+   ],
+   [
+    65,
+    867.4,
+    286.8,
+    1.0
+   ],
+   [
+    66,
+    867.0,
+    283.9,
+    1.0
+   ],
+   [
+    67,
+    866.3,
+    284.0,
+    0.5
+   ],
+   [
+    68,
+    865.3,
+    287.1,
+    1.0
+   ],
+   [
     81,
-    1105.4,
-    407.2,
+    1105.7,
+    408.6,
     1.0
    ],
    [
     82,
-    1127.0,
-    421.3,
+    1128.2,
+    420.5,
     1.0
    ],
    [
     83,
-    1149.9,
-    437.8,
+    1152.6,
+    440.1,
     1.0
    ],
    [
     84,
-    1174.1,
-    456.5,
-    0.5
+    1175.5,
+    457.9,
+    1.0
    ],
    [
     85,
-    1199.7,
-    477.6,
+    1198.9,
+    477.3,
     1.0
    ],
    [
     86,
-    1226.5,
-    501.1,
-    0.5
+    1216.7,
+    490.6,
+    1.0
    ],
    [
     87,
-    1254.7,
-    526.8,
+    1259.6,
+    530.4,
     1.0
    ],
    [
     88,
-    1284.2,
-    554.9,
-    0.5
+    1286.1,
+    557.2,
+    1.0
    ],
    [
     89,
     1315.1,
-    585.3,
+    585.9,
     1.0
    ],
    [
     90,
     1347.2,
-    618.0,
+    616.8,
     1.0
    ],
    [
     91,
-    1380.7,
-    653.0,
+    1384.4,
+    650.5,
+    1.0
+   ],
+   [
+    92,
+    1404.7,
+    674.9,
+    1.0
+   ],
+   [
+    93,
+    1422.5,
+    688.4,
+    1.0
+   ],
+   [
+    99,
+    1530.5,
+    648.7,
+    1.0
+   ],
+   [
+    100,
+    1517.6,
+    603.9,
     0.5
    ],
    [
+    101,
+    1504.7,
+    563.7,
+    1.0
+   ],
+   [
+    102,
+    1492.2,
+    528.6,
+    1.0
+   ],
+   [
+    103,
+    1481.0,
+    499.9,
+    1.0
+   ],
+   [
+    104,
+    1464.9,
+    456.3,
+    1.0
+   ],
+   [
+    105,
+    1451.9,
+    419.4,
+    1.0
+   ],
+   [
+    106,
+    1439.4,
+    388.9,
+    1.0
+   ],
+   [
+    107,
+    1427.5,
+    362.3,
+    1.0
+   ],
+   [
+    108,
+    1416.9,
+    338.3,
+    1.0
+   ],
+   [
+    109,
+    1406.7,
+    316.3,
+    1.0
+   ],
+   [
+    110,
+    1395.0,
+    294.0,
+    1.0
+   ],
+   [
+    111,
+    1386.2,
+    274.3,
+    1.0
+   ],
+   [
+    112,
+    1377.0,
+    257.2,
+    1.0
+   ],
+   [
+    113,
+    1368.6,
+    241.9,
+    1.0
+   ],
+   [
+    114,
+    1360.9,
+    229.6,
+    1.0
+   ],
+   [
+    115,
+    1353.1,
+    217.1,
+    1.0
+   ],
+   [
+    116,
+    1344.7,
+    206.3,
+    1.0
+   ],
+   [
+    117,
+    1336.3,
+    195.4,
+    1.0
+   ],
+   [
+    118,
+    1327.1,
+    184.7,
+    1.0
+   ],
+   [
+    119,
+    1318.7,
+    175.7,
+    1.0
+   ],
+   [
+    120,
+    1310.5,
+    169.5,
+    1.0
+   ],
+   [
+    121,
+    1303.2,
+    162.8,
+    1.0
+   ],
+   [
+    122,
+    1297.0,
+    158.7,
+    1.0
+   ],
+   [
+    123,
+    1291.2,
+    155.1,
+    1.0
+   ],
+   [
+    124,
+    1285.2,
+    152.9,
+    1.0
+   ],
+   [
+    125,
+    1280.0,
+    151.8,
+    1.0
+   ],
+   [
+    126,
+    1272.5,
+    151.4,
+    1.0
+   ],
+   [
+    127,
+    1266.3,
+    151.5,
+    1.0
+   ],
+   [
+    128,
+    1260.4,
+    152.7,
+    1.0
+   ],
+   [
+    129,
+    1253.4,
+    155.0,
+    1.0
+   ],
+   [
+    130,
+    1246.2,
+    159.2,
+    1.0
+   ],
+   [
+    131,
+    1239.8,
+    163.5,
+    1.0
+   ],
+   [
+    132,
+    1232.0,
+    168.6,
+    1.0
+   ],
+   [
+    133,
+    1227.5,
+    172.5,
+    1.0
+   ],
+   [
+    134,
+    1226.3,
+    179.2,
+    1.0
+   ],
+   [
+    135,
+    1225.6,
+    186.9,
+    0.5
+   ],
+   [
+    136,
+    1223.2,
+    195.6,
+    0.5
+   ],
+   [
+    137,
+    1223.3,
+    205.4,
+    0.5
+   ],
+   [
+    138,
+    1226.7,
+    216.8,
+    1.0
+   ],
+   [
+    139,
+    1233.7,
+    229.4,
+    1.0
+   ],
+   [
+    140,
+    1241.5,
+    243.5,
+    1.0
+   ],
+   [
+    150,
+    1293.0,
+    442.1,
+    1.0
+   ],
+   [
+    151,
+    1300.5,
+    480.1,
+    1.0
+   ],
+   [
+    152,
+    1305.0,
+    495.0,
+    1.0
+   ],
+   [
+    153,
+    1308.6,
+    511.2,
+    0.5
+   ],
+   [
+    154,
+    1312.2,
+    527.5,
+    0.5
+   ],
+   [
+    155,
+    1315.8,
+    543.7,
+    1.0
+   ],
+   [
+    177,
+    1309.9,
+    397.5,
+    1.0
+   ],
+   [
+    178,
+    1305.0,
+    390.0,
+    1.0
+   ],
+   [
+    179,
+    1300.0,
+    380.2,
+    1.0
+   ],
+   [
+    180,
+    1294.3,
+    368.5,
+    1.0
+   ],
+   [
     181,
-    1287.2,
-    355.6,
+    1287.3,
+    355.3,
     1.0
    ],
    [
     182,
-    1283.8,
-    349.7,
+    1284.3,
+    350.0,
     1.0
    ],
    [
     183,
-    1280.3,
+    1280.5,
     344.5,
     1.0
    ],
    [
     184,
-    1276.8,
-    340.0,
+    1277.0,
+    339.9,
     1.0
    ],
    [
     185,
     1273.1,
-    336.4,
+    336.6,
     1.0
    ],
    [
     186,
-    1269.4,
-    333.4,
+    1269.2,
+    333.6,
     1.0
    ],
    [
     187,
-    1265.6,
-    331.2,
+    1265.3,
+    331.4,
     1.0
    ],
    [
     188,
     1261.7,
-    329.8,
+    330.1,
     1.0
    ],
    [
     189,
-    1257.7,
-    329.1,
+    1256.8,
+    327.2,
     1.0
    ],
    [
     190,
-    1253.6,
-    329.1,
+    1254.9,
+    329.7,
     1.0
    ],
    [
     191,
-    1249.4,
+    1249.0,
+    330.2,
+    1.0
+   ],
+   [
+    204,
+    1113.9,
+    468.9,
+    1.0
+   ],
+   [
+    205,
+    1096.5,
+    488.8,
+    1.0
+   ],
+   [
+    206,
+    1079.5,
+    513.8,
+    0.5
+   ],
+   [
+    207,
+    1063.8,
+    535.4,
+    1.0
+   ],
+   [
+    208,
+    1049.4,
+    556.7,
+    1.0
+   ],
+   [
+    209,
+    1034.7,
+    574.4,
+    1.0
+   ],
+   [
+    215,
+    912.9,
+    763.4,
+    1.0
+   ],
+   [
+    216,
+    892.2,
+    793.4,
+    1.0
+   ],
+   [
+    217,
+    867.4,
+    799.7,
+    1.0
+   ],
+   [
+    218,
+    855.8,
+    806.9,
+    1.0
+   ],
+   [
+    219,
+    839.6,
+    814.7,
+    1.0
+   ],
+   [
+    220,
+    821.0,
+    822.2,
+    1.0
+   ],
+   [
+    221,
+    801.5,
+    829.1,
+    1.0
+   ],
+   [
+    222,
+    783.2,
+    844.1,
+    1.0
+   ],
+   [
+    223,
+    772.1,
+    840.0,
+    1.0
+   ],
+   [
+    224,
+    767.4,
+    822.6,
+    1.0
+   ],
+   [
+    225,
+    765.0,
+    808.1,
+    1.0
+   ],
+   [
+    226,
+    762.9,
+    796.7,
+    1.0
+   ],
+   [
+    227,
+    760.7,
+    786.6,
+    1.0
+   ],
+   [
+    228,
+    758.3,
+    777.6,
+    1.0
+   ],
+   [
+    229,
+    753.9,
+    769.8,
+    1.0
+   ],
+   [
+    230,
+    748.1,
+    762.0,
+    1.0
+   ],
+   [
+    237,
+    856.2,
+    492.6,
+    1.0
+   ],
+   [
+    238,
+    879.2,
+    445.2,
+    1.0
+   ],
+   [
+    239,
+    893.7,
+    408.5,
+    1.0
+   ],
+   [
+    240,
+    899.7,
+    382.2,
+    1.0
+   ],
+   [
+    241,
+    920.9,
+    349.0,
+    1.0
+   ],
+   [
+    242,
+    934.0,
+    325.9,
+    1.0
+   ],
+   [
+    243,
+    947.1,
+    300.4,
+    1.0
+   ],
+   [
+    244,
+    960.0,
+    275.6,
+    1.0
+   ],
+   [
+    245,
+    974.9,
+    249.7,
+    1.0
+   ],
+   [
+    246,
+    987.7,
+    228.4,
+    1.0
+   ],
+   [
+    247,
+    1001.9,
+    207.0,
+    1.0
+   ],
+   [
+    248,
+    1016.2,
+    187.7,
+    1.0
+   ],
+   [
+    249,
+    1027.4,
+    173.3,
+    1.0
+   ],
+   [
+    250,
+    1037.0,
+    160.6,
+    1.0
+   ],
+   [
+    251,
+    1047.3,
+    148.3,
+    1.0
+   ],
+   [
+    252,
+    1056.9,
+    137.7,
+    1.0
+   ],
+   [
+    253,
+    1066.7,
+    126.0,
+    1.0
+   ],
+   [
+    254,
+    1077.5,
+    116.1,
+    1.0
+   ],
+   [
+    255,
+    1087.5,
+    109.8,
+    1.0
+   ],
+   [
+    256,
+    1096.9,
+    104.7,
+    1.0
+   ],
+   [
+    257,
+    1106.0,
+    100.4,
+    1.0
+   ],
+   [
+    258,
+    1113.7,
+    97.3,
+    1.0
+   ],
+   [
+    259,
+    1120.9,
+    95.0,
+    1.0
+   ],
+   [
+    260,
+    1128.5,
+    93.7,
+    1.0
+   ],
+   [
+    261,
+    1136.1,
+    93.2,
+    1.0
+   ],
+   [
+    262,
+    1143.6,
+    93.5,
+    1.0
+   ],
+   [
+    263,
+    1151.0,
+    94.6,
+    1.0
+   ],
+   [
+    264,
+    1159.3,
+    96.9,
+    1.0
+   ],
+   [
+    265,
+    1167.2,
+    100.7,
+    1.0
+   ],
+   [
+    266,
+    1175.2,
+    106.2,
+    1.0
+   ],
+   [
+    267,
+    1181.8,
+    111.7,
+    1.0
+   ],
+   [
+    268,
+    1187.9,
+    117.8,
+    1.0
+   ],
+   [
+    269,
+    1193.5,
+    124.5,
+    1.0
+   ],
+   [
+    270,
+    1199.2,
+    131.3,
+    1.0
+   ],
+   [
+    271,
+    1204.0,
+    138.7,
+    1.0
+   ],
+   [
+    272,
+    1207.5,
+    146.4,
+    1.0
+   ],
+   [
+    279,
+    1195.9,
+    221.8,
+    1.0
+   ],
+   [
+    280,
+    1189.0,
+    233.6,
+    1.0
+   ],
+   [
+    281,
+    1181.6,
+    247.2,
+    1.0
+   ],
+   [
+    282,
+    1175.0,
+    261.4,
+    1.0
+   ],
+   [
+    283,
+    1168.1,
+    277.1,
+    1.0
+   ],
+   [
+    284,
+    1161.1,
+    293.3,
+    1.0
+   ],
+   [
+    285,
+    1154.1,
+    311.1,
+    1.0
+   ],
+   [
+    286,
+    1147.8,
     329.9,
+    0.5
+   ],
+   [
+    287,
+    1140.5,
+    352.2,
+    0.5
+   ],
+   [
+    288,
+    1132.0,
+    381.2,
+    1.0
+   ],
+   [
+    289,
+    1125.8,
+    405.9,
+    1.0
+   ],
+   [
+    290,
+    1120.7,
+    432.9,
+    1.0
+   ],
+   [
+    291,
+    1113.4,
+    463.7,
+    1.0
+   ],
+   [
+    292,
+    1106.9,
+    492.5,
+    1.0
+   ],
+   [
+    293,
+    1099.0,
+    523.1,
+    1.0
+   ],
+   [
+    294,
+    1090.1,
+    551.3,
+    1.0
+   ],
+   [
+    295,
+    1085.4,
+    580.5,
+    0.5
+   ],
+   [
+    296,
+    1079.2,
+    611.9,
+    1.0
+   ],
+   [
+    297,
+    1072.1,
+    645.1,
+    0.5
+   ],
+   [
+    298,
+    1064.0,
+    680.1,
+    1.0
+   ],
+   [
+    299,
+    1057.1,
+    675.9,
+    1.0
+   ],
+   [
+    300,
+    1052.2,
+    677.0,
+    1.0
+   ],
+   [
+    301,
+    1046.5,
+    674.9,
+    1.0
+   ],
+   [
+    302,
+    1039.9,
+    669.6,
     1.0
    ],
    [
     333,
-    844.9,
-    413.0,
+    845.8,
+    408.1,
     1.0
    ],
    [
     334,
-    840.9,
-    379.1,
+    840.3,
+    379.7,
     1.0
    ],
    [
     335,
-    837.0,
-    346.8,
+    836.5,
+    346.9,
     1.0
    ],
    [
     336,
-    833.1,
-    315.9,
+    833.2,
+    318.0,
     1.0
    ],
    [
     337,
-    829.3,
-    286.4,
+    831.1,
+    288.8,
     1.0
    ],
    [
     338,
-    825.6,
-    258.4,
-    0.5
+    827.5,
+    267.9,
+    1.0
    ],
    [
     339,
-    822.0,
-    231.9,
+    821.6,
+    233.0,
     1.0
    ],
    [
     340,
-    818.4,
-    206.9,
+    817.8,
+    204.3,
     1.0
    ],
    [
     341,
-    814.9,
-    183.3,
+    814.3,
+    179.5,
     1.0
    ],
    [
     342,
-    811.5,
-    161.2,
+    810.9,
+    158.6,
     1.0
    ],
    [
     343,
-    808.1,
-    140.5,
+    807.6,
+    139.1,
     1.0
    ],
    [
     344,
-    804.8,
-    121.3,
+    804.4,
+    120.2,
     1.0
    ],
    [
     345,
-    801.6,
-    103.6,
+    800.5,
+    101.8,
     1.0
    ],
    [
     346,
-    798.5,
-    87.4,
+    798.1,
+    86.1,
     1.0
    ],
    [
     347,
-    795.4,
-    72.6,
+    795.9,
+    72.2,
     1.0
    ],
    [
     348,
-    792.4,
-    59.2,
+    794.3,
+    61.3,
     1.0
    ],
    [
-    349,
-    789.4,
-    47.4,
-    0.5
-   ],
-   [
-    350,
-    786.5,
-    37.0,
-    0.5
-   ],
-   [
-    351,
-    783.7,
-    28.0,
-    0.5
-   ],
-   [
-    352,
-    781.0,
-    20.6,
-    0.43
-   ],
-   [
-    353,
-    778.3,
-    14.6,
-    0.36
-   ],
-   [
-    354,
-    775.7,
-    10.0,
-    0.29
-   ],
-   [
-    355,
-    773.2,
-    6.9,
-    0.21
-   ],
-   [
-    356,
-    770.8,
-    5.3,
-    0.14
-   ],
-   [
     357,
-    768.4,
-    5.2,
+    769.2,
+    6.2,
     1.0
    ],
    [
     358,
-    766.1,
-    6.5,
+    766.5,
+    11.2,
     1.0
    ],
    [
     359,
-    763.8,
-    9.3,
+    765.3,
+    11.8,
     1.0
    ],
    [
     360,
-    761.7,
+    761.6,
     13.5,
     1.0
    ],
    [
     361,
-    759.6,
-    19.2,
+    756.7,
+    13.7,
     1.0
    ],
    [
     362,
-    753.7,
-    14.5,
+    747.8,
+    18.4,
     1.0
    ],
    [
     363,
-    753.1,
-    20.9,
+    754.2,
+    22.1,
     1.0
    ],
    [
     364,
-    752.3,
-    27.8,
+    754.7,
+    27.3,
     1.0
    ],
    [
     365,
-    751.5,
-    35.2,
+    753.6,
+    33.7,
     1.0
    ],
    [
     366,
-    750.5,
-    43.1,
+    751.1,
+    41.8,
     1.0
    ],
    [
     367,
-    749.6,
-    51.4,
+    749.7,
+    49.4,
     1.0
    ],
    [
     368,
-    748.5,
-    60.2,
+    748.2,
+    58.2,
     1.0
    ],
    [
     369,
-    747.4,
-    69.5,
+    747.3,
+    66.9,
     1.0
    ],
    [
     370,
-    746.2,
-    79.2,
+    745.9,
+    77.2,
     1.0
    ],
    [
     371,
-    744.9,
-    89.4,
+    744.0,
+    88.5,
     1.0
    ],
    [
     372,
-    743.6,
-    100.1,
+    742.4,
+    100.5,
     1.0
    ],
    [
     373,
-    742.2,
-    111.3,
+    740.7,
+    111.8,
     1.0
    ],
    [
     374,
-    740.7,
-    122.9,
+    739.1,
+    124.9,
     1.0
    ],
    [
     375,
-    739.1,
-    135.1,
+    738.7,
+    137.5,
     1.0
    ],
    [
     376,
-    737.5,
-    147.7,
+    738.3,
+    152.9,
     1.0
    ],
    [
     377,
-    735.8,
-    160.7,
-    0.5
+    737.8,
+    169.0,
+    1.0
    ],
    [
     378,
-    734.1,
-    174.3,
+    740.1,
+    175.4,
     1.0
    ],
    [
     379,
-    732.2,
-    188.3,
-    0.5
-   ],
-   [
-    380,
-    730.3,
-    202.8,
-    0.5
+    727.0,
+    176.5,
+    1.0
    ],
    [
     381,
-    810.6,
-    220.3,
+    815.9,
+    220.0,
     1.0
    ],
    [
     382,
-    835.1,
-    233.5,
+    836.9,
+    235.0,
     1.0
    ],
    [
     383,
-    860.4,
-    247.9,
-    0.5
+    863.2,
+    250.4,
+    1.0
    ],
    [
     384,
-    886.7,
-    263.8,
+    886.9,
+    265.0,
     1.0
    ],
    [
     385,
-    914.0,
-    281.1,
+    913.1,
+    280.2,
     1.0
    ],
    [
     386,
-    942.4,
-    299.9,
-    0.5
+    940.2,
+    297.6,
+    1.0
    ],
    [
     387,
-    972.0,
-    320.4,
+    971.5,
+    320.2,
     1.0
    ],
    [
     388,
-    1002.7,
-    342.7,
+    1004.5,
+    343.8,
     1.0
    ],
    [
     389,
-    1034.7,
-    366.8,
-    0.5
+    1042.5,
+    374.1,
+    1.0
    ],
    [
     408,
-    1011.2,
-    325.2,
+    1014.2,
+    328.9,
     1.0
    ],
    [
     409,
-    994.0,
-    313.0,
+    996.1,
+    313.4,
     1.0
    ],
    [
     410,
-    977.4,
-    302.1,
+    976.4,
+    301.0,
     1.0
    ],
    [
     411,
-    961.3,
-    292.3,
+    960.2,
+    291.2,
     1.0
    ],
    [
     412,
     945.7,
-    283.6,
+    283.1,
     1.0
    ],
    [
     413,
-    930.5,
-    276.0,
+    931.8,
+    276.7,
     1.0
    ],
    [
     414,
-    915.8,
-    269.4,
+    919.1,
+    271.4,
     1.0
    ],
    [
     415,
-    901.4,
-    263.9,
+    903.8,
+    265.5,
     1.0
    ],
    [
     416,
-    887.4,
-    259.3,
+    887.5,
+    260.1,
     1.0
    ],
    [
     417,
-    873.8,
-    255.6,
+    872.5,
+    256.0,
     1.0
    ],
    [
     418,
-    860.6,
-    252.9,
+    860.0,
+    252.2,
     1.0
    ],
    [
     419,
-    847.7,
-    251.0,
-    1.0
-   ],
-   [
-    420,
-    835.2,
+    848.9,
     250.0,
     1.0
    ],
    [
+    420,
+    837.9,
+    251.1,
+    1.0
+   ],
+   [
     421,
-    822.8,
-    249.9,
+    823.4,
+    249.8,
     1.0
    ],
    [
     422,
-    810.8,
-    250.6,
+    804.9,
+    246.6,
+    1.0
+   ],
+   [
+    423,
+    778.7,
+    237.3,
+    1.0
+   ],
+   [
+    495,
+    230.0,
+    660.1,
+    1.0
+   ],
+   [
+    496,
+    232.0,
+    662.6,
+    1.0
+   ],
+   [
+    497,
+    234.8,
+    665.4,
+    1.0
+   ],
+   [
+    498,
+    235.6,
+    666.5,
+    1.0
+   ],
+   [
+    499,
+    238.3,
+    670.5,
+    1.0
+   ],
+   [
+    500,
+    243.1,
+    677.5,
+    1.0
+   ],
+   [
+    501,
+    395.6,
+    679.1,
+    1.0
+   ],
+   [
+    502,
+    375.2,
+    690.9,
+    1.0
+   ],
+   [
+    503,
+    355.4,
+    701.2,
+    1.0
+   ],
+   [
+    504,
+    331.7,
+    714.6,
+    1.0
+   ],
+   [
+    505,
+    305.2,
+    730.1,
+    1.0
+   ],
+   [
+    506,
+    274.9,
+    749.3,
+    1.0
+   ],
+   [
+    507,
+    274.2,
+    756.0,
+    1.0
+   ],
+   [
+    508,
+    278.8,
+    768.0,
+    1.0
+   ],
+   [
+    509,
+    282.9,
+    782.7,
+    1.0
+   ],
+   [
+    510,
+    287.8,
+    801.2,
+    1.0
+   ],
+   [
+    511,
+    294.4,
+    824.1,
+    1.0
+   ],
+   [
+    512,
+    309.7,
+    824.0,
+    1.0
+   ],
+   [
+    513,
+    323.0,
+    817.4,
+    1.0
+   ],
+   [
+    514,
+    334.7,
+    806.3,
+    1.0
+   ],
+   [
+    525,
+    545.3,
+    551.9,
+    1.0
+   ],
+   [
+    526,
+    550.5,
+    553.9,
+    1.0
+   ],
+   [
+    527,
+    557.4,
+    539.0,
+    1.0
+   ],
+   [
+    528,
+    565.7,
+    507.5,
+    1.0
+   ],
+   [
+    534,
+    648.1,
+    312.5,
+    1.0
+   ],
+   [
+    535,
+    652.8,
+    303.4,
     1.0
    ],
    [
     536,
-    664.7,
-    278.6,
+    665.1,
+    279.5,
     1.0
    ],
    [
     537,
-    674.4,
-    263.0,
+    675.3,
+    261.9,
     1.0
    ],
    [
     538,
-    683.8,
-    248.5,
+    684.6,
+    246.8,
     1.0
    ],
    [
     539,
-    693.1,
-    235.1,
+    692.5,
+    233.6,
     1.0
    ],
    [
     540,
-    702.2,
-    222.8,
+    701.0,
+    221.6,
     1.0
    ],
    [
     541,
-    711.1,
-    211.5,
+    711.5,
+    208.3,
     1.0
    ],
    [
     542,
-    719.8,
-    201.3,
+    720.3,
+    198.3,
     1.0
    ],
    [
     543,
-    728.3,
-    192.2,
+    729.1,
+    190.0,
     1.0
    ],
    [
     544,
-    736.6,
-    184.2,
+    737.3,
+    182.6,
     1.0
    ],
    [
     545,
-    744.8,
-    177.2,
+    744.6,
+    176.2,
     1.0
    ],
    [
     546,
-    752.7,
-    171.3,
+    752.9,
+    170.2,
     1.0
    ],
    [
     547,
-    760.4,
-    166.5,
+    761.2,
+    165.7,
     1.0
    ],
    [
     548,
-    768.0,
-    162.7,
+    768.6,
+    162.9,
     1.0
    ],
    [
     549,
     775.4,
-    160.0,
+    161.4,
     1.0
    ],
    [
     550,
     782.5,
-    158.4,
+    160.5,
     1.0
    ],
    [
     551,
     789.5,
-    157.9,
+    160.7,
     1.0
    ],
    [
     552,
-    796.3,
-    158.4,
+    795.9,
+    161.2,
     1.0
    ],
    [
     553,
-    802.9,
-    160.0,
+    802.1,
+    162.8,
     1.0
    ],
    [
     554,
-    809.3,
-    162.6,
+    808.4,
+    164.6,
     1.0
    ],
    [
     555,
-    815.5,
-    166.4,
+    814.5,
+    168.1,
     1.0
    ],
    [
     556,
-    821.6,
-    171.2,
+    821.0,
+    172.6,
     1.0
    ],
    [
     557,
-    827.4,
-    177.1,
+    826.8,
+    177.2,
     1.0
    ],
    [
     558,
-    833.0,
-    184.0,
+    833.2,
+    183.3,
     1.0
    ],
    [
     559,
-    838.5,
-    192.1,
+    838.7,
+    190.0,
     1.0
    ],
    [
     560,
-    843.7,
-    201.2,
+    844.1,
+    196.0,
     1.0
    ],
    [
     561,
-    848.8,
-    211.3,
+    848.6,
+    203.2,
+    1.0
+   ],
+   [
+    562,
+    855.1,
+    209.9,
+    1.0
+   ],
+   [
+    563,
+    862.5,
+    220.2,
+    1.0
+   ],
+   [
+    564,
+    873.7,
+    231.3,
     0.5
    ],
    [
+    565,
+    886.6,
+    244.8,
+    0.5
+   ],
+   [
+    566,
+    904.7,
+    258.2,
+    1.0
+   ],
+   [
+    567,
+    930.6,
+    272.9,
+    1.0
+   ],
+   [
+    568,
+    953.2,
+    290.0,
+    1.0
+   ],
+   [
+    569,
+    973.4,
+    310.2,
+    1.0
+   ],
+   [
     585,
-    1235.5,
-    407.3,
+    1236.8,
+    407.8,
     1.0
    ],
    [
     586,
-    1233.2,
-    389.5,
+    1234.4,
+    391.8,
     1.0
    ],
    [
     587,
-    1230.9,
-    372.6,
+    1231.5,
+    373.3,
     1.0
    ],
    [
     588,
-    1228.7,
-    356.8,
+    1228.4,
+    358.7,
     1.0
    ],
    [
     589,
-    1226.6,
-    342.1,
+    1225.7,
+    342.5,
     1.0
    ],
    [
     590,
-    1224.5,
-    328.3,
+    1223.1,
+    327.8,
     1.0
    ],
    [
     591,
-    1222.5,
-    315.6,
+    1221.6,
+    313.8,
     1.0
    ],
    [
     592,
-    1220.5,
-    303.9,
+    1220.3,
+    300.5,
     1.0
    ],
    [
     593,
-    1218.6,
-    293.3,
+    1218.5,
+    288.7,
     1.0
    ],
    [
     594,
-    1216.8,
-    283.7,
+    1216.1,
+    280.9,
     1.0
    ],
    [
     595,
-    1215.0,
-    275.1,
+    1214.0,
+    273.4,
     1.0
    ],
    [
     596,
-    1213.3,
-    267.5,
+    1212.3,
+    266.9,
     1.0
    ],
    [
     597,
-    1211.6,
-    261.0,
+    1210.5,
+    260.8,
     1.0
    ],
    [
     598,
-    1210.0,
-    255.5,
+    1209.7,
+    255.6,
     1.0
    ],
    [
     599,
-    1208.5,
-    251.1,
+    1208.3,
+    251.5,
     1.0
    ],
    [
     600,
     1207.0,
-    247.7,
+    248.2,
     1.0
    ],
    [
     601,
-    1205.6,
-    245.3,
+    1206.2,
+    246.5,
     1.0
    ],
    [
     602,
-    1204.3,
-    243.9,
-    1.0
-   ],
-   [
-    603,
-    1203.0,
-    243.6,
-    1.0
-   ],
-   [
-    604,
-    1201.8,
-    244.3,
-    1.0
-   ],
-   [
-    605,
-    1200.6,
+    1204.9,
     246.0,
     1.0
    ],
    [
+    603,
+    1203.8,
+    245.9,
+    1.0
+   ],
+   [
+    604,
+    1203.3,
+    246.6,
+    1.0
+   ],
+   [
+    605,
+    1202.4,
+    248.9,
+    1.0
+   ],
+   [
     606,
-    1199.5,
-    248.8,
+    1200.4,
+    250.7,
     1.0
    ],
    [
     607,
-    1198.4,
-    252.6,
+    1199.2,
+    253.6,
     1.0
    ],
    [
     608,
-    1197.5,
-    257.4,
+    1198.6,
+    257.8,
     1.0
    ],
    [
     609,
-    1196.5,
-    263.3,
+    1197.0,
+    262.3,
     1.0
    ],
    [
     610,
-    1195.7,
-    270.1,
+    1195.5,
+    267.7,
     1.0
    ],
    [
     611,
-    1194.9,
-    278.1,
+    1189.4,
+    273.8,
     1.0
    ],
    [
-    633,
+    621,
+    1196.1,
+    268.0,
+    1.0
+   ],
+   [
+    622,
+    1198.0,
+    264.3,
+    1.0
+   ],
+   [
+    623,
+    1201.9,
+    258.6,
+    0.5
+   ],
+   [
+    624,
+    1204.2,
+    252.9,
+    1.0
+   ],
+   [
+    625,
+    1206.2,
+    246.3,
+    1.0
+   ],
+   [
+    626,
+    1205.6,
+    240.9,
+    1.0
+   ],
+   [
+    627,
+    1209.5,
+    239.6,
+    1.0
+   ],
+   [
+    628,
+    1211.3,
+    235.8,
+    1.0
+   ],
+   [
+    629,
+    1211.0,
+    229.7,
+    1.0
+   ],
+   [
+    630,
+    1211.6,
+    227.9,
+    0.5
+   ],
+   [
+    631,
+    1211.6,
+    224.3,
+    0.5
+   ],
+   [
+    632,
     1211.4,
-    228.8,
+    229.1,
+    0.5
+   ],
+   [
+    633,
+    1211.5,
+    228.9,
     1.0
    ],
    [
     634,
-    1212.2,
-    230.7,
+    1212.3,
+    231.0,
     1.0
    ],
    [
     635,
-    1213.0,
-    233.1,
+    1212.9,
+    233.4,
     1.0
    ],
    [
     636,
-    1213.8,
-    236.2,
+    1213.5,
+    236.4,
     1.0
    ],
    [
     637,
-    1214.4,
+    1214.1,
     239.9,
     1.0
    ],
    [
     638,
-    1215.0,
-    244.3,
+    1215.3,
+    243.6,
     1.0
    ],
    [
     639,
-    1215.6,
-    249.2,
+    1216.1,
+    248.8,
     1.0
    ],
    [
     640,
-    1216.0,
-    254.9,
+    1216.5,
+    255.2,
     1.0
    ],
    [
     641,
-    1216.4,
-    261.1,
+    1217.2,
+    260.9,
     1.0
    ],
    [
     642,
-    1216.7,
+    1216.9,
     268.0,
     1.0
    ],
    [
     643,
-    1217.0,
-    275.5,
+    1215.3,
+    277.3,
     1.0
    ],
    [
     644,
-    1214.0,
-    294.6,
+    1212.7,
+    288.3,
     1.0
    ],
    [
-    645,
-    1215.5,
-    273.7,
-    0.5
-   ],
-   [
-    646,
-    1216.9,
-    253.5,
-    0.5
-   ],
-   [
     647,
-    1218.3,
-    234.2,
+    1218.6,
+    232.5,
     1.0
    ],
    [
     648,
-    1219.7,
-    215.6,
+    1220.0,
+    214.7,
     1.0
    ],
    [
     649,
-    1221.1,
+    1222.2,
     197.9,
     1.0
    ],
    [
     650,
-    1222.4,
-    181.0,
+    1222.8,
+    182.6,
     1.0
    ],
    [
     651,
-    1223.8,
-    164.9,
+    1224.5,
+    167.6,
     1.0
    ],
    [
     652,
-    1225.0,
-    149.6,
+    1225.4,
+    154.0,
     1.0
    ],
    [
     653,
     1226.3,
-    135.2,
+    139.8,
     1.0
    ],
    [
     654,
-    1227.5,
-    121.5,
+    1226.8,
+    124.9,
     1.0
    ],
    [
     655,
     1228.7,
-    108.7,
+    110.9,
     1.0
    ],
    [
     656,
-    1229.9,
-    96.6,
+    1229.7,
+    97.9,
     1.0
    ],
    [
     657,
-    1231.0,
-    85.4,
+    1231.8,
+    85.3,
     1.0
    ],
    [
     658,
-    1232.1,
-    75.0,
+    1233.2,
+    75.3,
     1.0
    ],
    [
     659,
-    1233.2,
-    65.4,
+    1233.5,
+    64.8,
     1.0
    ],
    [
     660,
-    1234.2,
-    56.6,
+    1234.4,
+    54.7,
     1.0
    ],
    [
     661,
-    1235.2,
-    48.7,
+    1234.9,
+    46.3,
     1.0
    ],
    [
     662,
-    1236.2,
-    41.5,
+    1235.7,
+    38.8,
     1.0
    ],
    [
     663,
-    1237.2,
-    35.2,
+    1236.2,
+    31.9,
     1.0
    ],
    [
     664,
-    1238.1,
-    29.6,
+    1237.1,
+    27.4,
     1.0
    ],
    [
     665,
-    1239.0,
-    24.9,
+    1238.0,
+    23.2,
     1.0
    ],
    [
     666,
-    1239.9,
-    21.0,
+    1239.7,
+    18.9,
     1.0
    ],
    [
     667,
-    1240.7,
-    17.9,
+    1240.6,
+    16.1,
     1.0
    ],
    [
     668,
-    1241.6,
-    15.6,
+    1241.4,
+    13.4,
     1.0
    ],
    [
     669,
-    1242.3,
-    14.1,
+    1241.4,
+    11.9,
     1.0
    ],
    [
     670,
-    1243.1,
-    13.5,
+    1243.8,
+    15.3,
     1.0
    ],
    [
     671,
-    1243.8,
-    13.6,
+    1245.0,
+    17.8,
     1.0
    ],
    [
     672,
-    1244.5,
-    14.6,
+    1245.4,
+    20.0,
     1.0
    ],
    [
     673,
-    1245.1,
-    23.5,
+    1245.2,
+    22.6,
     1.0
    ],
    [
     674,
     1246.2,
-    28.0,
+    27.0,
     1.0
    ],
    [
     675,
-    1247.2,
-    34.1,
+    1247.5,
+    34.3,
     1.0
    ],
    [
     676,
-    1248.2,
-    41.7,
+    1248.0,
+    42.1,
     1.0
    ],
    [
     677,
     1249.2,
-    50.8,
+    51.1,
     1.0
    ],
    [
     678,
-    1250.1,
-    61.5,
+    1250.0,
+    60.6,
     1.0
    ],
    [
     679,
-    1250.9,
-    73.6,
+    1251.4,
+    73.7,
     1.0
    ],
    [
     680,
     1251.7,
-    87.3,
+    87.1,
     1.0
    ],
    [
     681,
-    1252.5,
-    102.6,
+    1252.2,
+    102.7,
     1.0
    ],
    [
     682,
-    1253.2,
-    119.3,
+    1252.7,
+    120.4,
     1.0
    ],
    [
     683,
-    1253.8,
-    137.6,
+    1253.7,
+    138.7,
     1.0
    ],
    [
     684,
-    1254.4,
-    157.5,
+    1254.9,
+    157.8,
     1.0
    ],
    [
     685,
-    1255.0,
-    178.8,
+    1256.0,
+    181.3,
     1.0
    ],
    [
     686,
-    1255.5,
-    201.7,
+    1255.7,
+    202.2,
     1.0
    ],
    [
     687,
-    1255.9,
-    226.1,
+    1255.8,
+    226.2,
     1.0
    ],
    [
     688,
-    1256.3,
-    252.0,
+    1255.9,
+    253.6,
     1.0
    ],
    [
     689,
-    1256.7,
-    279.5,
+    1255.8,
+    281.4,
     1.0
    ],
    [
     690,
-    1257.0,
-    308.5,
+    1256.7,
+    308.7,
     1.0
    ],
    [
     691,
     1257.2,
-    339.0,
+    340.3,
     1.0
    ],
    [
     692,
-    1257.4,
-    371.1,
+    1257.5,
+    370.7,
     1.0
    ],
    [
     693,
-    1257.6,
-    404.6,
+    1257.7,
+    406.1,
     1.0
    ],
    [
     694,
-    1257.7,
-    439.8,
+    1257.5,
+    447.1,
     0.5
    ],
    [
     695,
-    1257.7,
-    476.4,
-    1.0
+    1256.0,
+    489.2,
+    0.5
    ],
    [
     696,
-    1257.7,
-    514.6,
+    1257.0,
+    521.5,
     1.0
    ],
    [
     697,
-    1257.6,
-    554.2,
-    0.5
+    1256.9,
+    544.0,
+    1.0
    ],
    [
     698,
-    1257.5,
-    595.5,
+    1259.8,
+    595.9,
     1.0
    ],
    [
     699,
-    1257.4,
-    638.2,
-    0.5
+    1255.8,
+    649.1,
+    1.0
    ],
    [
     700,
-    1257.2,
-    682.5,
+    1255.2,
+    708.4,
+    1.0
+   ],
+   [
+    701,
+    1259.1,
+    738.7,
+    1.0
+   ],
+   [
+    702,
+    1260.7,
+    767.2,
     0.5
    ],
    [
+    703,
+    1260.1,
+    793.8,
+    0.5
+   ],
+   [
+    704,
+    1257.1,
+    818.5,
+    1.0
+   ],
+   [
+    756,
+    596.7,
+    339.0,
+    1.0
+   ],
+   [
+    757,
+    592.0,
+    327.2,
+    1.0
+   ],
+   [
+    758,
+    584.5,
+    315.5,
+    1.0
+   ],
+   [
     759,
-    589.6,
-    303.0,
+    588.9,
+    304.2,
     1.0
    ],
    [
     760,
-    602.4,
-    295.7,
+    602.5,
+    294.8,
     1.0
    ],
    [
     761,
-    614.8,
-    289.1,
+    615.9,
+    287.4,
     1.0
    ],
    [
     762,
-    627.0,
-    283.4,
+    628.9,
+    281.8,
     1.0
    ],
    [
     763,
-    638.8,
-    278.4,
+    640.2,
+    276.7,
     1.0
    ],
    [
     764,
-    650.2,
-    274.3,
+    649.7,
+    274.9,
     1.0
    ],
    [
     765,
-    661.4,
-    270.9,
+    660.0,
+    271.3,
     1.0
    ],
    [
     766,
-    672.2,
-    268.3,
+    670.3,
+    268.5,
     1.0
    ],
    [
     767,
-    682.7,
-    266.5,
+    680.4,
+    267.3,
     1.0
    ],
    [
     768,
-    692.8,
-    265.5,
+    693.8,
+    267.0,
     1.0
    ],
    [
     769,
-    702.6,
-    265.3,
+    704.2,
+    266.3,
     1.0
    ],
    [
     770,
-    712.1,
-    265.9,
+    713.9,
+    266.2,
     1.0
    ],
    [
     771,
-    721.2,
-    267.3,
+    718.4,
+    264.7,
     1.0
    ]
   ],
@@ -125563,17 +128052,22 @@
    }
   ],
   "counts": {
+   "mode": "track",
    "pieces": 43,
-   "shown": 12,
+   "shown": 26,
    "hidden_by_gate": {
-    "fewer than 8 detected frames": 26,
-    "off its fitted curve": 11,
-    "starts on a player's head or feet": 2,
-    "under 60% of its frames detected": 5
+    "fewer than 4 consistent detections": 17
    },
-   "reflection_notes": 1,
-   "bend_cuts": 0
-  }
+   "dropped_jumps": 19,
+   "trail_parts": 55,
+   "bend_cuts": 29,
+   "reflection_notes": 0
+  },
+  "trail_seconds": 1.0,
+  "trail_width_px": [
+   3,
+   1
+  ]
  },
  "side_view": {
   "checks": [

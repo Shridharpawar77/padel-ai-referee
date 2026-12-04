@@ -24,6 +24,12 @@ Usage:
     python scripts/qa_clean_ball.py [--sheets shot_020 shot_018 shot_067]
     python scripts/qa_clean_ball.py --before data/demo_data_before_h --render-before data/demo_rendered_before_h \
         --qa demo/qa/h [--sheets ...] [--stills shot_067:285 ...]
+    python scripts/qa_clean_ball.py --before data/demo_data_before_g --middle data/demo_data_before_h3 \
+        --render-middle data/demo_rendered_h --render-after data/none --qa demo/qa/h3 \
+        [--sheets ...] [--stills shot_067:285 ...]
+
+Session H3 adds the middle column (before G, H, H3) and draws its stills' bottom
+row from today's page data, since its renders come later.
 """
 
 from __future__ import annotations
@@ -44,6 +50,8 @@ AFTER = REPO / "demo" / "data"
 RENDER_BEFORE = REPO / "data" / "demo_rendered_before_g"
 RENDER_AFTER = REPO / "data" / "demo_rendered"
 QA = REPO / "demo" / "qa" / "g"
+MIDDLE = None                    # session H3: a third column (H's page data) between before and after...
+RENDER_MIDDLE = None             # ...and its rendered clips, for three-row stills
 SHEET_CROPS = 40                 # crops per sheet: enough to judge, few enough to look at each one
 CROP_PX = 96                     # crop side in source pixels around the ring's centre...
 TILE_PX = 192                    # ...shown at twice the size
@@ -61,16 +69,19 @@ def runs(frames: list[int]) -> list[tuple[int, int]]:
     return out
 
 
+def ring_from(folder: Path, clip: str) -> dict:
+    """{clip frame: (x, y, strength)} of the ring in one copy of the page's data: the clean ball's ring (1 where
+    a detection is on the path, less where dimmed or fading) when it has one, else every track point at
+    strength 1 (the overlay before session G)."""
+    overlay = json.loads((folder / clip / "overlay.json").read_text())
+    if "ball_clean" in overlay:
+        return {f: (x, y, alpha) for f, x, y, alpha in overlay["ball_clean"]["ring"] if alpha > 0}
+    return {f: (x, y, 1.0) for f, x, y, _ in overlay["ball"]}
+
+
 def ring_positions(clip: str) -> tuple[dict, dict]:
-    """{clip frame: (x, y, strength)} of the ring before (every track point, strength 1) and after (the clean
-    ball's ring: 1 where a detection is on the curve, less where it is dimmed or fading)."""
-    before = json.loads((BEFORE / clip / "overlay.json").read_text())
-    after = json.loads((AFTER / clip / "overlay.json").read_text())
-    if "ball_clean" in before:                       # session H's "before" is G's clean ball, not F's raw track
-        return ({f: (x, y, alpha) for f, x, y, alpha in before["ball_clean"]["ring"] if alpha > 0},
-                {f: (x, y, alpha) for f, x, y, alpha in after["ball_clean"]["ring"] if alpha > 0})
-    return ({f: (x, y, 1.0) for f, x, y, _ in before["ball"]},
-            {f: (x, y, alpha) for f, x, y, alpha in after["ball_clean"]["ring"] if alpha > 0})
+    """The ring before (BEFORE's data) and after (AFTER's data), as ring_from."""
+    return ring_from(BEFORE, clip), ring_from(AFTER, clip)
 
 
 def rally_spans(clip: str) -> list[tuple[int, int]]:
@@ -80,11 +91,15 @@ def rally_spans(clip: str) -> list[tuple[int, int]]:
 
 
 def clip_numbers(clip: str, n_frames: int) -> dict:
-    """Before and after: ring appearances per rally, and the share of the clip's frames with a ring."""
+    """Before, middle (session H3: H's data, when given) and after: ring appearances per rally, and the share of
+    the clip's frames with a ring (and with a full-strength ring)."""
     out = {}
-    for name, rings in zip(("before", "after"), ring_positions(clip)):
+    folders = [("before", BEFORE)] + ([("middle", MIDDLE)] if MIDDLE else []) + [("after", AFTER)]
+    for name, folder in folders:
+        rings = ring_from(folder, clip)
         per_rally = [len(runs(sorted(f for f in rings if start <= f < end))) for start, end in rally_spans(clip)]
         out[name] = {"appearances_per_rally": per_rally, "ring_share": round(len(rings) / n_frames, 3),
+                     "full_share": round(sum(r[2] >= 1 for r in rings.values()) / n_frames, 3),
                      "ring_frames": len(rings)}
     counts = json.loads((AFTER / clip / "overlay.json").read_text())["ball_clean"]["counts"]
     out["after"]["pieces_shown"], out["after"]["pieces"] = counts["shown"], counts["pieces"]
@@ -149,30 +164,50 @@ def before_after_stills(clip: dict) -> list[str]:
     return names
 
 
+def drawn_now(clip: dict, frame: int) -> np.ndarray:
+    """One clip frame with today's page data drawn on the source frame, as the rendered video will show it
+    (session H3: its stills come before its renders)."""
+    from padel.io.derived import source_video
+    from padel.viz.render import draw_frame, index_overlay
+    from render_demo_video import strip_text
+    overlay = json.loads((AFTER / clip["id"] / "overlay.json").read_text())
+    events = json.loads((AFTER / clip["id"] / "events.json").read_text())
+    image = read_frames(source_video(), [clip["source_start_frame"] + frame])[clip["source_start_frame"] + frame]
+    return draw_frame(image, index_overlay(overlay), events, frame, strip_text(clip, frame), clip["fps"])
+
+
 def stills_at(clip: dict, frames: list[int]) -> list[str]:
-    """Before (top) and after (bottom) stills of the rendered clip at chosen clip frames (session H)."""
+    """Before (top) and after (bottom) stills of the rendered clip at chosen clip frames (session H). With
+    RENDER_MIDDLE (session H3): before, middle and today's data drawn now, stacked."""
     names = []
     for f in frames:
-        pair = np.vstack([video_frame(RENDER_BEFORE / f"{clip['id']}.mp4", f),
-                          video_frame(RENDER_AFTER / f"{clip['id']}.mp4", f)])
+        if RENDER_MIDDLE:
+            stack = [video_frame(RENDER_BEFORE / f"{clip['id']}.mp4", f),
+                     video_frame(RENDER_MIDDLE / f"{clip['id']}.mp4", f), drawn_now(clip, f)]
+        else:
+            stack = [video_frame(RENDER_BEFORE / f"{clip['id']}.mp4", f),
+                     video_frame(RENDER_AFTER / f"{clip['id']}.mp4", f)]
         name = f"{clip['id']}_before_after_{f:04d}.jpg"
-        cv2.imwrite(str(QA / name), cv2.resize(pair, (960, 1080), interpolation=cv2.INTER_AREA),
-                    [cv2.IMWRITE_JPEG_QUALITY, 90])
+        cv2.imwrite(str(QA / name), cv2.resize(np.vstack(stack), (960, 540 * len(stack)),
+                                              interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 90])
         names.append(name)
     return names
 
 
 def main() -> None:
-    global BEFORE, RENDER_BEFORE, RENDER_AFTER, QA     # session H points G's script at other folders
+    global BEFORE, MIDDLE, RENDER_BEFORE, RENDER_MIDDLE, RENDER_AFTER, QA   # sessions H and H3: other folders
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--sheets", nargs="*", default=[], help="clip ids to make crop sheets and stills for")
     parser.add_argument("--before", type=Path, default=BEFORE, help="the page data to compare against")
+    parser.add_argument("--middle", type=Path, default=None, help="a second page data to compare (session H3)")
+    parser.add_argument("--render-middle", type=Path, default=None, help="its rendered clips, for 3-row stills")
     parser.add_argument("--render-before", type=Path, default=RENDER_BEFORE)
     parser.add_argument("--render-after", type=Path, default=RENDER_AFTER)
     parser.add_argument("--qa", type=Path, default=QA, help="where the sheets, stills and numbers go")
     parser.add_argument("--stills", nargs="*", default=[], help="clip:frame pairs for before/after stills")
     args = parser.parse_args()
     BEFORE, RENDER_BEFORE, RENDER_AFTER, QA = args.before, args.render_before, args.render_after, args.qa
+    MIDDLE, RENDER_MIDDLE = args.middle, args.render_middle
     from padel.io.derived import source_video
     clips = json.loads((AFTER / "clips.json").read_text())["clips"]
     QA.mkdir(parents=True, exist_ok=True)
