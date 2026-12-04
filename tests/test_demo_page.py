@@ -70,7 +70,7 @@ def test_sizes_fit_a_free_static_host():
         assert path.stat().st_size < MAX_FILE_BYTES, path
     # The folder budget is for what the host serves (scripts/export_site.py copies exactly these to dist/site):
     # demo/ also holds the reel and QA stills, which never go to the host.
-    served = [DEMO / name for name in ("index.html", "app.js", "style.css", "data/clips.json")]
+    served = [DEMO / name for name in ("index.html", "view3d.js", "app.js", "style.css", "data/clips.json")]
     for clip in clips():
         served += [DEMO / "data" / clip["id"] / name for name in PAGE_FILES] + [DEMO / clip["video"]]
     assert sum(p.stat().st_size for p in served if p.exists()) < MAX_FOLDER_BYTES

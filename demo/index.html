@@ -71,6 +71,21 @@
       <div class="controls toggles">
         <label><input type="checkbox" id="show-uncertainty"> show uncertainty</label>
         <label><input type="checkbox" id="show-rejected"> show rejected flights (<span id="rejected-count">0</span>)</label>
+        <button id="view3d-toggle" type="button" title="the same flights in 3D">3D view</button>
+      </div>
+      <div id="view3d-panel" hidden>
+        <canvas id="view3d" width="830" height="467" aria-label="3D view of the court and the fitted flights"></canvas>
+        <div class="controls">
+          <button id="view3d-broadcast" type="button">broadcast camera</button>
+          <button id="view3d-side" type="button">side</button>
+          <button id="view3d-top" type="button">top</button>
+          <button id="view3d-reset" type="button">reset view</button>
+          <span id="view3d-mode" class="hint"></span>
+        </div>
+        <p class="hint">The same flights as the side view, with the same rules, in 3D (drag to orbit; the broadcast
+          camera is the one fitted nearest the current frame, so the court lines up with the video). One camera
+          measures depth along its line of sight poorly (about 0.8 m), so a flight can sit nearer or further than
+          drawn; the thin line under the ball drops to the floor below it.</p>
       </div>
       <p class="hint">The court from the side (length across, height up; glass blue, mesh pink; the net 0.92 m at
         the posts, its tape 0.88 m at the centre; the service lines on the floor), with the contacts where the
@@ -183,6 +198,7 @@
     "Kuwait 2026: another match, never tuned on" come from "Coello/Tapia vs Tello/Arce | HIGHLIGHTS Premier Padel -
     Kuwait 2026" (beIN SPORTS USA), <a href="https://www.youtube.com/watch?v=FqOTXaY-i_w">youtube.com/watch?v=FqOTXaY-i_w</a>,
     the window from 60 s to 240 s, run through the frozen pipeline unchanged; it has no labels, so no score.</footer>
+  <script src="view3d.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

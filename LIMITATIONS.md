@@ -19,6 +19,25 @@ flights" switches show everything that was hidden.
 
 ## Known failures
 
+### 2026-12-05 (session I): the 3D camera sits up to 10 px off the court fit at the near corners
+
+- **What:** the pinhole camera recovered from each floor homography
+  (square pixels, zero skew, principal point at the image centre) does not
+  reproduce that homography exactly. At the court's four corners, over every
+  camera sample of the demo clips, it is off the homography's lines by a
+  median 1.8 to 2.1 px on the Rotterdam clips (95th percentile 5 to 6 px,
+  worst 6 to 10 px, at a near corner) and 0.3 to 0.4 px on the Kuwait clips.
+- **Seen in:** the page's 3D view, whose "broadcast camera" projects
+  through these cameras: its court lies on the video's lines by eye
+  (`demo/qa/i/view3d_broadcast_on_video_shot_067_0322.jpg`), a few pixels off
+  near the camera.
+- **Affects:** every 3D output that uses the camera (flights, heights at the
+  net), most near the near baseline; G's check put the net tape within
+  1.5 px, so the middle of the court is fine. No score changes.
+- **Status:** open. Version 2's first item (one full camera per shot from the
+  net tape and the glass tops as well as the floor lines) would fit the
+  principal point too.
+
 ### 2026-12-05 (session I): no display rule found that shows more of the ball without more false circles
 
 - **What:** two ways to put the ring on more frames were tried on the dev

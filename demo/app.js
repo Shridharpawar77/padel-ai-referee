@@ -131,6 +131,7 @@ function showFrame(frame, force = false) {
   drawOverlay(frame);
   drawMinimap(frame);
   drawSideView(frame);
+  drawView3d(frame);              // demo/view3d.js (session I); draws nothing while its panel is closed
   highlightRows(frame);
 }
 
@@ -1019,6 +1020,9 @@ async function loadClip(clip) {
   byId("ball-note").textContent = ballNote(overlay);
   byId("side-caption").textContent = sideCaption(overlay);
   byId("rejected-count").textContent = overlay.side_view ? String(overlay.side_view.counts.hidden) : "0";
+  // Session I's 3D view needs the clip's view3d block; data built before it (older app runs) has none.
+  byId("view3d-toggle").hidden = !overlay.view3d;
+  byId("view3d-panel").hidden = byId("view3d-panel").hidden || !overlay.view3d;
   byId("video").src = clip.video;
   byId("video").playbackRate = Number(byId("speed").value);
   renderEventTable();
@@ -1061,6 +1065,7 @@ function wireControls(clips) {
   byId("step-back").addEventListener("click", () => seekToFrame(state.frame - 1));
   byId("step-forward").addEventListener("click", () => seekToFrame(state.frame + 1));
   byId("scrub").addEventListener("input", () => seekToFrame(Number(byId("scrub").value)));
+  wireView3d();                   // demo/view3d.js (session I)
   document.addEventListener("keydown", (event) => {
     if (event.key === " " && event.target.tagName !== "SELECT") {
       event.preventDefault();

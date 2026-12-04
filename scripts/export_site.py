@@ -1,6 +1,6 @@
 """Copy exactly the files the demo page fetches into dist/site/, check the host's limits, and fetch each once.
 
-The page (demo/index.html) loads app.js and style.css, then data/clips.json,
+The page (demo/index.html) loads view3d.js (session I), app.js and style.css, then data/clips.json,
 then per clip data/<id>/{overlay,events,scouting}.json and the clip's video
 (media/<id>.mp4). Nothing else goes to the host: no reel, no QA stills.
 
@@ -27,7 +27,7 @@ from pathlib import Path
 
 DEMO = Path("demo")
 SITE = Path("dist/site")
-PAGE_FILES = ("index.html", "app.js", "style.css")
+PAGE_FILES = ("index.html", "view3d.js", "app.js", "style.css")      # view3d.js: session I's 3D view
 CLIP_FILES = ("overlay.json", "events.json", "scouting.json")
 MAX_FILE_BYTES = 25 * 1000 * 1000       # a free static host's per-file limit (Cloudflare Pages: 25 MiB)
 MAX_SITE_BYTES = 100 * 1000 * 1000

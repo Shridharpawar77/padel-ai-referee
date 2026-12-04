@@ -38,6 +38,7 @@ from padel.viz import overlay_data as od
 from padel.viz.ball_track import display_ball
 from padel.viz.tags import mark_tags
 from padel.viz.side_view import hit_heights, side_view
+from padel.viz.view3d import view3d_block
 from padel.viz.clips import (RULE_TEXT, SPLIT_LABELS, choose_clips, eligible_shots, not_a_point,
                              read_court_verdicts, self_check_verdicts)
 from padel.viz.events_data import build_events, parse_logs
@@ -164,6 +165,7 @@ def build_clip(clip: dict, derived: Path, with_c3: bool, demo: Path = DEMO) -> d
     # "track", or sessions G and H's "strict"). Display only; the raw track stays.
     overlay["ball_clean"] = display_ball(overlay, events["rows"], *load_court_samples(clip["shot_id"]))
     overlay["side_view"] = build_side_view(clip, overlay, events, names)
+    overlay["view3d"] = view3d_block(clip)          # session I: the 3D view's court and cameras (display only)
     # Session H3: which rows get a tag on the page and the video (padel.viz.tags.TAGS; display only).
     events["tag_counts"] = mark_tags(events["rows"])
     scouting = build_scouting(derived, log)

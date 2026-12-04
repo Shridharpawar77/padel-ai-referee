@@ -284,7 +284,12 @@ contact; 25 are hidden (a flight can fail more than one check: 19 start or
 go behind the glass, 4 pass under the net, 3
 leave through a side wall or over a wall top; "show rejected flights"
 brings them back in grey), and 10 dashed arcs
-infer the flight where the track was lost. **None of this changes a
+infer the flight where the track was lost. A **"3D view"** button beside the
+side view (closed by default) draws the same flights with the same rules in
+3D: the court, the net and the walls, a ball moving along the current
+flight, and three views ("broadcast camera", through the camera fitted
+nearest the current frame so the court lines up with the video, "side" and
+"top"); drag to orbit. **None of this changes a
 score:** every scored file (`results/`, `labels/`, `configs/`,
 `data/derived/events/`) has the same sha256 as before. The videos are drawn
 at the source's 1080p; the reel is `demo/media/demo_reel_{1,2,3}.mp4`, one

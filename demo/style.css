@@ -29,6 +29,9 @@ main { display: grid; grid-template-columns: 1fr 240px; gap: 16px; margin-top: 1
 .toggles { color: var(--muted); }
 #minimap { background: #2a6fdb; border-radius: 4px; }
 #sideview { width: 100%; max-width: 830px; border-radius: 4px; display: block; }
+/* Session I's 3D view: the same width as the side view; dragging turns it, so the page must not scroll then. */
+#view3d { width: 100%; max-width: 830px; border-radius: 4px; display: block; margin-top: 8px; cursor: grab;
+  touch-action: none; }
 .banner.intro p { margin: 4px 0; }
 .clip-label { font-weight: 600; margin: 8px 0 0; }
 table.results td:first-child { width: 55%; }

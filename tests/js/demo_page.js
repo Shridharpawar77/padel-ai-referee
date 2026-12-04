@@ -2,7 +2,9 @@
 // - every clip loads, the event table gets one row per event row, and the frame readout is right;
 // - a presented video frame at a contact draws that contact's badge;
 // - clicking a row seeks to the middle of its frame, and the "seeked" frame is that frame;
-// - an events file with status "pending" shows the "Calls pending" banner.
+// - an events file with status "pending" shows the "Calls pending" banner;
+// - session I's 3D view: its broadcast camera puts the court's near corners where the frame's court fit does,
+//   and every preset draws.
 // Run by tests/test_demo_page.py (needs node; no browser, so nothing here checks how the page looks).
 "use strict";
 const fs = require("fs");
@@ -82,6 +84,8 @@ const sandbox = {
   fetch: fakeFetch,
 };
 vm.createContext(sandbox);
+// The page loads view3d.js (session I's 3D view) before app.js, which calls into it.
+vm.runInContext(fs.readFileSync(path.join(DEMO, "view3d.js"), "utf8"), sandbox);
 vm.runInContext(fs.readFileSync(path.join(DEMO, "app.js"), "utf8"), sandbox);
 const page = (expression) => vm.runInContext(expression, sandbox);
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -155,6 +159,26 @@ async function checkClip(index) {
     assert.ok(drawnText.includes("inferred, no detections"), "an inferred arc is labelled");
   }
   assert.match(element("side-caption").textContent, /^This clip: \d+ of \d+ fitted flights drawn solid/);
+
+  // Session I: the 3D view's broadcast camera (the camera sample at a frame, at the source's 1920 px) puts the
+  // near-left floor corner exactly where the overlay's walls (projected by the pipeline through the same camera)
+  // put it, and within 12 px of the frame's homography court line: the camera fitted to that homography is off it
+  // by a median 2 px, at most 10 px at a near corner, on the demo clips (session I). Every preset then draws.
+  const view = page("state.overlay.view3d");
+  const walls = page("state.overlay.walls").find((s) => view.cameras.some((cam) => cam.frame === s.frame));
+  if (walls) {
+    const project = page(`broadcastProjection({ width: 1920, height: 1080 }, ${walls.frame})`);
+    const corner = project([0, 0, 0]);
+    const glass = walls.panels.find((panel) => panel.wall === "near_back" && panel.material === "glass");
+    assert.ok(Math.hypot(corner[0] - glass.px[0][0], corner[1] - glass.px[0][1]) < 0.5, `corner ${corner}`);
+    const court = page("state.overlay.court").find((s) => s.frame === walls.frame);
+    const near = court.lines[page("state.overlay.court_line_names").indexOf("near_back_wall")];
+    assert.ok(Math.hypot(corner[0] - near[0], corner[1] - near[1]) < 12, `corner ${corner} vs line ${near}`);
+  }
+  for (const name of ["side", "top", "broadcast"]) {
+    page(`setView3d("${name}")`);
+    present(flights.length ? flights[0].first + 1 : 0);
+  }
 
   // The clean ball by default, its note saying so; the raw switch brings back every detection, and back again.
   assert.ok(page("state.overlay.ball_clean.pieces.length") > 0, "the build wrote the clean ball's pieces");

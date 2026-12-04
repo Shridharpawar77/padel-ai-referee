@@ -1,10 +1,12 @@
-"""Recompute only the display blocks of each demo clip's overlay.json: the clean ball and the side view (session H).
+"""Recompute only the display blocks of each demo clip's overlay.json: the clean ball, the side view (session H) and
+the 3D view's court and cameras (session I).
 
 build_demo.py rebuilds every demo file and stamps fresh meta; a change to the
 display rules (padel.viz.ball_pieces, padel.viz.side_view) touches only the
-"ball_clean" and "side_view" blocks, so this rewrites just those two, from the
-clip's own overlay and events files and the frozen pipeline's derived data
-(read only). Everything else in overlay.json is kept as it is.
+"ball_clean" and "side_view" blocks (and session I's "view3d"), so this rewrites
+just those, from the clip's own overlay and events files and the frozen
+pipeline's derived data (read only). Everything else in overlay.json is kept
+as it is.
 
 Usage:
     python scripts/refresh_display.py [--clips shot_020 ...]
@@ -21,6 +23,7 @@ from padel.io.derived import load_court_samples, set_derived_dir
 from padel.io.labels import save_json_atomic
 from padel.viz.ball_track import display_ball
 from padel.viz.tags import mark_tags
+from padel.viz.view3d import view3d_block
 from padel.viz.inputs import InputLog, read_names
 
 REPO = Path(__file__).resolve().parents[1]
@@ -35,7 +38,7 @@ def derived_for(clip_id: str) -> Path:
 
 
 def refresh_clip(clip: dict) -> dict:
-    """Rewrite one clip's ball_clean and side_view blocks in place; returns both blocks' counts."""
+    """Rewrite one clip's ball_clean, side_view and view3d blocks in place; returns the first two blocks' counts."""
     derived = derived_for(clip["id"])
     set_derived_dir(derived)
     path = DEMO_DATA / clip["id"] / "overlay.json"
@@ -44,6 +47,7 @@ def refresh_clip(clip: dict) -> dict:
     names = read_names(derived / "events", clip["shot_id"], InputLog(derived.parent))
     overlay["ball_clean"] = display_ball(overlay, events["rows"], *load_court_samples(clip["shot_id"]))
     overlay["side_view"] = build_side_view(clip, overlay, events, names)
+    overlay["view3d"] = view3d_block(clip)                 # session I: the 3D view's court and cameras
     save_json_atomic(path, overlay)
     events["tag_counts"] = mark_tags(events["rows"])      # session H3: each row's tag (display only)
     save_json_atomic(DEMO_DATA / clip["id"] / "events.json", events)
