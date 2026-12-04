@@ -1337,8 +1337,8 @@ renders were copied to `data/demo_data_before_h/` and
   crop-sheet method, my eye, eval clips only) rose by at most 0.5 s on each
   eval clip with unclear crops not counted (G's headline): shot 20 0.6 to
   1.1, shot 18 1.7 to 1.8, shot 67 0.9 to 1.4. Counting unclear crops as off
-  (G's brackets), shot 20 rose from 1.5 to 2.6. The off share per crop
-  barely moved (shot 20 3 of 39 to 3 of 37); the seconds grow mostly
+  (G's brackets), shot 20 rose from 1.5 to 2.3. The off share per crop
+  barely moved (shot 20 3 of 39 to 3 of 36); the seconds grow mostly
   because the ring is on screen more. With three or so "off" crops per
   sheet, this measure cannot resolve half a second; I say so in the report.
 - **No gate was loosened beyond the brief's optional speed rule.**
@@ -1418,3 +1418,13 @@ renders were copied to `data/demo_data_before_h/` and
   only where items 1 and 2 changed a number or a rule. The README does not
   mention the app's new cancel button (the brief limited README changes to
   items 1 and 2).
+- **Fixed after the first renders: a bend cut after a gap.** The first
+  version kept the gap-filled points before the cut in the first part, so
+  its curve, and a dimmed ring, ran on along the old path into the unseen
+  turn (eval shot 20, frames 90 to 93: 70 px from the second part's start
+  at the cut; one crop on the first shot 20 sheet, frame 92 on the star
+  logo, was this). The first part now ends at its last detection, and with
+  G's 3-frame carry it reaches the cut only when the gap is short. Only shot
+  20 changed (ring on 22.5% of frames instead of 22.7%); its sheet was made
+  and judged again (the numbers above are after the fix), and the clips and
+  reels were rendered again.

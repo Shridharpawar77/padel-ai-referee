@@ -115,6 +115,10 @@ def test_a_missed_bounce_is_cut_where_the_path_bends(monkeypatch):
     clean = bp.clean_ball(overlay, [])
     assert clean["counts"]["shown"] == 2 and clean["counts"]["bend_cuts"] == 1
     assert [p["starts_at_bend"] for p in clean["pieces"]] == [False, True]
+    gap = [p if not 10 <= p[0] <= 12 else p[:3] + ["interpolated"] for p in v_shape()]   # the turn is unseen
+    left, right = bp.split_at_bends(bp.split_pieces(gap, [])[0])
+    assert left["points"][-1][0] == 9 and right["points"][0][0] == 13      # the gap belongs to neither side
+    assert bp.curve_frames(left)[-1] == 9                                  # 4 frames from the cut: no carry
     monkeypatch.setattr(bp, "SPLIT_AT_BENDS", False)                       # the switch brings back G's drawing
     assert bp.clean_ball(overlay, [])["counts"] == {"pieces": 1, "shown": 0, "bend_cuts": 0, "reflection_notes": 0,
                                                     "hidden_by_gate": {"off its fitted curve": 1}}

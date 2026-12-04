@@ -22,7 +22,7 @@ show everything that was hidden.
 - **What:** session H cuts a piece where its path bends when one quadratic
   cannot fit it, and lets the curve gate's RMS limit grow with speed (the
   larger of 5 px and a quarter of the median speed in px per frame, at most
-  10 px). The ring now shows on 23% (eval shot 20), 40% (18), 29% (67), 32%
+  10 px). The ring now shows on 22% (eval shot 20), 40% (18), 29% (67), 32%
   and 44% (Kuwait 3 and 15), 27%, 39% and 18% (dev 32, 80, 30) of the
   frames; 6 of 8 are still under 40%. **Bend cuts fired only 3 times** in
   the 8 clips; most of the gain is the speed-scaled limit. Eval shot 67,
@@ -30,7 +30,7 @@ show everything that was hidden.
   the 9 detections before it sit 10 to 13 px off any quadratic.
 - **The ring is off the ball a little more often**, because it is on screen
   more: by eye on the eval crop sheets, 1.1, 1.8 and 1.4 s per minute off
-  the ball on shots 20, 18 and 67 (G: 0.6, 1.7, 0.9), or 2.6, 4.8 and 2.8
+  the ball on shots 20, 18 and 67 (G: 0.6, 1.7, 0.9), or 2.3, 4.8 and 2.8
   counting every unclear crop as off (G: 1.5, 5.0, 3.2). About three "off"
   crops per sheet cannot resolve differences this small.
 - **ASSUMPTION:** a fast ball's detections lead it, so a larger RMS is

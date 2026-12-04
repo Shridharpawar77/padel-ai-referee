@@ -157,9 +157,17 @@ def best_bend_cut(seen: np.ndarray) -> int | None:
 
 
 def cut_at(piece: dict, frame: int) -> tuple[dict, dict]:
-    """A piece cut in two at a bend frame (the frame starts the second part), each part marked as ending or
-    starting at a bend; the cut counts as a contact for curve_frames and the head-and-feet rule."""
-    left = dict(piece, points=[p for p in piece["points"] if p[0] < frame], end_contact=frame, end_bend=True)
+    """A piece cut in two at a bend frame (a detection, which starts the second part), each part marked as
+    ending or starting at a bend; the cut counts as a contact for curve_frames and the head-and-feet rule.
+
+    The first part ends at its last detection: gap-filled points between it
+    and the cut belong to neither part, because the turn happened somewhere
+    in that gap and neither side's curve knows where (carried on, the first
+    curve and its dimmed ring ran 70 px past the turn on eval shot 20).
+    """
+    before = [p for p in piece["points"] if p[0] < frame]
+    last_seen = max(p[0] for p in before if p[3] == OBSERVED_KIND)
+    left = dict(piece, points=[p for p in before if p[0] <= last_seen], end_contact=frame, end_bend=True)
     right = dict(piece, points=[p for p in piece["points"] if p[0] >= frame], start_contact=frame, start_bend=True)
     return left, right
 
