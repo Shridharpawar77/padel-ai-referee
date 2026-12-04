@@ -38,6 +38,14 @@ flights" switches show everything that was hidden.
   speed per frame) of where the last two predict it is the same ball. A
   false point near the ball's path can join a run; a bounce or hit breaks
   one, and a new run starts there.
+- **A bounce detection can be dropped as a jump.** On eval shot 67 the
+  detection at the logged floor bounce (frame 285) lies 51 px from the
+  straight line through the two before it, and the next one is back on
+  that line, so it is dropped; the ring there is a dimmed point between its
+  neighbours, about 38 px from the ball, for one frame. Found on an eval
+  still, so the rule was not changed in session H3 (that would be tuning
+  on eval); the fix to try on dev is never to drop a detection at a logged
+  contact.
 - **Rally-end tags cannot name their rule:** the rally log's outcome reason
   is "play continues after frame N, which the rules read as point-ending",
   so the "Point" tag says who it leans to, not "double bounce" or "mesh
