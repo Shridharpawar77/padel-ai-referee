@@ -90912,18 +90912,19 @@
   "checks": [
    {
     "failed": [
-     "goes outside a side wall",
-     "starts away from a contact"
-    ]
+     "goes outside a side wall"
+    ],
+    "midair_start": true
    },
    {
-    "failed": []
+    "failed": [],
+    "midair_start": false
    },
    {
     "failed": [
-     "passes under the net",
-     "starts away from a contact"
-    ]
+     "passes under the net"
+    ],
+    "midair_start": true
    }
   ],
   "inferred": [
@@ -91328,10 +91329,10 @@
    "flights": 3,
    "drawn": 1,
    "hidden": 2,
+   "drawn_midair": 0,
    "hidden_by_check": {
     "goes outside a side wall": 1,
-    "passes under the net": 1,
-    "starts away from a contact": 2
+    "passes under the net": 1
    },
    "inferred": 1,
    "inferred_rejected": 0,

@@ -11,7 +11,9 @@ ones that fail (a switch shows them, grey, with the check they failed):
 - it stays in the court (inside the walls, above the floor, below the wall
   tops at the walls), unless a player stands outside the court then (padel
   allows play from outside through the doors);
-- it starts within 2 frames of a pipeline contact, or at the shot's start;
+- it starts within 2 frames of a pipeline contact, or at the shot's start
+  (session H: with SHOW_MIDAIR_STARTS, a flight failing only this one is
+  drawn, marked as picked up mid-air, not hidden);
 - its peak speed is at most 45 m/s (about 160 km/h), and it stays under the
   flight fit's own 12 m ceiling.
 
@@ -40,6 +42,11 @@ WALL_REACH_M = 0.1             # a point this close to a wall's plane is "at the
 # Changed from 0 after looking at dev clip 80 (docs/decisions.md, session G).
 FLOOR_TOLERANCE_M = 0.05
 START_CONTACT_FRAMES = 2       # a flight must start this close to a contact (or the shot's start)
+# Session H: a flight that starts away from every contact but passes every other check is drawn, marked with a
+# hollow circle where the tracker picked the ball up. Such starts are C3's own segment cuts at candidates the
+# rally log later dropped (session G), not balls coming from outside the court. Off: G's view, which hides them.
+SHOW_MIDAIR_STARTS = True
+MIDAIR_CHECK = "starts away from a contact"
 MAX_SPEED_MPS = 45.0           # about 160 km/h: above the fastest padel smashes
 DEPTH_BAND_M = 0.8             # C3: one camera fixes depth along its line of sight to about 0.8 m (E's band)
 HIT_HEIGHT_M = 1.0             # a hit's height when pose gives no wrist
@@ -120,13 +127,22 @@ def peak_speed(points: np.ndarray, fps: float) -> float:
     return float(np.max(np.linalg.norm(np.diff(points, axis=0), axis=1)) * fps)
 
 
+def starts_midair(first_frame: int, contact_frames: list[int]) -> bool:
+    """Does a path start more than START_CONTACT_FRAMES from every contact, after the shot's first frames (the
+    tracker picked the ball up mid-air)?"""
+    near_contact = any(abs(first_frame - c) <= START_CONTACT_FRAMES for c in contact_frames)
+    return not near_contact and first_frame > START_CONTACT_FRAMES
+
+
 def failed_checks(points_m, first_frame: int, contact_frames: list[int], next_surface, player_outside: bool,
                   fps: float) -> list[str]:
-    """The checks a side-view path fails, each as the words the page shows (empty: it passes).
+    """The checks a side-view path fails, each as the words the page shows (empty: it is drawn).
 
     points_m: (N, 3) one point per frame from first_frame; contact_frames: the
     pipeline's contacts; next_surface(frame): the next contact's surface;
-    player_outside: a player stands outside the court during the path.
+    player_outside: a player stands outside the court during the path. With
+    SHOW_MIDAIR_STARTS, a start away from a contact is not a failure here
+    (starts_midair marks it instead).
     """
     points = np.asarray(points_m, dtype=float)
     failed = []
@@ -135,9 +151,8 @@ def failed_checks(points_m, first_frame: int, contact_frames: list[int], next_su
     where = None if player_outside else outside_court(points)
     if where:
         failed.append(where)
-    near_contact = any(abs(first_frame - c) <= START_CONTACT_FRAMES for c in contact_frames)
-    if not near_contact and first_frame > START_CONTACT_FRAMES:
-        failed.append("starts away from a contact")
+    if not SHOW_MIDAIR_STARTS and starts_midair(first_frame, contact_frames):
+        failed.append(MIDAIR_CHECK)
     if peak_speed(points, fps) > MAX_SPEED_MPS:
         failed.append("faster than 45 m/s")
     # The 3D flight fit's own bound (padel.ball.flight): a lob in an indoor arena stays well below 12 m. Added
@@ -310,7 +325,8 @@ def side_view(overlay: dict, rows: list[dict], spans: list[tuple[int, int]], hit
               camera_m, fps: float) -> dict:
     """The "side_view" block of a clip's overlay.json.
 
-    checks: one per overlay flight (same order), the checks it failed;
+    checks: one per overlay flight (same order), the checks it failed and
+    whether it starts mid-air (drawn with a hollow circle there when it fails nothing);
     inferred and inferred_rejected: arcs between contacts (inferred_arcs);
     camera_m: the camera's centre (m), for the depth outline along its line
     of sight (DEPTH_BAND_M wide); counts: flights drawn, hidden by check, inferred.
@@ -318,10 +334,12 @@ def side_view(overlay: dict, rows: list[dict], spans: list[tuple[int, int]], hit
     players = {entry["frame"]: entry["players"] for entry in overlay["players"]}
     contacts = ClipContacts(rows, players)
     flights = overlay.get("flights", [])
-    checks = [{"failed": contacts.check(f["points_m"], f["first"], fps)} for f in flights]
+    checks = [{"failed": contacts.check(f["points_m"], f["first"], fps),
+               "midair_start": starts_midair(f["first"], contacts.frames)} for f in flights]
     shown = [f for f, c in zip(flights, checks) if not c["failed"]]
     drawn, rejected = inferred_arcs(contacts, shown, spans, players, hit_heights, fps)
     counts = {"flights": len(flights), "drawn": len(shown), "hidden": len(flights) - len(shown),
+              "drawn_midair": sum(not c["failed"] and c["midair_start"] for c in checks),
               "hidden_by_check": check_counts([c["failed"] for c in checks]),
               "inferred": len(drawn), "inferred_rejected": len(rejected),
               "inferred_rejected_by_check": check_counts([a["failed"] for a in rejected])}

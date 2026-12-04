@@ -101903,32 +101903,32 @@
  "side_view": {
   "checks": [
    {
-    "failed": [
-     "starts away from a contact"
-    ]
+    "failed": [],
+    "midair_start": true
    },
    {
-    "failed": [
-     "starts away from a contact"
-    ]
-   },
-   {
-    "failed": [
-     "goes behind the far wall"
-    ]
+    "failed": [],
+    "midair_start": true
    },
    {
     "failed": [
      "goes behind the far wall"
-    ]
+    ],
+    "midair_start": false
    },
    {
     "failed": [
-     "starts away from a contact"
-    ]
+     "goes behind the far wall"
+    ],
+    "midair_start": false
    },
    {
-    "failed": []
+    "failed": [],
+    "midair_start": true
+   },
+   {
+    "failed": [],
+    "midair_start": false
    }
   ],
   "inferred": [
@@ -102315,11 +102315,11 @@
   "depth_band_m": 0.8,
   "counts": {
    "flights": 6,
-   "drawn": 1,
-   "hidden": 5,
+   "drawn": 4,
+   "hidden": 2,
+   "drawn_midair": 3,
    "hidden_by_check": {
-    "goes behind the far wall": 2,
-    "starts away from a contact": 3
+    "goes behind the far wall": 2
    },
    "inferred": 2,
    "inferred_rejected": 0,

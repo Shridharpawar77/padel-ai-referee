@@ -45,11 +45,15 @@ def test_leaving_the_court_fails_unless_a_player_is_outside():
     assert sv.failed_checks(over, 30, [30], no_next, False, FPS) == ["goes over the wall top"]
 
 
-def test_a_flight_must_start_at_a_contact_or_the_shots_start_and_stay_under_45_mps():
+def test_a_flight_must_start_at_a_contact_or_the_shots_start_and_stay_under_45_mps(monkeypatch):
     path = straight([5.0, 12.0, 1.5], [5.0, 16.0, 1.5], 20)
-    assert sv.failed_checks(path, 30, [28], no_next, False, FPS) == []          # 2 frames off is near enough...
-    assert "starts away from a contact" in sv.failed_checks(path, 30, [27], no_next, False, FPS)   # 3 is not
-    assert sv.failed_checks(path, 1, [], no_next, False, FPS) == []             # ...unless the shot just began
+    assert not sv.starts_midair(30, [28])                                       # 2 frames off is near enough...
+    assert sv.starts_midair(30, [27])                                           # ...3 is not...
+    assert not sv.starts_midair(1, [])                                          # ...unless the shot just began
+    assert sv.failed_checks(path, 30, [27], no_next, False, FPS) == []          # session H: drawn, marked mid-air
+    monkeypatch.setattr(sv, "SHOW_MIDAIR_STARTS", False)                        # G's view hides it
+    assert sv.failed_checks(path, 30, [27], no_next, False, FPS) == ["starts away from a contact"]
+    assert sv.failed_checks(path, 30, [28], no_next, False, FPS) == []
     fast = straight([5.0, 11.0, 1.5], [5.0, 19.0, 1.5], 5)                     # 8 m in 5 frames: 48 m/s
     assert "faster than 45 m/s" in sv.failed_checks(fast, 30, [30], no_next, False, FPS)
     sky_lob = sv.arc_between([5.0, 9.0, 2.0], [5.0, 15.0, 0.0], 95, FPS)      # 3.2 s in the air: about 13 m up
@@ -85,8 +89,12 @@ def synthetic_clip():
 def test_side_view_checks_each_flight_and_infers_the_lost_one():
     overlay, rows = synthetic_clip()
     block = sv.side_view(overlay, rows, [(0, 120)], {65: 1.2}, [5.0, -17.0, 8.0], FPS)
-    assert block["checks"] == [{"failed": []}]
-    assert block["counts"]["drawn"] == 1 and block["counts"]["inferred"] == 1
+    assert block["checks"] == [{"failed": [], "midair_start": False}]
+    assert block["counts"]["drawn"] == 1 and block["counts"]["inferred"] == 1 and block["counts"]["drawn_midair"] == 0
+    overlay["flights"][0]["first"] = 20                                         # picked up 10 frames after the hit
+    picked_up = sv.side_view(overlay, rows, [(0, 120)], {}, None, FPS)
+    assert picked_up["checks"] == [{"failed": [], "midair_start": True}] and picked_up["counts"]["drawn_midair"] == 1
+    overlay["flights"][0]["first"] = 10
     arc = block["inferred"][0]
     assert (arc["first"], arc["last"], arc["from"], arc["to"]) == (45, 65, "floor", "racket")
     assert arc["points_m"][-1] == pytest.approx([6.0, 17.0, 1.2], abs=0.02)    # above the hitter, at the wrist

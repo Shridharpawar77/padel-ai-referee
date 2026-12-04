@@ -1348,3 +1348,25 @@ renders were copied to `data/demo_data_before_h/` and
   `ball_clean` and `side_view` blocks of each clip's overlay.json (from its
   own overlay and events and the frozen derived data, read only), instead of
   `build_demo.py`, which rebuilds every file and stamps new meta.
+
+### Item 2: flights the tracker picked up mid-air
+
+- **Where:** `padel.viz.side_view`, behind `SHOW_MIDAIR_STARTS` (on).
+  `failed_checks` no longer lists "starts away from a contact" when the
+  switch is on; `starts_midair` gives the same test as a flag, and each
+  flight's check record carries it (`midair_start`). With the switch off,
+  the check hides as in G (tested).
+- **Drawn like any passing flight** (2 px line, F's labels), with a small
+  hollow circle at its first point, in the ball's colour and smaller than
+  the contact circles (which use the event log's colours). The page's text
+  under the side view and the figure's legend say "hollow circle: the
+  tracker picks the ball up here, not at a logged contact"; the caption
+  gives the clip's count of them.
+- **Every other check still hides** (under the net, behind a wall, outside a
+  side wall, over a wall top, faster than 45 m/s, higher than 12 m).
+- **Inferred arcs recomputed** with the new set of drawn flights: still 10
+  drawn in all; shot 18's one rejected arc (a 12.5 m lob between two hits 3
+  s apart) is no longer tried, because a drawn flight now lies between
+  those two contacts.
+- **Result:** 29 of 54 flights drawn (G: 17), 12 of them with a hollow
+  start, exactly the 12 G found failing only this check; 25 hidden.

@@ -124613,31 +124613,36 @@
  "side_view": {
   "checks": [
    {
-    "failed": []
+    "failed": [],
+    "midair_start": false
    },
    {
-    "failed": []
-   },
-   {
-    "failed": [
-     "passes under the net",
-     "starts away from a contact"
-    ]
+    "failed": [],
+    "midair_start": false
    },
    {
     "failed": [
-     "starts behind the far wall"
-    ]
+     "passes under the net"
+    ],
+    "midair_start": true
    },
    {
     "failed": [
      "starts behind the far wall"
-    ]
+    ],
+    "midair_start": false
+   },
+   {
+    "failed": [
+     "starts behind the far wall"
+    ],
+    "midair_start": false
    },
    {
     "failed": [
      "starts behind the near wall"
-    ]
+    ],
+    "midair_start": false
    }
   ],
   "inferred": [],
@@ -124652,9 +124657,9 @@
    "flights": 6,
    "drawn": 2,
    "hidden": 4,
+   "drawn_midair": 0,
    "hidden_by_check": {
     "passes under the net": 1,
-    "starts away from a contact": 1,
     "starts behind the far wall": 2,
     "starts behind the near wall": 1
    },

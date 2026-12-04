@@ -52,6 +52,8 @@ def draw_paths(ax, overlay: dict, checked: bool) -> None:
             ax.plot(ys, zs, color=FLIGHT, linewidth=1.2)
         elif passed(overlay, i):
             ax.plot(ys, zs, color=FLIGHT, linewidth=2)
+            if overlay["side_view"]["checks"][i].get("midair_start"):      # session H: picked up mid-air
+                ax.scatter(ys[0], zs[0], s=22, facecolors="none", edgecolors=FLIGHT, linewidths=1.4, zorder=3)
     for arc in overlay["side_view"]["inferred"] if checked else []:
         ys, zs = zip(*[(p[1], p[2]) for p in arc["points_m"]])
         ax.plot(ys, zs, color=INFERRED, linewidth=1.5, linestyle=(0, (4, 3)))
@@ -93,6 +95,8 @@ def draw_side(ax, overlay: dict, rows: list[dict], title: str, checked: bool) ->
     if checked:
         ax.plot([], [], color=FLIGHT, linewidth=2, label="fitted, passed the checks")
         ax.plot([], [], color=INFERRED, linewidth=1.5, linestyle=(0, (4, 3)), label="inferred, no detections")
+        ax.scatter([], [], s=22, facecolors="none", edgecolors=FLIGHT, linewidths=1.4,
+                   label="hollow circle: the tracker picks the ball up here, not at a logged contact")
     ax.set_xlim(-0.5, 20.5)
     ax.set_ylim(-0.3, 8)
     ax.set_aspect("equal")

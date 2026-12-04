@@ -663,6 +663,11 @@ function drawSideFlights(ctx, frame) {
     if (frame <= flight.last) {
       sideDot(ctx, flight.points_m[upTo].slice(1), 6, BALL_COLOUR);
     }
+    // Session H: a flight the tracker picked up mid-air (not at a logged contact) gets a small hollow circle
+    // at its first point.
+    if (sideView && sideView.checks[i].midair_start) {
+      sideDot(ctx, flight.points_m[0].slice(1), 5, BALL_COLOUR, true);
+    }
   });
 }
 
@@ -723,7 +728,8 @@ function sideCaption(overlay) {
   }
   const counts = sideView.counts;
   const why = Object.entries(counts.hidden_by_check).map(([check, n]) => `${check} ${n}`).join(", ");
-  return `This clip: ${counts.drawn} of ${counts.flights} fitted flights drawn solid (they passed every check); ` +
+  const midair = counts.drawn_midair ? `, ${counts.drawn_midair} of them picked up mid-air (hollow circle)` : "";
+  return `This clip: ${counts.drawn} of ${counts.flights} fitted flights drawn solid (they passed every check${midair}); ` +
     `${counts.hidden} hidden${why ? ` (${why}; a flight can fail more than one)` : ""}; ${counts.inferred} ` +
     `inferred arc${counts.inferred === 1 ? "" : "s"} dashed (${counts.inferred_rejected} more failed the checks ` +
     "and are not drawn).";
