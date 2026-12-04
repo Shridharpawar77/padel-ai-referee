@@ -84,4 +84,12 @@ pre { max-height: 320px; overflow: auto; background: #fff; border: 1px solid var
 .trust.unreliable { background: var(--unreliable); }
 footer { margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); }
 
-@media (max-width: 700px) { main { grid-template-columns: 1fr; } }
+/* A phone (session I checked 390 px): the clip picker wraps under the title and shrinks to the screen, and a wide
+   table scrolls inside its own box instead of pushing the page sideways. */
+@media (max-width: 700px) {
+  main { grid-template-columns: 1fr; }
+  header { flex-wrap: wrap; }
+  header > label { display: flex; gap: 6px; align-items: center; max-width: 100%; }
+  #clip-picker { min-width: 0; max-width: 100%; flex: 1; }
+  table { display: block; overflow-x: auto; }
+}
