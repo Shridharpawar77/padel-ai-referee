@@ -1394,3 +1394,27 @@ renders were copied to `data/demo_data_before_h/` and
   child it started (both gone), and one real run: a 20 s cut of the 60 s
   clip, cancelled 40 s after the upload while `run_players_detect.py` was
   running; 8 s later `ps` showed none of the run's processes.
+
+### Item 3: videos, figures and the site
+
+- **Faststart was already on.** Both encoders (`padel.viz.render.encode`
+  and `padel.viz.media.cut_clip`) already passed `-movflags +faststart`;
+  `scripts/check_faststart.py` reads each MP4's top-level boxes and found
+  moov before mdat in every file the site serves, every rendered clip and
+  all three reels (G's and H's). Nothing needed remuxing; `--fix` remuxes
+  with `-c copy` if a file ever fails.
+- **Rendered beside the old files, then swapped.** `render_demo_video.py`
+  and `export_site.py` gained output-folder options; H's clips and reels
+  went to `data/demo_rendered_h/` and the site to `dist/site_h/` (served on
+  port 8010 for the check), and replaced G's only when complete. G's copies
+  stay in `data/demo_rendered_before_h/` and `dist/site_before_h/`. The CRF
+  search started from G's `encoding.json` and ended on G's CRFs (every file
+  under 25 MB; Kuwait 3 at CRF 25, outside 18 to 23, as before).
+- **Figures:** only `side_view_eval_shot_018.png` changed (4 of 8 flights
+  drawn, one with a hollow start). The demo still (shot 18, frame 439) is
+  pixel-identical between G's and H's renders, so it was not changed.
+- **The page's ball note** now says the curve limit grows to 10 px for a
+  fast ball and gives the clip's bend cuts; README and LIMITATIONS changed
+  only where items 1 and 2 changed a number or a rule. The README does not
+  mention the app's new cancel button (the brief limited README changes to
+  items 1 and 2).

@@ -948,8 +948,9 @@ function ballNote(overlay) {
   }
   const counts = overlay.ball_clean.counts;
   return `Ball: confirmed path segments only, ${counts.shown} of ${counts.pieces} track pieces in this clip ` +
-    "(each piece needs 8 detected frames, 60% of its frames detected, its fitted curve within 5 px, real " +
-    "movement, and no start on a player's head or feet). The hidden pieces stay in the scored track: the " +
+    "(each piece needs 8 detected frames, 60% of its frames detected, its fitted curve within 5 px, up to 10 px " +
+    "for a fast ball, real movement, and no start on a player's head or feet; a piece is also cut where its " +
+    `path bends, ${counts.bend_cuts || 0} such cuts here). The hidden pieces stay in the scored track: the ` +
     "scores are unchanged. Tick \"raw detections\" to see every detection.";
 }
 

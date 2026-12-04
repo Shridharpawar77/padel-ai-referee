@@ -242,18 +242,20 @@ contact typing fails the same way as on Rotterdam (bursts of false wall
 contacts on the far half). No labels, so no score
 ([docs/final_report.md](docs/final_report.md), "The other match").
 
-**What the page and the videos draw (session G, display only):** the ball
+**What the page and the videos draw (sessions G and H, display only):** the ball
 only on **confirmed path segments**: track pieces with at least 8 detected
-frames, 60% of their frames detected, a fitted curve within 5 px and real
-movement, drawn as one fading trail and one ring, with an ellipse on the
-floor at each floor bounce. On the demo clips that leaves a ring on 14 to
-43% of the frames (it sat on 43 to 88% before, often on heads, shoes,
+frames, 60% of their frames detected, a fitted curve within 5 px (up to
+10 px for a fast ball) and real movement, with a piece also cut where its path
+bends (a bounce the rally log missed), drawn as one fading trail and one ring, with an ellipse on the
+floor at each floor bounce. On the demo clips that leaves a ring on 18 to
+44% of the frames (it sat on 43 to 88% before, often on heads, shoes,
 logos and the ball's reflection); the page's "raw detections" switch shows
 every detection again. The side view draws only the fitted flights that
 **obey physics** (clear the net, stay inside the walls and above the floor,
-start at a contact, at most 45 m/s): 17 of the 54 flights on the demo clips;
-37 are hidden (a flight can fail more than one check: 23 start away from a
-logged contact, 19 start or go behind the glass, 4 pass under the net, 3
+at most 45 m/s): 29 of the 54 flights on the demo clips, 12 of them with a
+hollow circle where the tracker picked the ball up away from a logged
+contact; 25 are hidden (a flight can fail more than one check: 19 start or
+go behind the glass, 4 pass under the net, 3
 leave through a side wall or over a wall top; "show rejected flights"
 brings them back in grey), and 10 dashed arcs
 infer the flight where the track was lost. **None of this changes a

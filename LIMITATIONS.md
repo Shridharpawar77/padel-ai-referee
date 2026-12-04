@@ -8,13 +8,55 @@ Each entry says what happens, the evidence, what it affects, and its status.
 **What the demo draws is not what is scored (since session G, 4 Dec).** The
 page and the videos show the ball only on confirmed path segments (track
 pieces that pass the gates of `padel.viz.ball_pieces`) and the side view
-only on flights that pass its physics checks (17 of 54 on the demo clips).
+only on flights that pass its physics checks (29 of 54 on the demo clips
+since session H).
 Hiding them changes no score: every scored output (`results/`, `labels/`,
 `configs/`, `data/derived/events/`, 865 files) has the same sha256 as before
 session G. The page's "raw detections" and "show rejected flights" switches
 show everything that was hidden.
 
 ## Known failures
+
+### 2026-12-04 (session H): bend cuts rarely fire; the clean ball still shows on only 18 to 44% of a clip's frames
+
+- **What:** session H cuts a piece where its path bends when one quadratic
+  cannot fit it, and lets the curve gate's RMS limit grow with speed (the
+  larger of 5 px and a quarter of the median speed in px per frame, at most
+  10 px). The ring now shows on 23% (eval shot 20), 40% (18), 29% (67), 32%
+  and 44% (Kuwait 3 and 15), 27%, 39% and 18% (dev 32, 80, 30) of the
+  frames; 6 of 8 are still under 40%. **Bend cuts fired only 3 times** in
+  the 8 clips; most of the gain is the speed-scaled limit. Eval shot 67,
+  frames 285 to 332, is still hidden: the bend at frame 300 is found, but
+  the 9 detections before it sit 10 to 13 px off any quadratic.
+- **The ring is off the ball a little more often**, because it is on screen
+  more: by eye on the eval crop sheets, 1.1, 1.8 and 1.4 s per minute off
+  the ball on shots 20, 18 and 67 (G: 0.6, 1.7, 0.9), or 2.6, 4.8 and 2.8
+  counting every unclear crop as off (G: 1.5, 5.0, 3.2). About three "off"
+  crops per sheet cannot resolve differences this small.
+- **ASSUMPTION:** a fast ball's detections lead it, so a larger RMS is
+  allowed on fast pieces (`padel.viz.ball_pieces.rms_limit`). A fast piece
+  of something else that moves fast (a racket head) could pass as well;
+  none was seen on the crop sheets.
+- **Evidence:** `demo/qa/h/clean_ball_qa.json`, `demo/qa/h/shot_0{20,18,67}_ring_after.jpg`,
+  `demo/qa/h/shot_0{30,32,80,20,18,67}_ring_added.jpg` (only the ring frames
+  H adds), `docs/final_report_H.md`.
+- **Affects:** what the page and the videos show; no score.
+- **Status:** open. Version 2 tracks the ball by whole flight pieces.
+
+### 2026-12-04 (session H): 12 drawn side-view flights start in mid-air
+
+- **What:** flights that fail only "starts away from a contact" are now
+  drawn, with a hollow circle at their first point: 12 on the 8 demo clips.
+  They start where C3 cut a track segment at a contact candidate that the
+  rally log later dropped, so the part of the flight between the real
+  contact and the circle is missing from the side view. Passing the other
+  checks does not prove their depth is right (the one-camera problem in the
+  entry below).
+- **Evidence:** `demo/qa/h/side_shot_0{20,18,67}_h.png`; per clip counts in
+  `docs/final_report_H.md`.
+- **Affects:** the side view and its deck still only; no score.
+- **Status:** open. `SHOW_MIDAIR_STARTS = False` in `padel.viz.side_view`
+  hides them again.
 
 ### 2026-12-04 (session G): two thirds of the fitted flights break physics as drawn
 
@@ -24,7 +66,8 @@ show everything that was hidden.
   start or go behind the glass (11 start behind the near glass, 1 goes
   behind it; 4 start behind the far glass, 3 go behind it), 4 pass under the
   net, 3 leave through a side wall or over a wall top (a flight can fail
-  more than one). 17 are drawn. This is the one-camera depth problem: a fit can slide a
+  more than one). 17 are drawn (session H: 29, drawing the 12 that fail only
+  the start check, marked). This is the one-camera depth problem: a fit can slide a
   flight along the camera's line of sight, under the net or behind the
   glass, and still match the pixels.
 - **Inferred arcs** (the flight joining two asserted contacts where the
@@ -60,8 +103,9 @@ show everything that was hidden.
   pieces stay in the track every score was computed from). The gates were
   not loosened to raise the share; the "raw detections" switch shows every
   point.
-- **Status:** open, by design for now. Version 2 tracks the ball by whole
-  flight pieces instead (`README.md`, "Version 2").
+- **Status:** open, by design for now. Session H raised it to 18 to 44%
+  (the entry above). Version 2 tracks the ball by whole flight pieces
+  instead (`README.md`, "Version 2").
 
 ### 2026-12-04 (session G): the clean ring is still off the ball now and then
 

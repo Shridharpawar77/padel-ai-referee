@@ -95,7 +95,7 @@ def side_view_figure(clip_id: str, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(10, 4.6), dpi=150)
     arcs = f"{counts['inferred']} inferred arc" + ("" if counts["inferred"] == 1 else "s")
     title = (f"Side view, {clip_id} (eval): {counts['drawn']} of {counts['flights']} fitted flights pass the physics "
-             f"checks, {counts['hidden']} hidden; {arcs} dashed")
+             f"checks ({counts.get('drawn_midair', 0)} picked up mid-air), {counts['hidden']} hidden; {arcs} dashed")
     draw_side(ax, overlay, rows, title, checked=True)
     ax.legend(frameon=False, fontsize=7, loc="upper right", bbox_to_anchor=(1.0, 0.78), ncol=3)   # under the list
     drawn = [f for i, f in enumerate(overlay["flights"]) if passed(overlay, i)]
