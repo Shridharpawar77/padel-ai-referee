@@ -298,7 +298,10 @@ per eval clip.
 **Version 2 (after submission):** one full camera per shot from the net
 tape and the glass tops as well as the floor lines; each rally solved as one
 physics problem anchored at its contacts, with the net and the walls as
-limits (expect depth errors of 0.2 to 0.5 m instead of about 0.8 m); ball
+limits (expect depth errors of 0.2 to 0.5 m instead of about 0.8 m; a preview
+on one dev rally, not scored, is in [docs/v2_preview.md](docs/v2_preview.md):
+it draws almost four times as much physically valid path, but twice as far
+from the pixels, because most contacts are missing from the log); ball
 tracking by whole flight pieces, with a mirror test for glass reflections;
 WASB fine-tuned on our own padel frames; TrackNetV3 as a second opinion
 only where WASB's track has a gap (it had a peak at 93 of the 94 bounces the

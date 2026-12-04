@@ -967,7 +967,12 @@ Not built; the pipeline stays frozen. In order:
 2. **Each rally solved as one physics problem** anchored at its contacts,
    with the net and the walls as hard limits, so no flight can pass under
    the tape or behind the glass; expect depth errors of 0.2 to 0.5 m instead
-   of about 0.8 m along the camera's line of sight.
+   of about 0.8 m along the camera's line of sight. A preview on one dev
+   rally (session I, [docs/v2_preview.md](docs/v2_preview.md), not scored):
+   it recovers a simulated rally's heights within 0.13 m, and on dev shot 32
+   draws 583 frames of physically valid path against today's 154. But its
+   reprojection RMS doubles (5.3 to 10.1 px), because the rally log misses
+   most contacts and the fit has to find them itself.
 3. **Ball tracking by whole flight pieces**, with the mirror test for glass
    reflections, instead of one point per frame.
 4. **WASB fine-tuned on our own padel frames** (or TrackNetV3 back in the
