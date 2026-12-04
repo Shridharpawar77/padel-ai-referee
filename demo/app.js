@@ -860,6 +860,15 @@ const METRIC_LABELS = {
   winners: "Winners",
   errors: "Errors",
   forced_vs_unforced: "Forced vs unforced errors",
+  outcomes: "Winners, errors, forced vs unforced",
+};
+// Session I: the outcome counts in scouting.json are 0 because no rally outcome is ever called (the outcome call
+// abstains on every rally), not because none happened; the page says "withheld" instead of showing a 0.
+const OUTCOMES_WITHHELD = {
+  value: "withheld",
+  trust: "unreliable",
+  reason: "they need who won each rally, and the outcome call abstains on every rally (0 of 12 called on eval); " +
+    "forced against unforced is a judgement call, not computed",
 };
 
 function formatValue(name, value) {
@@ -921,13 +930,14 @@ function playerCard(name, panel) {
   title.textContent = `${name} (${panel.tracked_seconds.toFixed(0)} s tracked)`;
   title.style.color = playerColour({ name });
   card.append(title, heatmapCanvas(panel.positioning.heatmap_seconds));
-  for (const group of ["positioning", "movement", "outcomes"]) {
+  for (const group of ["positioning", "movement"]) {
     for (const [metric, value] of Object.entries(panel[group])) {
       if (metric !== "heatmap_seconds") {
         card.append(metricBlock(metric, value));
       }
     }
   }
+  card.append(metricBlock("outcomes", OUTCOMES_WITHHELD));
   return card;
 }
 
@@ -937,8 +947,9 @@ function sidesCard(sides) {
   const title = document.createElement("h3");
   title.textContent = "Points won by court end";
   const value = sides.value;
-  const text = value.points ? `near ${value.near} / far ${value.far} of ${value.points}` : "no points called yet";
-  card.append(title, metricBlock("points by end", { ...sides, value: text }));
+  const called = value.points ? { ...sides, value: `near ${value.near} / far ${value.far} of ${value.points}` }
+    : OUTCOMES_WITHHELD;
+  card.append(title, metricBlock("points by end", called));
   return card;
 }
 
