@@ -29,7 +29,7 @@ FIGURES = Path("docs/figures")
 MAX_WIDTH_PX = 1600
 MAX_BYTES = 300 * 1000
 COPIES = {
-    "demo_still_eval_shot_018.jpg": Path("demo/qa/g/shot_018_0439.jpg"),     # session G's clean ball, 1080p
+    "demo_still_eval_shot_018.jpg": Path("demo/qa/h3_render/shot_018_0439.jpg"),   # session H3's ball, 1080p
     "court_and_walls_shot_018.jpg": Path("data/qa/events/camera/shot_018.jpg"),
     "flights_from_above_and_side_shot_080.jpg": Path("data/qa/events/c3/flights_views_shot_080.png"),
 }
