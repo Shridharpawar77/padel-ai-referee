@@ -5,10 +5,12 @@ then per clip data/<id>/{overlay,events,scouting}.json and the clip's video
 (media/<id>.mp4). Nothing else goes to the host: no reel, no QA stills.
 
 With --serve-check it serves dist/site/ with Python's http.server on a free
-local port and fetches every file once, comparing the bytes.
+local port (or --port) and fetches every file once, comparing the bytes.
+--out writes the site to another folder, so a new export can be checked
+before it replaces the old one (session H).
 
 Usage:
-    python scripts/export_site.py [--serve-check]
+    python scripts/export_site.py [--serve-check] [--port 8010] [--out dist/site_new]
 """
 
 from __future__ import annotations
@@ -65,9 +67,10 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
-def serve_check(files: list[Path]) -> None:
-    """Serve dist/site/ and fetch every file once; raise on a missing or different file."""
-    port = free_port()
+def serve_check(files: list[Path], port: int | None = None) -> None:
+    """Serve dist/site/ (on port, else a free one) and fetch every file once; raise on a missing or different
+    file."""
+    port = port or free_port()
     server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1",
                                "--directory", str(SITE)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
@@ -77,21 +80,25 @@ def serve_check(files: list[Path]) -> None:
                 body = response.read()
             if rel != Path("") and body != (SITE / rel).read_bytes():
                 raise RuntimeError(f"{rel}: served bytes differ")
-        print(f"served and fetched {len(files) + 1} URLs from dist/site on port {port}")
+        print(f"served and fetched {len(files) + 1} URLs from {SITE} on port {port}")
     finally:
         server.terminate()
 
 
 def main() -> None:
+    global SITE                                     # --out: export beside the old site (session H)
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--serve-check", action="store_true")
+    parser.add_argument("--port", type=int, help="the port for --serve-check (default: a free one)")
+    parser.add_argument("--out", type=Path, default=SITE, help="where the site goes")
     args = parser.parse_args()
+    SITE = args.out
     files = site_files()
     total = export(files)
-    print(f"dist/site: {len(files)} files, {total / 1e6:.1f} MB; largest "
+    print(f"{SITE}: {len(files)} files, {total / 1e6:.1f} MB; largest "
           f"{max((SITE / f).stat().st_size for f in files) / 1e6:.1f} MB")
     if args.serve_check:
-        serve_check(files)
+        serve_check(files, args.port)
 
 
 if __name__ == "__main__":
