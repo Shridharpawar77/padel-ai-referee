@@ -249,8 +249,10 @@ def draw_clean_ball(img: np.ndarray, index: dict, frame: int, fps: float) -> Non
 
 # ----------------------------------------------------------------- event panel
 def live_badges(rows: list[dict], frame: int) -> list[dict]:
-    """Rows whose line is in the event panel at this frame: the newest MAX_BADGES, newest first."""
-    live = [row for row in rows if row.get("badge") and row["frame"] <= frame < row["frame"] + BADGE_FRAMES]
+    """Rows whose line is in the event panel at this frame: the newest MAX_BADGES, newest first. Only rows whose
+    tag shows (padel.viz.tags, session H3: no untyped contacts, one per burst); rows without a tag field show."""
+    live = [row for row in rows if row.get("badge") and row.get("tag", "shown") == "shown"
+            and row["frame"] <= frame < row["frame"] + BADGE_FRAMES]
     return live[::-1][:MAX_BADGES]
 
 

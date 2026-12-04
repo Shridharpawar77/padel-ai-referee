@@ -56,6 +56,8 @@
         <label><input type="checkbox" id="show-badges" checked> event log</label>
         <label title="every per-frame ball detection, as drawn before session G"><input type="checkbox"
           id="show-raw"> raw detections</label>
+        <label title="every contact's tag, untyped ones and repeats in a burst included (hidden by default)"><input
+          type="checkbox" id="show-all-tags"> all contacts</label>
       </div>
       <p id="ball-note" class="hint"></p>
       <h2>Side view of the ball's flight</h2>
@@ -117,6 +119,7 @@
       <thead><tr><th>Time</th><th>Frame</th><th>Event</th><th>Who / where</th><th>Calls</th><th>Why</th></tr></thead>
       <tbody></tbody>
     </table>
+    <p id="tags-note" class="hint"></p>
     <details>
       <summary>JSON event log (rally logs as the pipeline wrote them; source frames)</summary>
       <pre id="event-json"></pre>

@@ -348,10 +348,16 @@ function kindColour(row) {
   return KIND_COLOURS[row.kind] || KIND_COLOURS.other;
 }
 
+// Session H3 (padel.viz.tags): a row's tag shows unless it is an untyped contact or merged into a burst's tag;
+// "all contacts" shows every one again. Rows from before session H3 have no tag field and always show.
+function tagShown(row) {
+  return byId("show-all-tags").checked || !row.tag || row.tag === "shown";
+}
+
 // Rows whose line is in the event panel at this frame: the newest MAX_BADGES, newest first.
 function liveBadges(frame) {
   return state.events.rows
-    .filter((row) => row.badge && row.frame <= frame && frame < row.frame + BADGE_FRAMES)
+    .filter((row) => row.badge && tagShown(row) && row.frame <= frame && frame < row.frame + BADGE_FRAMES)
     .reverse()
     .slice(0, MAX_BADGES);
 }
@@ -419,7 +425,7 @@ function drawEventPanel(ctx, frame) {
 function drawContactRings(ctx, frame) {
   ctx.lineWidth = 3;
   for (const row of state.events.rows) {
-    if (row.badge && row.position_px && row.frame <= frame && frame < row.frame + RING_FRAMES) {
+    if (row.badge && tagShown(row) && row.position_px && row.frame <= frame && frame < row.frame + RING_FRAMES) {
       ctx.strokeStyle = kindColour(row);
       ctx.beginPath();
       ctx.arc(row.position_px[0], row.position_px[1], 22, 0, 2 * Math.PI);
@@ -811,9 +817,24 @@ function tableRow(row) {
   return tr;
 }
 
+// The line under the event list: how many contacts the tags leave out, and that the scores count them all.
+function tagsNote(events) {
+  const counts = events.tag_counts;
+  if (!counts || counts.mode !== "typed") {
+    return "";
+  }
+  if (byId("show-all-tags").checked) {
+    return "Every contact tagged, untyped ones included. The scores count every contact.";
+  }
+  return `${counts.untyped_hidden} untyped contacts hidden; ${counts.merged} merged into a burst's tag ` +
+    "(same kind within 5 frames: the most probable shows). Tags show typed contacts only (floor, glass, mesh, " +
+    "net, racket, body) and the calls; the scores count every contact. Tick \"all contacts\" to see them all.";
+}
+
 function renderEventTable() {
   const body = byId("events").querySelector("tbody");
-  body.replaceChildren(...state.events.rows.map(tableRow));
+  body.replaceChildren(...state.events.rows.filter(tagShown).map(tableRow));
+  byId("tags-note").textContent = tagsNote(state.events);
   byId("events-status").hidden = state.events.status !== "pending";
   byId("event-json").textContent = JSON.stringify(state.events.rallies, null, 1);
 }
@@ -1015,6 +1036,10 @@ function wireControls(clips) {
   }
   byId("show-raw").addEventListener("change", () => {
     byId("ball-note").textContent = ballNote(state.overlay);
+    redraw();
+  });
+  byId("show-all-tags").addEventListener("change", () => {
+    renderEventTable();
     redraw();
   });
   byId("play").addEventListener("click", togglePlay);

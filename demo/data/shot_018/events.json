@@ -1841,7 +1841,8 @@
    "badge": null,
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 114,
@@ -1916,7 +1917,8 @@
      "reason": "leans fault, but the event itself has p 0.26",
      "point_source": null
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 114,
@@ -1935,7 +1937,8 @@
    "badge": "Hit \u00b7 team_A_right",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 134,
@@ -1958,7 +1961,8 @@
    "badge": "Wall \u00b7 mesh",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 147,
@@ -1981,7 +1985,8 @@
    "badge": "Wall \u00b7 mesh",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 161,
@@ -2000,7 +2005,8 @@
    "badge": "Hit \u00b7 team_A_right",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 169,
@@ -2019,7 +2025,8 @@
    "badge": "Hit \u00b7 team_B_left",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 173,
@@ -2038,7 +2045,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 177,
@@ -2072,7 +2080,8 @@
      "reason": "leans in, but the event itself has p 0.32",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 182,
@@ -2091,7 +2100,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 186,
@@ -2110,7 +2120,8 @@
    "badge": "Hit \u00b7 team_A_right",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 246,
@@ -2129,7 +2140,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 250,
@@ -2163,7 +2175,8 @@
      "reason": "leans in, but the event itself has p 0.38",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 269,
@@ -2182,7 +2195,8 @@
    "badge": "Hit \u00b7 team_A_right",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 276,
@@ -2201,7 +2215,8 @@
    "badge": "Hit \u00b7 team_B_left",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 311,
@@ -2220,7 +2235,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 320,
@@ -2243,7 +2259,8 @@
    "badge": "Hit \u00b7 team_A_right",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 326,
@@ -2262,7 +2279,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 330,
@@ -2281,7 +2299,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 339,
@@ -2304,7 +2323,8 @@
    "badge": "Wall \u00b7 mesh",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 375,
@@ -2323,7 +2343,8 @@
    "badge": "Hit \u00b7 team_A_right",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 439,
@@ -2357,7 +2378,8 @@
      "reason": "leans in, but the event itself has p 0.28",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 446,
@@ -2380,7 +2402,8 @@
    "badge": "Wall \u00b7 glass",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 455,
@@ -2399,7 +2422,8 @@
    "badge": "Hit \u00b7 team_A_left",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 460,
@@ -2433,7 +2457,8 @@
      "reason": "leans in, but the event itself has p 0.31",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 518,
@@ -2452,7 +2477,8 @@
    "badge": "Hit \u00b7 team_A_left",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 523,
@@ -2471,7 +2497,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 542,
@@ -2494,7 +2521,8 @@
    "badge": "Wall \u00b7 mesh",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 549,
@@ -2517,7 +2545,8 @@
    "badge": "Wall \u00b7 mesh",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 559,
@@ -2540,7 +2569,8 @@
    "badge": "Wall \u00b7 glass",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 566,
@@ -2559,7 +2589,8 @@
    "badge": "Hit \u00b7 team_B_right",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 599,
@@ -2582,7 +2613,8 @@
    "badge": "Wall \u00b7 glass",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 639,
@@ -2605,7 +2637,8 @@
    "badge": "Wall \u00b7 glass",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 648,
@@ -2624,7 +2657,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 654,
@@ -2643,7 +2677,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 659,
@@ -2666,7 +2701,8 @@
    "badge": "Hit \u00b7 team_A_left",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 694,
@@ -2685,7 +2721,8 @@
    "badge": "Hit \u00b7 team_A_right",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 698,
@@ -2704,7 +2741,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 702,
@@ -2738,7 +2776,8 @@
      "reason": "leans in, but the event itself has p 0.13",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 731,
@@ -2761,7 +2800,8 @@
    "badge": "Wall \u00b7 glass",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 743,
@@ -2784,7 +2824,8 @@
    "badge": "Hit \u00b7 team_B_left",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 754,
@@ -2803,7 +2844,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 758,
@@ -2826,7 +2868,8 @@
    "badge": "Wall \u00b7 glass",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 795,
@@ -2845,7 +2888,8 @@
    "badge": "Hit \u00b7 team_A_left",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 812,
@@ -2864,7 +2908,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 820,
@@ -2898,7 +2943,8 @@
      "reason": "leans in, but the event itself has p 0.38",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 835,
@@ -2932,7 +2978,8 @@
      "reason": "leans in, but the event itself has p 0.45",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 840,
@@ -2951,7 +2998,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 844,
@@ -2970,7 +3018,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 848,
@@ -2989,7 +3038,8 @@
    "badge": "Hit \u00b7 team_B_left",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 860,
@@ -3023,7 +3073,8 @@
      "reason": "leans in, but the event itself has p 0.19",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 882,
@@ -3042,7 +3093,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 886,
@@ -3061,7 +3113,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 890,
@@ -3080,7 +3133,8 @@
    "badge": "Hit \u00b7 team_A_left",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 896,
@@ -3099,7 +3153,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 901,
@@ -3133,7 +3188,8 @@
      "reason": "leans in, but the event itself has p 0.06",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 905,
@@ -3152,7 +3208,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 921,
@@ -3175,7 +3232,8 @@
    "badge": "Wall \u00b7 glass",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 925,
@@ -3198,7 +3256,8 @@
    "badge": "Wall \u00b7 glass",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "merged"
   },
   {
    "frame": 929,
@@ -3217,7 +3276,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 934,
@@ -3251,7 +3311,8 @@
      "reason": "confidence 0.57 below 0.90",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 999,
@@ -3270,7 +3331,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 1003,
@@ -3293,7 +3355,8 @@
    "badge": "Wall \u00b7 glass",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 1037,
@@ -3327,7 +3390,8 @@
      "reason": "leans in, but the event itself has p 0.35",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 1043,
@@ -3346,7 +3410,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 1048,
@@ -3365,7 +3430,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 1052,
@@ -3384,7 +3450,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 1057,
@@ -3418,7 +3485,8 @@
      "reason": "leans in, but the event itself has p 0.39",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 1061,
@@ -3437,7 +3505,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 1065,
@@ -3456,7 +3525,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 1070,
@@ -3490,7 +3560,8 @@
      "reason": "leans in, but the event itself has p 0.41",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 1070,
@@ -3506,7 +3577,8 @@
    "badge": null,
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 1070,
@@ -3537,7 +3609,8 @@
      "reason": "play continues after frame 4090, which the rules read as point-ending",
      "point_source": null
     }
-   ]
+   ],
+   "tag": "shown"
   }
  ],
  "invalid": [],
@@ -3912,5 +3985,11 @@
     ]
    }
   ]
+ },
+ "tag_counts": {
+  "mode": "typed",
+  "shown": 45,
+  "untyped_hidden": 25,
+  "merged": 1
  }
 }

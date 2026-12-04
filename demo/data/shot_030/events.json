@@ -791,7 +791,8 @@
    "badge": null,
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 79,
@@ -866,7 +867,8 @@
      "reason": "not seen: lands in box",
      "point_source": null
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 79,
@@ -885,7 +887,8 @@
    "badge": "Hit \u00b7 team_A_left",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 185,
@@ -908,7 +911,8 @@
    "badge": "Wall \u00b7 mesh",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 248,
@@ -927,7 +931,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 255,
@@ -946,7 +951,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 314,
@@ -980,7 +986,8 @@
      "reason": "leans in, but the event itself has p 0.55",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 324,
@@ -999,7 +1006,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 328,
@@ -1022,7 +1030,8 @@
    "badge": "Hit \u00b7 team_A_left",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 391,
@@ -1041,7 +1050,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 395,
@@ -1075,7 +1085,8 @@
      "reason": "leans in, but the event itself has p 0.46",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 403,
@@ -1098,7 +1109,8 @@
    "badge": "Hit \u00b7 team_A_left",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 404,
@@ -1132,7 +1144,8 @@
      "reason": "leans in, but the event itself has p 0.34",
      "point_source": "homography"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 416,
@@ -1155,7 +1168,8 @@
    "badge": "Wall \u00b7 glass",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 422,
@@ -1178,7 +1192,8 @@
    "badge": "Wall \u00b7 glass",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 432,
@@ -1201,7 +1216,8 @@
    "badge": "Wall \u00b7 glass",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 447,
@@ -1220,7 +1236,8 @@
    "badge": "Hit \u00b7 team_B_left",
    "kind": "hit",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 465,
@@ -1243,7 +1260,8 @@
    "badge": "Wall \u00b7 mesh",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 525,
@@ -1262,7 +1280,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 533,
@@ -1297,7 +1316,8 @@
      "reason": "leans in, but the event itself has p 0.56",
      "point_source": "flight"
     }
-   ]
+   ],
+   "tag": "shown"
   },
   {
    "frame": 541,
@@ -1316,7 +1336,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 546,
@@ -1335,7 +1356,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 597,
@@ -1358,7 +1380,8 @@
    "badge": "Wall \u00b7 glass",
    "kind": "wall",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 610,
@@ -1377,7 +1400,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 614,
@@ -1396,7 +1420,8 @@
    "badge": "Contact \u00b7 other",
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "untyped"
   },
   {
    "frame": 614,
@@ -1412,7 +1437,8 @@
    "badge": null,
    "kind": "other",
    "minimap": null,
-   "calls": []
+   "calls": [],
+   "tag": "shown"
   },
   {
    "frame": 614,
@@ -1443,7 +1469,8 @@
      "reason": "play continues after frame 8676, which the rules read as point-ending",
      "point_source": null
     }
-   ]
+   ],
+   "tag": "shown"
   }
  ],
  "invalid": [],
@@ -1554,5 +1581,11 @@
     ]
    }
   ]
+ },
+ "tag_counts": {
+  "mode": "typed",
+  "shown": 16,
+  "untyped_hidden": 9,
+  "merged": 0
  }
 }
