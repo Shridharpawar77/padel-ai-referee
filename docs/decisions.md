@@ -1428,3 +1428,8 @@ renders were copied to `data/demo_data_before_h/` and
   20 changed (ring on 22.5% of frames instead of 22.7%); its sheet was made
   and judged again (the numbers above are after the fix), and the clips and
   reels were rendered again.
+
+## 2026-12-04, session H2 (started after the deadline: report only)
+
+- **Built nothing.** `date` read 07:51 at the start, past the 07:40 deadline for `H2.done` and the 07:45 laptop close. The brief says a session that starts after 07:40 goes straight to item 5, so items 1 to 4 were not started and the page, the videos and the site stay as session H left them.
+- **Kept session H's commits.** The brief says H was stopped a few minutes in. The logs show it ran 06:01 to 06:29 with exit code 0, and it made seven commits (`758e77a` to `abd7a2c`). The tree was clean, so there was nothing uncommitted to put back. Undoing commits was not in the brief, and doing it after the deadline would leave the page half changed. H's `e7e24c2` already covers H2's item 3, the side view's mid-air starts. The plan for items 1, 2 and 4 is under "Left for tonight" in `docs/final_report_H2.md`.
