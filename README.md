@@ -242,15 +242,23 @@ contact typing fails the same way as on Rotterdam (bursts of false wall
 contacts on the far half). No labels, so no score
 ([docs/final_report.md](docs/final_report.md), "The other match").
 
-**What the page and the videos draw (sessions G and H, display only):** the ball
-only on **confirmed path segments**: track pieces with at least 8 detected
-frames, 60% of their frames detected, a fitted curve within 5 px (up to
-10 px for a fast ball) and real movement, with a piece also cut where its path
-bends (a bounce the rally log missed), drawn as one fading trail and one ring, with an ellipse on the
-floor at each floor bounce. On the demo clips that leaves a ring on 18 to
-44% of the frames (it sat on 43 to 88% before, often on heads, shoes,
-logos and the ball's reflection); the page's "raw detections" switch shows
-every detection again. The side view draws only the fitted flights that
+**What the page and the videos draw (sessions G, H and H3, display only):** the ball
+**where its track is consistent**: a ring on every detection that lands where
+the last two predicted it, once 4 such detections come in a row (dimmed
+through a gap of up to 3 frames), and a thin trail along its smoothed path
+for up to 1 s, restarting at contacts and sharp turns, with an ellipse on
+the floor at each floor bounce. Isolated detections, jumps that come
+straight back, things that do not move and runs on a player's head or feet
+are hidden. On the demo clips the ring is on 49 to 76% of the frames
+(sessions G and H's stricter drawing: 18 to 44%; every detection, before
+G: 43 to 88%), and by eye it sits off the ball for 0.8 to 1.7 s per minute
+on the eval clips (3.3 to 6.1 before G). `BALL_MODE = "strict"` in
+`src/padel/viz/ball_track.py` brings back G and H's drawing; the page's
+"raw detections" switch shows every detection again. **Tags** show only
+typed contacts (floor, glass, mesh, net, racket, body), one per burst of the
+same kind within 5 frames, plus the serve checks and the point call; the
+"all contacts" switch shows every one, and the scores count every contact.
+The side view draws only the fitted flights that
 **obey physics** (clear the net, stay inside the walls and above the floor,
 at most 45 m/s): 29 of the 54 flights on the demo clips, 12 of them with a
 hollow circle where the tracker picked the ball up away from a logged

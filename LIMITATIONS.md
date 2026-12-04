@@ -6,16 +6,48 @@ the day it was found. Newest first within each section.
 Each entry says what happens, the evidence, what it affects, and its status.
 
 **What the demo draws is not what is scored (since session G, 4 Dec).** The
-page and the videos show the ball only on confirmed path segments (track
-pieces that pass the gates of `padel.viz.ball_pieces`) and the side view
+page and the videos show the ball where its track is consistent (runs of at
+least 4 detections, each where the last two predict it, from session H3;
+isolated and static detections hidden; `padel.viz.ball_track`), tags only
+for typed contacts, one per burst (`padel.viz.tags`), and the side view
 only on flights that pass its physics checks (29 of 54 on the demo clips
 since session H).
 Hiding them changes no score: every scored output (`results/`, `labels/`,
 `configs/`, `data/derived/events/`, 865 files) has the same sha256 as before
-session G. The page's "raw detections" and "show rejected flights" switches
-show everything that was hidden.
+session G. The page's "raw detections", "all contacts" and "show rejected
+flights" switches show everything that was hidden.
 
 ## Known failures
+
+### 2026-12-04 (session H3): the ring is on screen more, but under 60% of the frames on every Rotterdam clip
+
+- **What:** the default ball drawing is now "track" (`padel.viz.ball_track`):
+  a ring on every run of 4 or more consistent detections. The ring shows on
+  51%, 57% and 54% of the frames of eval shots 20, 18 and 67, 49%, 58% and
+  30% of dev 32, 80 and 30, and 68% and 76% of Kuwait 3 and 15. The brief's
+  60% is missed on all six Rotterdam clips: the track's own detections
+  cover only 37 to 64% of their frames, and a ring carried past a run's end
+  sat off the ball in about 56 of 66 dev crops, so it was turned off.
+- **Off the ball:** by eye on the eval crop sheets, 0.8, 0.9 and 1.7 s per
+  minute on shots 20, 18 and 67 (3.2, 3.5, 3.4 counting unclear crops as
+  off), against 6.1, 5.2 and 3.3 before session G. Shot 67 misses the
+  brief's half-of-before-G target (1.65) by one crop of 38. G and H's
+  stricter drawing was 0.6 to 1.7 s per minute on a ring shown about half
+  as often.
+- **ASSUMPTION:** a detection that lands within 25 px (or 0.6 of the ball's
+  speed per frame) of where the last two predict it is the same ball. A
+  false point near the ball's path can join a run; a bounce or hit breaks
+  one, and a new run starts there.
+- **Rally-end tags cannot name their rule:** the rally log's outcome reason
+  is "play continues after frame N, which the rules read as point-ending",
+  so the "Point" tag says who it leans to, not "double bounce" or "mesh
+  after a bounce".
+- **Evidence:** `demo/qa/h3/clean_ball_qa.json`,
+  `demo/qa/h3/shot_0{20,18,67}_ring_after.jpg`,
+  `demo/qa/h3/shot_0{30,32,80}_ring_dim_{gap,end}.jpg`,
+  `demo/qa/h3/shot_0{67,20}_before_after_*.jpg`, `docs/final_report_H3.md`.
+- **Affects:** what the page and the videos show; no score.
+- **Status:** open. Version 2 tracks the ball by whole flight pieces.
 
 ### 2026-12-04 (session H): bend cuts rarely fire; the clean ball still shows on only 18 to 44% of a clip's frames
 

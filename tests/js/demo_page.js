@@ -54,6 +54,7 @@ function element(id) {
 }
 element("show-walls").checked = true;   // draw everything in the test, including the optional walls
 element("show-raw").checked = false;    // the page opens on session G's clean ball
+element("show-all-tags").checked = false;   // ...and on session H3's typed tags only
 
 function fakeFetch(url) {
   const file = path.join(DEMO, url);
@@ -101,11 +102,19 @@ async function checkClip(index) {
   for (let i = 0; i < 10; i += 1) await flush();
   const clip = page("state.clip");
   const rows = page("state.events.rows");
-  assert.strictEqual(tbody.children.length, rows.length, "one table row per event row");
+  // Session H3: one table row per event row whose tag shows; "all contacts" brings back every row.
+  const tagged = rows.filter((row) => !row.tag || row.tag === "shown");
+  assert.strictEqual(tbody.children.length, tagged.length, "one table row per shown event row");
+  assert.match(element("tags-note").textContent, /^\d+ untyped contacts hidden; \d+ merged/);
+  element("show-all-tags").checked = true;
+  element("show-all-tags").listeners.change();
+  assert.strictEqual(tbody.children.length, rows.length, "every event row with all contacts ticked");
+  element("show-all-tags").checked = false;
+  element("show-all-tags").listeners.change();
   assert.match(element("frame-readout").textContent, /^clip frame 0 \/ \d+ · source frame \d+/);
 
-  // A presented frame at the first badge shows that badge.
-  const withBadge = rows.find((row) => row.badge);
+  // A presented frame at the first shown badge shows that badge.
+  const withBadge = rows.find((row) => row.badge && (!row.tag || row.tag === "shown"));
   drawnText.length = 0;
   present(withBadge.frame);
   assert.ok(drawnText.includes(withBadge.badge), `badge "${withBadge.badge}" drawn at frame ${withBadge.frame}`);
