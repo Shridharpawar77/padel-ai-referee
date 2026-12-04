@@ -34,10 +34,38 @@ flights" switches show everything that was hidden.
   frame with any track point is only 43% of dev 30 and 58% of dev 32.
 - **Evidence:** `demo/qa/i/dev_added_contacts.jpg`,
   `demo/qa/i/dev_added_gap12.jpg`, docs/decisions.md (session I).
-- **Affects:** what the page and the videos show; no score. Eval shot 67,
-  frame 285 still shows a dimmed ring about 38 px from the ball for one frame.
+- **Affects:** what the page and the videos show; no score.
 - **Status:** open. Version 2: more detections (TrackNetV3 as a second
   opinion in WASB's gaps, or a ball model trained on padel).
+
+### 2026-12-05 (session I): the ring blinks off in short gaps, and the off-ball measure is coarse
+
+- **What:** session H3's dimmed ring through a gap of 1 to 3 frames sat off
+  the ball in 8 of 32 such frames on the dev clips, against 3 of 75 crops of
+  rings on a detection. The detections either side of a gap often jump
+  between the ball and its ghost (the broadcast's doubled image), so the
+  path smoothed between them misses both. The ring is now drawn only on
+  frames with a detection (`RING_IN_GAPS = False` in
+  `padel.viz.ball_track`); the trail still runs through the gap.
+- **Cost:** the ring blinks off 11 to 32 times a minute, for 1 to 3 frames
+  each, so it comes up more often per rally than before G (eval 18: 36
+  appearances for 17 racket hits; before G 18; H3 29). Ring share falls by
+  0.6 to 2.9 points (eval 20 48.8%, 18 55.9%, 67 51.7%).
+- **The measure:** by my eye on 80-crop sheets (G's method, eval clips,
+  unclear crops in brackets), seconds per minute off the ball before G /
+  H3 / now: eval 20 4.8 (10.1) / 1.7 (6.4) / 0.8 (4.9); eval 18 3.3 (6.1) /
+  1.8 (4.5) / 0.4 (3.1); eval 67 2.2 (6.5) / 2.3 (4.2) / 1.2 (4.7). With the
+  gap ring, eval 67 was not below before G on this larger sample (H3's own
+  40-crop sheets said 1.7 against 3.3): one crop moves a figure by about
+  0.4 s per minute, so differences under 1 s per minute are not resolved.
+  Eval 67 now misses the brief's half-of-before-G target (1.1) by 0.1.
+- **Evidence:** `demo/qa/i/dev_dim_rings.jpg`, `demo/qa/i/dev_full_rings.jpg`,
+  `demo/qa/i/shot_0{20,18,67}_ring_{before,after}.jpg` (with the gap ring),
+  `demo/qa/i/nogap/shot_0{20,18,67}_ring_after.jpg` (without).
+- **Affects:** what the page and the videos show; no score. Eval shot 67,
+  frame 285 now shows no ring (H3: a dimmed point 38 px from the ball).
+- **Status:** `RING_IN_GAPS = True` brings back H3's ring. A labelled ball
+  position on each sampled ring frame would replace the by-eye measure.
 
 ### 2026-12-05 (session I): body contacts are no longer tagged
 

@@ -297,7 +297,8 @@ function drawCleanTrail(ctx, frame) {
   ctx.lineCap = "butt";
 }
 
-// The one ring: full strength where a detection sits on the fitted curve, dimmed then faded through a gap.
+// The one ring at its strength for this frame (session I's "track" drawing: full, on a detection; G and H's
+// "strict" drawing: dimmed then faded through a gap).
 function drawCleanRing(ctx, frame) {
   const ring = state.index.ring.get(frame);
   if (!ring) {
@@ -975,8 +976,9 @@ function ballNote(overlay) {
   if (counts.mode === "track") {
     return `Ball: shown wherever its track is consistent, ${counts.shown} of ${counts.pieces} runs in this clip ` +
       "(a run needs 4 detections in a row, each where the last two predict it; jumps that come straight back, " +
-      "things that do not move and runs on a player's head or feet are hidden; the ring is dimmed through a gap " +
-      "of up to 3 frames). The trail is the run's detections, smoothed, restarting at contacts and sharp turns. " +
+      "things that do not move and runs on a player's head or feet are hidden; the ring shows only on a frame " +
+      "with a detection, so it blinks off for a gap of 1 to 3 frames while the trail carries on through it). " +
+      "The trail is the run's detections, smoothed, restarting at contacts and sharp turns. " +
       "Hidden detections stay in the scored track: the scores are unchanged. Tick \"raw detections\" to see " +
       "every detection.";
   }

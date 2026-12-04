@@ -195,7 +195,7 @@ def stills_at(clip: dict, frames: list[int]) -> list[str]:
 
 
 def main() -> None:
-    global BEFORE, MIDDLE, RENDER_BEFORE, RENDER_MIDDLE, RENDER_AFTER, QA   # sessions H and H3: other folders
+    global BEFORE, MIDDLE, RENDER_BEFORE, RENDER_MIDDLE, RENDER_AFTER, QA, SHEET_CROPS   # sessions H, H3, I
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--sheets", nargs="*", default=[], help="clip ids to make crop sheets and stills for")
     parser.add_argument("--before", type=Path, default=BEFORE, help="the page data to compare against")
@@ -205,8 +205,11 @@ def main() -> None:
     parser.add_argument("--render-after", type=Path, default=RENDER_AFTER)
     parser.add_argument("--qa", type=Path, default=QA, help="where the sheets, stills and numbers go")
     parser.add_argument("--stills", nargs="*", default=[], help="clip:frame pairs for before/after stills")
+    parser.add_argument("--crops", type=int, default=SHEET_CROPS,
+                        help="crops per sheet (session I: 80, so one crop is a smaller share of the measure)")
     args = parser.parse_args()
     BEFORE, RENDER_BEFORE, RENDER_AFTER, QA = args.before, args.render_before, args.render_after, args.qa
+    SHEET_CROPS = args.crops
     MIDDLE, RENDER_MIDDLE = args.middle, args.render_middle
     from padel.io.derived import source_video
     clips = json.loads((AFTER / "clips.json").read_text())["clips"]

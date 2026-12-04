@@ -48,11 +48,20 @@ def test_short_and_static_runs_are_hidden():
     assert block["ring"] == [] and block["counts"]["hidden_by_gate"] == {"does not move": 1}
 
 
-def test_the_ring_is_full_on_detections_and_dimmed_in_a_gap_and_stops_at_the_end():
+def test_the_ring_is_full_on_detections_and_dimmed_in_a_gap_and_stops_at_the_end(monkeypatch):
+    monkeypatch.setattr(bt, "RING_IN_GAPS", True)           # session H3's drawing
     points = [p for p in line_points(range(12)) if p[0] not in (5, 6)]
     ring = {f: alpha for f, _, _, alpha in bt.track_ball(overlay_with(points), [])["ring"]}
     assert sorted(ring) == list(range(12))               # nothing past the run's last frame (RING_DIM_FRAMES = 0)
     assert ring[4] == 1.0 and ring[5] == bt.RING_DIM_ALPHA and ring[6] == bt.RING_DIM_ALPHA
+
+
+def test_without_gap_rings_the_ring_skips_the_gap_but_the_trail_spans_it():
+    points = [p for p in line_points(range(12)) if p[0] not in (5, 6)]
+    block = bt.track_ball(overlay_with(points), [])
+    assert sorted(f for f, _, _, _ in block["ring"]) == [0, 1, 2, 3, 4, 7, 8, 9, 10, 11]
+    trail_frames = {f for piece in block["pieces"] for f, _, _ in piece.get("curve", [])}
+    assert {5, 6} <= trail_frames
 
 
 def test_smoothing_keeps_a_quadratic_exactly():

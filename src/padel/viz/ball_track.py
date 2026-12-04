@@ -45,6 +45,11 @@ SHARP_TURN_DEG = 45.0          # the trail restarts where the path turns this sh
 TURN_STEP_FRAMES = 2           # the turn is measured between the points this many detections before and after
 MIN_TURN_STEP_PX = 8.0         # ... and only where the ball moves at least this far on both sides (not jitter)
 RING_DIM_ALPHA = 0.5           # the ring through a gap inside a run (up to MAX_TRACK_GAP_FRAMES), on its path
+# Session I: no ring in a gap inside a run (the trail still runs through it). On the dev clips (30, 32, 80) the
+# dimmed gap ring sat off the ball in 8 of its 32 frames, against 3 of 75 crops of rings on a detection: the
+# detections either side of a gap often jump between a ball and its ghost (the broadcast's doubled image), so the
+# smoothed path between them misses both (docs/decisions.md, session I). True brings back session H3's dimmed ring.
+RING_IN_GAPS = False
 # Past a run's end the brief had the ring go on dimmed for 3 frames, then fade over 3. On dev clips 32 and 80 that
 # ring sat off the ball in about 56 of 66 crops (the ball had turned at a player or left the picture), so it is
 # off: 0 frames each (docs/decisions.md, session H3).
@@ -214,14 +219,16 @@ def trail_parts(run: np.ndarray, contact_frames: list[int]) -> list[np.ndarray]:
 
 def ring_on_run(paths: list[np.ndarray], run: np.ndarray) -> dict[int, list[float]]:
     """{frame: [frame, x, y, alpha]}: the ring on a shown run's smoothed path, at full strength where the
-    frame has a detection and RING_DIM_ALPHA through a gap. At a cut, the earlier part's point is used."""
+    frame has a detection, and through a gap RING_DIM_ALPHA if RING_IN_GAPS, else none. At a cut, the earlier
+    part's point is used."""
     seen = set(int(f) for f in run[:, 0])
     ring = {}
     for path in paths:
         for frame, x, y in path:
             frame = int(frame)
-            if frame not in ring:
-                ring[frame] = [frame, x, y, 1.0 if frame in seen else RING_DIM_ALPHA]
+            if frame in ring or (frame not in seen and not RING_IN_GAPS):
+                continue
+            ring[frame] = [frame, x, y, 1.0 if frame in seen else RING_DIM_ALPHA]
     return ring
 
 

@@ -243,17 +243,20 @@ contact typing fails the same way as on Rotterdam (bursts of false wall
 contacts on the far half). No labels, so no score
 ([docs/final_report.md](docs/final_report.md), "The other match").
 
-**What the page and the videos draw (sessions G, H and H3, display only):** the ball
+**What the page and the videos draw (sessions G to I, display only):** the ball
 **where its track is consistent**: a ring on every detection that lands where
-the last two predicted it, once 4 such detections come in a row (dimmed
-through a gap of up to 3 frames), and a thin trail along its smoothed path
-for up to 1 s, restarting at contacts and sharp turns, with an ellipse on
-the floor at each floor bounce. Isolated detections, jumps that come
-straight back, things that do not move and runs on a player's head or feet
-are hidden. On the demo clips the ring is on 49 to 76% of the frames
-(sessions G and H's stricter drawing: 18 to 44%; every detection, before
-G: 43 to 88%), and by eye it sits off the ball for 0.8 to 1.7 s per minute
-on the eval clips (3.3 to 6.1 before G). `BALL_MODE = "strict"` in
+the last two predicted it, once 4 such detections come in a row, and a thin
+trail along its smoothed path for up to 1 s, restarting at contacts and
+sharp turns, with an ellipse on the floor at each floor bounce. The ring
+shows only on frames with a detection: through a gap of 1 to 3 frames the
+trail carries on and the ring blinks off (a ring drawn in the gap sat off
+the ball 6 times as often). Isolated detections, jumps that come straight
+back, things that do not move and runs on a player's head or feet are
+hidden. On the demo clips the ring is on 29 to 74% of the frames (46 to 57%
+on five of the six Rotterdam clips; sessions G and H's stricter drawing: 18
+to 44%; every track point, before G: 43 to 88%), and by eye it sits off the
+ball for 0.4 to 1.2 s per minute on the eval clips, against 2.2 to 4.8
+before G judged the same way. `BALL_MODE = "strict"` in
 `src/padel/viz/ball_track.py` brings back G and H's drawing; the page's
 "raw detections" switch shows every detection again. **Tags** show only
 typed contacts (floor, glass, mesh, net, racket), one per burst of the
