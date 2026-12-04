@@ -100,6 +100,48 @@ def test_clean_ball_on_a_synthetic_clip():
     assert np.allclose(np.mean(mark["px"], axis=0), [500.0, 750.0], atol=1.0)   # court (5, 15) m through H^-1
 
 
+def v_shape():
+    """A bounce the rally log missed: 12 frames down, then 12 up, with no contact between them."""
+    down = parabola(range(0, 12), vy=20.0, g=0.0)
+    return down + parabola(range(12, 24), x0=down[-1][1] + 8, y0=down[-1][2], vy=-20.0, g=0.0)
+
+
+def test_a_missed_bounce_is_cut_where_the_path_bends(monkeypatch):
+    piece = bp.split_pieces(v_shape(), [])[0]
+    parts = bp.split_at_bends(piece)
+    assert [(p["points"][0][0], p["points"][-1][0]) for p in parts] == [(0, 11), (12, 23)]
+    assert parts[1]["start_contact"] == 12 and parts[1]["start_bend"] and parts[0]["end_contact"] == 12
+    overlay = {"source_start_frame": 0, "ball": v_shape(), "flights": [], "players": []}
+    clean = bp.clean_ball(overlay, [])
+    assert clean["counts"]["shown"] == 2 and clean["counts"]["bend_cuts"] == 1
+    assert [p["starts_at_bend"] for p in clean["pieces"]] == [False, True]
+    monkeypatch.setattr(bp, "SPLIT_AT_BENDS", False)                       # the switch brings back G's drawing
+    assert bp.clean_ball(overlay, [])["counts"] == {"pieces": 1, "shown": 0, "bend_cuts": 0, "reflection_notes": 0,
+                                                    "hidden_by_gate": {"off its fitted curve": 1}}
+
+
+def test_no_cut_without_a_turn():
+    rng = np.random.default_rng(1)
+    noisy = [[f, x + rng.normal(0, 12), y + rng.normal(0, 12), k] for f, x, y, k in parabola(range(0, 30), g=0.0)]
+    piece = bp.split_pieces(noisy, [])[0]
+    assert bp.split_at_bends(piece) == [piece]                              # noise, not a bend: one piece, hidden
+    straight = np.array([[f, 10.0 * f, 5.0 * f] for f in range(20)])
+    assert not bp.path_turns(straight[:10], straight[10:], 10)
+    slower = np.array([[f, 10.0 * f if f < 10 else 90 + 5.0 * (f - 9), 0.0] for f in range(20)])
+    assert bp.path_turns(slower[:10], slower[10:], 10)                      # half the speed: a glass bounce
+
+
+def test_the_rms_limit_grows_with_speed_up_to_ten_px(monkeypatch):
+    slow = np.array([[f, 4.0 * f, 0.0] for f in range(10)])
+    fast = np.array([[f, 30.0 * f, 0.0] for f in range(10)])
+    very_fast = np.array([[f, 80.0 * f, 0.0] for f in range(10)])
+    assert bp.rms_limit(slow) == bp.MAX_FIT_RMS_PX
+    assert bp.rms_limit(fast) == pytest.approx(7.5)                         # a quarter of 30 px per frame
+    assert bp.rms_limit(very_fast) == bp.MAX_FAST_RMS_PX
+    monkeypatch.setattr(bp, "SPEED_SCALED_RMS", False)
+    assert bp.rms_limit(fast) == bp.MAX_FIT_RMS_PX
+
+
 @pytest.mark.parametrize("gap", [6, 7])
 def test_gap_limit_is_six_missing_frames(gap):
     points = parabola(range(0, 10)) + parabola(range(10 + gap, 20 + gap))

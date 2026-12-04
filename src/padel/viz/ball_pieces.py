@@ -38,6 +38,17 @@ CONTACT_REACH_FRAMES = 3    # a piece's curve is carried up to an adjacent conta
 BOUNCE_ELLIPSE_RADIUS_M = 0.25  # the floor mark at a bounce: a circle of this radius on the floor
 BOUNCE_ELLIPSE_POINTS = 16
 COURT_X_M, COURT_Y_M = (0.0, 10.0), (0.0, 20.0)   # the court's floor (CLAUDE.md court model)
+# Session H: a piece that one quadratic cannot fit is cut where its path bends (a bounce or hit the rally log
+# missed), so the real ball on either side can still be drawn. Display only; the switch turns it off.
+SPLIT_AT_BENDS = True
+MIN_BEND_DEG = 20.0         # a cut needs the two sides' velocities at it to differ by this much in direction...
+MIN_SPEED_CHANGE = 0.3      # ...or by this share of the faster side's speed (a ball slowing at a glass bounce)
+# WASB's point leads a fast ball (it sits 5 to 10 px off a fitted curve on real-looking fast flights, session G),
+# so the RMS limit grows with the piece's median speed: the larger of MAX_FIT_RMS_PX and this share of it, never
+# above MAX_FAST_RMS_PX. Chosen on dev clips 30, 32 and 80 (docs/decisions.md, session H).
+SPEED_SCALED_RMS = True
+RMS_SPEED_SHARE = 0.25      # px of RMS allowed per px per frame of median speed
+MAX_FAST_RMS_PX = 10.0
 CONTACT_EVENTS = ("contact", "serve")
 OBSERVED_KIND = "detected"  # the track's other kinds (interpolated, flight) are filled in, not seen
 PIXEL_DIGITS = 1
@@ -99,6 +110,78 @@ def rejoin_unbent(pieces: list[dict]) -> list[dict]:
     for i, piece in enumerate(out):
         piece["start_contact"] = out[i - 1]["end_contact"] if i > 0 else None
     return out
+
+
+def rms_limit(seen: np.ndarray) -> float:
+    """The curve gate's RMS limit (px) for detections [frame, x, y]: MAX_FIT_RMS_PX, or with SPEED_SCALED_RMS the
+    larger of that and RMS_SPEED_SHARE x the median speed between detections (px per frame), at most
+    MAX_FAST_RMS_PX."""
+    if not SPEED_SCALED_RMS or len(seen) < 2:
+        return MAX_FIT_RMS_PX
+    speeds = np.hypot(*np.diff(seen[:, 1:], axis=0).T) / np.diff(seen[:, 0])
+    return float(min(max(MAX_FIT_RMS_PX, RMS_SPEED_SHARE * np.median(speeds)), MAX_FAST_RMS_PX))
+
+
+def velocity_at(seen: np.ndarray, frame: int) -> np.ndarray:
+    """Image velocity (px per frame, x and y) at a frame of the least-squares quadratic through detections
+    [frame, x, y]."""
+    t0 = seen[0, 0]
+    degree = min(2, len(seen) - 1)
+    return np.array([np.polyval(np.polyder(np.polyfit(seen[:, 0] - t0, seen[:, k], degree)), frame - t0)
+                     for k in (1, 2)])
+
+
+def path_turns(left: np.ndarray, right: np.ndarray, frame: int) -> bool:
+    """Does the path turn at a frame: the two sides' fitted velocities there differ by at least MIN_BEND_DEG in
+    direction or MIN_SPEED_CHANGE (a share of the faster side's speed) in speed? left, right: detections."""
+    a, b = velocity_at(left, frame), velocity_at(right, frame)
+    speed_a, speed_b = np.hypot(*a), np.hypot(*b)
+    faster = max(speed_a, speed_b)
+    if faster == 0:
+        return False
+    if abs(speed_a - speed_b) / faster >= MIN_SPEED_CHANGE:
+        return True
+    cosine = np.dot(a, b) / (speed_a * speed_b)       # both speeds are > 0 here: they differ by under 30%
+    return float(np.degrees(np.arccos(np.clip(cosine, -1.0, 1.0)))) >= MIN_BEND_DEG
+
+
+def best_bend_cut(seen: np.ndarray) -> int | None:
+    """The index i that best splits detections [frame, x, y] into seen[:i] and seen[i:]: the lowest combined RMS
+    of one quadratic per side, each side with at least MIN_OBSERVED_FRAMES; None if the piece is too short."""
+    best, best_error = None, float("inf")
+    for i in range(MIN_OBSERVED_FRAMES, len(seen) - MIN_OBSERVED_FRAMES + 1):
+        error = quadratic_rms(seen[:i]) ** 2 * i + quadratic_rms(seen[i:]) ** 2 * (len(seen) - i)
+        if error < best_error:
+            best, best_error = i, error
+    return best
+
+
+def cut_at(piece: dict, frame: int) -> tuple[dict, dict]:
+    """A piece cut in two at a bend frame (the frame starts the second part), each part marked as ending or
+    starting at a bend; the cut counts as a contact for curve_frames and the head-and-feet rule."""
+    left = dict(piece, points=[p for p in piece["points"] if p[0] < frame], end_contact=frame, end_bend=True)
+    right = dict(piece, points=[p for p in piece["points"] if p[0] >= frame], start_contact=frame, start_bend=True)
+    return left, right
+
+
+def split_at_bends(piece: dict) -> list[dict]:
+    """A piece cut where its path bends so that every part fits one quadratic within its rms_limit; [piece] when
+    it already fits or no such cut exists.
+
+    The cut is at best_bend_cut, made only if the path turns there
+    (path_turns) and each side then fits, directly or after its own bend cuts.
+    Only the drawing changes: the rally log keeps its contacts as they are.
+    """
+    seen = observed(piece)
+    if quadratic_rms(seen) <= rms_limit(seen):
+        return [piece]
+    i = best_bend_cut(seen)
+    if i is None or not path_turns(seen[:i], seen[i:], int(seen[i, 0])):
+        return [piece]
+    parts = [part for side in cut_at(piece, int(seen[i, 0])) for part in split_at_bends(side)]
+    if all(quadratic_rms(observed(part)) <= rms_limit(observed(part)) for part in parts):
+        return parts
+    return [piece]
 
 
 def observed(piece: dict) -> np.ndarray:
@@ -190,7 +273,7 @@ def failed_gates(piece: dict, curve: dict, boxes_by_frame: dict[int, list], cont
         failed.append("fewer than 8 detected frames")
     if len(seen) < MIN_OBSERVED_SHARE * span:
         failed.append("under 60% of its frames detected")
-    if not curve["rms_px"] <= MAX_FIT_RMS_PX:
+    if not curve["rms_px"] <= rms_limit(seen):
         failed.append("off its fitted curve")
     if len(seen) and np.hypot(*np.ptp(seen[:, 1:], axis=0)) <= MIN_TRAVEL_PX:
         failed.append("does not move")
@@ -281,7 +364,7 @@ def piece_entry(piece: dict, curve: dict, failed: list[str]) -> dict:
     entry = {"first": int(piece["points"][0][0]), "last": int(piece["points"][-1][0]),
              "detected": len(observed(piece)), "curve_source": curve["source"],
              "rms_px": round(min(curve["rms_px"], 999.0), 2), "shown": not failed, "failed": failed,
-             "reflection_note": reflection_note(curve)}
+             "reflection_note": reflection_note(curve), "starts_at_bend": bool(piece.get("start_bend"))}
     if not failed:
         entry["curve"] = [[int(f), round(float(x), PIXEL_DIGITS), round(float(y), PIXEL_DIGITS)]
                           for f, (x, y) in zip(curve["frames"], curve["px"])]
@@ -294,7 +377,8 @@ def gate_counts(entries: list[dict]) -> dict:
     gates = sorted({gate for e in hidden for gate in e["failed"]})
     return {"pieces": len(entries), "shown": len(entries) - len(hidden),
             "hidden_by_gate": {gate: sum(gate in e["failed"] for e in hidden) for gate in gates},
-            "reflection_notes": sum(e["reflection_note"] is not None for e in entries)}
+            "reflection_notes": sum(e["reflection_note"] is not None for e in entries),
+            "bend_cuts": sum(bool(e.get("starts_at_bend")) for e in entries)}
 
 
 def clean_ball(overlay: dict, rows: list[dict], court_frames=(), homographies=()) -> dict:
@@ -308,7 +392,10 @@ def clean_ball(overlay: dict, rows: list[dict], court_frames=(), homographies=()
     contacts = [row["frame"] for row in rows if row["event"] in CONTACT_EVENTS]
     boxes = {entry["frame"]: [p["box"] for p in entry["players"]] for entry in overlay["players"]}
     entries, rings = [], []
-    for piece in rejoin_unbent(split_pieces(overlay["ball"], contacts)):
+    pieces = rejoin_unbent(split_pieces(overlay["ball"], contacts))
+    if SPLIT_AT_BENDS:
+        pieces = [part for piece in pieces for part in split_at_bends(piece)]
+    for piece in pieces:
         curve = fit_curve(piece, overlay.get("flights", []))
         continues = bool(entries) and entries[-1]["shown"] and piece["start_contact"] is not None
         entry = piece_entry(piece, curve, failed_gates(piece, curve, boxes, continues))

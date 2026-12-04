@@ -38,6 +38,7 @@ REEL_SPLITS = ("eval",)
 # clips), so they stay out of demo/: the page's folder must stay under a static host's 100 MB.
 RENDERED = REPO / "data" / "demo_rendered"
 LOSSLESS = RENDERED / "lossless"           # deleted once each file is encoded
+REELS = DEMO / "media"
 # Session G's brief: the lowest CRF from 18 (visually lossless) to 23 (x264's default) under the file limit.
 CRF_RANGE = range(18, 24)
 # A busier picture (the Kuwait clips) is still over the limit at CRF 23. The file limit wins: such a file steps
@@ -158,9 +159,16 @@ def last_crf(report: dict, name: str) -> int:
 
 
 def main() -> None:
+    global RENDERED, LOSSLESS, REELS, QA        # session H renders beside the old files, then swaps them in
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--clips", nargs="*", help="render only these clip ids (no reel)")
+    parser.add_argument("--rendered", type=Path, default=RENDERED, help="where the clips and encoding.json go")
+    parser.add_argument("--reels", type=Path, default=REELS, help="where the reel files go")
+    parser.add_argument("--qa", type=Path, default=QA, help="where the stills go")
     args = parser.parse_args()
+    RENDERED, LOSSLESS, REELS, QA = args.rendered, args.rendered / "lossless", args.reels, args.qa
+    LOSSLESS.mkdir(parents=True, exist_ok=True)
+    REELS.mkdir(parents=True, exist_ok=True)
     clips = json.loads((DEMO / "data" / "clips.json").read_text())["clips"]
     fps = Fraction(clips[0]["fps_fraction"])
     QA.mkdir(parents=True, exist_ok=True)
@@ -182,7 +190,7 @@ def main() -> None:
         if part is not None:
             part.close()
             name = f"demo_reel_{rank}"
-            report[name] = encode_under_limit(LOSSLESS / f"{name}.mkv", DEMO / "media" / f"{name}.mp4",
+            report[name] = encode_under_limit(LOSSLESS / f"{name}.mkv", REELS / f"{name}.mp4",
                                               last_crf(report, name))
             print(f"{name}: {report[name]}", flush=True)
     report_path.write_text(json.dumps(report, indent=1) + "\n")

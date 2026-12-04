@@ -1,0 +1,60 @@
+"""Recompute only the display blocks of each demo clip's overlay.json: the clean ball and the side view (session H).
+
+build_demo.py rebuilds every demo file and stamps fresh meta; a change to the
+display rules (padel.viz.ball_pieces, padel.viz.side_view) touches only the
+"ball_clean" and "side_view" blocks, so this rewrites just those two, from the
+clip's own overlay and events files and the frozen pipeline's derived data
+(read only). Everything else in overlay.json is kept as it is.
+
+Usage:
+    python scripts/refresh_display.py [--clips shot_020 ...]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from build_demo import build_side_view
+from padel.io.derived import load_court_samples, set_derived_dir
+from padel.io.labels import save_json_atomic
+from padel.viz.ball_pieces import clean_ball
+from padel.viz.inputs import InputLog, read_names
+
+REPO = Path(__file__).resolve().parents[1]
+DEMO_DATA = REPO / "demo" / "data"
+# Clips of another match carry its id prefix and read that run's derived folder (as render_demo_video.py).
+OTHER_RUNS = {"kuwait_": REPO / "data" / "runs" / "kuwait_2026" / "derived"}
+
+
+def derived_for(clip_id: str) -> Path:
+    """The derived folder a clip's run wrote: another run's for a prefixed id, else Rotterdam's data/derived."""
+    return next((path for prefix, path in OTHER_RUNS.items() if clip_id.startswith(prefix)), REPO / "data" / "derived")
+
+
+def refresh_clip(clip: dict) -> dict:
+    """Rewrite one clip's ball_clean and side_view blocks in place; returns both blocks' counts."""
+    derived = derived_for(clip["id"])
+    set_derived_dir(derived)
+    path = DEMO_DATA / clip["id"] / "overlay.json"
+    overlay = json.loads(path.read_text())
+    events = json.loads((DEMO_DATA / clip["id"] / "events.json").read_text())
+    names = read_names(derived / "events", clip["shot_id"], InputLog(derived.parent))
+    overlay["ball_clean"] = clean_ball(overlay, events["rows"], *load_court_samples(clip["shot_id"]))
+    overlay["side_view"] = build_side_view(clip, overlay, events, names)
+    save_json_atomic(path, overlay)
+    return {"ball_clean": overlay["ball_clean"]["counts"], "side_view": overlay["side_view"]["counts"]}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--clips", nargs="*", help="only these clip ids")
+    args = parser.parse_args()
+    for clip in json.loads((DEMO_DATA / "clips.json").read_text())["clips"]:
+        if not args.clips or clip["id"] in args.clips:
+            print(clip["id"], json.dumps(refresh_clip(clip)), flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -97828,7 +97828,8 @@
     "failed": [
      "off its fitted curve"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 28,
@@ -97842,7 +97843,8 @@
      "under 60% of its frames detected",
      "off its fitted curve"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 51,
@@ -97854,7 +97856,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 66,
@@ -97866,7 +97869,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 80,
@@ -97877,6 +97881,7 @@
     "shown": true,
     "failed": [],
     "reflection_note": null,
+    "starts_at_bend": false,
     "curve": [
      [
       80,
@@ -98089,6 +98094,7 @@
     "shown": true,
     "failed": [],
     "reflection_note": null,
+    "starts_at_bend": false,
     "curve": [
      [
       147,
@@ -98203,7 +98209,8 @@
      "fewer than 8 detected frames",
      "off its fitted curve"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 171,
@@ -98214,6 +98221,7 @@
     "shown": true,
     "failed": [],
     "reflection_note": null,
+    "starts_at_bend": false,
     "curve": [
      [
       171,
@@ -98271,6 +98279,7 @@
     "shown": true,
     "failed": [],
     "reflection_note": null,
+    "starts_at_bend": false,
     "curve": [
      [
       192,
@@ -98379,7 +98388,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 215,
@@ -98389,10 +98399,10 @@
     "rms_px": 5.37,
     "shown": false,
     "failed": [
-     "fewer than 8 detected frames",
-     "off its fitted curve"
+     "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 220,
@@ -98402,10 +98412,10 @@
     "rms_px": 5.43,
     "shown": false,
     "failed": [
-     "fewer than 8 detected frames",
-     "off its fitted curve"
+     "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 224,
@@ -98416,6 +98426,7 @@
     "shown": true,
     "failed": [],
     "reflection_note": null,
+    "starts_at_bend": false,
     "curve": [
      [
       224,
@@ -98562,10 +98573,10 @@
     "rms_px": 6.83,
     "shown": false,
     "failed": [
-     "fewer than 8 detected frames",
-     "off its fitted curve"
+     "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 255,
@@ -98573,11 +98584,107 @@
     "detected": 18,
     "curve_source": "quadratic",
     "rms_px": 5.58,
-    "shown": false,
-    "failed": [
-     "off its fitted curve"
-    ],
-    "reflection_note": null
+    "shown": true,
+    "failed": [],
+    "reflection_note": null,
+    "starts_at_bend": false,
+    "curve": [
+     [
+      255,
+      1498.7,
+      431.4
+     ],
+     [
+      256,
+      1491.9,
+      388.2
+     ],
+     [
+      257,
+      1485.3,
+      347.2
+     ],
+     [
+      258,
+      1478.8,
+      308.5
+     ],
+     [
+      259,
+      1472.5,
+      272.0
+     ],
+     [
+      260,
+      1466.3,
+      237.8
+     ],
+     [
+      261,
+      1460.3,
+      205.8
+     ],
+     [
+      262,
+      1454.5,
+      176.0
+     ],
+     [
+      263,
+      1448.7,
+      148.5
+     ],
+     [
+      264,
+      1443.2,
+      123.2
+     ],
+     [
+      265,
+      1437.7,
+      100.2
+     ],
+     [
+      266,
+      1432.5,
+      79.4
+     ],
+     [
+      267,
+      1427.3,
+      60.8
+     ],
+     [
+      268,
+      1422.4,
+      44.5
+     ],
+     [
+      269,
+      1417.5,
+      30.4
+     ],
+     [
+      270,
+      1412.9,
+      18.6
+     ],
+     [
+      271,
+      1408.3,
+      9.0
+     ],
+     [
+      272,
+      1404.0,
+      1.6
+     ],
+     [
+      273,
+      1399.7,
+      -3.5
+     ]
+    ]
    },
    {
     "first": 273,
@@ -98590,7 +98697,8 @@
      "fewer than 8 detected frames",
      "under 60% of its frames detected"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 281,
@@ -98604,7 +98712,8 @@
      "off its fitted curve",
      "starts on a player's head or feet"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 292,
@@ -98616,7 +98725,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 295,
@@ -98627,6 +98737,7 @@
     "shown": true,
     "failed": [],
     "reflection_note": null,
+    "starts_at_bend": false,
     "curve": [
      [
       295,
@@ -98710,7 +98821,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 313,
@@ -98721,6 +98833,7 @@
     "shown": true,
     "failed": [],
     "reflection_note": null,
+    "starts_at_bend": false,
     "curve": [
      [
       313,
@@ -98919,7 +99032,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 354,
@@ -98932,7 +99046,8 @@
      "fewer than 8 detected frames",
      "off its fitted curve"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 359,
@@ -98944,7 +99059,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 384,
@@ -98958,7 +99074,8 @@
      "under 60% of its frames detected",
      "off its fitted curve"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 396,
@@ -98969,6 +99086,7 @@
     "shown": true,
     "failed": [],
     "reflection_note": null,
+    "starts_at_bend": false,
     "curve": [
      [
       396,
@@ -99077,7 +99195,8 @@
     "failed": [
      "off its fitted curve"
     ],
-    "reflection_note": "3D fit behind the glass"
+    "reflection_note": "3D fit behind the glass",
+    "starts_at_bend": false
    },
    {
     "first": 425,
@@ -99090,7 +99209,8 @@
      "fewer than 8 detected frames",
      "off its fitted curve"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 441,
@@ -99102,7 +99222,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 446,
@@ -99116,7 +99237,8 @@
      "under 60% of its frames detected",
      "off its fitted curve"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 459,
@@ -99127,6 +99249,7 @@
     "shown": true,
     "failed": [],
     "reflection_note": null,
+    "starts_at_bend": false,
     "curve": [
      [
       459,
@@ -99185,7 +99308,8 @@
     "failed": [
      "off its fitted curve"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 495,
@@ -99197,7 +99321,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 513,
@@ -99209,7 +99334,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 521,
@@ -99222,7 +99348,8 @@
      "fewer than 8 detected frames",
      "under 60% of its frames detected"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 528,
@@ -99233,6 +99360,7 @@
     "shown": true,
     "failed": [],
     "reflection_note": null,
+    "starts_at_bend": false,
     "curve": [
      [
       528,
@@ -99306,7 +99434,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 555,
@@ -99318,7 +99447,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 570,
@@ -99329,6 +99459,7 @@
     "shown": true,
     "failed": [],
     "reflection_note": null,
+    "starts_at_bend": false,
     "curve": [
      [
       570,
@@ -99443,7 +99574,8 @@
      "fewer than 8 detected frames",
      "off its fitted curve"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 596,
@@ -99455,7 +99587,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 633,
@@ -99467,7 +99600,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 636,
@@ -99479,7 +99613,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 640,
@@ -99491,7 +99626,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 646,
@@ -99504,7 +99640,8 @@
      "fewer than 8 detected frames",
      "off its fitted curve"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 650,
@@ -99516,7 +99653,8 @@
     "failed": [
      "fewer than 8 detected frames"
     ],
-    "reflection_note": null
+    "reflection_note": null,
+    "starts_at_bend": false
    },
    {
     "first": 660,
@@ -99527,6 +99665,7 @@
     "shown": true,
     "failed": [],
     "reflection_note": null,
+    "starts_at_bend": false,
     "curve": [
      [
       660,
@@ -99604,6 +99743,7 @@
     "shown": true,
     "failed": [],
     "reflection_note": null,
+    "starts_at_bend": false,
     "curve": [
      [
       672,
@@ -100346,6 +100486,114 @@
     250,
     1530.7,
     684.6,
+    0.5
+   ],
+   [
+    256,
+    1491.9,
+    388.2,
+    1.0
+   ],
+   [
+    257,
+    1485.3,
+    347.2,
+    0.5
+   ],
+   [
+    258,
+    1478.8,
+    308.5,
+    1.0
+   ],
+   [
+    259,
+    1472.5,
+    272.0,
+    1.0
+   ],
+   [
+    260,
+    1466.3,
+    237.8,
+    1.0
+   ],
+   [
+    261,
+    1460.3,
+    205.8,
+    0.5
+   ],
+   [
+    262,
+    1454.5,
+    176.0,
+    1.0
+   ],
+   [
+    263,
+    1448.7,
+    148.5,
+    1.0
+   ],
+   [
+    264,
+    1443.2,
+    123.2,
+    1.0
+   ],
+   [
+    265,
+    1437.7,
+    100.2,
+    1.0
+   ],
+   [
+    266,
+    1432.5,
+    79.4,
+    1.0
+   ],
+   [
+    267,
+    1427.3,
+    60.8,
+    1.0
+   ],
+   [
+    268,
+    1422.4,
+    44.5,
+    1.0
+   ],
+   [
+    269,
+    1417.5,
+    30.4,
+    1.0
+   ],
+   [
+    270,
+    1412.9,
+    18.6,
+    1.0
+   ],
+   [
+    271,
+    1408.3,
+    9.0,
+    1.0
+   ],
+   [
+    272,
+    1404.0,
+    1.6,
+    1.0
+   ],
+   [
+    273,
+    1399.7,
+    -3.5,
     0.5
    ],
    [
@@ -101641,14 +101889,15 @@
   ],
   "counts": {
    "pieces": 48,
-   "shown": 13,
+   "shown": 14,
    "hidden_by_gate": {
     "fewer than 8 detected frames": 31,
-    "off its fitted curve": 16,
+    "off its fitted curve": 12,
     "starts on a player's head or feet": 1,
     "under 60% of its frames detected": 5
    },
-   "reflection_notes": 1
+   "reflection_notes": 1,
+   "bend_cuts": 0
   }
  },
  "side_view": {

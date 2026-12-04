@@ -16,8 +16,14 @@ from the rendered videos before (data/demo_rendered_before_g/, 720p) and after
 (data/demo_rendered/, 1080p). The by-eye judgements are written by hand into
 the report; nothing here scores anything.
 
+Session H compares its own version against G's with the folder options
+(G's data and renders were kept in data/demo_data_before_h/ and
+data/demo_rendered_before_h/).
+
 Usage:
     python scripts/qa_clean_ball.py [--sheets shot_020 shot_018 shot_067]
+    python scripts/qa_clean_ball.py --before data/demo_data_before_h --render-before data/demo_rendered_before_h \
+        --qa demo/qa/h [--sheets ...] [--stills shot_067:285 ...]
 """
 
 from __future__ import annotations
@@ -60,6 +66,9 @@ def ring_positions(clip: str) -> tuple[dict, dict]:
     ball's ring: 1 where a detection is on the curve, less where it is dimmed or fading)."""
     before = json.loads((BEFORE / clip / "overlay.json").read_text())
     after = json.loads((AFTER / clip / "overlay.json").read_text())
+    if "ball_clean" in before:                       # session H's "before" is G's clean ball, not F's raw track
+        return ({f: (x, y, alpha) for f, x, y, alpha in before["ball_clean"]["ring"] if alpha > 0},
+                {f: (x, y, alpha) for f, x, y, alpha in after["ball_clean"]["ring"] if alpha > 0})
     return ({f: (x, y, 1.0) for f, x, y, _ in before["ball"]},
             {f: (x, y, alpha) for f, x, y, alpha in after["ball_clean"]["ring"] if alpha > 0})
 
@@ -87,7 +96,9 @@ def crop(image: np.ndarray, centre) -> np.ndarray:
     scaled to TILE_PX."""
     half = CROP_PX // 2
     padded = cv2.copyMakeBorder(image, half, half, half, half, cv2.BORDER_CONSTANT)
-    x, y = int(round(centre[0])), int(round(centre[1]))
+    # A fitted curve can leave the picture (a lob over the top edge); crop at the nearest edge then.
+    x = min(max(int(round(centre[0])), 0), image.shape[1] - 1)
+    y = min(max(int(round(centre[1])), 0), image.shape[0] - 1)
     tile = padded[y:y + CROP_PX, x:x + CROP_PX].copy()
     tile = cv2.resize(tile, (TILE_PX, TILE_PX), interpolation=cv2.INTER_CUBIC)
     scale = TILE_PX / CROP_PX
@@ -138,10 +149,30 @@ def before_after_stills(clip: dict) -> list[str]:
     return names
 
 
+def stills_at(clip: dict, frames: list[int]) -> list[str]:
+    """Before (top) and after (bottom) stills of the rendered clip at chosen clip frames (session H)."""
+    names = []
+    for f in frames:
+        pair = np.vstack([video_frame(RENDER_BEFORE / f"{clip['id']}.mp4", f),
+                          video_frame(RENDER_AFTER / f"{clip['id']}.mp4", f)])
+        name = f"{clip['id']}_before_after_{f:04d}.jpg"
+        cv2.imwrite(str(QA / name), cv2.resize(pair, (960, 1080), interpolation=cv2.INTER_AREA),
+                    [cv2.IMWRITE_JPEG_QUALITY, 90])
+        names.append(name)
+    return names
+
+
 def main() -> None:
+    global BEFORE, RENDER_BEFORE, RENDER_AFTER, QA     # session H points G's script at other folders
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--sheets", nargs="*", default=[], help="clip ids to make crop sheets and stills for")
+    parser.add_argument("--before", type=Path, default=BEFORE, help="the page data to compare against")
+    parser.add_argument("--render-before", type=Path, default=RENDER_BEFORE)
+    parser.add_argument("--render-after", type=Path, default=RENDER_AFTER)
+    parser.add_argument("--qa", type=Path, default=QA, help="where the sheets, stills and numbers go")
+    parser.add_argument("--stills", nargs="*", default=[], help="clip:frame pairs for before/after stills")
     args = parser.parse_args()
+    BEFORE, RENDER_BEFORE, RENDER_AFTER, QA = args.before, args.render_before, args.render_after, args.qa
     from padel.io.derived import source_video
     clips = json.loads((AFTER / "clips.json").read_text())["clips"]
     QA.mkdir(parents=True, exist_ok=True)
@@ -152,7 +183,11 @@ def main() -> None:
             before, after = ring_positions(clip["id"])
             report[clip["id"]]["sheets"] = {name: crop_sheet(clip, rings, name, source_video())
                                             for name, rings in (("before", before), ("after", after))}
-            report[clip["id"]]["stills"] = before_after_stills(clip)
+            if (RENDER_AFTER / f"{clip['id']}.mp4").exists():      # the renders may come later (session H)
+                report[clip["id"]]["stills"] = before_after_stills(clip)
+        chosen = [int(s.split(":")[1]) for s in args.stills if s.split(":")[0] == clip["id"]]
+        if chosen:
+            report[clip["id"]]["chosen_stills"] = stills_at(clip, chosen)
         print(clip["id"], json.dumps({k: v for k, v in report[clip["id"]].items() if k != "sheets"}))
     (QA / "clean_ball_qa.json").write_text(json.dumps(report, indent=1) + "\n")
 

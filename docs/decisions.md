@@ -1283,3 +1283,68 @@ working tree was clean, so there was nothing of F's to commit.
 - **My scratch app runs were deleted** (two that crashed before the fixes,
   and the interrupted 10-minute link run); the two timed runs stay in
   `data/uploads/` so the drop page lists them.
+
+## 2026-12-04, session H (more of the real ball, flights picked up mid-air, videos that start at once)
+
+Display only, like G: the pipeline stays frozen at `e89f7c5`, and G's
+fingerprint of the 865 scored files (`~/padel-overnight/g_fingerprint.py
+check`) was checked at the start and after each item. G's page data and
+renders were copied to `data/demo_data_before_h/` and
+`data/demo_rendered_before_h/` first, for the G-against-H QA.
+
+### Item 1: cut pieces where the path bends
+
+- **Where:** `padel.viz.ball_pieces.split_at_bends`, behind
+  `SPLIT_AT_BENDS` (on). It runs after G's cuts and G's rejoin, before the
+  gates. A piece that one quadratic in image x and y does not fit is cut at
+  the detection that gives the lowest combined RMS of two quadratics (each
+  side at least 8 detected frames), only if the two sides' fitted
+  velocities at the cut differ by 20 degrees or more in direction, or 30% or
+  more of the faster side's speed, and each side then fits.
+- **"Repeat on each side" read as recursion inside the fit test:** a side
+  "fits" if it fits directly or after its own bend cuts. Read literally
+  ("cut only if both sides fit", then repeat) the repeat could never fire,
+  because both sides already fit. If any part still fails, the piece stays
+  whole, as G had it.
+- **A bend cut draws like a contact:** the parts are stored with the cut as
+  their end and start contact, so the trail starts fresh there (one stroke
+  per piece) and G's 3-frame carry makes the V meet; the head-and-feet rule
+  treats it as a continuation. No floor ellipse: those still come only from
+  logged floor contacts. The page data marks such a piece `starts_at_bend`.
+- **The speed-scaled RMS limit is on** (`SPEED_SCALED_RMS`): the limit is
+  the larger of 5 px and a quarter of the piece's median speed between
+  detections (px per frame), at most 10 px. It is used by the curve gate and
+  by the bend cuts; G's rejoin keeps its fixed 5 px. **Why, on the dev
+  clips only:** with bend cuts alone, the dev clips 30, 32 and 80 gained
+  nothing (16%, 21%, 36% of frames with a ring, as G), and the eval-clip
+  example (shot 67, frame 285) was still hidden because both sides of its
+  bend sit 6 to 9 px off their curves at 40 to 60 px per frame. With the
+  speed limit the dev clips went to 18%, 27% and 39%. Crop sheets of only
+  the ring frames it adds on the dev clips (`demo/qa/h/shot_0{30,32,80}_ring_added.jpg`,
+  53 crops): about 45 on the ball (fast blurred balls, a lob in front of the
+  crowd), 8 unclear (a faint ball on the mesh, a ball leaving the top of the
+  picture), none clearly elsewhere. Kept.
+- **The eval-clip example is still hidden.** Shot 67's piece from frame 285
+  now has a clean cut at frame 300 (down at about 60 px per frame, then up),
+  but the side before it has only 9 detections, 10 to 13 px off any
+  quadratic, so the piece stays whole and hidden. The rule was not bent for
+  it.
+- **Bend cuts are rare: 3 in all 8 clips** (shot 20 two, shot 18 one). Most
+  of what H adds comes from the speed-scaled limit. Both switches stay on;
+  turning both off gives G's overlay exactly (checked on all 8 clips: equal
+  JSON apart from the two new fields).
+- **Kept by the brief's test:** the ring's off-ball time per minute (G's
+  crop-sheet method, my eye, eval clips only) rose by at most 0.5 s on each
+  eval clip with unclear crops not counted (G's headline): shot 20 0.6 to
+  1.1, shot 18 1.7 to 1.8, shot 67 0.9 to 1.4. Counting unclear crops as off
+  (G's brackets), shot 20 rose from 1.5 to 2.6. The off share per crop
+  barely moved (shot 20 3 of 39 to 3 of 37); the seconds grow mostly
+  because the ring is on screen more. With three or so "off" crops per
+  sheet, this measure cannot resolve half a second; I say so in the report.
+- **No gate was loosened beyond the brief's optional speed rule.**
+- **A QA fix:** G's crop crashed when a ring sat off the picture (a lob's
+  curve over the top edge, dev clip 80); it now crops at the nearest edge.
+- **Display blocks only:** `scripts/refresh_display.py` rewrites just the
+  `ball_clean` and `side_view` blocks of each clip's overlay.json (from its
+  own overlay and events and the frozen derived data, read only), instead of
+  `build_demo.py`, which rebuilds every file and stamps new meta.
