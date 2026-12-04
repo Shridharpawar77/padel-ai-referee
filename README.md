@@ -1,13 +1,17 @@
 # Padel AI referee and scouting
 
+## Start here
+
+- **Live page:** LIVE_PAGE_URL (precomputed results played back over the clips) · **Deck:** DECK_URL · **What fails:** [LIMITATIONS.md](LIMITATIONS.md)
+- **Labelled eval set:** `labels/eval/` (14 rallies of the Rotterdam final, from alternate 2-minute blocks never tuned on): every proposal confirmed or corrected by hand against a lead-up video, then the 94 bounces the pipeline missed added on a second look ([section 6](#6-how-the-labelled-set-was-made)).
+- **Reproduce the eval scores** (no video or weights needed): `.venv/bin/python scripts/score_eval.py --split eval --rallies results/rallies --out /tmp/eval.json`
+- **Headline, eval after the second look** ([eval.md](docs/results/eval.md)): asserted bounces 72% precision [52, 92], 7% recall [3, 11]; every candidate 37% / 34% [27, 39]; 0 of 8 serve calls made at the 0.90 threshold (5 of 8 right by their leaning): a contact proposer with an honest abstain, not yet a referee.
+- **Labelling time:** about 4 hours for the labels in the repo, by my own timing ([section 6](#6-how-the-labelled-set-was-made)).
+
 A computer-vision pipeline that watches padel broadcast footage (Premier
 Padel Rotterdam 2026, women's final highlights) and produces officiating
 calls that carry a confidence and can abstain, plus per-player scouting
 metrics flagged for how far each can be trusted.
-
-- **Live page:** LIVE_PAGE_URL (precomputed results played back over the clips)
-- **Deck:** DECK_URL
-- **What does not work, and why:** [LIMITATIONS.md](LIMITATIONS.md)
 
 ## 1. Set up (about 10 minutes)
 
@@ -150,11 +154,16 @@ run" stops a running run and every process it started, and keeps its folder.
 - **Model-assisted:** the pipeline proposed every shot class, contact, serve
   and rally boundary, and I confirmed or corrected each item one key press at
   a time on a browser review page (`scripts/review_server.py`), in about
-  REVIEW_HOURS hours in all. The final pass over the 20 rallies took about
-  2 hours 50 minutes (8 to 10 minutes a rally) with a lead-up video: each
+  4 hours for the labels in the repo: the final pass over the 20 rallies
+  2 hours 50 minutes (8 to 10 minutes a rally) with a lead-up video (each
   proposed contact first plays the 1.5 s before it at half speed and stops on
-  it. A first pass from three still pictures per contact took about 30
-  minutes a rally, so the video cut the time per rally about threefold.
+  it), the 100 ball frames about 15 minutes, and the second look 50 minutes.
+  Before that, a first pass from three still pictures per contact took about
+  4 hours (about 30 minutes a rally); the final pass replaced it, so the
+  video cut the time per rally about threefold. **How it was measured:** my
+  own timings; the review page saves one time per answers file, not per
+  answer, so its records cannot measure it (their save times fit: the final
+  pass ran between a backup at 11:45 and a save at 14:55 on 3 Dec).
   Labels: `labels/shots_rotterdam.json` (91 shots),
   `labels/dev/rallies.json`, `labels/eval/rallies.json`,
   `labels/eval/ball_review.json` (100 random eval frames).
@@ -228,8 +237,11 @@ score (answering each by its leaning, 5 of 8 are right). The bounces it
 asserts are right 72% of the time but are 7% of the labelled bounces; every
 candidate together finds 34%. The reasons, from
 [docs/results/error_analysis.md](docs/results/error_analysis.md): of the 94
-eval bounces the pipeline missed, 52 never reach a contact candidate (29
-with no WASB peak at the ball, where TrackNetV3 had one at 28), and where a
+eval bounces the pipeline missed, 71 never reach a contact candidate (29
+with no WASB peak at the ball, where TrackNetV3 had one at 28; 23 where the
+final track went elsewhere; 19 in the track with no candidate found;
+error_analysis.md's "52 never reach a contact candidate" counts only the
+first two), and where a
 candidate exists the surface type is often wrong (right on 88% where a 3D
 flight fit decides it, 51% where the image rules do). Rally in/out has no
 labels to score against; on the 31 labelled eval floor bounces the rally
@@ -283,7 +295,13 @@ tape and the glass tops as well as the floor lines; each rally solved as one
 physics problem anchored at its contacts, with the net and the walls as
 limits (expect depth errors of 0.2 to 0.5 m instead of about 0.8 m); ball
 tracking by whole flight pieces, with a mirror test for glass reflections;
-WASB fine-tuned on our own padel frames; a hosted upload page on a
+WASB fine-tuned on our own padel frames; TrackNetV3 as a second opinion
+only where WASB's track has a gap (it had a peak at 93 of the 94 bounces the
+pipeline missed, but runs at 5.6 fps against WASB's 34.5); lighter models,
+since pose and player detection take 78% of the run time (pose every other
+frame on the GPU would save about 45 of 116 minutes, by session E's
+estimate, and smaller models such as RTMPose-t and RF-DETR Nano could save
+more; each measured on dev before it is adopted); a hosted upload page on a
 pay-per-use GPU, taking uploads only (YouTube blocks cloud servers, and its
 terms forbid downloading); and fresh labels from other matches to score it.
 

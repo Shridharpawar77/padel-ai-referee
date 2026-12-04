@@ -953,9 +953,18 @@ Not built; the pipeline stays frozen. In order:
    reflections, instead of one point per frame.
 4. **WASB fine-tuned on our own padel frames** (or TrackNetV3 back in the
    ball stage), where most missed bounces are lost today.
-5. **A hosted upload page** on a pay-per-use GPU, taking uploads only:
+5. **TrackNetV3 as a second opinion only where WASB's track has a gap:** it
+   had a peak at 93 of the 94 eval bounces the pipeline missed (session F),
+   and running it only in the gaps keeps most of WASB's speed (TrackNetV3
+   5.6 fps, WASB 34.5 fps).
+6. **Lighter models:** pose and player detection take 78% of the run time
+   (session E's timing). Pose every other frame on the GPU would save about
+   45 of 116 minutes (session E's estimate), and smaller models (RTMPose-t,
+   RF-DETR Nano) could save more; each is to be measured on dev before it is
+   adopted.
+7. **A hosted upload page** on a pay-per-use GPU, taking uploads only:
    YouTube blocks cloud servers, and its terms forbid downloading.
-6. **Fresh labels from other matches** to score all of it: the Rotterdam
+8. **Fresh labels from other matches** to score all of it: the Rotterdam
    eval rallies have now been looked at too often to judge a new version.
 
 ## Data caveats
