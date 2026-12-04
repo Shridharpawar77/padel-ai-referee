@@ -1,6 +1,9 @@
 """scripts/app.py's checks on a video, its run folders and its time estimate (no pipeline run, no server)."""
 
 import json
+import os
+import threading
+import time
 
 import pytest
 
@@ -42,6 +45,34 @@ def test_time_left_follows_the_kuwait_pace_until_stages_finish():
     first = {"detect_shots": 2 * app.KUWAIT_STAGE_SECONDS["detect_shots"]}
     rest = total - app.KUWAIT_STAGE_SECONDS["detect_shots"]
     assert app.seconds_left(app.KUWAIT_MINUTES, first, 0.0) == pytest.approx(2 * rest)
+
+
+def test_time_left_never_reads_zero_while_a_stage_runs():
+    every_stage_but_the_last = {name: seconds for name, seconds in app.KUWAIT_STAGE_SECONDS.items() if name != "demo"}
+    last = app.KUWAIT_STAGE_SECONDS["demo"]
+    assert app.seconds_left(app.KUWAIT_MINUTES, every_stage_but_the_last, last - 10) == pytest.approx(10)
+    # the last stage has run past its estimate: no number, the page says "finishing this stage"
+    assert app.seconds_left(app.KUWAIT_MINUTES, every_stage_but_the_last, last - 0.5) is None
+    assert app.seconds_left(app.KUWAIT_MINUTES, every_stage_but_the_last, last + 60) is None
+
+
+def test_cancel_stops_the_run_and_everything_it_started(tmp_path):
+    folder = tmp_path / "run_1"
+    folder.mkdir()
+    app.write_state(folder, state="running")
+    pids = tmp_path / "pids.txt"
+    # a parent that starts a child, like run_video.py starting a stage; both write their pid, then wait
+    script = f"sleep 30 & echo $! >> {pids}; echo $$ >> {pids}; wait"
+    thread = threading.Thread(target=app.run_child, args=(folder, ["sh", "-c", script]))
+    thread.start()
+    while not pids.exists() or len(pids.read_text().split()) < 2:
+        time.sleep(0.05)
+    app.cancel_run(folder)
+    thread.join(timeout=10)
+    assert not thread.is_alive() and app.read_state(folder)["state"] == "cancelled"
+    for pid in pids.read_text().split():
+        with pytest.raises(ProcessLookupError):
+            os.kill(int(pid), 0)                                  # signal 0: does the process still exist?
 
 
 def test_a_view_the_court_fit_cannot_calibrate_gets_no_page(tmp_path):

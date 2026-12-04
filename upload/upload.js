@@ -27,8 +27,9 @@ function showStages(run) {
 // One line saying where the run is: the step before the pipeline, the time so far and left, or the outcome.
 function statusLine(run) {
   if (run.state === "running" && run.stage === "pipeline") {
-    return `Running the pipeline: ${minutes(run.elapsed_s)} so far, about ${minutes(run.left_s)} left ` +
-      "(estimated from the stages done so far).";
+    // No estimate (null) once a stage runs past it: never "0 s left" while work is still going on.
+    const left = run.left_s === null ? "finishing this stage" : `about ${minutes(run.left_s)} left`;
+    return `Running the pipeline: ${minutes(run.elapsed_s)} so far, ${left} (estimated from the stages done so far).`;
   }
   if (run.state === "running") {
     return `${run.stage[0].toUpperCase()}${run.stage.slice(1)}…`;
@@ -47,6 +48,14 @@ async function follow(name) {
   byId("run-message").textContent = statusLine(run);
   byId("run-message").className = run.state;
   showStages(run);
+  const cancel = byId("cancel");
+  cancel.hidden = !["queued", "running"].includes(run.state);
+  cancel.onclick = async () => {
+    cancel.disabled = true;
+    await fetch(`/api/cancel/${name}`, { method: "POST" });
+    cancel.disabled = false;
+    follow(name);
+  };
   if (run.state === "done" && run.page) {
     window.location.href = `/runs/${name}/`;
     return;

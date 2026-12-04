@@ -7,6 +7,7 @@ http://localhost:8003:
 - POST /api/link           {"url": ...}: fetched with the venv's yt-dlp, checked, then run
 - GET  /api/runs           every run so far, newest first, with its state
 - GET  /api/status/<name>  one run: state, the stage it is on, stages done, seconds so far and left
+- POST /api/cancel/<name>  stop a queued or running run and everything it started; its folder stays
 - GET  /runs/<name>/...    the demo page (demo/index.html, app.js, style.css) on that run's clips
                            (data/uploads/<name>/demo/data/ and media/)
 
@@ -24,7 +25,9 @@ from __future__ import annotations
 import csv
 import json
 import mimetypes
+import os
 import re
+import signal
 import subprocess
 import sys
 import threading
@@ -60,7 +63,15 @@ KUWAIT_STAGE_SECONDS = {"detect_shots": 108.5, "shot_features": 52.5, "prelabel_
                         "players_assign": 496.5, "ball_tracks": 0.6, "cameras": 4.1, "flights": 81.8,
                         "contacts": 1.3, "rallies": 1.1, "identities": 15.1, "scouting": 0.6, "demo": 31.5}
 KUWAIT_MINUTES = 5395 / (30000 / 1001) / 60
+# Under a second left while a stage still runs means the stage has run past its estimate: the page says
+# "finishing this stage" rather than "0 s" (session H).
+MIN_LEFT_S = 1.0
+CANCEL_GRACE_S = 5.0               # a cancelled run's processes get this long after SIGTERM, then SIGKILL
 RUN_LOCK = threading.Lock()
+# The process each run is waiting on, by run name. Each is the leader of its own process group, so cancelling
+# a run stops it and everything it started (run_video.py's stages, ffmpeg, yt-dlp).
+CHILDREN: dict[str, subprocess.Popen] = {}
+CHILDREN_LOCK = threading.Lock()
 
 
 def stage_names() -> list[str]:
@@ -113,12 +124,61 @@ def frame_step(fps: float) -> int | None:
     return next((step for rate, step in FRAME_RATES.items() if abs(fps - rate) < RATE_TOLERANCE), None)
 
 
-def normalise(source: Path, out: Path) -> None:
+def run_child(folder: Path, args: list[str], **popen) -> int:
+    """Run one command for a run as the leader of a new process group (so cancel_run can stop it and all it
+    starts), wait for it, and return its exit code."""
+    process = subprocess.Popen(args, start_new_session=True, **popen)
+    with CHILDREN_LOCK:
+        CHILDREN[folder.name] = process
+    if cancelled(folder):                  # cancelled between the last check and the start: stop it at once
+        stop_group(process)
+    process.wait()
+    with CHILDREN_LOCK:
+        CHILDREN.pop(folder.name, None)
+    return process.returncode
+
+
+def stop_group(process: subprocess.Popen) -> None:
+    """Stop a process and every process in its group: SIGTERM, then SIGKILL to whatever is left after
+    CANCEL_GRACE_S (a stage busy in native code may not stop at once)."""
+    os.killpg(process.pid, signal.SIGTERM)
+    try:
+        process.wait(timeout=CANCEL_GRACE_S)
+    except subprocess.TimeoutExpired:      # the leader ignored SIGTERM: SIGKILL below stops it
+        pass
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    # Every process in the group has already stopped: Linux says ProcessLookupError; macOS says PermissionError
+    # while the stopped processes are not yet reaped (seen on this Mac, session H). The group is ours, so no
+    # other cause of PermissionError applies.
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def cancelled(folder: Path) -> bool:
+    """Has the run been cancelled from the page?"""
+    return read_state(folder).get("state") == "cancelled"
+
+
+def cancel_run(folder: Path) -> None:
+    """Cancel a queued or running run: mark it cancelled (its folder and whatever it wrote stay), then stop the
+    process it is waiting on, with its whole process group."""
+    write_state(folder, state="cancelled", ended=time.time(),
+                message=f"Cancelled. Its folder stays in data/uploads/{folder.name}/.")
+    with CHILDREN_LOCK:
+        process = CHILDREN.get(folder.name)
+    if process is not None:
+        stop_group(process)
+
+
+def normalise(folder: Path, source: Path, out: Path) -> None:
     """Rewrite a video as constant 29.97 fps 1080p H.264 with no audio, so its container's frame count is the
     number of frames it decodes (run_video.py needs that); 59.94 or 60 fps footage keeps every other frame."""
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(source), "-an", "-vf",
-                    f"fps={TARGET_FPS},scale={TARGET_SIZE[0]}:{TARGET_SIZE[1]}", "-c:v", "libx264", "-crf",
-                    str(NORMALISE_CRF), "-preset", "veryfast", "-pix_fmt", "yuv420p", str(out)], check=True)
+    code = run_child(folder, ["ffmpeg", "-y", "-v", "error", "-i", str(source), "-an", "-vf",
+                              f"fps={TARGET_FPS},scale={TARGET_SIZE[0]}:{TARGET_SIZE[1]}", "-c:v", "libx264", "-crf",
+                              str(NORMALISE_CRF), "-preset", "veryfast", "-pix_fmt", "yuv420p", str(out)])
+    if code != 0 and not cancelled(folder):
+        raise subprocess.CalledProcessError(code, "ffmpeg")
 
 
 def link_duration(url: str) -> float | None:
@@ -132,9 +192,12 @@ def link_duration(url: str) -> float | None:
 def fetch_link(url: str, folder: Path) -> Path:
     """Download a link's video (1080p at most, H.264 preferred) with the venv's yt-dlp; returns the file."""
     target = folder / "source_link.mp4"
-    subprocess.run([sys.executable, "-m", "yt_dlp", "-f", "bv*[height<=1080]", "-S", "fps,res,vcodec:h264",
-                    "--js-runtimes", "node", "--no-playlist", "--merge-output-format", "mp4", "-o", str(target), url],
-                   check=True, capture_output=True)
+    with (folder / "fetch.log").open("w") as log:
+        code = run_child(folder, [sys.executable, "-m", "yt_dlp", "-f", "bv*[height<=1080]", "-S", "fps,res,vcodec:h264",
+                                  "--js-runtimes", "node", "--no-playlist", "--merge-output-format", "mp4", "-o",
+                                  str(target), url], stdout=log, stderr=subprocess.STDOUT)
+    if code != 0 and not cancelled(folder):
+        raise subprocess.CalledProcessError(code, "yt-dlp", stderr=(folder / "fetch.log").read_text())
     return target
 
 
@@ -179,15 +242,18 @@ def verdict(folder: Path) -> dict:
 def run_pipeline(folder: Path, video: Path) -> bool:
     """scripts/run_video.py on one video into the run's folder, its output to run.log; True if it finished."""
     with (folder / "run.log").open("w") as log:
-        return subprocess.run([sys.executable, str(REPO / "scripts" / "run_video.py"), "--video", str(video),
-                               "--data", str(folder), "--prefix", "upload_"], stdout=log, stderr=subprocess.STDOUT,
-                              cwd=REPO).returncode == 0
+        return run_child(folder, [sys.executable, str(REPO / "scripts" / "run_video.py"), "--video", str(video),
+                                  "--data", str(folder), "--prefix", "upload_"], stdout=log, stderr=subprocess.STDOUT,
+                         cwd=REPO) == 0
 
 
 def run_job(folder: Path, source: Path | None, url: str | None) -> None:
     """Fetch a link (if given), check the video, rewrite it, run the pipeline; each step is written to state.json.
-    Runs wait for each other (one pipeline at a time on this Mac)."""
+    Runs wait for each other (one pipeline at a time on this Mac). A cancelled run stops after the step it is on
+    (cancel_run stops that step's processes) and keeps its "cancelled" state."""
     with RUN_LOCK:
+        if cancelled(folder):                                    # cancelled while it was queued
+            return
         write_state(folder, state="running", stage="fetching the link" if url else "checking", started=time.time())
         try:
             duration = link_duration(url) if url else None
@@ -198,27 +264,35 @@ def run_job(folder: Path, source: Path | None, url: str | None) -> None:
         except subprocess.CalledProcessError as error:     # yt-dlp refused the link: say so on the page
             write_state(folder, state="refused", message=f"yt-dlp could not fetch the link: {error.stderr[-300:]!r}")
             return
+        if cancelled(folder):
+            return
         facts = probe(source)
         reason = refusal(facts)
         if reason:
             write_state(folder, state="refused", message=reason, facts=facts)
             return
         write_state(folder, stage="rewriting at 29.97 fps, 1080p", facts=facts)
-        normalise(source, folder / "video.mp4")
+        normalise(folder, source, folder / "video.mp4")
+        if cancelled(folder):
+            return
         write_state(folder, stage="pipeline", pipeline_started=time.time(), minutes=facts["duration_s"] / 60)
         finished = run_pipeline(folder, folder / "video.mp4")
+        if cancelled(folder):
+            return
         outcome = verdict(folder) if finished else {"message": "The pipeline stopped; the end of run.log says why."}
         write_state(folder, state="done" if finished else "failed", ended=time.time(), **outcome)
 
 
-def seconds_left(minutes: float, done: dict[str, float], since_last: float) -> float:
+def seconds_left(minutes: float, done: dict[str, float], since_last: float) -> float | None:
     """Estimated seconds left in the pipeline: the Kuwait run's per-minute stage times for the stages not done,
-    scaled by how this run's finished stages compared with theirs, less the time already in the current stage."""
+    scaled by how this run's finished stages compared with theirs, less the time already in the current stage.
+    None when that is under MIN_LEFT_S: a stage is still running past its estimate, so no honest number exists
+    (the page says "finishing this stage")."""
     expected = {name: KUWAIT_STAGE_SECONDS[name] / KUWAIT_MINUTES * minutes for name in stage_names()}
     done_expected = sum(expected[name] for name in done)
     pace = sum(done.values()) / done_expected if done_expected > 10 else 1.0
-    left = pace * sum(seconds for name, seconds in expected.items() if name not in done)
-    return max(0.0, left - since_last)
+    left = pace * sum(seconds for name, seconds in expected.items() if name not in done) - since_last
+    return left if left >= MIN_LEFT_S else None
 
 
 def run_page(name: str) -> bytes:
@@ -258,8 +332,8 @@ def status(folder: Path) -> dict:
     if state.get("state") == "running" and state.get("stage") == "pipeline":
         now = time.time()
         since_last = now - state["pipeline_started"] - sum(done.values())
-        state.update(elapsed_s=round(now - state["started"]),
-                     left_s=round(seconds_left(state["minutes"], done, since_last)))
+        left = seconds_left(state["minutes"], done, since_last)
+        state.update(elapsed_s=round(now - state["started"]), left_s=None if left is None else round(left))
     return state
 
 
@@ -346,6 +420,12 @@ def make_handler():
 
         def do_POST(self) -> None:
             length = int(self.headers.get("Content-Length", 0))
+            if self.path.startswith("/api/cancel/") and run_folder(self.path.split("/")[-1]):
+                folder = run_folder(self.path.split("/")[-1])
+                if read_state(folder).get("state") not in ("queued", "running"):
+                    return self.send_json({"error": "this run is not running"}, HTTPStatus.CONFLICT)
+                cancel_run(folder)
+                return self.send_json(status(folder))
             if self.path == "/api/upload":
                 filename = Path(self.headers.get("X-Filename", "video.mp4")).name
                 folder = new_run(filename)

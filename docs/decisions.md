@@ -1370,3 +1370,27 @@ renders were copied to `data/demo_data_before_h/` and
   those two contacts.
 - **Result:** 29 of 54 flights drawn (G: 17), 12 of them with a hollow
   start, exactly the 12 G found failing only this check; 25 hidden.
+
+### Item 4: the app's cancel button and an honest time left
+
+- **Cancel stops a process group, not one process.** Every command a run
+  waits on (yt-dlp's download, the ffmpeg rewrite, `run_video.py`) now
+  starts as the leader of its own process group (`start_new_session`), and
+  `run_video.py`'s stages inherit that group. "Cancel this run" (shown while
+  a run is queued or running) marks the run "cancelled" first, then sends
+  SIGTERM to the group, waits up to 5 s, and sends SIGKILL to whatever is
+  left. The run's folder stays. The job checks for "cancelled" after each
+  step, so it never overwrites it with "failed". The short ffprobe and
+  yt-dlp metadata calls (seconds) are left as they were.
+- **A macOS detail found in the real test:** SIGKILL to a group whose
+  processes have all stopped but are not yet reaped raises PermissionError
+  on this Mac, not ProcessLookupError; the first try crashed the cancel
+  request (the processes were already gone). Both now mean "nothing left".
+- **The time left** reads "finishing this stage" instead of a number when
+  the estimate comes to under a second while a stage is still running
+  (`seconds_left` returns None). G's version showed "0 s left" for the last
+  minute of pose on its 60 s run.
+- **Test:** a unit test for the estimate, one that cancels a shell and the
+  child it started (both gone), and one real run: a 20 s cut of the 60 s
+  clip, cancelled 40 s after the upload while `run_players_detect.py` was
+  running; 8 s later `ps` showed none of the run's processes.
