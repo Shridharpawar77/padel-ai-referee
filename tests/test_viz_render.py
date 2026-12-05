@@ -19,13 +19,20 @@ def test_nearest_sample_holds_at_most_five_frames():
     assert render.nearest_sample(samples, 25) is None          # 15 frames from both: no court drawn
 
 
-def test_event_panel_keeps_the_newest_four_lines_newest_first_for_about_two_and_a_half_seconds():
+def test_event_panel_keeps_the_newest_four_lines_newest_last_for_about_two_and_a_half_seconds():
     rows = [{"frame": f, "badge": f"b{f}"} for f in (0, 5, 10, 15, 20)] + [{"frame": 12, "badge": None}]
     rows.sort(key=lambda r: r["frame"])
-    assert [r["badge"] for r in render.live_badges(rows, 21)] == ["b20", "b15", "b10", "b5"]   # newest 4, newest first
+    # Newest 4, newest last: drawn top to bottom, the newest sits on the panel's fixed bottom edge (session J).
+    assert [r["badge"] for r in render.live_badges(rows, 21)] == ["b5", "b10", "b15", "b20"]
     assert render.BADGE_FRAMES == 75                                                        # 2.5 s at 29.97 fps
-    assert [r["badge"] for r in render.live_badges(rows, 5 + render.BADGE_FRAMES)] == ["b20", "b15", "b10"]
+    assert [r["badge"] for r in render.live_badges(rows, 5 + render.BADGE_FRAMES)] == ["b10", "b15", "b20"]
     assert render.live_badges(rows, 20 + render.BADGE_FRAMES) == []
+
+
+def test_a_new_tag_takes_the_bottom_line_on_its_own_frame():
+    rows = [{"frame": f, "badge": f"b{f}"} for f in (0, 30, 60, 61)]
+    for row in rows:
+        assert render.live_badges(rows, row["frame"])[-1]["frame"] == row["frame"]
 
 
 def test_recent_markers_keep_the_last_four_of_six_seconds_and_fade_the_old_ones():

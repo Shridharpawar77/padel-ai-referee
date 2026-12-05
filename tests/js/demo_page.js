@@ -124,6 +124,23 @@ async function checkClip(index) {
   assert.ok(drawnText.includes(withBadge.badge), `badge "${withBadge.badge}" drawn at frame ${withBadge.frame}`);
   // The frozen logs are calibrated on dev, so the header no longer says "leanings uncalibrated".
   assert.ok(drawnText.includes("Event log"), "the event panel's header is drawn");
+  // Session J: every shown tag takes the panel's bottom line (the last drawn) on its own frame, and its table row is
+  // the one "current" row; older rows still in the panel are only "recent".
+  for (const row of tagged.filter((r) => r.badge)) {
+    const lines = page(`liveBadges(${row.frame})`);
+    assert.strictEqual(lines[lines.length - 1].frame, row.frame, `tag at ${row.frame} on the bottom line at once`);
+  }
+  const later = tagged.find((row) => row.badge && row.frame > withBadge.frame &&
+                                     row.frame < withBadge.frame + page("BADGE_FRAMES"));
+  if (later) {
+    present(later.frame);
+    for (const tr of tbody.children) {
+      const start = Number(tr.dataset.frame);
+      assert.strictEqual(Boolean(tr.classes.current), start === later.frame, `row ${start} current at ${later.frame}`);
+      if (start === withBadge.frame) assert.strictEqual(tr.classes.recent, true, "the older row is recent");
+    }
+    present(withBadge.frame);
+  }
   const players = page(`state.index.players.get(${withBadge.frame}) || []`);
   assert.ok(players.every((p) => typeof p.minimap === "string"), "every player has a minimap status from the build");
   assert.ok(rows.every((row) => !row.badge || typeof row.kind === "string"), "every badged row has a kind");

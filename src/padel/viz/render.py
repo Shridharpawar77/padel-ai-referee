@@ -60,6 +60,8 @@ BOUNCE = {"in": (113, 204, 46), "out": (60, 76, 231), "abstain": (187, 187, 187)
 # The event panel's marker before each line, by the row's kind (pink, yellow, cyan, violet, white, grey).
 KIND = {"bounce": (199, 110, 255), "hit": BALL, "wall": (255, 212, 0), "serve": (255, 136, 179),
         "point": WHITE, "other": (158, 158, 158)}
+# Older event panel lines in grey, so the newest (bottom, white) line reads as "now"; the page dims them to 0.55.
+OLDER_LINE_COLOUR = (160, 160, 160)
 COURT_W, COURT_L, NET_Y, SERVICE_NEAR, SERVICE_FAR = 10.0, 20.0, 10.0, 3.05, 16.95
 
 
@@ -249,11 +251,13 @@ def draw_clean_ball(img: np.ndarray, index: dict, frame: int, fps: float) -> Non
 
 # ----------------------------------------------------------------- event panel
 def live_badges(rows: list[dict], frame: int) -> list[dict]:
-    """Rows whose line is in the event panel at this frame: the newest MAX_BADGES, newest first. Only rows whose
-    tag shows (padel.viz.tags, session H3: no untyped contacts, one per burst); rows without a tag field show."""
+    """Rows whose line is in the event panel at this frame: the newest MAX_BADGES, oldest first (drawn top to
+    bottom), so the newest line sits on the panel's fixed bottom edge from its own frame (session J; newest on top,
+    a tag reached that edge only as older lines expired, a median 1.4 to 1.8 s late). Only rows whose tag shows
+    (padel.viz.tags, session H3: no untyped contacts, one per burst); rows without a tag field show."""
     live = [row for row in rows if row.get("badge") and row.get("tag", "shown") == "shown"
             and row["frame"] <= frame < row["frame"] + BADGE_FRAMES]
-    return live[::-1][:MAX_BADGES]
+    return live[-MAX_BADGES:]
 
 
 def kind_colour(row: dict):
@@ -269,7 +273,8 @@ def panel_header(calibrated: bool) -> str:
 def draw_event_panel(img: np.ndarray, rows: list[dict], frame: int, calibrated: bool,
                      stats: str | None = None) -> None:
     """The event panel: the header, the rally-stats line (padel.viz.events_data.stats_line) when inside a
-    rally, then up to MAX_BADGES lines, newest on top, each after its kind's marker; none when all are empty."""
+    rally, then up to MAX_BADGES lines, newest at the bottom in white and older ones grey, each after its kind's
+    marker; none when all are empty."""
     live = live_badges(rows, frame)
     if not live and stats is None:
         return
@@ -282,10 +287,12 @@ def draw_event_panel(img: np.ndarray, rows: list[dict], frame: int, calibrated: 
     if stats:
         text(img, stats, (PANEL_LEFT + ui(8), top + PANEL_PAD_PX + PANEL_HEADER_PX + ui(18)), PANEL_STATS_SCALE,
              WHITE, 1)
+    newest = live[-1]["frame"] if live else None
     for i, row in enumerate(live):
         slot_top = top + PANEL_PAD_PX + PANEL_HEADER_PX + stats_px + PANEL_LINE_PX * i
         cv2.circle(img, (PANEL_LEFT + ui(14), slot_top + ui(14)), ui(6), kind_colour(row), -1, cv2.LINE_AA)
-        text(img, row["badge"], (PANEL_LEFT + ui(28), slot_top + ui(21)), PANEL_TEXT_SCALE, WHITE, 1)
+        colour = WHITE if row["frame"] == newest else OLDER_LINE_COLOUR
+        text(img, row["badge"], (PANEL_LEFT + ui(28), slot_top + ui(21)), PANEL_TEXT_SCALE, colour, 1)
 
 
 # ----------------------------------------------------------------- frame furniture

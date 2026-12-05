@@ -12,6 +12,7 @@
 const TRAIL_FRAMES = 10;              // ball positions kept in the trail (one third of a second)
 const BADGE_FRAMES = 75;              // an event panel line stays about 2.5 s
 const MAX_BADGES = 4;                 // lines in the event panel
+const OLDER_LINE_ALPHA = 0.55;        // older panel lines are dimmed, so the newest (bottom) line reads as "now"
 const RING_FRAMES = 30;               // the ring on a contact or a fitted landing point stays about 1 s
 const SAMPLE_HOLD_FRAMES = 5;         // court and wall samples are every 10 frames: use one up to 5 frames away
 const FLIGHT_HOLD_FRAMES = 15;        // a fitted flight stays drawn half a second after its last frame
@@ -356,12 +357,14 @@ function tagShown(row) {
   return byId("show-all-tags").checked || !row.tag || row.tag === "shown";
 }
 
-// Rows whose line is in the event panel at this frame: the newest MAX_BADGES, newest first.
+// Rows whose line is in the event panel at this frame: the newest MAX_BADGES, oldest first (drawn top to bottom).
+// Session J: the newest line sits on the panel's fixed bottom edge from its own frame. With the newest on top (before),
+// a tag reached that edge only as older lines expired, a median 1.4 to 1.8 s after its contact on the eval clips,
+// which read as tags arriving late.
 function liveBadges(frame) {
   return state.events.rows
     .filter((row) => row.badge && tagShown(row) && row.frame <= frame && frame < row.frame + BADGE_FRAMES)
-    .reverse()
-    .slice(0, MAX_BADGES);
+    .slice(-MAX_BADGES);
 }
 
 // The header says once, for every line, that the leanings are uncalibrated.
@@ -387,8 +390,8 @@ function statsLine(frame) {
   return `Rally ${rally.rally} · ${clock} · ${teams} · bounces ${bounces.near} near, ${bounces.far} far`;
 }
 
-// The event panel: the header, the rally-stats line inside a rally, then up to MAX_BADGES lines, newest on
-// top, each after its kind's marker; none when all are empty.
+// The event panel: the header, the rally-stats line inside a rally, then up to MAX_BADGES lines, newest at the
+// bottom and full strength, older ones dimmed, each after its kind's marker; none when all are empty.
 function drawEventPanel(ctx, frame) {
   const live = liveBadges(frame);
   const stats = statsLine(frame);
@@ -412,8 +415,10 @@ function drawEventPanel(ctx, frame) {
     ctx.fillText(stats, PANEL.left + 12, top + PANEL.pad + PANEL.header + 27);
   }
   ctx.font = `${PANEL.font}px system-ui, sans-serif`;
+  const newest = live.length ? live[live.length - 1].frame : null;
   live.forEach((row, i) => {
     const slotTop = top + PANEL.pad + PANEL.header + statsHeight + PANEL.line * i;
+    ctx.globalAlpha = row.frame === newest ? 1 : OLDER_LINE_ALPHA;
     ctx.fillStyle = kindColour(row);
     ctx.beginPath();
     ctx.arc(PANEL.left + 21, slotTop + 21, 9, 0, 2 * Math.PI);
@@ -421,6 +426,7 @@ function drawEventPanel(ctx, frame) {
     ctx.fillStyle = "#ffffff";
     ctx.fillText(row.badge, PANEL.left + 42, slotTop + 32);
   });
+  ctx.globalAlpha = 1;
 }
 
 // A ring in the kind's colour at the pixel position of each badged row of the last RING_FRAMES.
@@ -842,10 +848,18 @@ function renderEventTable() {
   byId("event-json").textContent = JSON.stringify(state.events.rallies, null, 1);
 }
 
+// The newest event's rows (at most BADGE_FRAMES old) are "current"; older rows whose line is still in the panel are
+// "recent", in a lighter shade. Session J: before, every row of the last 2.5 s had the one shade, so the top of the
+// highlighted block, read first, was up to 2.5 s old.
 function highlightRows(frame) {
-  for (const tr of byId("events").querySelectorAll("tbody tr")) {
-    const start = Number(tr.dataset.frame);
-    tr.classList.toggle("current", start <= frame && frame < start + BADGE_FRAMES);
+  const rows = [...byId("events").querySelectorAll("tbody tr")];
+  const inPanel = (tr) => Number(tr.dataset.frame) <= frame && frame < Number(tr.dataset.frame) + BADGE_FRAMES;
+  const live = rows.filter(inPanel).map((tr) => Number(tr.dataset.frame));
+  const newest = live.length ? Math.max(...live) : null;
+  for (const tr of rows) {
+    const isNewest = Number(tr.dataset.frame) === newest;
+    tr.classList.toggle("current", isNewest);
+    tr.classList.toggle("recent", !isNewest && inPanel(tr));
   }
 }
 
