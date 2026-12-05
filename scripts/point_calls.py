@@ -45,7 +45,9 @@ def call_words(call) -> str:
         return f"no call ({call.reason.removeprefix('no call: ')})"
     lean = call.decision if call.decision != "abstain" else f"abstained, leans {ev['winner_if_called']}"
     rule = ev.get("rule") or ev.get("end_reason", "?")
-    overruled = f"; overruled: play went on after frame {ev['rules_deciding_frame']}" if "rules_deciding_frame" in ev else ""
+    overruled = ""
+    if "rules_deciding_frame" in ev:
+        overruled = f"; overruled: play went on after frame {ev['rules_deciding_frame']}"
     return f"{lean} {call.confidence:.2f} ({rule}{overruled})"
 
 
@@ -60,7 +62,8 @@ def rally_line(match: str, log: RallyLog, names: dict) -> str:
     contacts = [rule_contact(e) for e in log.contacts() if e.surface in RULE_TYPES]
     hits = [c for c in contacts if c["type"] == "racket"]
     last = hits[-1] if hits else None
-    slot = next((e.player_slot for e in log.contacts() if last and e.frame == last["frame"] and e.surface == "racket"), None)
+    slot = next((e.player_slot for e in log.contacts()
+                 if last and e.frame == last["frame"] and e.surface == "racket"), None)
     who = names.get(slot or "", slot or "?")
     after = [contact_words(c) for c in contacts if last and c["frame"] > last["frame"]]
     hit = f"{who}, {last['side']}, {last['frame']}" if last else "none"

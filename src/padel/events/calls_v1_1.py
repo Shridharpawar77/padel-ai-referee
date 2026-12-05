@@ -39,9 +39,10 @@ NET_Y_M = 10.0
 # the two bounces. Further apart, a racket hit and a bounce on the other side may have been missed between them.
 DOUBLE_BOUNCE_MAX_FRAMES = 75
 # The rule each version 1.0 end reason names on the page (padel.events.rally.judge).
-RULE_NAMES = {"double_bounce": "double bounce", "wall_first": "wall before the floor", "mesh_dead": "mesh after a bounce",
-              "net": "net, then the hitter's own side", "player_hit": "ball hit a player",
-              "out_of_court": "left the court", "other": "hitter's own side or two hits"}
+RULE_NAMES = {"double_bounce": "double bounce", "wall_first": "wall before the floor",
+              "mesh_dead": "mesh after a bounce", "net": "net, then the hitter's own side",
+              "player_hit": "ball hit a player", "out_of_court": "left the court",
+              "other": "hitter's own side or two hits"}
 
 
 def apply_calls_version(log: RallyLog, version: str = CALLS_VERSION) -> RallyLog:
@@ -158,14 +159,20 @@ def revise_calls(log: RallyLog, threshold: float | None = None, mesh_ends_point:
     revised = copy.deepcopy(log)
     contacts = [rule_contact(e) for e in revised.contacts() if e.surface in RULE_TYPES]
     revised.outcome = point_call(contacts, threshold, mesh_ends_point)
-    deciding = revised.outcome.evidence.get("frame") if revised.outcome.evidence.get("end_reason") == "double_bounce" else None
-    marked = False
     for event in revised.events:
         event.calls = [no_call_if_no_evidence(c) for c in event.calls if c.kind != "double_bounce"]
-        if not marked and event.type == "contact" and event.surface == "floor" and event.frame == deciding:
-            outcome = revised.outcome
-            decision = "yes" if outcome.decision != ABSTAIN else ABSTAIN
-            event.calls.append(Call("double_bounce", decision, outcome.p, outcome.confidence,
-                                    dict(outcome.evidence), outcome.reason))
-            marked = True
+    mark_double_bounce(revised.events, revised.outcome)
     return revised
+
+
+def mark_double_bounce(events: list[Event], outcome: Call) -> None:
+    """When a double bounce decides the point, restate it as a double_bounce call on the second bounce's
+    floor contact (the first floor contact at that frame), as version 1.0 did on its deciding bounce."""
+    if outcome.evidence.get("end_reason") != "double_bounce":
+        return
+    second = next((e for e in events if e.type == "contact" and e.surface == "floor"
+                   and e.frame == outcome.evidence["frame"]), None)
+    if second is not None:
+        decision = "yes" if outcome.decision != ABSTAIN else ABSTAIN
+        second.calls.append(Call("double_bounce", decision, outcome.p, outcome.confidence, dict(outcome.evidence),
+                                 outcome.reason))

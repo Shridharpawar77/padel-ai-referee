@@ -57,7 +57,8 @@ def scores(split: str, version: str) -> dict:
         log = RallyLog.from_json(path.read_text())
         if rally["point_won_by"] in ("near", "far") and log.outcome is not None:
             default = log.outcome.confidence == 0.0 and point_leaning(log.outcome) is not None
-            points.append((point_leaning(log.outcome), rally["point_won_by"], log.outcome.decision != "abstain", default))
+            called = log.outcome.decision != "abstain"
+            points.append((point_leaning(log.outcome), rally["point_won_by"], called, default))
         verdict = log.serve().call("serve") if log.serve() else None
         truth = serve_label_legality(rally["serve"]["checks"]) if rally.get("serve") else None
         if verdict is not None and truth is not None:
