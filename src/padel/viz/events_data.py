@@ -50,8 +50,20 @@ def is_calibrated(meta: dict) -> bool:
     return not str(meta.get("calibration", NOT_CALIBRATED_PREFIX)).startswith(NOT_CALIBRATED_PREFIX)
 
 
+def is_no_call(call: Call) -> bool:
+    """True for a call made without evidence (calls version 1.1, padel.events.calls_v1_1): no leaning to show."""
+    return bool(call.evidence.get("no_call"))
+
+
+def no_call_reason(call: Call) -> str:
+    """A no-call's reason without its "no call: " prefix."""
+    return call.reason.removeprefix("no call: ")
+
+
 def leaning(call: Call) -> tuple[str | None, float]:
-    """(the answer the call leans to, that answer's probability); (None, p) for an unknown kind."""
+    """(the answer the call leans to, that answer's probability); (None, p) for an unknown kind or a no-call."""
+    if is_no_call(call):
+        return None, call.p
     if call.kind == "rally_outcome":
         return f"{call.evidence.get('winner_if_called', '?')} wins", call.p
     answers = CALL_ANSWERS.get(call.kind)
@@ -66,6 +78,8 @@ def call_text(call: Call, calibrated: bool) -> str:
     """"IN 0.94" for a decision (its confidence); for an abstention its logged confidence and its leaning,
     "abstained (confidence 0.38; leans IN, 1.00 if the bounce is real)"; "uncalibrated" before calibration."""
     mark = "" if calibrated else ", uncalibrated"
+    if is_no_call(call):
+        return f"no call: {no_call_reason(call)}"
     if call.decision != ABSTAIN:
         return f"{call.decision.upper()} {call.confidence:.2f}" + ("" if calibrated else " (uncalibrated)")
     answer, p = leaning(call)
@@ -81,6 +95,8 @@ def badge_call_text(call: Call) -> str:
     (the call's own confidence times its event's p), so a viewer sees why it
     abstained. The page's table also gives the leaning's p if the event is real.
     """
+    if is_no_call(call):
+        return f"no call ({no_call_reason(call)})"
     if call.decision != ABSTAIN:
         return f"{call.decision.upper()} {call.confidence:.2f}"
     answer, _ = leaning(call)
@@ -167,13 +183,20 @@ def outcome_frame(log: RallyLog) -> int:
     return log.end_frame - 1
 
 
+def outcome_badge(outcome: Call) -> str:
+    """The point's tag: its call, then the rule it rests on when version 1.1 names one
+    ("Point · abstained 0.31, leans FAR WINS · double bounce, near side")."""
+    rule = outcome.evidence.get("rule")
+    return "Point · " + badge_call_text(outcome) + (f" · {rule}" if rule else "")
+
+
 def outcome_row(log: RallyLog, source_start: int, fps: float, calibrated: bool) -> dict:
     """The rally outcome as a display row, at outcome_frame."""
     frame = outcome_frame(log)
     return {"frame": frame - source_start, "source_frame": frame, "time_s": round(frame / fps, 3),
             "event": "outcome", "surface": None, "side": None, "who": None,
             "position_px": log.outcome.evidence.get("contact_px"), "court_m": None, "event_p": None,
-            "badge": "Point · " + badge_call_text(log.outcome), "kind": "point", "minimap": None,
+            "badge": outcome_badge(log.outcome), "kind": "point", "minimap": None,
             "calls": [call_entry(log.outcome, calibrated)]}
 
 

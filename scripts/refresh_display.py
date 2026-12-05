@@ -19,9 +19,11 @@ import json
 from pathlib import Path
 
 from build_demo import build_side_view
-from padel.io.derived import load_court_samples, set_derived_dir
+from padel.events.calls_v1_1 import CALLS_VERSION, apply_calls_version
+from padel.io.derived import load_court_samples, set_derived_dir, shot_name
 from padel.io.labels import save_json_atomic
 from padel.viz.ball_track import display_ball
+from padel.viz.events_data import build_events, parse_logs
 from padel.viz.tags import mark_tags
 from padel.viz.view3d import view3d_block
 from padel.viz.inputs import InputLog, read_names
@@ -37,6 +39,15 @@ def derived_for(clip_id: str) -> Path:
     return next((path for prefix, path in OTHER_RUNS.items() if clip_id.startswith(prefix)), REPO / "data" / "derived")
 
 
+def refresh_calls(clip: dict, events: dict, derived: Path, names: dict[str, str]) -> None:
+    """Session J: the clip's event rows rebuilt from its frozen rally log, with CALLS_VERSION's calls
+    (padel.events.calls_v1_1: "1.0" gives session I's rows back). Only the calls can differ."""
+    rally_file = derived / "events" / "rallies" / shot_name(clip["shot_id"], ".json")
+    logs = [apply_calls_version(log, CALLS_VERSION) for log in parse_logs(json.loads(rally_file.read_text()))]
+    events.update(build_events(logs, clip["source_start_frame"], clip["fps"], names))
+    events["calls_version"] = CALLS_VERSION
+
+
 def refresh_clip(clip: dict) -> dict:
     """Rewrite one clip's ball_clean, side_view and view3d blocks in place; returns the first two blocks' counts."""
     derived = derived_for(clip["id"])
@@ -45,6 +56,7 @@ def refresh_clip(clip: dict) -> dict:
     overlay = json.loads(path.read_text())
     events = json.loads((DEMO_DATA / clip["id"] / "events.json").read_text())
     names = read_names(derived / "events", clip["shot_id"], InputLog(derived.parent))
+    refresh_calls(clip, events, derived, names)
     overlay["ball_clean"] = display_ball(overlay, events["rows"], *load_court_samples(clip["shot_id"]))
     overlay["side_view"] = build_side_view(clip, overlay, events, names)
     overlay["view3d"] = view3d_block(clip)                 # session I: the 3D view's court and cameras

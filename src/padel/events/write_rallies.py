@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import time
 
+from padel.events.calls_v1_1 import CALLS_VERSION, apply_calls_version
 from padel.events.decision import default_threshold, load_events_config
 from padel.events.rally_builder import build_rally_log
 from padel.evaluation.meta import output_meta
@@ -58,6 +59,18 @@ def remove_stale_logs(out_dir, written: list[int]) -> None:
             path.unlink()
 
 
+def build_one(shot_id: int, shot: dict, ball_model: str, calibration: dict, models: list[dict], calibrated: str,
+              calls_version: str = CALLS_VERSION) -> tuple:
+    """(one shot's rally log, the track's frame count), with its calls as calls_version makes them
+    (session J: "1.0" is the frozen pipeline's calls, "1.1" padel.events.calls_v1_1's). Writes nothing."""
+    contacts = json.loads(contacts_path(shot_id).read_text())["contacts"]
+    track = read_track(track_path(shot_id, ball_model))
+    meta = output_meta(models=models, ball_model=ball_model, calibration=calibrated)
+    log = build_rally_log(shot, contacts, track, shot_context(shot_id, calibration), meta)
+    log.meta["split"] = split_for_span(log.start_frame, log.end_frame)
+    return apply_calls_version(log, calls_version), len(track["frame"])
+
+
 def write_all(shot_ids: list[int], ball_model: str, calibration: dict, remove_stale: bool = True) -> dict:
     """Build, validate and write every shot's rally log; returns the run summary (speed, counts).
 
@@ -71,12 +84,8 @@ def write_all(shot_ids: list[int], ball_model: str, calibration: dict, remove_st
     for shot_id in shot_ids:
         if not contacts_path(shot_id).exists():
             continue
-        contacts = json.loads(contacts_path(shot_id).read_text())["contacts"]
-        track = read_track(track_path(shot_id, ball_model))
-        frames += len(track["frame"])
-        meta = output_meta(models=models, ball_model=ball_model, calibration=calibrated)
-        log = build_rally_log(shots[shot_id], contacts, track, shot_context(shot_id, calibration), meta)
-        log.meta["split"] = split_for_span(log.start_frame, log.end_frame)
+        log, n_frames = build_one(shot_id, shots[shot_id], ball_model, calibration, models, calibrated)
+        frames += n_frames
         problems = log.validate()
         if problems:
             raise ValueError(f"shot {shot_id}: invalid rally log: {problems}")
