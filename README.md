@@ -249,8 +249,9 @@ labels to score against; on the 31 labelled eval floor bounces the rally
 shows were in (play went on), the pipeline's in/out leans in on 30.
 
 **Another match, never tuned on:** the frozen pipeline ran unchanged on 3
-minutes of the Kuwait 2026 men's final (`scripts/run_video.py`, 25 minutes
-on the M4); two of its clips are on the live page. The court fit, camera,
+minutes of the Kuwait 2026 men's final (`scripts/run_video.py`: 25 minutes
+in session E's run on a shared Mac, 3.6 fps; the app took 20.0 minutes, 4.5
+fps, on the M4); two of its clips are on the live page. The court fit, camera,
 players and flights carry over (6 of 8 live shots fit on every sample); the
 contact typing fails the same way as on Rotterdam (bursts of false wall
 contacts on the far half). No labels, so no score

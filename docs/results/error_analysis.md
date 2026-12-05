@@ -24,8 +24,8 @@ small: read every share with its n.
    reopened every finished rally and added what the pipeline missed. Before
    that, every "recall" was recall among the pipeline's own proposals and the
    funnel's detector stages passed by construction (97 of 97 eval bounces had
-   a candidate). With the added bounces, 29 of 94 had no WASB peak and 52
-   never reached a contact candidate (below). Missed hits were never added,
+   a candidate). With the added bounces, 29 of 94 had no WASB peak and 71
+   never reached a contact candidate (52 never reached the final track; below). Missed hits were never added,
    so hits still get precision only.
 2. **The labels hold physically impossible duplicates.** One event shown as
    two proposals a few frames apart was often confirmed twice: 4 pairs of
@@ -111,8 +111,8 @@ never proposed. Where the frozen pipeline loses them (table above, "added"
 columns; every row with shot and frame in `error_analysis.json`,
 `bounce_errors` with `source: added`):
 
-- **The ball detector and the track lose most of them: 52 of 94 never
-  reach a contact candidate.** 29 have no WASB peak (any of its top 3)
+- **The ball detector and the track lose most of them: 71 of 94 never
+  reach a contact candidate (52 never reach the final track).** 29 have no WASB peak (any of its top 3)
   within 30 px and ±1 frame of the labelled ball (18 far, 9 near, 2 net);
   23 more had a WASB peak but the final track was elsewhere (14 near, 9 far).
   **TrackNetV3, run on the same frames, had a peak at 93 of the 94**, and at
