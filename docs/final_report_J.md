@@ -15,7 +15,7 @@ at 13:31, the report by 13:46.
 | 0 | Start checks | 10:16 | done: right folder, `main`, clean tree, fingerprint unchanged, 16 GiB free |
 | 1 | Tags on time | 10:17 | done: no clock fault; the panel showed the newest line on top, so a tag reached the panel's fixed bottom line a median 55 frames late; now the newest line sits there from its own frame |
 | 2 | Point call, version 1.1 | 10:50 | done (`ad624c8` the rule, then the page): judged after the last hit with padel's double bounce; no call without evidence; eval scored once: leans right on 6 of 12 (1.0: 4 of 12, 11 of them 0.00 defaults), none called at 0.90 |
-| 3 | Bounces the page shows | | not started |
+| 3 | Bounces the page shows | 11:07 | done (counted, nothing changed): the page tags 31 of 61 labelled floor bounces (near 26 of 41, far 5 of 20); 20 of the 30 misses are not in the ball track |
 | 4 | Two wording fixes | | not started |
 | 5 | Rebuild | | not started |
 | 6 | Report and finish | | not started |
@@ -139,3 +139,40 @@ abstained 0.17, leans FAR WINS · double bounce, near side"), `demo/qa/j/end_eva
 0.30, FAR WINS, double bounce, near side), `demo/qa/j/serve_eval20_0432_before_after.jpg` (after "Serve · no call
 (not seen: lands in box)"). Eval 18's point now reads "abstained 0.01, leans FAR WINS · double bounce, near side".
 Kuwait 3 and 15: "Point · no call (nothing logged after the last hit)" (both logs end on a racket contact).
+
+## 3. How many bounces the page shows (counted after item 1; nothing changed)
+
+Every labelled floor bounce (labels after the second look) of the clips with rally labels: eval 20, 18 and 67,
+dev 30 and 80 (dev 32 has no rally label). Each goes to the first class that holds: a floor tag the page shows
+within 5 frames; else the funnel's nearest contact candidate (the scorer's 3 frames) typed "other" (hidden as
+untyped); else that candidate has another type; else the final track has the ball there (the funnel's 15 px,
++-1 frame); else not in the track. Near and far from the labelled pixel through the homography, as the funnel
+does. The candidate and track stages are `padel.evaluation.bounce_funnel`'s own functions with the funnel
+script's reader; recomputed for every eval rally they equal `docs/results/bounce_funnel_eval.json` row for row
+(191 of 191). Script: `~/padel-overnight/j_bounce_count.py` (outside the repo: this item changes nothing).
+
+| Clip | Half | Labelled floor bounces | Shown as a bounce tag (5 frames) | Candidate hidden as untyped "other" | Candidate typed as something else | In the track, no candidate | Not in the track |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| eval 20 | near | 11 | 9 | 1 | 0 | 0 | 1 |
+| eval 20 | far | 4 | 1 | 0 | 0 | 0 | 3 |
+| eval 18 | near | 11 | 8 | 0 | 0 | 0 | 3 |
+| eval 18 | far | 6 | 1 | 0 | 1 | 0 | 4 |
+| eval 67 | near | 9 | 5 | 0 | 2 | 2 | 0 |
+| eval 67 | far | 2 | 0 | 0 | 0 | 0 | 2 |
+| dev 30 | near | 6 | 2 | 2 | 0 | 0 | 2 |
+| dev 30 | far | 1 | 0 | 0 | 0 | 0 | 1 |
+| dev 80 | near | 4 | 2 | 1 | 0 | 0 | 1 |
+| dev 80 | far | 7 | 3 | 0 | 1 | 0 | 3 |
+| **all** | **near** | **41** | **26** | **4** | **2** | **2** | **7** |
+| **all** | **far** | **20** | **5** | **0** | **2** | **0** | **13** |
+
+Floor tags the page shows with no labelled floor bounce within 5 frames (inside the labelled rally): eval 20
+5 of 13, eval 18 6 of 13, eval 67 7 of 12, dev 30 2 of 4, dev 80 3 of 7 (23 of 49).
+
+**Read as:** of the 30 labelled bounces without a tag, at most 4 (13%, all near) are candidates a better display
+could show, and showing untyped contacts would bring back many false tags; 4 are typed as something else and 2
+are in the track with no candidate (the contact stage); **20 (67%) are not in the ball track at all, 13 of them on
+the far half, and need a better ball tracker.** Crop sheets of the misses (the labelled pixel ringed on its
+frame): `demo/qa/j/missed_bounces_eval20.jpg` (far bounces where the ball is a few faint pixels beyond the net,
+a near ball rolling low by the side glass, and the last bounce typed "other") and
+`demo/qa/j/missed_bounces_dev80.jpg`.
