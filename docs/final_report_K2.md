@@ -9,7 +9,7 @@ Free space at the start: 16 GiB. Fingerprint at the start: 865 files checked, 0 
 | Item | Started | State |
 | --- | --- | --- |
 | 1. Finish the two fits | 16:52 | running in the background (eval 18, Kuwait 15; launched 16:53, stopped at 19:23 at the latest) |
-| 2. Serve's details, before the serve | | not started |
+| 2. Serve's details, before the serve | 16:55 | **done** 17:06: serve block, server's bounce tag, line before the first tag; page swapped in (commit 22b7f32) |
 | 3. Side view draws the whole rally | | not started |
 | 4. Rebuild | | not started |
 | 5. Report and finish | | not started |
