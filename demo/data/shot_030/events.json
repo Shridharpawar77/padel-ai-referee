@@ -180,19 +180,21 @@
        "kind": "lands_in_box",
        "decision": "abstain",
        "p": 0.5,
-       "confidence": 0.35045,
+       "confidence": 0.0,
        "evidence": {
         "frame": 8570,
         "seen": false,
         "confidence_if_event_real": 0.5,
-        "p_event": 0.7009
+        "p_event": 0.7009,
+        "no_call": true,
+        "calls_version": "1.1"
        },
-       "reason": "serve bounce not seen"
+       "reason": "no call: serve bounce not seen"
       },
       {
        "kind": "serve",
        "decision": "abstain",
-       "p": 0.14816415835456068,
+       "p": 0.5,
        "confidence": 0.0,
        "evidence": {
         "frame": 8570,
@@ -208,9 +210,11 @@
         "touched_net": false,
         "mesh_after_bounce": false,
         "confidence_if_event_real": 0.0,
-        "p_event": 0.7009
+        "p_event": 0.7009,
+        "no_call": true,
+        "calls_version": "1.1"
        },
-       "reason": "not seen: lands in box"
+       "reason": "no call: not seen: lands in box"
       }
      ],
      "player_slot": "near_left"
@@ -757,22 +761,24 @@
    "outcome": {
     "kind": "rally_outcome",
     "decision": "abstain",
-    "p": 0.14221261,
-    "confidence": 0.0,
+    "p": 0.11651878,
+    "confidence": 0.11651878,
     "evidence": {
+     "frame": 8956,
      "end_reason": "wall_first",
-     "winner_if_called": "far",
+     "winner_if_called": "near",
      "contact_frames": [
-      8570,
-      8676
+      8938,
+      8956
      ],
      "contact_px": [
-      536.8,
-      382.3
+      412.2,
+      547.2
      ],
-     "rules_deciding_frame": 8676
+     "rule": "wall before the floor, near side",
+     "calls_version": "1.1"
     },
-    "reason": "play continues after frame 8676, which the rules read as point-ending"
+    "reason": "mesh on the near side before the floor"
    }
   }
  ],
@@ -808,7 +814,7 @@
    ],
    "court_m": null,
    "event_p": 0.7009,
-   "badge": "Serve \u00b7 abstained 0.00, leans FAULT",
+   "badge": "Serve \u00b7 no call (not seen: lands in box)",
    "kind": "serve",
    "minimap": null,
    "calls": [
@@ -849,22 +855,22 @@
      "kind": "lands_in_box",
      "decision": "abstain",
      "p": 0.5,
-     "confidence": 0.3504,
+     "confidence": 0.0,
      "leaning": null,
      "leaning_p": 0.5,
-     "text": "abstained (confidence 0.35, no leaning)",
-     "reason": "serve bounce not seen",
+     "text": "no call: serve bounce not seen",
+     "reason": "no call: serve bounce not seen",
      "point_source": null
     },
     {
      "kind": "serve",
      "decision": "abstain",
-     "p": 0.1482,
+     "p": 0.5,
      "confidence": 0.0,
-     "leaning": "fault",
-     "leaning_p": 0.8518,
-     "text": "abstained (confidence 0.00; leans FAULT, 0.85 if the event is real)",
-     "reason": "not seen: lands in box",
+     "leaning": null,
+     "leaning_p": 0.5,
+     "text": "no call: not seen: lands in box",
+     "reason": "no call: not seen: lands in box",
      "point_source": null
     }
    ],
@@ -1449,24 +1455,24 @@
    "side": null,
    "who": null,
    "position_px": [
-    536.8,
-    382.3
+    412.2,
+    547.2
    ],
    "court_m": null,
    "event_p": null,
-   "badge": "Point \u00b7 abstained 0.00, leans FAR WINS",
+   "badge": "Point \u00b7 abstained 0.12, leans NEAR WINS \u00b7 wall before the floor, near side",
    "kind": "point",
    "minimap": null,
    "calls": [
     {
      "kind": "rally_outcome",
      "decision": "abstain",
-     "p": 0.1422,
-     "confidence": 0.0,
-     "leaning": "far wins",
-     "leaning_p": 0.1422,
-     "text": "abstained (confidence 0.00; leans FAR WINS, 0.14 if the event is real)",
-     "reason": "play continues after frame 8676, which the rules read as point-ending",
+     "p": 0.1165,
+     "confidence": 0.1165,
+     "leaning": "near wins",
+     "leaning_p": 0.1165,
+     "text": "abstained (confidence 0.12; leans NEAR WINS, 0.12 if the event is real)",
+     "reason": "mesh on the near side before the floor",
      "point_source": null
     }
    ],
@@ -1587,5 +1593,6 @@
   "shown": 16,
   "untyped_hidden": 9,
   "merged": 0
- }
+ },
+ "calls_version": "1.1"
 }

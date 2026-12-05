@@ -938,24 +938,24 @@
    "outcome": {
     "kind": "rally_outcome",
     "decision": "abstain",
-    "p": 0.0029326407264000003,
-    "confidence": 0.0,
+    "p": 0.13375975,
+    "confidence": 0.13375975,
     "evidence": {
-     "end_reason": "double_bounce",
+     "frame": 9862,
+     "end_reason": "other",
      "winner_if_called": "far",
      "contact_frames": [
-      9292,
-      9311,
-      9372,
-      9453
+      9859,
+      9862
      ],
      "contact_px": [
-      1088.9,
-      556.4
+      1257.7,
+      849.3
      ],
-     "rules_deciding_frame": 9453
+     "rule": "hitter's own side or two hits, near side",
+     "calls_version": "1.1"
     },
-    "reason": "play continues after frame 9453, which the rules read as point-ending"
+    "reason": "ball fell on the hitter's own side"
    }
   }
  ],
@@ -1902,24 +1902,24 @@
    "side": null,
    "who": null,
    "position_px": [
-    1088.9,
-    556.4
+    1257.7,
+    849.3
    ],
    "court_m": null,
    "event_p": null,
-   "badge": "Point \u00b7 abstained 0.00, leans FAR WINS",
+   "badge": "Point \u00b7 abstained 0.13, leans FAR WINS \u00b7 hitter's own side or two hits, near side",
    "kind": "point",
    "minimap": null,
    "calls": [
     {
      "kind": "rally_outcome",
      "decision": "abstain",
-     "p": 0.0029,
-     "confidence": 0.0,
+     "p": 0.1338,
+     "confidence": 0.1338,
      "leaning": "far wins",
-     "leaning_p": 0.0029,
-     "text": "abstained (confidence 0.00; leans FAR WINS, 0.00 if the event is real)",
-     "reason": "play continues after frame 9453, which the rules read as point-ending",
+     "leaning_p": 0.1338,
+     "text": "abstained (confidence 0.13; leans FAR WINS, 0.13 if the event is real)",
+     "reason": "ball fell on the hitter's own side",
      "point_source": null
     }
    ],
@@ -2136,5 +2136,6 @@
   "shown": 25,
   "untyped_hidden": 14,
   "merged": 2
- }
+ },
+ "calls_version": "1.1"
 }

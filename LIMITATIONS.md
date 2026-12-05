@@ -19,6 +19,10 @@ flights" switches show everything that was hidden.
 
 ## Known failures
 
+### 2026-12-05 (session J): the frozen point call never read the rally's end
+
+The frozen pipeline's point call (version 1.0) stopped at the first contact its rules read as point-ending and, when play went on, abstained at 0.00 while still showing that overruled verdict's winner (11 of 12 eval leanings), so calls version 1.1 (a fix after the freeze, `docs/results/eval_v1_1.md`) judges the contacts after the last racket hit with padel's double bounce and says "no call" without evidence; it still calls no point at 0.90 (it leans right on 6 of 12 eval rallies, no call on 5), and its eval figures are not a clean held-out test.
+
 ### 2026-12-05 (session I): the 3D camera sits up to 10 px off the court fit at the near corners
 
 - **What:** the pinhole camera recovered from each floor homography
@@ -127,7 +131,8 @@ flights" switches show everything that was hidden.
 - **Rally-end tags cannot name their rule:** the rally log's outcome reason
   is "play continues after frame N, which the rules read as point-ending",
   so the "Point" tag says who it leans to, not "double bounce" or "mesh
-  after a bounce".
+  after a bounce". (Session J: calls version 1.1's point tag names its rule;
+  see the session J entry.)
 - **Evidence:** `demo/qa/h3/clean_ball_qa.json`,
   `demo/qa/h3/shot_0{20,18,67}_ring_after.jpg`,
   `demo/qa/h3/shot_0{30,32,80}_ring_dim_{gap,end}.jpg`,

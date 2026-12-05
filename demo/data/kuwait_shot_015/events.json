@@ -2322,22 +2322,14 @@
    "outcome": {
     "kind": "rally_outcome",
     "decision": "abstain",
-    "p": 0.07294424000000001,
+    "p": 0.0,
     "confidence": 0.0,
     "evidence": {
-     "end_reason": "other",
-     "winner_if_called": "far",
-     "contact_frames": [
-      3269,
-      3274
-     ],
-     "contact_px": [
-      906.9,
-      531.7
-     ],
-     "rules_deciding_frame": 3274
+     "no_call": true,
+     "contacts": 66,
+     "calls_version": "1.1"
     },
-    "reason": "play continues after frame 3274, which the rules read as point-ending"
+    "reason": "no call: nothing logged after the last hit"
    }
   }
  ],
@@ -4676,25 +4668,22 @@
    "surface": null,
    "side": null,
    "who": null,
-   "position_px": [
-    906.9,
-    531.7
-   ],
+   "position_px": null,
    "court_m": null,
    "event_p": null,
-   "badge": "Point \u00b7 abstained 0.00, leans FAR WINS",
+   "badge": "Point \u00b7 no call (nothing logged after the last hit)",
    "kind": "point",
    "minimap": null,
    "calls": [
     {
      "kind": "rally_outcome",
      "decision": "abstain",
-     "p": 0.0729,
+     "p": 0.0,
      "confidence": 0.0,
-     "leaning": "far wins",
-     "leaning_p": 0.0729,
-     "text": "abstained (confidence 0.00; leans FAR WINS, 0.07 if the event is real)",
-     "reason": "play continues after frame 3274, which the rules read as point-ending",
+     "leaning": null,
+     "leaning_p": 0.0,
+     "text": "no call: nothing logged after the last hit",
+     "reason": "no call: nothing logged after the last hit",
      "point_source": null
     }
    ],
@@ -5151,5 +5140,6 @@
   "shown": 58,
   "untyped_hidden": 31,
   "merged": 7
- }
+ },
+ "calls_version": "1.1"
 }

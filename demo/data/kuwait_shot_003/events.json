@@ -180,14 +180,16 @@
        "kind": "lands_in_box",
        "decision": "abstain",
        "p": 0.5,
-       "confidence": 0.24445,
+       "confidence": 0.0,
        "evidence": {
         "frame": 743,
         "seen": false,
         "confidence_if_event_real": 0.5,
-        "p_event": 0.4889
+        "p_event": 0.4889,
+        "no_call": true,
+        "calls_version": "1.1"
        },
-       "reason": "serve bounce not seen"
+       "reason": "no call: serve bounce not seen"
       },
       {
        "kind": "serve",
@@ -2578,22 +2580,14 @@
    "outcome": {
     "kind": "rally_outcome",
     "decision": "abstain",
-    "p": 0.12227389,
+    "p": 0.0,
     "confidence": 0.0,
     "evidence": {
-     "end_reason": "other",
-     "winner_if_called": "near",
-     "contact_frames": [
-      743,
-      775
-     ],
-     "contact_px": [
-      808.5,
-      419.7
-     ],
-     "rules_deciding_frame": 775
+     "no_call": true,
+     "contacts": 63,
+     "calls_version": "1.1"
     },
-    "reason": "play continues after frame 775, which the rules read as point-ending"
+    "reason": "no call: nothing logged after the last hit"
    }
   }
  ],
@@ -2670,11 +2664,11 @@
      "kind": "lands_in_box",
      "decision": "abstain",
      "p": 0.5,
-     "confidence": 0.2445,
+     "confidence": 0.0,
      "leaning": null,
      "leaning_p": 0.5,
-     "text": "abstained (confidence 0.24, no leaning)",
-     "reason": "serve bounce not seen",
+     "text": "no call: serve bounce not seen",
+     "reason": "no call: serve bounce not seen",
      "point_source": null
     },
     {
@@ -5170,25 +5164,22 @@
    "surface": null,
    "side": null,
    "who": null,
-   "position_px": [
-    808.5,
-    419.7
-   ],
+   "position_px": null,
    "court_m": null,
    "event_p": null,
-   "badge": "Point \u00b7 abstained 0.00, leans NEAR WINS",
+   "badge": "Point \u00b7 no call (nothing logged after the last hit)",
    "kind": "point",
    "minimap": null,
    "calls": [
     {
      "kind": "rally_outcome",
      "decision": "abstain",
-     "p": 0.1223,
+     "p": 0.0,
      "confidence": 0.0,
-     "leaning": "near wins",
-     "leaning_p": 0.1223,
-     "text": "abstained (confidence 0.00; leans NEAR WINS, 0.12 if the event is real)",
-     "reason": "play continues after frame 775, which the rules read as point-ending",
+     "leaning": null,
+     "leaning_p": 0.0,
+     "text": "no call: nothing logged after the last hit",
+     "reason": "no call: nothing logged after the last hit",
      "point_source": null
     }
    ],
@@ -5669,5 +5660,6 @@
   "shown": 58,
   "untyped_hidden": 42,
   "merged": 5
- }
+ },
+ "calls_version": "1.1"
 }

@@ -6,6 +6,7 @@
 - **Labelled eval set:** `labels/eval/` (14 rallies of the Rotterdam final, from alternate 2-minute blocks never tuned on): every proposal confirmed or corrected by hand against a lead-up video, then the 94 bounces the pipeline missed added on a second look ([section 6](#6-how-the-labelled-set-was-made)).
 - **Reproduce the eval scores** (no video or weights needed): `.venv/bin/python scripts/score_eval.py --split eval --rallies results/rallies --out /tmp/eval.json`
 - **Headline, eval after the second look** ([eval.md](docs/results/eval.md)): asserted bounces 72% precision [52, 92], 7% recall [3, 11]; every candidate 37% / 34% [27, 39]; 0 of 8 serve calls made at the 0.90 threshold (5 of 8 right by their leaning): a contact proposer with an honest abstain, not yet a referee.
+- **Point calls, version 1.1 (a fix after the freeze):** the frozen point call abstained at 0.00 with an overruled verdict's winner as its leaning; version 1.1 judges the rally's end with padel's double bounce and leans right on 6 of 12 eval rallies (no call on 5, none called at 0.90; not a clean held-out test, [eval_v1_1.md](docs/results/eval_v1_1.md)); the page's tags show version 1.1, every other number is the frozen pipeline's.
 - **Labelling time:** about 4 hours for the labels in the repo, by my own timing ([section 6](#6-how-the-labelled-set-was-made)).
 
 A computer-vision pipeline that watches padel broadcast footage (Premier

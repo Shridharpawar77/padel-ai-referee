@@ -180,19 +180,21 @@
        "kind": "lands_in_box",
        "decision": "abstain",
        "p": 0.5,
-       "confidence": 0.29025,
+       "confidence": 0.0,
        "evidence": {
         "frame": 24430,
         "seen": false,
         "confidence_if_event_real": 0.5,
-        "p_event": 0.5805
+        "p_event": 0.5805,
+        "no_call": true,
+        "calls_version": "1.1"
        },
-       "reason": "serve bounce not seen"
+       "reason": "no call: serve bounce not seen"
       },
       {
        "kind": "serve",
        "decision": "abstain",
-       "p": 0.03786989333943239,
+       "p": 0.5,
        "confidence": 0.0,
        "evidence": {
         "frame": 24430,
@@ -208,9 +210,11 @@
         "touched_net": false,
         "mesh_after_bounce": false,
         "confidence_if_event_real": 0.0,
-        "p_event": 0.5805
+        "p_event": 0.5805,
+        "no_call": true,
+        "calls_version": "1.1"
        },
-       "reason": "not seen: lands in box"
+       "reason": "no call: not seen: lands in box"
       }
      ],
      "player_slot": "near_right"
@@ -1208,22 +1212,24 @@
    "outcome": {
     "kind": "rally_outcome",
     "decision": "abstain",
-    "p": 0.11228503999999999,
-    "confidence": 0.0,
+    "p": 0.12969865,
+    "confidence": 0.12969865,
     "evidence": {
+     "frame": 24988,
      "end_reason": "other",
      "winner_if_called": "near",
      "contact_frames": [
-      24563,
-      24613
+      24941,
+      24988
      ],
      "contact_px": [
-      1275.2,
-      380.7
+      770.9,
+      404.3
      ],
-     "rules_deciding_frame": 24613
+     "rule": "hitter's own side or two hits, far side",
+     "calls_version": "1.1"
     },
-    "reason": "play continues after frame 24613, which the rules read as point-ending"
+    "reason": "ball fell on the hitter's own side"
    }
   }
  ],
@@ -1259,7 +1265,7 @@
    ],
    "court_m": null,
    "event_p": 0.5805,
-   "badge": "Serve \u00b7 abstained 0.00, leans FAULT",
+   "badge": "Serve \u00b7 no call (not seen: lands in box)",
    "kind": "serve",
    "minimap": null,
    "calls": [
@@ -1300,22 +1306,22 @@
      "kind": "lands_in_box",
      "decision": "abstain",
      "p": 0.5,
-     "confidence": 0.2903,
+     "confidence": 0.0,
      "leaning": null,
      "leaning_p": 0.5,
-     "text": "abstained (confidence 0.29, no leaning)",
-     "reason": "serve bounce not seen",
+     "text": "no call: serve bounce not seen",
+     "reason": "no call: serve bounce not seen",
      "point_source": null
     },
     {
      "kind": "serve",
      "decision": "abstain",
-     "p": 0.0379,
+     "p": 0.5,
      "confidence": 0.0,
-     "leaning": "fault",
-     "leaning_p": 0.9621,
-     "text": "abstained (confidence 0.00; leans FAULT, 0.96 if the event is real)",
-     "reason": "not seen: lands in box",
+     "leaning": null,
+     "leaning_p": 0.5,
+     "text": "no call: not seen: lands in box",
+     "reason": "no call: not seen: lands in box",
      "point_source": null
     }
    ],
@@ -2389,24 +2395,24 @@
    "side": null,
    "who": null,
    "position_px": [
-    1275.2,
-    380.7
+    770.9,
+    404.3
    ],
    "court_m": null,
    "event_p": null,
-   "badge": "Point \u00b7 abstained 0.00, leans NEAR WINS",
+   "badge": "Point \u00b7 abstained 0.13, leans NEAR WINS \u00b7 hitter's own side or two hits, far side",
    "kind": "point",
    "minimap": null,
    "calls": [
     {
      "kind": "rally_outcome",
      "decision": "abstain",
-     "p": 0.1123,
-     "confidence": 0.0,
+     "p": 0.1297,
+     "confidence": 0.1297,
      "leaning": "near wins",
-     "leaning_p": 0.1123,
-     "text": "abstained (confidence 0.00; leans NEAR WINS, 0.11 if the event is real)",
-     "reason": "play continues after frame 24613, which the rules read as point-ending",
+     "leaning_p": 0.1297,
+     "text": "abstained (confidence 0.13; leans NEAR WINS, 0.13 if the event is real)",
+     "reason": "ball fell on the hitter's own side",
      "point_source": null
     }
    ],
@@ -2623,5 +2629,6 @@
   "shown": 27,
   "untyped_hidden": 20,
   "merged": 0
- }
+ },
+ "calls_version": "1.1"
 }

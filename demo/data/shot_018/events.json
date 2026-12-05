@@ -180,14 +180,16 @@
        "kind": "lands_in_box",
        "decision": "abstain",
        "p": 0.5,
-       "confidence": 0.12825,
+       "confidence": 0.0,
        "evidence": {
         "frame": 4070,
         "seen": false,
         "confidence_if_event_real": 0.5,
-        "p_event": 0.2565
+        "p_event": 0.2565,
+        "no_call": true,
+        "calls_version": "1.1"
        },
-       "reason": "serve bounce not seen"
+       "reason": "no call: serve bounce not seen"
       },
       {
        "kind": "serve",
@@ -1529,6 +1531,28 @@
         "p_event": 0.1636
        },
        "reason": "confidence 0.57 below 0.90"
+      },
+      {
+       "kind": "double_bounce",
+       "decision": "abstain",
+       "p": 0.009014354231471785,
+       "confidence": 0.009014354231471785,
+       "evidence": {
+        "frame": 4890,
+        "end_reason": "double_bounce",
+        "winner_if_called": "far",
+        "contact_frames": [
+         4857,
+         4890
+        ],
+        "rule": "double bounce, near side",
+        "calls_version": "1.1",
+        "contact_px": [
+         1497.3,
+         611.9
+        ]
+       },
+       "reason": "bounces at frames 4857 and 4890 on the near side with no racket hit between: the near side loses"
       }
      ],
      "player_slot": null
@@ -1807,22 +1831,24 @@
    "outcome": {
     "kind": "rally_outcome",
     "decision": "abstain",
-    "p": 0.0690498,
-    "confidence": 0.0,
+    "p": 0.009014354231471785,
+    "confidence": 0.009014354231471785,
     "evidence": {
-     "end_reason": "other",
-     "winner_if_called": "near",
+     "frame": 4890,
+     "end_reason": "double_bounce",
+     "winner_if_called": "far",
      "contact_frames": [
-      4070,
-      4090
+      4857,
+      4890
      ],
+     "rule": "double bounce, near side",
+     "calls_version": "1.1",
      "contact_px": [
-      648.8,
-      15.2
-     ],
-     "rules_deciding_frame": 4090
+      1497.3,
+      611.9
+     ]
     },
-    "reason": "play continues after frame 4090, which the rules read as point-ending"
+    "reason": "bounces at frames 4857 and 4890 on the near side with no racket hit between: the near side loses"
    }
   }
  ],
@@ -1899,11 +1925,11 @@
      "kind": "lands_in_box",
      "decision": "abstain",
      "p": 0.5,
-     "confidence": 0.1283,
+     "confidence": 0.0,
      "leaning": null,
      "leaning_p": 0.5,
-     "text": "abstained (confidence 0.13, no leaning)",
-     "reason": "serve bounce not seen",
+     "text": "no call: serve bounce not seen",
+     "reason": "no call: serve bounce not seen",
      "point_source": null
     },
     {
@@ -3310,6 +3336,17 @@
      "text": "abstained (confidence 0.09; leans OUT, 0.57 if the event is real)",
      "reason": "confidence 0.57 below 0.90",
      "point_source": "homography"
+    },
+    {
+     "kind": "double_bounce",
+     "decision": "abstain",
+     "p": 0.009,
+     "confidence": 0.009,
+     "leaning": null,
+     "leaning_p": 0.009,
+     "text": "abstained (confidence 0.01, no leaning)",
+     "reason": "bounces at frames 4857 and 4890 on the near side with no racket hit between: the near side loses",
+     "point_source": null
     }
    ],
    "tag": "shown"
@@ -3589,24 +3626,24 @@
    "side": null,
    "who": null,
    "position_px": [
-    648.8,
-    15.2
+    1497.3,
+    611.9
    ],
    "court_m": null,
    "event_p": null,
-   "badge": "Point \u00b7 abstained 0.00, leans NEAR WINS",
+   "badge": "Point \u00b7 abstained 0.01, leans FAR WINS \u00b7 double bounce, near side",
    "kind": "point",
    "minimap": null,
    "calls": [
     {
      "kind": "rally_outcome",
      "decision": "abstain",
-     "p": 0.069,
-     "confidence": 0.0,
-     "leaning": "near wins",
-     "leaning_p": 0.069,
-     "text": "abstained (confidence 0.00; leans NEAR WINS, 0.07 if the event is real)",
-     "reason": "play continues after frame 4090, which the rules read as point-ending",
+     "p": 0.009,
+     "confidence": 0.009,
+     "leaning": "far wins",
+     "leaning_p": 0.009,
+     "text": "abstained (confidence 0.01; leans FAR WINS, 0.01 if the event is real)",
+     "reason": "bounces at frames 4857 and 4890 on the near side with no racket hit between: the near side loses",
      "point_source": null
     }
    ],
@@ -3991,5 +4028,6 @@
   "shown": 45,
   "untyped_hidden": 25,
   "merged": 1
- }
+ },
+ "calls_version": "1.1"
 }

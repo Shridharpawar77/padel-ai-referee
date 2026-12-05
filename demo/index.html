@@ -175,8 +175,17 @@
         <tr><td>Live-play shot classification (34 eval shots)</td><td>97% [85, 99.5]</td><td>n/a</td></tr>
         <tr><td>Ball on 78 random eval frames with a ball: final track within 15 px</td>
           <td>60% (TrackNetV3 raw: 81%)</td><td>n/a</td></tr>
+        <tr><td>Who won the point (12 rallies with a labelled winner)</td>
+          <td>none called; leans right on 4 of 12, but 11 of those leanings were a 0.00 default</td><td>100% (12/12)</td></tr>
+        <tr class="fix"><td>Who won the point, <strong>calls version 1.1, a fix after the freeze</strong>**</td>
+          <td>none called; leans right on 6 of 12, "no call" on 5</td><td>100% (12/12)</td></tr>
       </tbody>
     </table>
+    <p class="hint">**Version 1.1 changes only the calls: the point is judged after the last racket hit with padel's
+      double bounce, and a call without evidence says "no call". It fixes a bug found after the freeze by watching
+      this page's eval clips, so its eval figures are not a clean held-out test. Nothing was tuned on eval. The tags
+      and the event list show version 1.1's calls; every other number here is version 1.0's
+      (<a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval_v1_1.md">eval_v1_1.md</a>).</p>
     <p class="hint">*The reviewer's in/out answers mean in front of or behind the service line, the padel rule for
       a serve's bounce; inside the court's lines a rally bounce is always in. So in/out is scored on serves only.
       First score, before the missed bounces were added: recall 13% (13/97) asserted, 58% counting every
