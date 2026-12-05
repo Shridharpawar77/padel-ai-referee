@@ -1529,3 +1529,22 @@ Brief: `~/padel-overnight/overnight-J.md`. Started 10:16 on Sat 5 Dec on `main`,
 - `docs/results/error_analysis.md`: "52 of 94 never reach a contact candidate" (two places) now says 71, with "52 never reach the final track" beside it, as the file's own funnel says (29 with no WASB peak, 23 lost from the track, 19 in the track with no candidate). Only those two sentences changed; no table, no score. It is the one change to an existing file in `docs/results/` this session, as the brief allows.
 - README: the Kuwait window's 25 minutes was session E's run on a shared Mac (3.6 fps); the app's run took 20.0 minutes (4.5 fps). Both are now given.
 - **Dev rallies without a rally label (20 of 25): winners not judged.** The brief asks for the winner by eye on a crop sheet of the rally's last 2 seconds. I made sheets of the 11 unlabelled dev rallies where version 1.1 leans (`demo/qa/j/dev_ends_{a,b}.jpg`, five full frames each from the source video); at that size neither the ball nor a clear reaction shows, and the broadcast often cuts before the players react, so I did not guess. Version 1.1 on dev is therefore judged on the 5 labelled rallies only; the rest is left for the user (report, "Left for me").
+
+## 2026-12-05, session K (the side view draws the whole rally, the serve's details, where the ball is now)
+
+- **The fits run session I's code unchanged, from a new per-clip script** (`scripts/v2_demo_fit.py`): it imports
+  `scripts/v2_preview.py`'s own steps (knots, chains, start guesses, `solve_chain` with the 600-evaluation budget),
+  so nothing in the solver differs; only the clip and the output file are new. It writes
+  `data/demo_v2/<clip>.json` after every chain, so a run stopped at its 75-minute limit keeps the chains it finished.
+- **Dev 32 reused, not re-run:** its contacts, track and flights are the same as when session I ran it (the only
+  change since, session J's calls version 1.1, touched the rally and point rows, not the contacts), so the stored
+  fit (`docs/v2_preview.json`) is copied into the same format (`--reuse-session-i`). Session I kept no per-flight
+  solver RMS, so that field is empty for dev 32.
+- **Kuwait clips read Kuwait's cameras:** the first Kuwait runs read Rotterdam's cameras for the same shot number
+  (the default derived folder) and found no chain; the script now points Kuwait clips at
+  `data/runs/kuwait_2026/derived`, as `scripts/camera_check.py` does. Relaunched 33 s later.
+- **Session paused, items 2 to 4 not done:** the session stopped while I was reading the serve checks (about
+  11:55) and was resumed at 14:22, past the 2 h 30 min end (14:14). The plan says to go straight to the report, so
+  the page is unchanged: no switch, no whole-rally fit, no serve block, no rebuild. The fits' results stay under
+  `data/demo_v2/` (gitignored) for the next session.
+
