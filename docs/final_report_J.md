@@ -16,9 +16,9 @@ at 13:31, the report by 13:46.
 | 1 | Tags on time | 10:17 | done: no clock fault; the panel showed the newest line on top, so a tag reached the panel's fixed bottom line a median 55 frames late; now the newest line sits there from its own frame |
 | 2 | Point call, version 1.1 | 10:50 | done (`ad624c8` the rule, then the page): judged after the last hit with padel's double bounce; no call without evidence; eval scored once: leans right on 6 of 12 (1.0: 4 of 12, 11 of them 0.00 defaults), none called at 0.90 |
 | 3 | Bounces the page shows | 11:07 | done (counted, nothing changed): the page tags 31 of 61 labelled floor bounces (near 26 of 41, far 5 of 20); 20 of the 30 misses are not in the ball track |
-| 4 | Two wording fixes | | not started |
-| 5 | Rebuild | | not started |
-| 6 | Report and finish | | not started |
+| 4 | Two wording fixes | 11:05 | done (`01aba1e`): error_analysis.md says 71 (52 never reach the track); README gives E's 25 min on a shared Mac (3.6 fps) and the app's 20.0 min (4.5 fps) |
+| 5 | Rebuild | 11:06 | done: site re-exported and swapped in (37 files, 90.9 MB, largest 13.2 MB, each fetched once on 8010); 3 reels and 8 rendered clips re-rendered (moov first, largest 24.2 MB); final site replayed in headless Chrome: tags on time, no console error |
+| 6 | Report and finish | 11:15 | done: 533 tests pass; fingerprint 865 checked, 0 changed or missing, 0 new; `J.done` written |
 
 `demo/qa/` and `data/` are gitignored, so every sheet named below is on this Mac only.
 
@@ -176,3 +176,82 @@ the far half, and need a better ball tracker.** Crop sheets of the misses (the l
 frame): `demo/qa/j/missed_bounces_eval20.jpg` (far bounces where the ball is a few faint pixels beyond the net,
 a near ball rolling low by the side glass, and the last bounce typed "other") and
 `demo/qa/j/missed_bounces_dev80.jpg`.
+
+## 4. Two wording fixes
+
+- `docs/results/error_analysis.md`, lines 27 and 114: "52 of 94 never reach a contact candidate" now reads 71,
+  with "52 never reach the final track" beside it (the file's own funnel: 29 with no WASB peak, 23 lost from the
+  track, 19 in the track with no candidate). No table or score changed; noted in decisions.md.
+- README: the Kuwait window's 25 minutes is now "session E's run on a shared Mac, 3.6 fps", beside the app's
+  20.0 minutes (4.5 fps).
+
+## What changed on the page
+
+- **The event panel:** the newest line sits on the panel's fixed bottom edge from its own frame; older lines
+  above it, dimmed. **The event list:** only the newest event's rows are "current" (the old blue); older rows
+  still in the panel are "recent" (a paler blue).
+- **The calls are version 1.1's:** "Point · abstained 0.17, leans FAR WINS · double bounce, near side" (eval 20),
+  "Point · no call (nothing logged after the last hit)" (both Kuwait clips, which end mid-point: the players are
+  still in play positions on the last frames, `demo/qa/j/kuwait_ends.jpg`), "Serve · no call (not seen: lands in
+  box)" (eval 20, dev 80, dev 30). The table's calls read "no call: ..." the same way.
+- **The results table** keeps version 1.0's numbers and adds two lines: who won the point under version 1.0
+  (leans right on 4 of 12, 11 of them 0.00 defaults) and under version 1.1, marked a fix after the freeze, with
+  a note under the table.
+- **Unchanged:** the ball (ring, trail, `RING_IN_GAPS`), the side view, the 3D view, the minimap, the scouting
+  panel: every `overlay.json` and `scouting.json` is byte-identical to session I's.
+- **To put the page back as session I left it** for the calls: set `CALLS_VERSION = "1.0"` in
+  `src/padel/events/calls_v1_1.py`, then run `scripts/refresh_display.py` and `scripts/export_site.py`
+  (the rows come back identical: checked on all 8 clips). The tag order of item 1 is separate (`demo/app.js`).
+
+## 5. Rebuild
+
+- **Site:** `scripts/export_site.py --serve-check --port 8010 --out dist/site_j`: 37 files, 90.9 MB, largest
+  13.2 MB, every file served and fetched once (38 URLs) on port 8010; then swapped in as `dist/site`
+  (session I's kept as `dist/site_before_j`). Every file in `dist/site` equals its `demo/` file byte for byte.
+- **Headless Chrome on the final `dist/site`:** no console error; the overlay, minimap and side view all draw
+  (non-empty canvases); the three eval clips played through again: the page frame equals the video's own frame on
+  all 2,955 presented frames, and item 1's 17 events take the panel's bottom line and the "current" row 0 to 2
+  frames after the visible contact (the table in item 1 is this run's). Stills drawn by the page itself:
+  `demo/qa/j/final_{0_1114,1_1070,2_0760,3_0985,5_0500}.png`.
+- **Videos (they burn the tags in):** 17 GiB free, so `scripts/render_demo_video.py` re-rendered every clip and
+  the three reels (session I's copies kept in `data/demo_rendered_before_j/`): 8 clips in 2.6 to 6.4 s of drawing
+  each; CRF 18 to 23 (Kuwait 3 at 25, outside the brief's range as before); every file 21.7 to 24.2 MB, moov
+  before mdat (`scripts/check_faststart.py`). The page's own clips (`demo/media/shot_*.mp4`) were not touched.
+  Render QA stills in `demo/qa/g/` (e.g. `shot_020_1004.jpg`: the newest line, "Hit | team_B_right", at the
+  panel's bottom in white, older lines grey).
+
+## Tests, fingerprint, ports
+
+- **Tests:** the whole suite once at the end: **533 passed** (`~/.venvs/padel-cv/bin/python -m pytest -q`;
+  516 before, plus 16 for version 1.1 in `tests/test_calls_v1_1.py` and one for the panel order; the node page
+  test checks every shown tag takes the bottom line on its frame and that only its row is current).
+- **Fingerprint** (after every item and at the end): **checked 865 files: 0 changed or missing, 0 new**.
+  Nothing under `results/`, `labels/`, `configs/` or `data/derived/events/` was written; `results_v1_1/` is new
+  and outside it. In `docs/results/` only new files (`dev_v1_1.json`, `eval_v1_1.json`, `eval_v1_1.md`) plus the
+  one sentence (twice) of item 4. `score_eval.py` ran twice, unchanged: dev, then eval once, both after `ad624c8`.
+- **Ports:** my checks served on 8010 only, each server stopped by its own script; 8001, 8002, 8003, 8020 and
+  8030 untouched (8020's server, not mine, still runs).
+- **Commits:** `8cb1a7b` (item 1), `ad624c8` (version 1.1), `59b46ec` (scores and page), `39c2845` (item 3),
+  `01aba1e` (item 4), `c001315` (tidy, same output), and this report.
+
+## Left for me, in order
+
+1. **Make the GitHub repository public and push `main`** (still open from session I; nothing pushed tonight).
+   Never push `backup-before-rewrite`.
+2. **Fill LIVE_PAGE_URL and DECK_URL** in README "Start here" and upload `dist/site/` (37 files, 90.9 MB).
+3. **Watch the page once in a normal Chrome window.** The tags' clock was right all along in headless Chrome;
+   what changed is where the newest tag appears (the panel's bottom line, the event list's one dark row). If tags
+   still feel late to you, say which you watch (the panel or the list), and whether the browser is Chrome or
+   Safari: Safari was not tested.
+4. **Decide whether the page shows calls version 1.1** (it does now). To go back: `CALLS_VERSION = "1.0"` in
+   `src/padel/events/calls_v1_1.py`, then `scripts/refresh_display.py` and `scripts/export_site.py`.
+5. **The deck:** the point call can now be told straight: version 1.0 leaned at 0.00 on 11 of 12 eval rallies
+   (a bug); version 1.1 leans right on 6 of 12, no call on 5, none called at 0.90, not a clean held-out test.
+   Session I's deck fix still applies ("pose on the GPU, every other frame, saves about 45").
+6. **`docs/figures/demo_still_eval_shot_018.jpg`** still shows the event panel with the newest line on top;
+   redraw it if the deck uses it.
+7. **Dev winners not judged:** 20 of 25 dev rallies have no rally label, and I could not tell their winners from
+   the end-of-rally sheets (`demo/qa/j/dev_ends_{a,b}.jpg`). Version 1.1 on dev rests on the 5 labelled rallies.
+8. **Local copies to delete once you are happy** (all gitignored): `data/demo_data_before_j/`,
+   `data/demo_rendered_before_j/`, `dist/site_before_j/`, `dist/site_j1/`, `dist/site_j2/`, `dist/probe_j.html`,
+   `dist/probe_j_still.html`, `data/scratch_j/`, and session I's list in its report.
