@@ -10,6 +10,7 @@ read only.
 Usage:
     python scripts/v2_demo_fit.py shot_020
     python scripts/v2_demo_fit.py shot_032 --reuse-session-i    # session I's stored dev 32 fit, no solve
+    python scripts/v2_demo_fit.py shot_018 --out data/demo_v2/shot_018.full.json   # beside an earlier partial fit
 """
 
 from __future__ import annotations
@@ -64,8 +65,8 @@ def flight_record(flight: rf.Flight, obs: rf.Observations, contacts: ClipContact
             "points_m": np.round(flight.positions, 3).tolist()}
 
 
-def run(clip_id: str) -> None:
-    """Fit every chain of the clip's rally in turn and rewrite data/demo_v2/<clip>.json after each."""
+def run(clip_id: str, path: Path) -> None:
+    """Fit every chain of the clip's rally in turn and rewrite the output file (path) after each."""
     clip, overlay, events = load_clip(clip_id)
     obs = v2.observations(clip, overlay)
     rows = events["rows"]
@@ -80,7 +81,6 @@ def run(clip_id: str) -> None:
            "chain_max_evals": v2.CHAIN_MAX_EVALS, "logged_candidates": candidates,
            "asserted": [k.frame for k in knots], "turns": turns, "chains_total": len(chains),
            "chains": [], "seconds": 0.0, "finished": False}
-    path = OUT_DIR / f"{clip_id}.json"
     start = time.time()
     for chain in chains:                  # chains share no unknown, so each is its own problem
         chain_start = time.time()
@@ -135,6 +135,8 @@ def reuse_session_i() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("clip", help="a demo clip id, e.g. shot_020")
+    parser.add_argument("--out", type=Path, default=None,
+                        help="output file (default data/demo_v2/<clip>.json)")
     parser.add_argument("--reuse-session-i", action="store_true",
                         help="dev shot 32 only: write session I's stored fit in this script's format, no solve")
     args = parser.parse_args()
@@ -144,7 +146,7 @@ def main() -> None:
     if args.reuse_session_i:
         reuse_session_i()
     else:
-        run(args.clip)
+        run(args.clip, args.out or OUT_DIR / f"{args.clip}.json")
 
 
 if __name__ == "__main__":
