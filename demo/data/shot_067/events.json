@@ -2930,5 +2930,10 @@
   "untyped_hidden": 14,
   "merged": 1
  },
- "calls_version": "1.1"
+ "calls_version": "1.1",
+ "serve_block": null,
+ "before_first_tag": {
+  "until": 9,
+  "text": "Not logged before 0.30 s: play (the rally was under way at the cut)"
+ }
 }

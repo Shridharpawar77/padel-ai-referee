@@ -2137,5 +2137,10 @@
   "untyped_hidden": 14,
   "merged": 2
  },
- "calls_version": "1.1"
+ "calls_version": "1.1",
+ "serve_block": null,
+ "before_first_tag": {
+  "until": 57,
+  "text": "Before the serve: players getting ready"
+ }
 }

@@ -19,7 +19,8 @@ const FLIGHT_HOLD_FRAMES = 15;        // a fitted flight stays drawn half a seco
 // The event panel: bottom edge just above the sponsor boards, growing upwards with its lines. Of the spots
 // in the video's x 12-380, y 440-620 this lowest one overlapped the fewest players and ball points.
 const PANEL = { left: 18, bottom: 930, minWidth: 534, line: 45, header: 33, pad: 9, font: 30, headerFont: 22,
-                stats: 39, statsFont: 26 };      // stats: the rally-stats line under the header
+                stats: 39, statsFont: 26,        // stats: the rally-stats line under the header
+                detail: 31, detailFont: 22 };    // session K2: the serve's detail lines and the line before the serve
 const MINIMAP_PX_PER_M = 20;          // 1.4 x session D's 14 px/m: 10 m x 20 m court -> 200 x 400 px
 const MINIMAP_MARGIN_PX = 10;
 const PLAYER_DOT_PX = 8;              // a player's filled dot (radius)
@@ -390,20 +391,48 @@ function statsLine(frame) {
   return `Rally ${rally.rally} · ${clock} · ${teams} · bounces ${bounces.near} near, ${bounces.far} far`;
 }
 
-// The event panel: the header, the rally-stats line inside a rally, then up to MAX_BADGES lines, newest at the
-// bottom and full strength, older ones dimmed, each after its kind's marker; none when all are empty.
-function drawEventPanel(ctx, frame) {
+// The panel's lines under its header and stats: each live tag (marker and badge), with the serve's block of details
+// under the serve's own line (session K2, events.json "serve_block"); before the clip's first tag, its one line
+// ("before_first_tag") instead of nothing. Each line: { text, colour (the marker's, null for a detail line),
+// alpha, detail }.
+function panelLines(frame) {
   const live = liveBadges(frame);
+  const newest = live.length ? live[live.length - 1].frame : null;
+  const before = state.events.before_first_tag;
+  if (live.length === 0 && before && frame < before.until) {
+    return [{ text: before.text, colour: KIND_COLOURS.other, alpha: 1, detail: true }];
+  }
+  const lines = [];
+  for (const row of live) {
+    const alpha = row.frame === newest ? 1 : OLDER_LINE_ALPHA;
+    lines.push({ text: row.badge, colour: kindColour(row), alpha, detail: false });
+    if (row.event === "serve" && state.events.serve_block) {
+      lines.push(...state.events.serve_block.lines.map((line) => ({ text: line.text, colour: null, alpha,
+                                                                    detail: true })));
+    }
+  }
+  return lines;
+}
+
+function panelFont(line) {
+  return `${line.detail ? PANEL.detailFont : PANEL.font}px system-ui, sans-serif`;
+}
+
+// The event panel: the header, the rally-stats line inside a rally, then panelLines: up to MAX_BADGES tags, newest at
+// the bottom and full strength, older ones dimmed, each after its kind's marker; none when all are empty.
+function drawEventPanel(ctx, frame) {
+  const lines = panelLines(frame);
   const stats = statsLine(frame);
-  if (live.length === 0 && !stats) {
+  if (lines.length === 0 && !stats) {
     return;
   }
   const statsHeight = stats ? PANEL.stats : 0;
   ctx.font = `${PANEL.statsFont}px system-ui, sans-serif`;
   const statsWidth = stats ? ctx.measureText(stats).width + 24 : 0;
-  ctx.font = `${PANEL.font}px system-ui, sans-serif`;
-  const width = Math.max(PANEL.minWidth, statsWidth, ...live.map((row) => ctx.measureText(row.badge).width + 54));
-  const top = PANEL.bottom - 2 * PANEL.pad - PANEL.header - statsHeight - PANEL.line * live.length;
+  const widths = lines.map((line) => { ctx.font = panelFont(line); return ctx.measureText(line.text).width + 54; });
+  const width = Math.max(PANEL.minWidth, statsWidth, ...widths);
+  const heights = lines.map((line) => (line.detail ? PANEL.detail : PANEL.line));
+  const top = PANEL.bottom - 2 * PANEL.pad - PANEL.header - statsHeight - heights.reduce((a, b) => a + b, 0);
   ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
   ctx.fillRect(PANEL.left, top, width, PANEL.bottom - top);
   ctx.font = `${PANEL.headerFont}px system-ui, sans-serif`;
@@ -414,17 +443,19 @@ function drawEventPanel(ctx, frame) {
     ctx.fillStyle = "#ffffff";
     ctx.fillText(stats, PANEL.left + 12, top + PANEL.pad + PANEL.header + 27);
   }
-  ctx.font = `${PANEL.font}px system-ui, sans-serif`;
-  const newest = live.length ? live[live.length - 1].frame : null;
-  live.forEach((row, i) => {
-    const slotTop = top + PANEL.pad + PANEL.header + statsHeight + PANEL.line * i;
-    ctx.globalAlpha = row.frame === newest ? 1 : OLDER_LINE_ALPHA;
-    ctx.fillStyle = kindColour(row);
-    ctx.beginPath();
-    ctx.arc(PANEL.left + 21, slotTop + 21, 9, 0, 2 * Math.PI);
-    ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(row.badge, PANEL.left + 42, slotTop + 32);
+  let slotTop = top + PANEL.pad + PANEL.header + statsHeight;
+  lines.forEach((line, i) => {
+    ctx.globalAlpha = line.alpha;
+    if (line.colour) {
+      ctx.fillStyle = line.colour;
+      ctx.beginPath();
+      ctx.arc(PANEL.left + 21, slotTop + heights[i] / 2 - 1, line.detail ? 7 : 9, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    ctx.font = panelFont(line);
+    ctx.fillStyle = line.detail ? "#dddddd" : "#ffffff";
+    ctx.fillText(line.text, PANEL.left + 42, slotTop + heights[i] - (line.detail ? 9 : 13));
+    slotTop += heights[i];
   });
   ctx.globalAlpha = 1;
 }
@@ -780,6 +811,9 @@ function describeEvent(row) {
   if (row.event === "contact") {
     return `contact: ${row.surface}${row.side ? ` (${row.side})` : ""}`;
   }
+  if (row.event === "server_bounce") {      // session K2: from the serve's evidence, not a row of the rally log
+    return `server's bounce (${row.side}; from the serve's evidence)`;
+  }
   return row.event.replace("_", " ");
 }
 
@@ -794,8 +828,20 @@ function whereText(row) {
   return parts.join(" ");
 }
 
+// The calls cell: each call's text; for the serve, its block of details and the verdict instead (session K2: the
+// same calls, as "p, called or no call against the threshold", or "not seen").
 function callsCell(row) {
   const cell = document.createElement("td");
+  const block = row.event === "serve" ? state.events.serve_block : null;
+  if (block) {
+    for (const item of [...block.lines, block.verdict]) {
+      const line = document.createElement("div");
+      line.textContent = item.text;
+      line.className = item.called ? "decided" : "abstained";
+      cell.append(line);
+    }
+    return cell;
+  }
   for (const call of row.calls) {
     const line = document.createElement("div");
     const source = call.point_source === "flight" ? " · landing point from the 3D flight" : "";

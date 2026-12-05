@@ -19,6 +19,23 @@ flights" switches show everything that was hidden.
 
 ## Known failures
 
+### 2026-12-05 (session K2): a point played before the serve in the same shot is not logged
+
+- **What:** the rally builder makes one rally log per live shot, starting at the serve it finds
+  (`padel.events.rally_builder`); anything earlier in the shot is dropped. On eval 20 the clip's first 10.7 s
+  are the previous point in full play (racket hits at about 3.0, 4.7, 7.4 and 8.6 s, floor bounces at 0.8 and
+  6.1 s), then the ball is passed to the server (12.7 s), who bounces it (14.0 s) and serves (14.5 s). The log
+  starts at the serve, so the page's first tag came at 14 s. All those contacts are in the ball track and among
+  the pipeline's contact candidates (15 candidates before 11.6 s); none reaches a log.
+- **Evidence:** `demo/qa/k2/before_first_tag_shot_020.jpg` (one frame per second) and crop sheets of each
+  candidate (session K2, `docs/final_report_K2.md`). The other demo clips show only the ball passed to the
+  server (eval 18, Kuwait 3), the server getting ready (Kuwait 15, dev 32, 80, 30), or a rally already under way
+  at the cut (eval 67, 0.3 s).
+- **Affects:** any shot holding more than one point; the eval scores count only the logged rallies.
+- **Status:** open; it needs a pipeline change (a rally per serve, or a mid-point rally before the first serve),
+  so the frozen pipeline keeps it. The page now says, before the first tag, "Not logged before 13.98 s: the
+  previous point, then the ball passed to the server" (display only).
+
 ### 2026-12-05 (session J): the frozen point call never read the rally's end
 
 The frozen pipeline's point call (version 1.0) stopped at the first contact its rules read as point-ending and, when play went on, abstained at 0.00 while still showing that overruled verdict's winner (11 of 12 eval leanings), so calls version 1.1 (a fix after the freeze, `docs/results/eval_v1_1.md`) judges the contacts after the last racket hit with padel's double bounce and says "no call" without evidence; it still calls no point at 0.90 (it leans right on 6 of 12 eval rallies, no call on 5), and its eval figures are not a clean held-out test.

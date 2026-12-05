@@ -1548,3 +1548,50 @@ Brief: `~/padel-overnight/overnight-J.md`. Started 10:16 on Sat 5 Dec on `main`,
   the page is unchanged: no switch, no whole-rally fit, no serve block, no rebuild. The fits' results stay under
   `data/demo_v2/` (gitignored) for the next session.
 
+
+## 2026-12-05, session K2 (finish session K: the serve's details, then the side view draws the whole rally)
+
+Brief: `~/padel-overnight/overnight-K2.md`. Started 16:52 on Sat 5 Dec on `main`, clean tree at 12511da,
+fingerprint unchanged (865 of 865), 16 GiB free.
+
+### Item 1: the two unfinished fits
+
+- **Re-run with `--out`, not over K's files:** `scripts/v2_demo_fit.py` takes `--out` so eval 18's and Kuwait 15's
+  full runs write `data/demo_v2/<clip>.full.json` beside K's partial ones, which stay until these finish. The fit
+  itself is unchanged.
+- **Detached from the session:** the harness stops a background command after 120 minutes, shorter than the
+  150-minute limit asked for, so the launcher (`data/scratch_k2/launch_k2.py`, one thread per fit, each stopped
+  at 150 minutes) runs in its own process session and enforces the limit itself. A first launch under the
+  harness was stopped after 20 s and its two fits ended with it (no output used).
+
+### Item 2: the serve's details, and what happens before the serve
+
+- **Eval 20's first 14 s are not "players getting ready": they hold the previous point.** The 1-per-second sheet
+  and crops of every contact candidate before the log's start show full play to about 10.7 s (racket hits at
+  about 3.0, 4.7, 7.4 and 8.6 s; floor bounces at 0.8 and 6.1 s; all of them track points and candidates), the
+  near pair coming together at 11.3 s, a near player passing the ball to the far server at 12.7 s, the server's
+  bounce at 14.0 s (frame 419, the log's own self-bounce) and the serve at 14.5 s. The log is right that the
+  serve starts its rally; the rally builder keeps one rally per live shot, from its serve, so the earlier point
+  is dropped. That is a pipeline change, so it is listed for the user and recorded in LIMITATIONS.md; the page
+  says "Not logged before 13.98 s: the previous point, then the ball passed to the server".
+- **The serve's details come only from the serve row the log already has** (calls version 1.1), in a new display
+  module, `padel.viz.serve_block`: who served (the identity and the slot's side), the server's bounce (the
+  `bounce_behind_line` call's evidence frame, with its p), the server behind the line, the hit below the waist,
+  the serve landing in the box, and the verdict. Each line gives the call's p and "called" or "no call" from the
+  logged confidence against the abstain threshold (`default_threshold()`, 0.90), as the calls do; a call that
+  version 1.1 marks as a no-call, or whose evidence says `seen: false`, is "not seen", never given a p.
+- **The verdict is the serve's own panel line** ("Serve · no call (not seen: lands in box)"), with the five
+  detail lines under it in a smaller font, so the panel does not repeat it; the event list's serve row shows all
+  six lines (verdict last) in place of the raw call texts, which stay in the JSON event log view.
+- **The server's bounce is a display row in events.json** (event `server_bounce`, kind `serve`, at the evidence
+  frame, its ring at the page's ball point there, marked `"from": "the serve's evidence"`). The rally logs and
+  their `rallies` copy on the page are unchanged. The ball, side-view and tag code ignore that event type, and
+  it is added after they read the rows, so overlay.json is byte-for-byte the same on all 8 clips (checked against
+  a copy taken before) and only events.json changes: `serve_block`, `before_first_tag`, the one new row and its
+  tag count.
+- **The line before the first tag** runs from frame 0 to the first tag the page shows (now the server's bounce
+  where one is logged), from what each clip's sheet shows, written per clip in `serve_block.BEFORE_FIRST_TAG`:
+  "Before the serve: players getting ready" where the sheet shows no contact before that tag (Kuwait 15, dev 32,
+  80, 30), else "Not logged before <time>: ..." (eval 20, the previous point; eval 18 and Kuwait 3, the ball
+  passed to the server; eval 67, a rally under way at the cut). A clip whose sheet was not read gets no line.
+- **Only the page:** the rendered reels and clip videos keep session J's panel (they do not show the block).

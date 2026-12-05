@@ -145,6 +145,19 @@ async function checkClip(index) {
   assert.ok(players.every((p) => typeof p.minimap === "string"), "every player has a minimap status from the build");
   assert.ok(rows.every((row) => !row.badge || typeof row.kind === "string"), "every badged row has a kind");
   assert.ok(element("frame-readout").textContent.includes(`source frame ${withBadge.frame + clip.source_start_frame}`));
+  // Session K2: the serve's block is drawn under the serve's line, and the clip's line before its first tag at frame 0.
+  const block = page("state.events.serve_block");
+  if (block) {
+    drawnText.length = 0;
+    present(block.frame);
+    for (const line of block.lines) assert.ok(drawnText.includes(line.text), `serve line "${line.text}" drawn`);
+  }
+  const before = page("state.events.before_first_tag");
+  if (before && before.until > 0) {
+    drawnText.length = 0;
+    present(0);
+    assert.ok(drawnText.includes(before.text), `"${before.text}" drawn at frame 0`);
+  }
 
   // A presented frame inside a labelled flight that passed the physics checks draws its numbers (speed, height or
   // "uncertain") in the side view; a flight that failed draws nothing until "show rejected flights" is ticked,

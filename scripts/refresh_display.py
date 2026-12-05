@@ -1,5 +1,6 @@
 """Recompute only the display blocks of each demo clip's overlay.json: the clean ball, the side view (session H) and
-the 3D view's court and cameras (session I).
+the 3D view's court and cameras (session I); and in events.json the calls version (session J) and the serve's
+block, the server's bounce row and the line before the first tag (session K2, padel.viz.serve_block).
 
 build_demo.py rebuilds every demo file and stamps fresh meta; a change to the
 display rules (padel.viz.ball_pieces, padel.viz.side_view) touches only the
@@ -20,10 +21,12 @@ from pathlib import Path
 
 from build_demo import build_side_view
 from padel.events.calls_v1_1 import CALLS_VERSION, apply_calls_version
+from padel.events.decision import default_threshold
 from padel.io.derived import load_court_samples, set_derived_dir, shot_name
 from padel.io.labels import save_json_atomic
 from padel.viz.ball_track import display_ball
 from padel.viz.events_data import build_events, parse_logs
+from padel.viz.serve_block import before_first_tag, serve_block, server_bounce_row
 from padel.viz.tags import mark_tags
 from padel.viz.view3d import view3d_block
 from padel.viz.inputs import InputLog, read_names
@@ -39,13 +42,26 @@ def derived_for(clip_id: str) -> Path:
     return next((path for prefix, path in OTHER_RUNS.items() if clip_id.startswith(prefix)), REPO / "data" / "derived")
 
 
-def refresh_calls(clip: dict, events: dict, derived: Path, names: dict[str, str]) -> None:
+def refresh_calls(clip: dict, events: dict, derived: Path, names: dict[str, str]) -> list:
     """Session J: the clip's event rows rebuilt from its frozen rally log, with CALLS_VERSION's calls
-    (padel.events.calls_v1_1: "1.0" gives session I's rows back). Only the calls can differ."""
+    (padel.events.calls_v1_1: "1.0" gives session I's rows back). Only the calls can differ. Returns the logs."""
     rally_file = derived / "events" / "rallies" / shot_name(clip["shot_id"], ".json")
     logs = [apply_calls_version(log, CALLS_VERSION) for log in parse_logs(json.loads(rally_file.read_text()))]
     events.update(build_events(logs, clip["source_start_frame"], clip["fps"], names))
     events["calls_version"] = CALLS_VERSION
+    return logs
+
+
+def add_serve_display(clip: dict, events: dict, logs: list, names: dict[str, str], overlay: dict) -> None:
+    """Session K2 (display only): the serve's block, the server's bounce as its own row (in frame order, after
+    the rows of its frame), and the line before the first tag. Run after mark_tags' input rows are final."""
+    start, fps, threshold = clip["source_start_frame"], clip["fps"], default_threshold()
+    events["serve_block"] = serve_block(logs, start, fps, names, threshold)
+    ball_px = {frame: [x, y] for frame, x, y, _kind in overlay["ball"]}
+    row = server_bounce_row(logs, start, fps, ball_px, threshold)
+    if row is not None:
+        events["rows"].append(row)
+        events["rows"].sort(key=lambda r: r["frame"])      # stable: the log's rows of a frame keep their order
 
 
 def refresh_clip(clip: dict) -> dict:
@@ -56,12 +72,14 @@ def refresh_clip(clip: dict) -> dict:
     overlay = json.loads(path.read_text())
     events = json.loads((DEMO_DATA / clip["id"] / "events.json").read_text())
     names = read_names(derived / "events", clip["shot_id"], InputLog(derived.parent))
-    refresh_calls(clip, events, derived, names)
+    logs = refresh_calls(clip, events, derived, names)
     overlay["ball_clean"] = display_ball(overlay, events["rows"], *load_court_samples(clip["shot_id"]))
     overlay["side_view"] = build_side_view(clip, overlay, events, names)
     overlay["view3d"] = view3d_block(clip)                 # session I: the 3D view's court and cameras
     save_json_atomic(path, overlay)
+    add_serve_display(clip, events, logs, names, overlay)  # session K2, after the ball and side view read the rows
     events["tag_counts"] = mark_tags(events["rows"])      # session H3: each row's tag (display only)
+    events["before_first_tag"] = before_first_tag(clip["id"], events["rows"], clip["fps"])
     save_json_atomic(DEMO_DATA / clip["id"] / "events.json", events)
     return {"ball_clean": overlay["ball_clean"]["counts"], "side_view": overlay["side_view"]["counts"],
             "tags": events["tag_counts"]}

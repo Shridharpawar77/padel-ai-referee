@@ -1854,6 +1854,42 @@
  ],
  "rows": [
   {
+   "frame": 100,
+   "source_frame": 4056,
+   "time_s": 135.335,
+   "event": "server_bounce",
+   "surface": "floor",
+   "side": "far",
+   "who": null,
+   "position_px": [
+    648.1,
+    362.3
+   ],
+   "court_m": [
+    0.977,
+    16.397
+   ],
+   "event_p": 0.2565,
+   "badge": "Server's bounce \u00b7 behind the line, p 0.01",
+   "kind": "serve",
+   "minimap": null,
+   "calls": [
+    {
+     "kind": "bounce_behind_line",
+     "decision": "abstain",
+     "p": 0.0051,
+     "confidence": 0.2552,
+     "leaning": "no",
+     "leaning_p": 0.9949,
+     "text": "abstained (confidence 0.26; leans NO, 0.99 if the event is real)",
+     "reason": "leans no, but the event itself has p 0.26",
+     "point_source": null
+    }
+   ],
+   "tag": "shown",
+   "from": "the serve's evidence (bounce_behind_line); not a row of the rally log"
+  },
+  {
    "frame": 114,
    "source_frame": 4070,
    "time_s": 135.802,
@@ -4025,9 +4061,42 @@
  },
  "tag_counts": {
   "mode": "typed",
-  "shown": 45,
+  "shown": 46,
   "untyped_hidden": 25,
   "merged": 1
  },
- "calls_version": "1.1"
+ "calls_version": "1.1",
+ "serve_block": {
+  "frame": 114,
+  "lines": [
+   {
+    "text": "Server: team_A_right, far side",
+    "called": false
+   },
+   {
+    "text": "Server's bounce at 3.34 s (frame 100), behind the line: p 0.01, no call (0.26 < 0.90)",
+    "called": false
+   },
+   {
+    "text": "Server behind the line: p 1.00, no call (0.26 < 0.90)",
+    "called": false
+   },
+   {
+    "text": "Hit below the waist: p 0.71, no call (0.18 < 0.90)",
+    "called": false
+   },
+   {
+    "text": "Lands in the box: not seen",
+    "called": false
+   }
+  ],
+  "verdict": {
+   "text": "Verdict (calls version 1.1): abstained 0.26, leans FAULT",
+   "called": false
+  }
+ },
+ "before_first_tag": {
+  "until": 100,
+  "text": "Not logged before 3.34 s: the ball passed to the server"
+ }
 }
