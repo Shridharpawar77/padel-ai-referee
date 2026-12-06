@@ -41,6 +41,25 @@ flights" switches show everything that was hidden.
   ("a rally starts at a serve that follows the server's own bounce") is written up for a later version in
   docs/decisions.md (session L).
 
+### 2026-12-06 (session L): the logs often have one team hitting twice in a row; version 1.2 could not be validated
+
+- **What:** padel's logic says a team never hits the ball twice in a row, but the logs often have two racket hits
+  in a row by the same end with nothing logged on the other half between (7 pairs in the 5 labelled dev rallies;
+  24 retypes over the dev shots under version 1.2). On dev, most such pairs are not a false hit but a missed one:
+  dev 30's 8819 and 8894 and dev 80's 24816 and 24848 are all labelled racket hits, with the other team's hit
+  between them missing (near volleys at the net are the ones most often missed). Version 1.2
+  (`padel.events.hits_v1_2`: retype the weaker hit of such a pair, and a hit at floor height out of every wrist's
+  reach as a floor bounce) raised dev racket precision from 0.68 to 0.76 at no labelled hit lost, but its second
+  dev check failed: no logged racket hit in the labelled dev rallies sits on a labelled floor bounce, so it shows
+  no more floor bounces (8 of 28 either way), and the user's "ground hits captured as hits" cannot be measured on
+  dev. **Assumption** (version 1.2 only): the ball's height is lifted onto the vertical plane through the hitter's
+  feet (one camera).
+- **Evidence:** `docs/hits_check_dev.md`.
+- **Affects:** racket precision and the point calls that read the last hit; version 1.2 is not used, not scored
+  and not on the page (`PIPELINE_VERSION = "1.1"`).
+- **Status:** open; it needs more dev labels with floor bounces logged as hits, or a hit detector that sees the
+  near volleys.
+
 ### 2026-12-06 (session L): the serve check measures in box heights and often cannot see the server's bounce
 
 - **Assumption:** sizes are in the server's box height, taken as 1.7 m, so a crouching server's box reads the

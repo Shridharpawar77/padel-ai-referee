@@ -1761,3 +1761,30 @@ compared pixel for pixel, the side view, the 3D view, the panel's lines and the 
   of the logged point.
 - **A serve found where it lands and the type stage's "Hit" at the same frame both show** (eval 18 at 2.17 s,
   Kuwait 3 at 0.77 s): the hit is what the pipeline typed, the serve tag is what the serve check adds.
+
+### Item 2: hits checked by padel's logic (version 1.2): stopped on dev
+
+- **Measure first** (`docs/hits_check_dev.md`, `scripts/hits_check.py`): in the 5 labelled dev rallies, version
+  1.1 logs 19 racket hits: 13 labelled racket, 6 with no label, **none labelled a floor bounce, glass or mesh**.
+  7 pairs of consecutive hits by the same end with nothing logged on the other half between; in 2 of them both hits
+  are labelled racket (dev 30 8819 and 8894; dev 80 24816 and 24848): the other team's hit between was missed, not
+  a hit invented.
+- **The rule** (`padel.events.hits_v1_2`, between the type stage and the rally builder; the builder and calls
+  1.1 unchanged; `PIPELINE_VERSION` in the code, "1.1" by default, which gives results_v1_1's 46 logs:
+  `scripts/calls_versions.py --check`): of two hits in a row by the same end (at most 90 frames apart, no contact on
+  the other half between), the weaker one is retyped: at floor height (0.15 m: the ball's radius plus the lift's
+  0.15 m error; the lowest labelled dev hit is at 0.20 m) to floor, with no wrist within 0.6 box heights (labelled
+  dev hits 0.07 to 0.55, unlabelled ones 0.39 to 0.81) to "other", else the lower P(real) to "other". A hit at
+  floor height and out of reach is a floor bounce on its own. Height: the flight's 3D point where the type stage
+  used it, else the pixel lifted onto the hitter's foot plane (the serve's waist check's lift).
+- **Dev, first try:** check 1 failed (retypes right 2, wrong 2: the two labelled pairs, decided on P(real)
+  differences of 0.0002 and 0.16), check 2 failed (labelled floor bounces shown as floor 8 under both), check 3
+  passed (precision 0.684 to 0.733, labelled hits matched 13 to 11).
+- **The one number for check 1:** retype on P(real) alone only when it is at least 0.2 lower (`P_MARGIN`). Then
+  check 1 passes (2 right, 0 wrong) and check 3 passes (0.684 to 0.765, 13 to 13).
+- **Check 2 cannot pass on dev with any number:** no logged racket hit in the labelled dev rallies is within the
+  scorer's 3 frames of a labelled floor bounce, so no retype to floor can add a floor tag; the floor-height rule
+  fires on 2 dev hits, both outside the labelled rallies. I did not spend the second try on a number that cannot
+  move it. **So version 1.2 stops here:** no eval score (`docs/results/` gets no v1.2 file), no results_v1_2/, the
+  page stays on version 1.1 and has no version 1.2 switch (a version that failed its dev check is not shown).
+  Item 3 builds on version 1.1's log.

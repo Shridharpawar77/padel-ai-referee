@@ -14,7 +14,7 @@ IDE sessions, not `claude -p`; left alone). Tree clean; no earlier report L.
 | Baseline stills | 10:20 | done: `demo/qa/l/baseline/` (48 stills, repeat-identical) |
 | 1a. The serve, checked by its own bounce | 10:22 | **done** 10:53 (commit 9b0b59a) |
 | 1b. Events from frame 1 | 10:45 | **done** 10:58: page swapped in (`dist/site`; previous `dist/site_before_l`) |
-| 2. Version 1.2 (hits checked by padel's logic) | | not started |
+| 2. Version 1.2 (hits checked by padel's logic) | 10:59 | **stopped on dev** 11:05: check 2 fails and no number can move it (no logged racket hit in the labelled dev rallies is a labelled floor bounce); not scored, not on the page; the rule, the switch (`PIPELINE_VERSION = "1.1"`) and the tests are committed |
 | 3. The whole rally rebuilt in 3D | | not started |
 | 4. Rebuild | | not started |
 | 5. Report and finish | | not started |
