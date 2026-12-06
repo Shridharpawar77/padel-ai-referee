@@ -118,10 +118,10 @@ def found_serve_event(shot: dict, row: dict, ctx: dict) -> Event | None:
 
 
 def serve_row(frame: int, source_start: int, fps: float, badge: str, block: dict, ball_px: dict,
-              before_log: bool) -> dict:
-    """A display row for a serve the log does not have, with its own serve block."""
+              before_log: bool, slot: str) -> dict:
+    """A display row for a serve the log does not have, with its own serve block and the server's slot."""
     return {"frame": frame - source_start, "source_frame": frame, "time_s": round(frame / fps, 3),
-            "event": "found_serve", "surface": None, "side": None, "who": None,
+            "event": "found_serve", "surface": None, "side": slot.split("_")[0], "who": None, "slot": slot,
             "position_px": ball_px.get(frame - source_start), "court_m": None, "event_p": None, "badge": badge,
             "kind": "serve", "minimap": None, "calls": [], "tag": "shown", "serve_block": block,
             "before_log": before_log, "from": f"session L's serve check; {NOT_SCORED}"}
@@ -202,7 +202,7 @@ def found_serve_rows(shot: dict, rows: list[dict], logged_hit: int | None, ctx: 
                                                                                                 "verdict": None}
         block["lines"].append(bounce_line(row))
         out.append(serve_row(row["hit_frame"], start, fps, FOUND_BY_BOUNCE, block, ball_px,
-                             row["hit_frame"] < log_start))
+                             row["hit_frame"] < log_start, row["slot"]))
     return out
 
 
@@ -212,7 +212,8 @@ def landing_serve_rows(shot: dict, test: dict | None, clip: dict, names: dict, b
     for found, at_first in ((sb.serve_at_first_frame(shot, start), True), (sb.serve_before_return(shot, test), False)):
         if found is not None:
             block = landing_block(found, names, at_first, start, fps)
-            out.append(serve_row(found["hit_frame"], start, fps, FOUND_BY_LANDING, block, ball_px, True))
+            out.append(serve_row(found["hit_frame"], start, fps, FOUND_BY_LANDING, block, ball_px, True,
+                                 found["slot"]))
     return out
 
 

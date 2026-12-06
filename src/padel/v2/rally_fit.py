@@ -50,6 +50,10 @@ MIN_INLIER_SHARE = 0.8
 MIN_SPLIT_FRAMES = 6
 SNAP_FRAMES = 3                 # an inserted knot moves to a logged contact candidate this close, if there is one
 MAX_INSERTED_KNOTS = 15         # per chain: beyond this a chain is reported as not explained
+# Session L's soft anchor: a knot one sigma from its anchor point costs as much as a detection two loss scales
+# (6 px) off its path. Weak against a flight's detections, so it mostly sets what they leave open: the depth
+# along the camera's line of sight, and the path where the ball was not seen.
+ANCHOR_PX_PER_SIGMA = 2 * LOSS_SCALE_PX
 
 
 @dataclass(frozen=True)
@@ -168,10 +172,25 @@ def flight_residuals(flight: Flight, grid: np.ndarray, obs: Observations) -> tup
                            PENALTY_PX_PER_M * outside_m(frames_m)]), frames_m[-1]
 
 
-def residual_function(flights: list[Flight], obs: Observations):
+def anchored(flights: list[Flight], anchors: dict | None) -> list[tuple[int, bool, np.ndarray, float]]:
+    """Session L: the soft anchors that apply, as (flight index, at its end, point m, sigma m): a knot frame in
+    anchors pulls the start of the flight leaving it, or the end of a chain's last flight. None or {}: none."""
+    out = []
+    for i, flight in enumerate(flights):
+        if anchors and flight.start.frame in anchors:
+            out.append((i, False, *anchors[flight.start.frame]))
+        if anchors and not flight.continues and flight.end.frame in anchors:
+            out.append((i, True, *anchors[flight.end.frame]))
+    return out
+
+
+def residual_function(flights: list[Flight], obs: Observations, anchors: dict | None = None):
     """The whole problem's residual vector as a function of every flight's start state (flat, 6 per flight):
-    each flight's residuals, then 3 continuity residuals per flight that continues into the next."""
+    each flight's residuals, then 3 continuity residuals per flight that continues into the next, then (session
+    L, only with anchors) 3 per soft anchor: the knot's miss of its anchor point in sigmas, ANCHOR_PX_PER_SIGMA
+    px each. With no anchors the vector is exactly session I's."""
     longest = max(f.end.frame - f.start.frame for f in flights)
+    pulls = anchored(flights, anchors)
 
     def residuals(x: np.ndarray) -> np.ndarray:
         states = x.reshape(-1, 6)
@@ -184,16 +203,21 @@ def residual_function(flights: list[Flight], obs: Observations):
         for i, flight in enumerate(flights):
             if flight.continues:
                 parts.append(PENALTY_PX_PER_M * (ends[i] - states[i + 1, :3]))
+        for i, at_end, point, sigma in pulls:
+            knot = ends[i] if at_end else states[i, :3]
+            parts.append(ANCHOR_PX_PER_SIGMA * (knot - point) / sigma)
         return np.concatenate(parts)
     return residuals
 
 
-def jacobian_sparsity(flights: list[Flight], obs: Observations):
+def jacobian_sparsity(flights: list[Flight], obs: Observations, anchors: dict | None = None):
     """Which unknowns each residual depends on: a flight's own rows on its 6 numbers; a continuity row on its
-    flight's and the next one's (so the finite differences perturb many flights at once)."""
+    flight's and the next one's (so the finite differences perturb many flights at once); an anchor's rows on
+    its flight's."""
     sizes = [2 * len(f.seen) + 3 + (f.end.frame - f.start.frame + 1) for f in flights]
     n_continuity = 3 * sum(f.continues for f in flights)
-    pattern = lil_matrix((sum(sizes) + n_continuity, 6 * len(flights)), dtype=int)
+    pulls = anchored(flights, anchors)
+    pattern = lil_matrix((sum(sizes) + n_continuity + 3 * len(pulls), 6 * len(flights)), dtype=int)
     row = 0
     for i, size in enumerate(sizes):
         pattern[row:row + size, 6 * i:6 * i + 6] = 1
@@ -202,6 +226,9 @@ def jacobian_sparsity(flights: list[Flight], obs: Observations):
         if flight.continues:
             pattern[row:row + 3, 6 * i:6 * i + 12] = 1
             row += 3
+    for i, _at_end, _point, _sigma in pulls:
+        pattern[row:row + 3, 6 * i:6 * i + 6] = 1
+        row += 3
     return pattern
 
 
@@ -249,16 +276,19 @@ def bounds_for(n_flights: int) -> tuple[np.ndarray, np.ndarray]:
 
 
 def solve(chains: list[list[Knot]], obs: Observations, guesses: dict | None = None,
-          max_evals: int = MAX_EVALS, states0: np.ndarray | None = None) -> tuple[list[Flight], dict]:
+          max_evals: int = MAX_EVALS, states0: np.ndarray | None = None,
+          anchors: dict | None = None) -> tuple[list[Flight], dict]:
     """Fit every flight of every chain at once, from states0 if given, else initial_states (guesses: {knot
-    frame: point m}). Returns the flights (state and per-frame positions filled in) and a summary: the
-    reprojection RMS (px) and inlier share over the detections the chains cover, the worst penalty violation
-    (m), and the optimiser's status."""
+    frame: point m}). anchors (session L): {knot frame: (point m, sigma m)}, soft pulls on those knots; None
+    is session I's problem unchanged. Returns the flights (state and per-frame positions filled in) and a
+    summary: the reprojection RMS (px) and inlier share over the detections the chains cover, the worst
+    penalty violation (m), and the optimiser's status."""
     flights = make_flights(chains, obs)
     low, high = bounds_for(len(flights))
     start = initial_states(flights, obs, guesses) if states0 is None else states0
     x0 = np.clip(start.ravel(), low + 1e-6, high - 1e-6)
-    result = least_squares(residual_function(flights, obs), x0, jac_sparsity=jacobian_sparsity(flights, obs),
+    result = least_squares(residual_function(flights, obs, anchors), x0,
+                           jac_sparsity=jacobian_sparsity(flights, obs, anchors),
                            bounds=(low, high), loss="soft_l1", f_scale=LOSS_SCALE_PX, x_scale="jac",
                            max_nfev=max_evals, method="trf")
     for flight, state in zip(flights, result.x.reshape(-1, 6)):
@@ -338,11 +368,12 @@ def split_states(flights: list[Flight], frame: int, obs: Observations) -> np.nda
 
 
 def solve_chain(chain: list[Knot], obs: Observations, guesses: dict | None = None, max_evals: int = MAX_EVALS,
-                candidates: list[int] = ()) -> tuple[list[Flight], dict, list[int]]:
+                candidates: list[int] = (), anchors: dict | None = None) -> tuple[list[Flight], dict, list[int]]:
     """One chain solved (solve), then re-solved with a free knot inserted at each missed contact
     (knot_to_insert, snapped to a logged candidate frame where one is close), warm-started, up to
-    MAX_INSERTED_KNOTS times. Returns the flights, the last summary and the inserted frames."""
-    flights, info = solve([chain], obs, guesses, max_evals)
+    MAX_INSERTED_KNOTS times. anchors: as solve (session L; None: session I's chain fit). Returns the flights,
+    the last summary and the inserted frames."""
+    flights, info = solve([chain], obs, guesses, max_evals, anchors=anchors)
     inserted = []
     while len(inserted) < MAX_INSERTED_KNOTS:
         frame = knot_to_insert(flights, obs, candidates)
@@ -351,5 +382,5 @@ def solve_chain(chain: list[Knot], obs: Observations, guesses: dict | None = Non
         states0 = split_states(flights, frame, obs)
         chain = sorted(chain + [Knot(frame, "free")], key=lambda k: k.frame)
         inserted.append(frame)
-        flights, info = solve([chain], obs, max_evals=max_evals, states0=states0)
+        flights, info = solve([chain], obs, max_evals=max_evals, states0=states0, anchors=anchors)
     return flights, info, inserted

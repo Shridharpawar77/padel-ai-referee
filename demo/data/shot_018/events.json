@@ -1885,8 +1885,9 @@
    "time_s": 134.167,
    "event": "found_serve",
    "surface": null,
-   "side": null,
+   "side": "near",
    "who": null,
+   "slot": "near_right",
    "position_px": [
     1120.9,
     537.6

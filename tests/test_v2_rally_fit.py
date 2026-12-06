@@ -64,6 +64,31 @@ def test_a_missed_bounce_gets_a_knot_where_one_flight_cannot_explain_the_pixels(
     assert info["inlier_share"] >= rf.MIN_INLIER_SHARE
 
 
+def test_with_no_anchor_the_problem_is_session_is_exactly():
+    # Session L's soft anchor is off with None or {}: the same residuals and sparsity, so the same fit.
+    rally = DEMO_RALLY[:3]
+    knots, frames, truth = rally_path(rally, FPS)
+    obs = observe(frames, truth, CAMERA, FPS, noise_px=2.0, lost=(-2, -1))
+    flights = rf.make_flights([knots], obs)
+    x = rf.initial_states(flights, obs).ravel()
+    for off in (None, {}):
+        assert np.array_equal(rf.residual_function(flights, obs, off)(x), rf.residual_function(flights, obs)(x))
+        assert (rf.jacobian_sparsity(flights, obs, off) != rf.jacobian_sparsity(flights, obs)).nnz == 0
+    a, _ = rf.solve([knots], obs, max_evals=60)
+    b, _ = rf.solve([knots], obs, max_evals=60, anchors={})
+    assert all(np.array_equal(f.state, g.state) for f, g in zip(a, b))
+
+
+def test_an_anchor_places_a_knot_the_camera_did_not_see():
+    # The serve's start is not seen (the first 6 frames lost): an anchor at the true hitting point holds it.
+    rally = DEMO_RALLY[:3]
+    knots, frames, truth = rally_path(rally, FPS)
+    obs = observe(frames, truth, CAMERA, FPS, noise_px=2.0, lost=(0, 5))
+    anchors = {0: (np.array(rally[0][2]), 0.5)}
+    flights, _ = rf.solve([knots], obs, max_evals=200, anchors=anchors)
+    assert np.linalg.norm(flights[0].positions[0] - np.array(rally[0][2])) < 0.5
+
+
 def test_a_simulated_rally_is_recovered_to_within_0_3_m_in_height():
     rally = DEMO_RALLY[:5]                                               # serve, bounce, return lob, bounce, hit
     knots, frames, truth = rally_path(rally, FPS)
