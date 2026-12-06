@@ -16,8 +16,12 @@ IDE sessions, not `claude -p`; left alone). Tree clean; no earlier report L.
 | 1b. Events from frame 1 | 10:45 | **done** 10:58: page swapped in (`dist/site`; previous `dist/site_before_l`) |
 | 2. Version 1.2 (hits checked by padel's logic) | 10:59 | **stopped on dev** 11:05: check 2 fails and no number can move it (no logged racket hit in the labelled dev rallies is a labelled floor bounce); not scored, not on the page; the rule, the switch (`PIPELINE_VERSION = "1.1"`) and the tests are committed |
 | 3. The whole rally rebuilt in 3D | 11:03 | **done** 12:15: all 11 runs finished (last 12:06); rebuilt view behind the "Flights" and "Ball path" switches, defaults K3's and "tracked" (dev hold-out 26 px against a 12 px bound); page swapped in |
-| 4. Rebuild | | not started |
-| 5. Report and finish | | not started |
+| 4. Rebuild | 12:14 | **done** 12:22: page data re-exported (byte-identical), site re-exported and checked under every switch position, regression check, swapped in; clips and reels not re-rendered (below) |
+| 5. Report and finish | 12:24 | done: this report, 569 tests pass, fingerprint unchanged, L.done |
+
+No pause: `~/padel-overnight/logs/L.runs.log` has one try (started 10:14:07). Free space at the end: 14 GiB. Every
+item finished well inside its time; item 2 was not unfinished but stopped by its own rule, so there was nothing to
+go back to after item 3.
 
 ## Item 1a: the serve, checked by its own bounce
 
@@ -43,8 +47,8 @@ Times are clip seconds. Drop and sideways are from the test (box heights times 1
 | eval 20 | 14.41 s, far left (team_A_right) | **came over the net** (fitted point on the near half at 12.6 s; 8 of 15 points away from the body) | serve at **0.00 s** by far left, found where it lands (near right box, 0.77 s); its own bounce is before the cut | no | **none**: 15-15 for all 37 s (2-2 games and no points before the cut, 15-15 from the first frame) |
 | eval 18 | 3.80 s, far left | **came over the net** (near right's racket hit at 2.17 s) | serve at **2.17 s** by near right (team_B_right), found where it lands (far left box, 3.34 s); own bounce not tracked | no (the log has the return as the serve) | none (0-0 to 15-15 at 6 frames before the clip) |
 | eval 67 | none (rally under way at the first frame) | n/a | none | n/a | none (40-40 from the first frame) |
-| Kuwait 3 | 2.14 s, far left | **came over the net** (near left's racket hit at 0.77 s) | serve at **0.77 s** by near left (team_B_left), found where it lands (far left box, 1.90 s; its own bounce at 0.53 s has 4 points: not tracked) | no | not checked (Kuwait's graphic not located) |
-| Kuwait 15 | 0.97 s, near left | **own bounce** (0.6 m drop, 12 cm sideways, 0.50 s to the hit), crossing seen (net contact) | the logged one | yes | not checked |
+| Kuwait 3 | 2.14 s, far left | **came over the net** (near left's racket hit at 0.77 s) | serve at **0.77 s** by near left (team_B_left), found where it lands (far left box, 1.90 s; its own bounce at 0.53 s has 4 points: not tracked) | no | none (games only, 2-0, from the first frame; a transition and the cut just before it) |
+| Kuwait 15 | 0.97 s, near left | **own bounce** (0.6 m drop, 12 cm sideways, 0.50 s to the hit), crossing seen (net contact) | the logged one | yes | none (a transition and the cut just before it) |
 | dev 32 | none (log starts mid-rally) | n/a | none | n/a | a transition at the first frame only |
 | dev 80 | 0.93 s, near right | **own bounce** (1.3 m, 5 cm, 0.30 s); crossing not seen | the logged one | yes | none |
 | dev 30 | 2.64 s, near left | **own bounce** (1.3 m, 15 cm, 0.47 s); crossing not seen | the logged one, and the **second serve at 10.94 s** (bounce 10.48 s, 0.7 m drop, 8 cm sideways, 0.46 s; crossing: glass far) | the second serve is in the log as a hit | game won at 20.65 s (3-3 40-0 to 4-3), 20 frames before the labelled end |
@@ -78,8 +82,9 @@ Times are clip seconds. Drop and sideways are from the test (box heights times 1
 `eval20_0-3s`, `eval20_10-16s`, `eval20_3s_before`, `eval67_first_3s`, and the 2 s before each logged serve
 (`<clip>_before_logged_serve`) and each found serve (`shot_030_found_serve_8819`); crops every 3rd frame with the
 track (magenta detected, cyan filled in), session K's fit through the frame's camera (green) and the players'
-boxes. Score graphic crops at each change: `data/scratch_l/score_<clip>.jpg` (Rotterdam clips; from 3 s before
-each clip to its end).
+boxes. Score graphic crops at each change: `demo/qa/l/serve/score_<clip>.jpg` (every demo clip, from 3 s before it
+to its end; a frame difference of the points column, `data/scratch_l/score_graphic.py`). No clip's score changes
+inside it except dev 30's, at 20.65 s, 20 frames before its labelled point end.
 
 ### On the page (display only)
 
@@ -213,3 +218,79 @@ switches on the rebuilt view) `item3_after/`, for eval 20 (clip 0: frames 200, 6
 "checked"/"rebuild" and "rebuild"/"tracked", no console error on any clip. overlay.json differs from before only by
 the new `rebuild` block (22 to 51 kB per clip); site 37 files, 92.0 MB, largest 13.2 MB. Swapped in as `dist/site`
 (previous: `dist/site_l1_kept`).
+
+
+## Item 4: rebuild
+
+- **Page data:** `scripts/refresh_display.py`, `scripts/v2_page_block.py --write` and `scripts/v2_rebuild_block.py
+  --write` run again on all 8 clips: byte-identical (no file under `demo/data/` changed).
+- **Site:** `scripts/export_site.py --serve-check --port 8010 --out dist/site_l4`: 37 files, 92.0 MB, largest
+  13.2 MB, all 38 URLs served and fetched once on 8010 (the export's own server, stopped by it). Swapped in as
+  `dist/site`; kept beside it: `dist/site_l3_kept` (item 3's, identical), `dist/site_l1_kept` (item 1's) and
+  `dist/site_before_l` (K3's).
+- **Headless Chrome** (`~/padel-overnight/l_regress.py`, served on 8010 and stopped by it): 48 stills (6 per clip)
+  under each switch position: "Flights" whole-rally fit, checked flights and rebuilt, with "Ball path" tracked and
+  rebuilt (v2/tracked, v2/rebuilt, checked/tracked, checked/rebuilt, rebuilt/tracked, rebuilt/rebuilt): no console
+  error, and the overlay, side view and 3D view all draw in every still (`data/scratch_l/ink_check.py`).
+- **Regression check, last time:** with both new switches at today's values, against `demo/qa/l/baseline/`: the only
+  differences are item 1's (8 overlay stills, all inside the event panel; the event lists of 6 clips; K2's line
+  replaced by the header on eval 20, 18, Kuwait 3 and dev 30); against item 3's stills: identical.
+- **Clips and reels: not re-rendered.** The video's default did not change. The panel's lines did change on the
+  page (item 1), but the renderer (`padel.viz.render.live_badges`) draws only the tags: a re-render would put the
+  play before the log on the reels as tags without their header ("not in the rally log, not scored") and still
+  without the serve block, which the reels never had (K2 and K3 did not re-render either). So the reels keep
+  session J's panel, as they did after K2 and K3; 14 GiB were free, so space was not the reason.
+
+## Tests, fingerprint, what changed on the page
+
+- **Tests:** the whole suite once at the end: **569 passed** (189 warnings, as before). New: `tests/test_serve_bounce.py`
+  (8: own bounce, came over the net, a fitted point counts, arrived not dropped, not tracked, no hit, the diagonal
+  from where the server stands, the landing box), `tests/test_hits_v1_2.py` (7: the brief's five and two more),
+  `tests/test_rebuild_display.py` (5), two solver tests in `tests/test_v2_rally_fit.py` (anchors off is session I's
+  problem exactly; an anchor places an unseen knot); the page test drives the header line, the found serves and
+  both new switches.
+- **Fingerprint:** after items 1a, 1b, 2, 3 and 4 and at the end: 865 files checked, 0 changed or missing, 0 new.
+  `scripts/calls_versions.py --check` after item 2: results/ and results_v1_1/ rebuild unchanged.
+- **Nothing scored:** no score_eval run, no file under results/, results_v1_1/, labels/, configs/,
+  data/derived/events/ or docs/results/ written; nothing of this session under data/derived/.
+- **What changed on the page:** item 1's lines (the serve block's own-bounce line, the server's bounce tag where the
+  ball came over the net, the serves the log does not have, the play before the log with its header, in the panel
+  and the event list only); the "Flights" switch's third choice and the "Ball path on the video" switch (both off
+  by default); overlay.json's `rebuild` block; events.json's `before_log`, `before_log_tag_counts`, new rows and
+  the serve line (documented in demo/README.md). The ring, the trail, the tags of the log, the point and serve calls
+  of version 1.1, K2's serve block lines and K3's side and 3D views are unchanged in their default view (the
+  regression check). Ports: only 8010, each server stopped by the script that started it.
+- **Committed:** 9b0b59a (1a), 5b37ec9 (1b), 067d586 and a report commit (2), 45a33f5, 9e377a1, 78fabbb (3), and this
+  report. QA stills and sheets (`demo/qa/l/`) and scratch scripts (`data/scratch_l/`) are not committed, as no
+  session's QA images are; the rebuild runs are in `data/demo_v2_rebuild/` (gitignored).
+
+## Left for me, in order
+
+1. **Item 1a disagrees with the rally logs and with your eval labels** (nothing was changed; both are frozen):
+   - **eval 20:** the log's serve at 14.41 s (6109) and your labelled serve at 6126 are, by the test, a shot inside
+     a point that started with the serve at 0.00 s (the score graphic reads 15-15 for the whole clip; the same
+     server, same side; the ball came over the net before the 13.98 s bounce). The one reading I could not rule
+     out: a slow ball bouncing twice beside the far left player (about 12.9 and 13.98 s), which would end the point
+     there, though the score does not change for the next 23 s. Sheets: `demo/qa/l/serve/eval20_10-16s.jpg`,
+     `eval20_0-3s.jpg`, `eval20_3s_before.jpg`, `score_e20_digits.jpg`.
+   - **eval 18:** the log's serve (3.80 s, far left) is the return of near right's serve at 2.17 s (from behind her
+     service line, landing in the far left box at 3.34 s); your labelled serve is at 4041 (2.84 s, far left), between
+     the two. Sheet: `demo/qa/l/serve/shot_018_before_logged_serve.jpg`.
+   - **Kuwait 3:** the log's serve (2.14 s) is the return of near left's serve at 0.77 s (no labels).
+   - **dev 30:** frame 8819 (10.94 s) is a second serve (the first hit the net at 8584), labelled a plain racket hit.
+     Sheet: `demo/qa/l/serve/shot_030_found_serve_8819.jpg`.
+   - What a pipeline rule would change ("a rally starts at a serve that follows the server's own bounce, and a live
+     shot can hold more than one point"), per clip: docs/decisions.md, session L, item 1a. Decide whether it
+     becomes a later version.
+2. **Look at the rebuilt view** on the page (Flights: "whole rally, rebuilt"; Ball path: "whole rally (rebuilt)").
+   Its dashed parts are honest about their error (26 px median on dev) and it is not the default; the defaults are
+   one constant each in `demo/app.js` (`FLIGHTS_DEFAULT`, `BALL_PATH_DEFAULT`), then `scripts/export_site.py`.
+3. **Version 1.2 is not shipped:** to test "ground hits captured as hits" it needs dev labels where a logged racket
+   hit is a floor bounce (the 5 labelled dev rallies have none). `PIPELINE_VERSION` stays "1.1".
+4. **Reels:** if you want the play before the log on the rendered reels, the renderer needs the header line first
+   (`padel.viz.render`); then `scripts/render_demo_video.py`.
+5. **Everything from sessions J and K3's lists still stands** (make the repository public and push `main`, never
+   `backup-before-rewrite`; fill LIVE_PAGE_URL and DECK_URL; upload `dist/site/`, now 37 files, 92.0 MB; the deck).
+6. **Local copies to delete once you are happy:** `dist/site_before_l`, `dist/site_l1`, `dist/site_l1_kept`,
+   `dist/site_l3a`, `dist/site_l3_kept`, `dist/probe_l.html`, `data/scratch_l/`, `demo/qa/l/` (stills and sheets),
+   plus K3's list. Keep `data/demo_v2_rebuild/` (the page's rebuilt block is made from it).

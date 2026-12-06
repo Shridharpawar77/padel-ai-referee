@@ -72,6 +72,14 @@ pixels (1920 x 1080); the canvas is drawn at that size and scaled by CSS.
     detections"), `turns` (`{frame, source, point_m, drawn}`: knots the fit found itself), `fill` (checked
     flights and inferred arcs cut to the frames the fit has no flight, `dashed` for an arc), `finished`,
     `source` (the fit file) and `counts` (the QA numbers, `checked` and `v2`, the page's caption reads).
+  - `rebuild` (session L, written by `scripts/v2_rebuild_block.py` from `scripts/v2_rebuild.py`'s runs; display
+    only, not scored): the whole rally rebuilt, for the third choice of the "Flights" switch and the "Ball path on
+    the video" switch. From clip frame `first`, one entry per frame: `points_m` (`[x, y, z]` or null), `px` (its
+    projection, source pixels, or null) and `solid` (1 where detections support the path, 0 where physics and the
+    anchors filled it in); `hits` (`{frame, slot, inferred, source, anchor_m, point_m, miss_m}`), `shots` (`{frame,
+    speed_kmh, apex_frame, peak_m}`), `serve_bounces` (the serve's own bounce drawn as a vertical drop), `counts`
+    (the QA numbers), `holdout_px` (dev clips), `caption_px` and `holdout_pooled_px` (the dev hold-out, the
+    caption's N).
 - `events.json`: `status` (`ready` or `pending`), `calibrated`, `rallies`
   (the rally logs as written by the pipeline, `src/padel/io/event_log.py`
   format, validated), and `rows`: one per event, with `frame`,
