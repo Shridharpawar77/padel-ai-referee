@@ -237,6 +237,25 @@ async function checkClip(index) {
   page(`showFrame(${hiddenFlight.first + 2}, true)`);
   assert.ok(drawnText.includes(hiddenFlight.failed.join(", ")), "a hidden fit flight's checks are drawn");
 
+  // Session L, the whole rally rebuilt (where the clip has it): its caption, no rejected paths, the ball's half named
+  // on the path (solid or dashed), and the video's rebuilt trail draws; then both switches back to their defaults.
+  const rebuild = page("state.overlay.rebuild");
+  if (rebuild) {
+    source.value = "rebuild";
+    source.listeners.change();
+    assert.match(element("side-caption").textContent, /^Version 2 preview: each shot runs from the hitter's racket/);
+    assert.strictEqual(element("rejected-count").textContent, "0");
+    const k = rebuild.points_m.findIndex((p) => p !== null);
+    drawnText.length = 0;
+    page(`showFrame(${rebuild.first + k}, true)`);
+    assert.ok(drawnText.includes(`ball: ${rebuild.points_m[k][1] < 10 ? "near" : "far"} court`), "rebuilt: ball now");
+    element("ball-path").value = "rebuild";
+    page(`showFrame(${rebuild.first + k + 5}, true)`);
+    element("ball-path").value = page("BALL_PATH_DEFAULT");
+    source.value = page("FLIGHTS_DEFAULT");
+    source.listeners.change();
+  }
+
   // Session I: the 3D view's broadcast camera (the camera sample at a frame, at the source's 1920 px) puts the
   // near-left floor corner exactly where the overlay's walls (projected by the pipeline through the same camera)
   // put it, and within 12 px of the frame's homography court line: the camera fitted to that homography is off it

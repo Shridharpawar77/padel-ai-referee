@@ -209,6 +209,11 @@ function contactPoint3d(row, paths) {
 
 // Contacts of the last SIDE_CONTACT_FRAMES, fading, in the event log's colours (the side view's rule).
 function drawView3dContacts(ctx, project, frame, paths) {
+  for (const [point, alpha] of recentInferredHits(frame)) {      // session L: inferred hits, open markers
+    ctx.globalAlpha = alpha;
+    dot3d(ctx, project, point, INFERRED_HIT_PX, KIND_COLOURS.hit, { hollow: true });
+  }
+  ctx.globalAlpha = 1;
   for (const row of logRows()) {
     if (["bounce", "hit", "wall"].includes(row.kind) && row.frame <= frame && frame - row.frame < SIDE_CONTACT_FRAMES) {
       const point = contactPoint3d(row, paths);

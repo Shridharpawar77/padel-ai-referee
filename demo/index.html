@@ -65,6 +65,11 @@
           id="show-raw"> raw detections</label>
         <label title="every contact's tag, untyped ones and repeats in a burst included (hidden by default)"><input
           type="checkbox" id="show-all-tags"> all contacts</label>
+        <label title="session L: the whole rally rebuilt in 3D, projected onto the video (version 2 preview)">Ball path
+          on the video: <select id="ball-path">
+            <option value="tracked">tracked (as now)</option>
+            <option id="ball-path-rebuild-option" value="rebuild">whole rally (rebuilt)</option>
+          </select></label>
       </div>
       <p id="ball-note" class="hint"></p>
       <h2>Side view of the ball's flight</h2>
@@ -74,6 +79,7 @@
           <select id="flights-source">
             <option id="flights-v2-option" value="v2">whole-rally fit (version 2 preview)</option>
             <option value="checked">checked flights</option>
+            <option id="flights-rebuild-option" value="rebuild">whole rally, rebuilt (version 2 preview)</option>
           </select></label>
         <label><input type="checkbox" id="show-uncertainty"> show uncertainty</label>
         <label><input type="checkbox" id="show-rejected"> show rejected flights (<span id="rejected-count">0</span>)</label>

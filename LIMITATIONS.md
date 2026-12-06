@@ -41,6 +41,23 @@ flights" switches show everything that was hidden.
   ("a rally starts at a serve that follows the server's own bounce") is written up for a later version in
   docs/decisions.md (session L).
 
+### 2026-12-06 (session L): the rebuilt rally's filled-in path is often far from the ball
+
+- **What:** the page's "whole rally, rebuilt" view (version 2 preview, display only, behind the "Flights" and
+  "Ball path on the video" switches) gives the ball a position on almost every frame of play, solid where a
+  detection supports it and dashed where physics and the anchors filled it in. On dev, with every third run of 10
+  frames of detections hidden from the solve, the dashed path sits a median 27 px (p90 242 px) from the hidden
+  detections: most of the error is where a missed bounce or hit lies inside a gap, which one flight between two
+  anchored moments cannot show. Gaps longer than one flight (2.5 s: the ball out of play or lost) are left empty.
+- **Assumptions:** one camera, gravity and drag, no spin; each hit is anchored at the hitter's wrist lifted onto
+  the vertical plane through their feet (0.5 m); a hit between two hits in a row by one team is inferred by padel's
+  logic, at the detection nearest the other team's wrist, else halfway; the serve's own bounce is drawn as a
+  vertical drop from 1 m at the bounce point. Heights are uncertain by about half a metre, a high ball's position
+  along the court by up to a few metres.
+- **Evidence:** `demo/qa/l/rebuild_on_video_shot_080.jpg`, the QA table in `docs/final_report_L.md`.
+- **Affects:** the rebuilt view only; it is not the default and nothing is scored.
+- **Status:** open; it needs the missed contacts (a contact detector, or a search over knot positions in gaps).
+
 ### 2026-12-06 (session L): the logs often have one team hitting twice in a row; version 1.2 could not be validated
 
 - **What:** padel's logic says a team never hits the ball twice in a row, but the logs often have two racket hits

@@ -52,6 +52,12 @@ const SIDE_DASH = [7, 5];             // inferred arcs and the depth outline are
 // preview, not scored, overlay.json's side_view_v2), or "checked", session G's checked flights. Chosen on the dev
 // clips 32, 80 and 30 (docs/decisions.md, session K3): the fit draws more of the rally with no more physics breaks.
 const FLIGHTS_DEFAULT = "v2";
+// Session L: the whole rally rebuilt (overlay.json "rebuild", scripts/v2_rebuild_block.py; display only). The video's
+// ball path stays the tracked one by default; the rebuilt trail runs over the last REBUILD_TRAIL_SECONDS.
+const BALL_PATH_DEFAULT = "tracked";
+const REBUILD_TRAIL_SECONDS = 1.0;
+const REBUILD_DASH = [12, 9];          // the rebuilt path where physics and the anchors filled it in (video)
+const INFERRED_HIT_PX = 8;             // an inferred hit's open marker (side and 3D views)
 const SIDE_HALF_SHADE = "rgba(255, 230, 0, 0.08)";   // the half of the court the ball is in, shaded faintly
 const TURN_COLOUR = "#ffffff";        // a turn the fit found itself (no logged contact): a small open diamond
 const TURN_DIAMOND_PX = 6;            // the diamond's half-height
@@ -351,8 +357,38 @@ function drawBallLayer(ctx, frame) {
     return;
   }
   drawBounceMarks(ctx, frame);
-  drawCleanTrail(ctx, frame);
+  if (byId("ball-path").value === "rebuild" && state.overlay.rebuild) {
+    drawRebuildTrail(ctx, frame);
+  } else {
+    drawCleanTrail(ctx, frame);
+  }
   drawCleanRing(ctx, frame);
+}
+
+// Session L: the rebuilt path projected onto the video over the last REBUILD_TRAIL_SECONDS, solid where a detection
+// supports it and dashed where physics filled it in, older parts fainter. The ring stays session I's.
+function drawRebuildTrail(ctx, frame) {
+  const block = state.overlay.rebuild;
+  const trailFrames = Math.round(REBUILD_TRAIL_SECONDS * state.clip.fps);
+  ctx.lineCap = "round";
+  ctx.strokeStyle = BALL_COLOUR;
+  for (let f = frame - trailFrames + 1; f <= frame; f += 1) {
+    const k = f - block.first;
+    if (k < 1 || k >= block.px.length || !block.px[k] || !block.px[k - 1]) {
+      continue;
+    }
+    const fresh = 1 - (frame - f) / trailFrames;
+    ctx.globalAlpha = fresh;
+    ctx.lineWidth = CLEAN_TRAIL_WIDTH_PX.oldest + (CLEAN_TRAIL_WIDTH_PX.newest - CLEAN_TRAIL_WIDTH_PX.oldest) * fresh;
+    ctx.setLineDash(block.solid[k] === 1 && block.solid[k - 1] === 1 ? [] : REBUILD_DASH);   // solid at both ends
+    ctx.beginPath();
+    ctx.moveTo(block.px[k - 1][0], block.px[k - 1][1]);
+    ctx.lineTo(block.px[k][0], block.px[k][1]);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+  ctx.lineCap = "butt";
 }
 
 function kindColour(row) {
@@ -670,9 +706,44 @@ function flightPassed(i) {
   return !sideView || sideView.checks[i].failed.length === 0;
 }
 
-// Session K3: "v2" when the switch asks for the whole-rally fit and this clip has it, else "checked".
+// Session K3: "v2" when the switch asks for the whole-rally fit and this clip has it, else "checked"; session L:
+// "rebuild" for the whole rally rebuilt, where the clip has it.
 function flightsMode() {
-  return state.overlay.side_view_v2 && byId("flights-source").value === "v2" ? "v2" : "checked";
+  const wanted = byId("flights-source").value;
+  if (wanted === "rebuild" && state.overlay.rebuild) {
+    return "rebuild";
+  }
+  return state.overlay.side_view_v2 && wanted === "v2" ? "v2" : "checked";
+}
+
+// Session L: the rebuilt path cut into runs of solid (a detection supports it) and dashed frames, each run a path
+// {first, last, points_m}; a dashed run starts at its solid neighbour's last point so the line does not break.
+function rebuildRuns() {
+  const block = state.overlay.rebuild;
+  const runs = [];
+  block.points_m.forEach((point, k) => {
+    if (!point) {
+      return;
+    }
+    const solid = block.solid[k] === 1;
+    const last = runs[runs.length - 1];
+    if (last && last.solid === solid && last.last === block.first + k - 1) {
+      last.points_m.push(point);
+      last.last += 1;
+    } else {
+      const previous = k > 0 ? block.points_m[k - 1] : null;
+      const start = !solid && previous ? [previous] : [];
+      runs.push({ solid, first: block.first + k - start.length, last: block.first + k, points_m: [...start, point] });
+    }
+  });
+  return runs;
+}
+
+// The rebuilt path's point (m) at a clip frame, solid or dashed; null outside it.
+function rebuildPoint(frame) {
+  const block = state.overlay.rebuild;
+  const k = frame - block.first;
+  return k >= 0 && k < block.points_m.length ? block.points_m[k] : null;
 }
 
 // The paths the side view and the 3D view draw, for the switch's choice; each has first, last and points_m (one
@@ -680,6 +751,10 @@ function flightsMode() {
 // and mid-air mark), or the fit's drawn flights plus the checked pieces where the fit has no flight; dashed:
 // inferred arcs (no detections); rejected: hidden flights, each with `why`, the checks it failed.
 function sidePaths() {
+  if (flightsMode() === "rebuild") {
+    const runs = rebuildRuns();
+    return { solid: runs.filter((r) => r.solid), dashed: runs.filter((r) => !r.solid), rejected: [] };
+  }
   if (flightsMode() === "v2") {
     const v2 = state.overlay.side_view_v2;
     return {
@@ -701,6 +776,9 @@ function sidePaths() {
 
 // The ball's point (m) at a frame on a solid path, or null where none covers the frame.
 function ballNowPoint(paths, frame) {
+  if (flightsMode() === "rebuild") {          // session L: on the rebuilt path in every frame, solid or dashed
+    return rebuildPoint(frame);
+  }
   const path = paths.solid.find((p) => p.first <= frame && frame <= p.last);
   return path ? path.points_m[frame - path.first] : null;
 }
@@ -814,7 +892,9 @@ function drawSideOthers(ctx, canvas, frame, paths) {
   for (const arc of paths.dashed) {
     if (sideVisible(arc, frame)) {
       drawSidePolyline(ctx, arc.points_m, arc.first, frame, BALL_COLOUR, 2, SIDE_DASH);
-      sideText(ctx, canvas, "inferred, no detections", arc.points_m, BALL_COLOUR);
+      if (flightsMode() !== "rebuild") {      // the rebuilt view's caption says what dashed means
+        sideText(ctx, canvas, "inferred, no detections", arc.points_m, BALL_COLOUR);
+      }
     }
   }
 }
@@ -834,6 +914,10 @@ function sideText(ctx, canvas, text, points, colour) {
 function drawSideLabels(ctx, canvas, frame, paths) {
   ctx.fillStyle = "#ffffff";
   ctx.font = "13px sans-serif";
+  if (flightsMode() === "rebuild") {
+    drawShotLabels(ctx, canvas, frame);
+    return;
+  }
   for (const flight of paths.solid) {          // the fit's flights carry no label: only the checked ones do
     if (!flight.label || !sideVisible(flight, frame)) {
       continue;
@@ -843,6 +927,32 @@ function drawSideLabels(ctx, canvas, frame, paths) {
     const left = Math.min(Math.max(x - width / 2, 4), canvas.width - width - 4);
     ctx.fillText(flight.label, left, Math.max(y - 12, 14));
   }
+}
+
+// Session L: each shot's speed off the racket and peak height above its apex, from its hit until 2 s after the apex.
+function drawShotLabels(ctx, canvas, frame) {
+  for (const shot of state.overlay.rebuild.shots) {
+    const apex = shot.apex_frame === null ? null : rebuildPoint(shot.apex_frame);
+    if (!apex || frame < shot.frame || frame > shot.apex_frame + SIDE_CONTACT_FRAMES) {
+      continue;
+    }
+    const text = [shot.speed_kmh === null ? null : `${shot.speed_kmh} km/h`, `${shot.peak_m} m`].filter(Boolean)
+      .join(" · ");
+    const [x, y] = sideXY(apex[1], apex[2]);
+    const width = ctx.measureText(text).width;
+    ctx.fillText(text, Math.min(Math.max(x - width / 2, 4), canvas.width - width - 4), Math.max(y - 12, 14));
+  }
+}
+
+// Session L: the inferred hits of the last SIDE_CONTACT_FRAMES at their point on the rebuilt path, with a fading
+// alpha: [point m, alpha] pairs, for the side view and the 3D view (open markers).
+function recentInferredHits(frame) {
+  if (flightsMode() !== "rebuild") {
+    return [];
+  }
+  return state.overlay.rebuild.hits
+    .filter((hit) => hit.inferred && hit.point_m && hit.frame <= frame && frame - hit.frame < SIDE_CONTACT_FRAMES)
+    .map((hit) => [hit.point_m, 1 - (frame - hit.frame) / SIDE_CONTACT_FRAMES]);
 }
 
 // Session K3: where the ball is now. The half of the court its point is in, shaded faintly (call before the
@@ -891,9 +1001,23 @@ function v2Caption(block) {
     `${v2.flights - v2.drawn} hidden (${why}; a flight can fail more than one).`;
 }
 
+// Session L: the rebuilt view's caption (the brief's words), N from the dev hold-out runs, and this clip's counts.
+function rebuildCaption(block) {
+  const c = block.counts;
+  return "Version 2 preview: each shot runs from the hitter's racket to the next contact, under gravity and drag, " +
+    "through the detections. Dashed where the camera lost the ball and physics fills in: on dev, the dashed path " +
+    `sits a median ${pxText(block.caption_px)} from detections we hid from it. Not scored. Heights are uncertain by ` +
+    "about half a metre, and a high ball's position along the court by up to a few metres. " +
+    `This clip: ${c.solid} frames solid, ${c.dashed} dashed (of ${c.frames} from the rally's first event to its last); ` +
+    `${c.hits} hits at the hitter's hand, ${c.hits_inferred} of them inferred by padel's logic (open circles).`;
+}
+
 // The caption under the side view: this clip's counts of drawn, hidden (by check) and inferred paths.
 function sideCaption(overlay) {
   const sideView = overlay.side_view;
+  if (flightsMode() === "rebuild") {
+    return rebuildCaption(overlay.rebuild);
+  }
   if (flightsMode() === "v2") {
     return v2Caption(overlay.side_view_v2);
   }
@@ -922,6 +1046,11 @@ function drawSideView(frame) {
   drawSideFlights(ctx, frame, paths);
   drawSideLabels(ctx, canvas, frame, paths);
   drawTurns(ctx, frame, (p) => sideXY(p[1], p[2]));
+  for (const [point, alpha] of recentInferredHits(frame)) {
+    ctx.globalAlpha = alpha;
+    sideDot(ctx, point.slice(1), INFERRED_HIT_PX, KIND_COLOURS.hit, true);
+  }
+  ctx.globalAlpha = 1;
   for (const row of logRows()) {
     if (["bounce", "hit", "wall"].includes(row.kind) && row.frame <= frame && frame - row.frame < SIDE_CONTACT_FRAMES) {
       const point = sideContactPoint(row, paths);
@@ -940,6 +1069,8 @@ function drawSideView(frame) {
 function updateSideTexts() {
   const overlay = state.overlay;
   byId("flights-v2-option").disabled = !overlay.side_view_v2;
+  byId("flights-rebuild-option").disabled = !overlay.rebuild;
+  byId("ball-path-rebuild-option").disabled = !overlay.rebuild;
   byId("side-caption").textContent = sideCaption(overlay);
   byId("rejected-count").textContent = String(sidePaths().rejected.length);
 }
@@ -1268,6 +1399,8 @@ function wireControls(clips) {
     byId(id).addEventListener("change", redraw);
   }
   byId("flights-source").value = FLIGHTS_DEFAULT;
+  byId("ball-path").value = BALL_PATH_DEFAULT;
+  byId("ball-path").addEventListener("change", redraw);
   byId("flights-source").addEventListener("change", () => {
     updateSideTexts();
     redraw();

@@ -1788,3 +1788,52 @@ compared pixel for pixel, the side view, the 3D view, the panel's lines and the 
   move it. **So version 1.2 stops here:** no eval score (`docs/results/` gets no v1.2 file), no results_v1_2/, the
   page stays on version 1.1 and has no version 1.2 switch (a version that failed its dev check is not shown).
   Item 3 builds on version 1.1's log.
+
+### Item 3: the whole rally rebuilt in 3D (display only)
+
+- **The solver's soft anchor** (`padel.v2.rally_fit`, `anchors=`): 3 residuals per anchored knot, its miss in
+  sigmas times 6 px (two loss scales), so one sigma costs as much as a detection 6 px off. Off (None or {}), the
+  residual vector and the sparsity are exactly session I's (tested); on dev 30 the three chains with no hit in them
+  came out with K's RMS to the hundredth (16.44, 26.63, 89.02 px).
+- **Hits and anchors** (`scripts/v2_rebuild.py`): the log's racket hits (version 1.1, the page's rows, the play
+  before the log included) and the serves item 1 found; each anchored at the hitter's wrist nearest the ball,
+  lifted onto the vertical plane through their foot point, sigma 0.5 m; a logged floor or wall contact (P(real) at
+  least 0.5) anchored at its own 3D point. A hit at a shot's first frame takes the player from the nearest frame
+  within 2 (no players on a shot's first frame).
+- **Inferred hits** (padel's logic): between two hits in a row by one end, at most 90 frames apart (version 1.2's
+  "in a row"), nothing on the other half between, the second not a serve: a hit by the other end at the detection
+  nearest one of their wrists (within one box height), else halfway. The "not a serve" rule came from dev 30: its
+  server taps the ball with the racket (pre-log hit at 57) before serving (79), and its first serve faulted into
+  the net 8 s before the second serve; without it the rebuild invented far hits there.
+- **Chains** are session K's (detection stretches, knots at the asserted contacts and the track's turns) with every
+  hit as a knot, each solved with its anchors and session I's knot insertion. **Bridges** cover what no chain does
+  between the rally's first event and its last: knots at the chain ends (anchored to the solved ends, 5 cm) and the
+  anchored events between, solved on the few detections there.
+- **Display rules, all from dev** (`padel.viz.rebuild_display`, `scripts/v2_rebuild_block.py`):
+  - a bridge flight longer than 2.5 s (75 frames) is not drawn: no padel shot flies longer; on dev 30 the bridge
+    over the 3 s between the first serve's fault and the second serve flew a 12 m lob. Frames left empty.
+  - a bridge flight that runs into a serve's own bounce is not drawn: before a serve the ball is not in play; on
+    dev 30 it made the ball jump 2.3 m at the second serve's drop.
+  - a chain flight that fails a side-view physics check (session K3's hidden ones: faster than 45 m/s, under the
+    net) is replaced by a ball under gravity and drag between its two knots, or left empty if that fails too: on
+    dev 80 three such flights made the ball jump 1.4 m a frame.
+  - the serve's own bounce (where item 1a's test saw it) is a vertical path at the bounce point: dropped from 1 m,
+    then rising to the hit, x and y moving in a straight line from the bounce to the fit's hit point (dev 80's fit
+    puts the hit 1.6 m further along the court than the bounce: the camera's depth error; without the blend the
+    ball jumped there).
+  - **solid** only on a detection within 12 px of the path's projection (K3's bound) and on the frames between two
+    such detections at most 2 frames away on each side. The first rule tried (every frame within 2 frames of one
+    supported detection) drew solid lines off the ball on the dev 80 crop sheet, where the path meets a detection
+    at a turn and leaves the ball a frame later. On the video a segment is solid only if both its ends are.
+- **Dev result** (32, 80, 30): positions on 703 of 703, 651 of 667 and 434 of 563 frames from the rally's first
+  event to its last (dev 30's gaps are the dead ball between its two serves); solid 381, 308, 153; 0 physics breaks
+  and 0 jumps on all three; hits 1.0 to 1.3 m from their anchors (median; the racket reaches 0.5 m and depth is
+  uncertain). **Hold-out** (every third run of 10 frames of detections hidden from the solve, the path drawn by the
+  same rules): a median 9.6, 49.2 and 66.3 px from the hidden detections (p90 163, 162 and 364 px); pooled over
+  the three, **median 26.7 px, p90 242 px** (337 detections). The caption's N is 27 px.
+- **Defaults, decided on dev:** the bound for the hold-out median is **12 px**, K3's bound for a drawn flight (a
+  filled-in path should sit as close to the ball as a drawn one). 26.7 px fails it, so **the side view and the 3D
+  view stay on K3's whole-rally fit** and the rebuilt view is the third choice of the "Flights" switch. On the dev 80
+  crop sheet (`demo/qa/l/rebuild_on_video_shot_080.jpg`) the solid parts stay on the ball, but where the ball
+  reappears the dashed path meets it smoothly in about 6 of 10 crops and comes in from the wrong side or across the
+  court in the rest, so **the video stays "tracked (as now)"** and the rebuilt trail sits behind its switch.
