@@ -402,23 +402,42 @@ function statsLine(frame) {
 // under the serve's own line (session K2, events.json "serve_block"); before the clip's first tag, its one line
 // ("before_first_tag") instead of nothing. Each line: { text, colour (the marker's, null for a detail line),
 // alpha, detail }.
+// Session L: before the rally log's start, the header line of the play the log leaves out (events.json
+// "before_log") replaces K2's line and sits above that play's tags.
 function panelLines(frame) {
   const live = liveBadges(frame);
   const newest = live.length ? live[live.length - 1].frame : null;
+  const beforeLog = state.events.before_log;
   const before = state.events.before_first_tag;
-  if (live.length === 0 && before && frame < before.until) {
+  if (!beforeLog && live.length === 0 && before && frame < before.until) {
     return [{ text: before.text, colour: KIND_COLOURS.other, alpha: 1, detail: true }];
   }
-  const lines = [];
+  const lines = beforeLog && frame < beforeLog.until ?
+    [{ text: beforeLog.text, colour: KIND_COLOURS.other, alpha: 1, detail: true }] : [];
   for (const row of live) {
     const alpha = row.frame === newest ? 1 : OLDER_LINE_ALPHA;
     lines.push({ text: row.badge, colour: kindColour(row), alpha, detail: false });
-    if (row.event === "serve" && state.events.serve_block) {
-      lines.push(...state.events.serve_block.lines.map((line) => ({ text: line.text, colour: null, alpha,
-                                                                    detail: true })));
+    const block = serveBlockOf(row);
+    if (block) {
+      lines.push(...block.lines.map((line) => ({ text: line.text, colour: null, alpha, detail: true })));
     }
   }
   return lines;
+}
+
+// The serve block of a row: the logged serve's (K2's, with session L's line), or a serve the log does not have
+// (session L, its own block); null for any other row.
+function serveBlockOf(row) {
+  if (row.event === "serve") {
+    return state.events.serve_block || null;
+  }
+  return row.event === "found_serve" ? row.serve_block : null;
+}
+
+// Rows of the rally log itself (and K2's server's bounce): not session L's rows before the log, which show only in
+// the panel and the event list.
+function logRows() {
+  return state.events.rows.filter((row) => !row.before_log);
 }
 
 function panelFont(line) {
@@ -470,7 +489,7 @@ function drawEventPanel(ctx, frame) {
 // A ring in the kind's colour at the pixel position of each badged row of the last RING_FRAMES.
 function drawContactRings(ctx, frame) {
   ctx.lineWidth = 3;
-  for (const row of state.events.rows) {
+  for (const row of logRows()) {
     if (row.badge && tagShown(row) && row.position_px && row.frame <= frame && frame < row.frame + RING_FRAMES) {
       ctx.strokeStyle = kindColour(row);
       ctx.beginPath();
@@ -575,7 +594,7 @@ function drawMinimap(frame) {
       dot(ctx, player.foot_m, PLAYER_DOT_PX, playerColour(player));
     }
   }
-  const bounces = state.events.rows.filter((row) => row.minimap && row.court_m);
+  const bounces = logRows().filter((row) => row.minimap && row.court_m);
   for (const [row, opacity] of recentMarkers(bounces, frame)) {
     ctx.globalAlpha = opacity;
     cross(ctx, row.court_m, BOUNCE_COLOURS[row.minimap]);
@@ -903,7 +922,7 @@ function drawSideView(frame) {
   drawSideFlights(ctx, frame, paths);
   drawSideLabels(ctx, canvas, frame, paths);
   drawTurns(ctx, frame, (p) => sideXY(p[1], p[2]));
-  for (const row of state.events.rows) {
+  for (const row of logRows()) {
     if (["bounce", "hit", "wall"].includes(row.kind) && row.frame <= frame && frame - row.frame < SIDE_CONTACT_FRAMES) {
       const point = sideContactPoint(row, paths);
       if (point) {
@@ -929,10 +948,14 @@ function updateSideTexts() {
 
 function describeEvent(row) {
   if (row.event === "contact") {
-    return `contact: ${row.surface}${row.side ? ` (${row.side})` : ""}`;
+    const before = row.before_log ? "; before the rally log, not scored" : "";   // session L
+    return `contact: ${row.surface}${row.side ? ` (${row.side})` : ""}${before}`;
   }
   if (row.event === "server_bounce") {      // session K2: from the serve's evidence, not a row of the rally log
     return `server's bounce (${row.side}; from the serve's evidence)`;
+  }
+  if (row.event === "found_serve") {        // session L: a serve the log does not have
+    return "serve (session L's serve check; not in the rally log, not scored)";
   }
   return row.event.replace("_", " ");
 }
@@ -952,9 +975,9 @@ function whereText(row) {
 // same calls, as "p, called or no call against the threshold", or "not seen").
 function callsCell(row) {
   const cell = document.createElement("td");
-  const block = row.event === "serve" ? state.events.serve_block : null;
+  const block = serveBlockOf(row);
   if (block) {
-    for (const item of [...block.lines, block.verdict]) {
+    for (const item of [...block.lines, block.verdict].filter(Boolean)) {
       const line = document.createElement("div");
       line.textContent = item.text;
       line.className = item.called ? "decided" : "abstained";
@@ -1006,9 +1029,22 @@ function tagsNote(events) {
     "count every contact. Tick \"all contacts\" to see them all.";
 }
 
+// Session L: the header line of the play before the rally log, as a full-width row above that play's rows.
+function beforeLogRow(text) {
+  const tr = document.createElement("tr");
+  tr.className = "before-log";
+  const td = document.createElement("td");
+  td.colSpan = 6;
+  td.textContent = text;
+  tr.append(td);
+  return tr;
+}
+
 function renderEventTable() {
   const body = byId("events").querySelector("tbody");
-  body.replaceChildren(...state.events.rows.filter(tagShown).map(tableRow));
+  const rows = state.events.rows.filter(tagShown).map(tableRow);
+  const beforeLog = state.events.before_log;
+  body.replaceChildren(...(beforeLog ? [beforeLogRow(beforeLog.text)] : []), ...rows);
   byId("tags-note").textContent = tagsNote(state.events);
   byId("events-status").hidden = state.events.status !== "pending";
   byId("event-json").textContent = JSON.stringify(state.events.rallies, null, 1);

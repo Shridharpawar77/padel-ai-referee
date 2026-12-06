@@ -108,19 +108,34 @@ async function checkClip(index) {
   const rows = page("state.events.rows");
   // Session H3: one table row per event row whose tag shows; "all contacts" brings back every row.
   const tagged = rows.filter((row) => !row.tag || row.tag === "shown");
-  assert.strictEqual(tbody.children.length, tagged.length, "one table row per shown event row");
+  // Session L: a clip with play before its rally log has one more table row, the header line above that play.
+  const beforeLog = page("state.events.before_log");
+  const header = beforeLog ? 1 : 0;
+  assert.strictEqual(tbody.children.length, tagged.length + header, "one table row per shown event row");
   assert.match(element("tags-note").textContent, /^\d+ untyped contacts hidden; \d+ merged/);
   element("show-all-tags").checked = true;
   element("show-all-tags").listeners.change();
-  assert.strictEqual(tbody.children.length, rows.length, "every event row with all contacts ticked");
+  assert.strictEqual(tbody.children.length, rows.length + header, "every event row with all contacts ticked");
   element("show-all-tags").checked = false;
   element("show-all-tags").listeners.change();
   assert.match(element("frame-readout").textContent, /^clip frame 0 \/ \d+ · source frame \d+/);
 
+  if (beforeLog) {
+    // Session L: the header line is drawn from the first frame until the log's start, and the side view never
+    // draws a row from before the log.
+    for (const frame of [0, beforeLog.until - 1]) {
+      assert.strictEqual(page(`panelLines(${frame})`)[0].text, beforeLog.text, `the header on top at ${frame}`);
+    }
+    assert.ok(page(`panelLines(${beforeLog.until})`).every((line) => line.text !== beforeLog.text), "gone at the log");
+    assert.ok(page("logRows()").every((row) => !row.before_log), "logRows leaves out the rows before the log");
+  }
   // A presented frame at the first shown badge shows that badge.
   const withBadge = rows.find((row) => row.badge && (!row.tag || row.tag === "shown"));
   drawnText.length = 0;
   present(withBadge.frame);
+  if (withBadge.frame === 0) {            // session L: a tag at frame 0, the frame already shown: draw it again
+    page("showFrame(0, true)");
+  }
   assert.ok(drawnText.includes(withBadge.badge), `badge "${withBadge.badge}" drawn at frame ${withBadge.frame}`);
   // The frozen logs are calibrated on dev, so the header no longer says "leanings uncalibrated".
   assert.ok(drawnText.includes("Event log"), "the event panel's header is drawn");
@@ -152,8 +167,9 @@ async function checkClip(index) {
     present(block.frame);
     for (const line of block.lines) assert.ok(drawnText.includes(line.text), `serve line "${line.text}" drawn`);
   }
+  // K2's line before the first tag; session L's header over the play before the log replaces it where there is one.
   const before = page("state.events.before_first_tag");
-  if (before && before.until > 0) {
+  if (before && before.until > 0 && !beforeLog) {
     drawnText.length = 0;
     present(0);
     assert.ok(drawnText.includes(before.text), `"${before.text}" drawn at frame 0`);

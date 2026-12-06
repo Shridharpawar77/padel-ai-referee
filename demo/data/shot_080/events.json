@@ -2689,6 +2689,10 @@
    {
     "text": "Lands in the box: not seen",
     "called": false
+   },
+   {
+    "text": "Server's own bounce: seen (dropped about 1.3 m beside their feet, 5 cm sideways)",
+    "called": false
    }
   ],
   "verdict": {
@@ -2699,5 +2703,12 @@
  "before_first_tag": {
   "until": 19,
   "text": "Before the serve: players getting ready"
+ },
+ "before_log": null,
+ "before_log_tag_counts": {
+  "mode": "typed",
+  "shown": 0,
+  "untyped_hidden": 0,
+  "merged": 0
  }
 }

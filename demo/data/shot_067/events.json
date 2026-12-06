@@ -2935,5 +2935,12 @@
  "before_first_tag": {
   "until": 9,
   "text": "Not logged before 0.30 s: play (the rally was under way at the cut)"
+ },
+ "before_log": null,
+ "before_log_tag_counts": {
+  "mode": "typed",
+  "shown": 0,
+  "untyped_hidden": 0,
+  "merged": 0
  }
 }

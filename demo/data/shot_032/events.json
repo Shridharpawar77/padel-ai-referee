@@ -2142,5 +2142,12 @@
  "before_first_tag": {
   "until": 57,
   "text": "Before the serve: players getting ready"
+ },
+ "before_log": null,
+ "before_log_tag_counts": {
+  "mode": "typed",
+  "shown": 0,
+  "untyped_hidden": 0,
+  "merged": 0
  }
 }

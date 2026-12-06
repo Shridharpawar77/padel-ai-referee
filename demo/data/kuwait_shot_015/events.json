@@ -2371,6 +2371,50 @@
    "from": "the serve's evidence (bounce_behind_line); not a row of the rally log"
   },
   {
+   "frame": 21,
+   "source_frame": 3261,
+   "time_s": 108.809,
+   "event": "contact",
+   "surface": "other",
+   "side": "near",
+   "who": null,
+   "position_px": [
+    798.0,
+    694.0
+   ],
+   "court_m": null,
+   "event_p": 0.5775,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
+  },
+  {
+   "frame": 25,
+   "source_frame": 3265,
+   "time_s": 108.942,
+   "event": "contact",
+   "surface": "other",
+   "side": "near",
+   "who": null,
+   "position_px": [
+    805.9,
+    669.9
+   ],
+   "court_m": null,
+   "event_p": 0.4201,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
+  },
+  {
    "frame": 29,
    "source_frame": 3269,
    "time_s": 109.076,
@@ -5200,6 +5244,10 @@
    {
     "text": "Lands in the box: p 0.40, no call (0.25 < 0.90)",
     "called": false
+   },
+   {
+    "text": "Server's own bounce: seen (dropped about 0.6 m beside their feet, 12 cm sideways)",
+    "called": false
    }
   ],
   "verdict": {
@@ -5210,5 +5258,12 @@
  "before_first_tag": {
   "until": 14,
   "text": "Before the serve: players getting ready"
+ },
+ "before_log": null,
+ "before_log_tag_counts": {
+  "mode": "typed",
+  "shown": 0,
+  "untyped_hidden": 2,
+  "merged": 0
  }
 }

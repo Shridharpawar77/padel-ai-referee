@@ -75,6 +75,7 @@ tbody tr:hover { background: #eef3ff; }
 tbody tr.current { background: #dfe9ff; }
 tbody tr.recent { background: #f2f6ff; }   /* still in the video's event panel, older than the newest */
 td .abstained { color: var(--muted); font-style: italic; }
+tbody tr.before-log td { color: var(--muted); font-style: italic; }  /* session L: the play before the rally log */
 td .decided { font-weight: 600; }
 td.reason { color: var(--muted); font-size: 12px; }
 .heatmap { border: 1px solid var(--line); background: #2a6fdb22; }

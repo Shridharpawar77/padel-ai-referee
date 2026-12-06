@@ -25,6 +25,7 @@ from padel.events.decision import default_threshold
 from padel.io.derived import load_court_samples, set_derived_dir, shot_name
 from padel.io.labels import save_json_atomic
 from padel.viz.ball_track import display_ball
+from padel.viz.before_log import add_before_log
 from padel.viz.events_data import build_events, parse_logs
 from padel.viz.serve_block import before_first_tag, serve_block, server_bounce_row
 from padel.viz.tags import mark_tags
@@ -80,9 +81,13 @@ def refresh_clip(clip: dict) -> dict:
     add_serve_display(clip, events, logs, names, overlay)  # session K2, after the ball and side view read the rows
     events["tag_counts"] = mark_tags(events["rows"])      # session H3: each row's tag (display only)
     events["before_first_tag"] = before_first_tag(clip["id"], events["rows"], clip["fps"])
+    # Session L, after every block above has read the log's rows: the serve checked by its own bounce, the serves
+    # the log does not have, and the play before the log (rows marked before_log, with their own tags).
+    serve_check = add_before_log(clip, events, logs, names, overlay, derived)
     save_json_atomic(DEMO_DATA / clip["id"] / "events.json", events)
     return {"ball_clean": overlay["ball_clean"]["counts"], "side_view": overlay["side_view"]["counts"],
-            "tags": events["tag_counts"]}
+            "tags": events["tag_counts"], "serve_check": {k: v for k, v in serve_check.items()
+                                                          if k != "logged_serve_test"}}
 
 
 def main() -> None:

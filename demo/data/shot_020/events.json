@@ -1588,6 +1588,466 @@
  ],
  "rows": [
   {
+   "frame": 0,
+   "source_frame": 5677,
+   "time_s": 189.423,
+   "event": "found_serve",
+   "surface": null,
+   "side": null,
+   "who": null,
+   "position_px": [
+    880.5,
+    296.6
+   ],
+   "court_m": null,
+   "event_p": null,
+   "badge": "Serve (found where it lands, its own bounce not seen; not in the rally log)",
+   "kind": "serve",
+   "minimap": null,
+   "calls": [],
+   "tag": "shown",
+   "serve_block": {
+    "lines": [
+     {
+      "text": "Server: team_A_right, far side",
+      "called": false
+     },
+     {
+      "text": "Server's own bounce: not tracked (before the clip's first frame)",
+      "called": false
+     },
+     {
+      "text": "Lands in the box: its first bounce, at 0.77 s, is in the near right service box (floor homography; not a call)",
+      "called": false
+     }
+    ],
+    "verdict": {
+     "text": "Not in the rally log, not scored",
+     "called": false
+    }
+   },
+   "before_log": true,
+   "from": "session L's serve check; not in the rally log, not scored"
+  },
+  {
+   "frame": 23,
+   "source_frame": 5700,
+   "time_s": 190.19,
+   "event": "contact",
+   "surface": "floor",
+   "side": "near",
+   "who": null,
+   "position_px": [
+    1027.2,
+    719.6
+   ],
+   "court_m": [
+    5.568,
+    3.769,
+    0.0
+   ],
+   "event_p": 0.4477,
+   "badge": "Bounce \u00b7 abstained 0.45, leans IN",
+   "kind": "bounce",
+   "minimap": "abstain",
+   "calls": [
+    {
+     "kind": "in_out",
+     "decision": "abstain",
+     "p": 1.0,
+     "confidence": 0.4477,
+     "leaning": "in",
+     "leaning_p": 1.0,
+     "text": "abstained (confidence 0.45; leans IN, 1.00 if the event is real)",
+     "reason": "leans in, but the event itself has p 0.45",
+     "point_source": "flight"
+    }
+   ],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "shown"
+  },
+  {
+   "frame": 89,
+   "source_frame": 5766,
+   "time_s": 192.392,
+   "event": "contact",
+   "surface": "other",
+   "side": "far",
+   "who": null,
+   "position_px": [
+    775.5,
+    176.3
+   ],
+   "court_m": null,
+   "event_p": 0.1834,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
+  },
+  {
+   "frame": 131,
+   "source_frame": 5808,
+   "time_s": 193.794,
+   "event": "contact",
+   "surface": "racket",
+   "side": "near",
+   "who": "team_B_right",
+   "position_px": [
+    1519.5,
+    686.3
+   ],
+   "court_m": [
+    9.465,
+    3.045,
+    0.56
+   ],
+   "event_p": 0.5612,
+   "badge": "Hit \u00b7 team_B_right",
+   "kind": "hit",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "shown"
+  },
+  {
+   "frame": 140,
+   "source_frame": 5817,
+   "time_s": 194.094,
+   "event": "contact",
+   "surface": "other",
+   "side": "near",
+   "who": "team_B_right",
+   "position_px": [
+    1535.4,
+    626.5
+   ],
+   "court_m": null,
+   "event_p": 0.475,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
+  },
+  {
+   "frame": 183,
+   "source_frame": 5860,
+   "time_s": 195.529,
+   "event": "contact",
+   "surface": "floor",
+   "side": "near",
+   "who": null,
+   "position_px": [
+    1030.2,
+    690.6
+   ],
+   "court_m": [
+    5.584,
+    4.436
+   ],
+   "event_p": 0.3039,
+   "badge": "Bounce \u00b7 abstained 0.30, leans IN",
+   "kind": "bounce",
+   "minimap": "abstain",
+   "calls": [
+    {
+     "kind": "in_out",
+     "decision": "abstain",
+     "p": 1.0,
+     "confidence": 0.3039,
+     "leaning": "in",
+     "leaning_p": 1.0,
+     "text": "abstained (confidence 0.30; leans IN, 1.00 if the event is real)",
+     "reason": "leans in, but the event itself has p 0.30",
+     "point_source": "homography"
+    }
+   ],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "shown"
+  },
+  {
+   "frame": 214,
+   "source_frame": 5891,
+   "time_s": 196.563,
+   "event": "contact",
+   "surface": "mesh",
+   "side": "far",
+   "who": null,
+   "position_px": [
+    1027.9,
+    49.8
+   ],
+   "court_m": [
+    5.932,
+    20.0,
+    3.488
+   ],
+   "event_p": 0.1616,
+   "badge": "Wall \u00b7 mesh",
+   "kind": "wall",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "shown"
+  },
+  {
+   "frame": 223,
+   "source_frame": 5900,
+   "time_s": 196.863,
+   "event": "contact",
+   "surface": "other",
+   "side": "far",
+   "who": "team_A_left",
+   "position_px": [
+    1120.8,
+    259.6
+   ],
+   "court_m": null,
+   "event_p": 0.3663,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
+  },
+  {
+   "frame": 227,
+   "source_frame": 5904,
+   "time_s": 196.997,
+   "event": "contact",
+   "surface": "racket",
+   "side": "far",
+   "who": "team_A_left",
+   "position_px": [
+    1117.1,
+    269.3
+   ],
+   "court_m": null,
+   "event_p": 0.644,
+   "badge": "Hit \u00b7 team_A_left",
+   "kind": "hit",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "shown"
+  },
+  {
+   "frame": 254,
+   "source_frame": 5931,
+   "time_s": 197.898,
+   "event": "contact",
+   "surface": "other",
+   "side": "far",
+   "who": "team_A_left",
+   "position_px": [
+    1128.3,
+    138.6
+   ],
+   "court_m": null,
+   "event_p": 0.3912,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
+  },
+  {
+   "frame": 259,
+   "source_frame": 5936,
+   "time_s": 198.065,
+   "event": "contact",
+   "surface": "racket",
+   "side": "far",
+   "who": "team_A_left",
+   "position_px": [
+    1129.1,
+    243.8
+   ],
+   "court_m": null,
+   "event_p": 0.2255,
+   "badge": "Hit \u00b7 team_A_left",
+   "kind": "hit",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "shown"
+  },
+  {
+   "frame": 263,
+   "source_frame": 5940,
+   "time_s": 198.198,
+   "event": "contact",
+   "surface": "other",
+   "side": "far",
+   "who": "team_A_left",
+   "position_px": [
+    1189.0,
+    247.4
+   ],
+   "court_m": null,
+   "event_p": 0.5287,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
+  },
+  {
+   "frame": 305,
+   "source_frame": 5982,
+   "time_s": 199.599,
+   "event": "contact",
+   "surface": "glass",
+   "side": "far",
+   "who": null,
+   "position_px": [
+    1042.2,
+    221.4
+   ],
+   "court_m": [
+    6.115,
+    20.0,
+    1.12
+   ],
+   "event_p": 0.2846,
+   "badge": "Wall \u00b7 glass",
+   "kind": "wall",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "shown"
+  },
+  {
+   "frame": 311,
+   "source_frame": 5988,
+   "time_s": 199.8,
+   "event": "contact",
+   "surface": "glass",
+   "side": "far",
+   "who": null,
+   "position_px": [
+    1034.4,
+    211.3
+   ],
+   "court_m": [
+    5.989,
+    20.0,
+    1.267
+   ],
+   "event_p": 0.2659,
+   "badge": "Wall \u00b7 glass",
+   "kind": "wall",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "shown"
+  },
+  {
+   "frame": 325,
+   "source_frame": 6002,
+   "time_s": 200.267,
+   "event": "contact",
+   "surface": "floor",
+   "side": "far",
+   "who": null,
+   "position_px": [
+    985.4,
+    342.7
+   ],
+   "court_m": [
+    5.344,
+    17.419
+   ],
+   "event_p": 0.2242,
+   "badge": "Bounce \u00b7 abstained 0.22, leans IN",
+   "kind": "bounce",
+   "minimap": "abstain",
+   "calls": [
+    {
+     "kind": "in_out",
+     "decision": "abstain",
+     "p": 1.0,
+     "confidence": 0.2242,
+     "leaning": "in",
+     "leaning_p": 1.0,
+     "text": "abstained (confidence 0.22; leans IN, 1.00 if the event is real)",
+     "reason": "leans in, but the event itself has p 0.22",
+     "point_source": "homography"
+    }
+   ],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "shown"
+  },
+  {
+   "frame": 345,
+   "source_frame": 6022,
+   "time_s": 200.934,
+   "event": "contact",
+   "surface": "other",
+   "side": "far",
+   "who": null,
+   "position_px": [
+    585.0,
+    348.8
+   ],
+   "court_m": null,
+   "event_p": 0.2461,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
+  },
+  {
+   "frame": 414,
+   "source_frame": 6091,
+   "time_s": 203.236,
+   "event": "contact",
+   "surface": "glass",
+   "side": "far",
+   "who": null,
+   "position_px": [
+    813.1,
+    297.0
+   ],
+   "court_m": [
+    2.933,
+    20.0,
+    0.048
+   ],
+   "event_p": 0.3345,
+   "badge": "Wall \u00b7 glass",
+   "kind": "wall",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "shown"
+  },
+  {
    "frame": 419,
    "source_frame": 6096,
    "time_s": 203.403,
@@ -1604,7 +2064,7 @@
     18.437
    ],
    "event_p": 0.4341,
-   "badge": "Server's bounce \u00b7 behind the line, p 1.00",
+   "badge": "Bounce (came over the net, not the server's own)",
    "kind": "serve",
    "minimap": null,
    "calls": [
@@ -1622,6 +2082,28 @@
    ],
    "tag": "shown",
    "from": "the serve's evidence (bounce_behind_line); not a row of the rally log"
+  },
+  {
+   "frame": 424,
+   "source_frame": 6101,
+   "time_s": 203.57,
+   "event": "contact",
+   "surface": "other",
+   "side": "far",
+   "who": "team_A_right",
+   "position_px": [
+    827.5,
+    277.8
+   ],
+   "court_m": null,
+   "event_p": 0.4162,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
   },
   {
    "frame": 432,
@@ -3390,6 +3872,10 @@
    {
     "text": "Lands in the box: not seen",
     "called": false
+   },
+   {
+    "text": "Server's own bounce: not seen: the ball came over the net just before this hit, so it looks like a return, not a serve",
+    "called": false
    }
   ],
   "verdict": {
@@ -3400,5 +3886,15 @@
  "before_first_tag": {
   "until": 419,
   "text": "Not logged before 13.98 s: the previous point, then the ball passed to the server"
+ },
+ "before_log": {
+  "until": 432,
+  "text": "Start of this point, before the log picks it up at 14.41 s: serve at 0.00 s (not in the rally log, not scored)"
+ },
+ "before_log_tag_counts": {
+  "mode": "typed",
+  "shown": 10,
+  "untyped_hidden": 7,
+  "merged": 0
  }
 }

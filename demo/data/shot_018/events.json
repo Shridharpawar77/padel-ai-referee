@@ -1854,6 +1854,118 @@
  ],
  "rows": [
   {
+   "frame": 65,
+   "source_frame": 4021,
+   "time_s": 134.167,
+   "event": "contact",
+   "surface": "racket",
+   "side": "near",
+   "who": "team_B_right",
+   "position_px": [
+    1124.4,
+    547.5
+   ],
+   "court_m": [
+    6.222,
+    2.479,
+    1.91
+   ],
+   "event_p": 0.7288,
+   "badge": "Hit \u00b7 team_B_right",
+   "kind": "hit",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "shown"
+  },
+  {
+   "frame": 65,
+   "source_frame": 4021,
+   "time_s": 134.167,
+   "event": "found_serve",
+   "surface": null,
+   "side": null,
+   "who": null,
+   "position_px": [
+    1120.9,
+    537.6
+   ],
+   "court_m": null,
+   "event_p": null,
+   "badge": "Serve (found where it lands, its own bounce not seen; not in the rally log)",
+   "kind": "serve",
+   "minimap": null,
+   "calls": [],
+   "tag": "shown",
+   "serve_block": {
+    "lines": [
+     {
+      "text": "Server: team_B_right, near side",
+      "called": false
+     },
+     {
+      "text": "Server's own bounce: not tracked",
+      "called": false
+     },
+     {
+      "text": "Lands in the box: its first bounce, at 3.34 s, is in the far left service box (floor homography; not a call)",
+      "called": false
+     }
+    ],
+    "verdict": {
+     "text": "Not in the rally log, not scored",
+     "called": false
+    }
+   },
+   "before_log": true,
+   "from": "session L's serve check; not in the rally log, not scored"
+  },
+  {
+   "frame": 71,
+   "source_frame": 4027,
+   "time_s": 134.368,
+   "event": "contact",
+   "surface": "other",
+   "side": "near",
+   "who": "team_B_right",
+   "position_px": [
+    1136.3,
+    539.0
+   ],
+   "court_m": null,
+   "event_p": 0.8394,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
+  },
+  {
+   "frame": 78,
+   "source_frame": 4034,
+   "time_s": 134.601,
+   "event": "contact",
+   "surface": "other",
+   "side": "near",
+   "who": "team_B_right",
+   "position_px": [
+    1015.2,
+    627.3
+   ],
+   "court_m": null,
+   "event_p": 0.4467,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
+  },
+  {
    "frame": 100,
    "source_frame": 4056,
    "time_s": 135.335,
@@ -1870,7 +1982,7 @@
     16.397
    ],
    "event_p": 0.2565,
-   "badge": "Server's bounce \u00b7 behind the line, p 0.01",
+   "badge": "Bounce (came over the net, not the server's own)",
    "kind": "serve",
    "minimap": null,
    "calls": [
@@ -1888,6 +2000,50 @@
    ],
    "tag": "shown",
    "from": "the serve's evidence (bounce_behind_line); not a row of the rally log"
+  },
+  {
+   "frame": 106,
+   "source_frame": 4062,
+   "time_s": 135.535,
+   "event": "contact",
+   "surface": "other",
+   "side": "far",
+   "who": null,
+   "position_px": [
+    592.3,
+    319.1
+   ],
+   "court_m": null,
+   "event_p": 0.3456,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
+  },
+  {
+   "frame": 110,
+   "source_frame": 4066,
+   "time_s": 135.669,
+   "event": "contact",
+   "surface": "other",
+   "side": "far",
+   "who": null,
+   "position_px": [
+    641.8,
+    296.1
+   ],
+   "court_m": null,
+   "event_p": 0.258,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
   },
   {
    "frame": 114,
@@ -4088,6 +4244,10 @@
    {
     "text": "Lands in the box: not seen",
     "called": false
+   },
+   {
+    "text": "Server's own bounce: not seen: the ball came over the net just before this hit, so it looks like a return, not a serve",
+    "called": false
    }
   ],
   "verdict": {
@@ -4098,5 +4258,15 @@
  "before_first_tag": {
   "until": 100,
   "text": "Not logged before 3.34 s: the ball passed to the server"
+ },
+ "before_log": {
+  "until": 114,
+  "text": "Start of this point, before the log picks it up at 3.80 s: serve at 2.17 s (not in the rally log, not scored)"
+ },
+ "before_log_tag_counts": {
+  "mode": "typed",
+  "shown": 1,
+  "untyped_hidden": 4,
+  "merged": 0
  }
 }

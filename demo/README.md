@@ -86,6 +86,15 @@ pixels (1920 x 1080); the canvas is drawn at that size and scaled by CSS.
   or floor bounce: `frame`, `hits` per team `A`, `B`, `?`, and `bounces`
   `near` and `far` so far). Built before session E1 added it, an
   events.json has no `rally_stats`, and the page then draws no stats line.
+  - Session L (display only, not scored; `padel.viz.before_log`, written by `scripts/refresh_display.py`): the
+    logged serve's `serve_block` gets a last line from the serve check on its own bounce
+    (`padel.viz.serve_bounce`); K2's `server_bounce` row reads "Bounce (came over the net, not the server's
+    own)" where the ball came over the net; rows with `event` `found_serve` (kind `serve`, with their own
+    `serve_block`) are serves the log does not have; rows with `before_log: true` are the contact candidates
+    before the first rally log's start, built as the log's contacts are and tagged among themselves
+    (`before_log_tag_counts`); `before_log` (`{until, text}` or null) is the header line over them, which
+    replaces `before_first_tag` in the panel and heads the event list. The minimap, side view and 3D view draw
+    only the log's rows.
 
 On the video (page and demo video alike): the event panel on the left just
 above the sponsor boards, with the rally-stats line under its header inside

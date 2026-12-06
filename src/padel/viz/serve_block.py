@@ -81,7 +81,11 @@ def serve_block(logs: list[RallyLog], source_start: int, fps: float, names: dict
     found = find_serve(logs)
     if found is None:
         return None
-    _log, serve = found
+    return serve_event_block(found[1], source_start, fps, names, threshold)
+
+
+def serve_event_block(serve: Event, source_start: int, fps: float, names: dict[str, str], threshold: float) -> dict:
+    """The block of one serve event (the log's, or one session L builds the same way): see serve_block."""
     side = serve.player_slot.split("_")[0] if serve.player_slot else "unknown"
     lines = [{"text": f"Server: {who(serve.player_slot, names) or 'unknown player'}, {side} side", "called": False},
              bounce_line(serve.call("bounce_behind_line"), source_start, fps, threshold)]

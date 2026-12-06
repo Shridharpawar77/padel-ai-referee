@@ -784,6 +784,72 @@
  ],
  "rows": [
   {
+   "frame": 53,
+   "source_frame": 8544,
+   "time_s": 285.085,
+   "event": "contact",
+   "surface": "other",
+   "side": "near",
+   "who": "team_A_left",
+   "position_px": [
+    629.7,
+    651.3
+   ],
+   "court_m": null,
+   "event_p": 0.7172,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
+  },
+  {
+   "frame": 57,
+   "source_frame": 8548,
+   "time_s": 285.218,
+   "event": "contact",
+   "surface": "racket",
+   "side": "near",
+   "who": "team_A_left",
+   "position_px": [
+    757.9,
+    628.2
+   ],
+   "court_m": null,
+   "event_p": 0.5783,
+   "badge": "Hit \u00b7 team_A_left",
+   "kind": "hit",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "shown"
+  },
+  {
+   "frame": 61,
+   "source_frame": 8552,
+   "time_s": 285.352,
+   "event": "contact",
+   "surface": "other",
+   "side": "near",
+   "who": "team_A_left",
+   "position_px": [
+    772.3,
+    708.4
+   ],
+   "court_m": null,
+   "event_p": 0.3157,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
+  },
+  {
    "frame": 65,
    "source_frame": 8556,
    "time_s": 285.485,
@@ -818,6 +884,28 @@
    ],
    "tag": "shown",
    "from": "the serve's evidence (bounce_behind_line); not a row of the rally log"
+  },
+  {
+   "frame": 72,
+   "source_frame": 8563,
+   "time_s": 285.719,
+   "event": "contact",
+   "surface": "other",
+   "side": "near",
+   "who": null,
+   "position_px": [
+    792.8,
+    671.4
+   ],
+   "court_m": null,
+   "event_p": 0.5236,
+   "badge": "Contact \u00b7 other",
+   "kind": "other",
+   "minimap": null,
+   "calls": [],
+   "before_log": true,
+   "from": "contact stage, before the rally log's start; not in the rally log, not scored",
+   "tag": "untyped"
   },
   {
    "frame": 79,
@@ -1074,6 +1162,61 @@
    "minimap": null,
    "calls": [],
    "tag": "shown"
+  },
+  {
+   "frame": 328,
+   "source_frame": 8819,
+   "time_s": 294.261,
+   "event": "found_serve",
+   "surface": null,
+   "side": null,
+   "who": null,
+   "position_px": [
+    819.5,
+    651.8
+   ],
+   "court_m": null,
+   "event_p": null,
+   "badge": "Serve (found by its own bounce, not in the rally log)",
+   "kind": "serve",
+   "minimap": null,
+   "calls": [],
+   "tag": "shown",
+   "serve_block": {
+    "frame": 328,
+    "lines": [
+     {
+      "text": "Server: team_A_left, near side",
+      "called": false
+     },
+     {
+      "text": "Server's bounce at 10.48 s (frame 314), behind the line: p 0.69, no call (0.46 < 0.90)",
+      "called": false
+     },
+     {
+      "text": "Server behind the line: p 0.00, no call (0.67 < 0.90)",
+      "called": false
+     },
+     {
+      "text": "Hit below the waist: p 0.46, no call (0.36 < 0.90)",
+      "called": false
+     },
+     {
+      "text": "Lands in the box: not seen",
+      "called": false
+     },
+     {
+      "text": "Server's own bounce: seen (dropped about 0.7 m beside their feet, 8 cm sideways)",
+      "called": false
+     }
+    ],
+    "verdict": {
+     "text": "Verdict (calls version 1.1): abstained 0.67, leans FAULT",
+     "called": false
+    }
+   },
+   "before_log": false,
+   "from": "session L's serve check; not in the rally log, not scored"
   },
   {
    "frame": 391,
@@ -1653,6 +1796,10 @@
    {
     "text": "Lands in the box: not seen",
     "called": false
+   },
+   {
+    "text": "Server's own bounce: seen (dropped about 1.3 m beside their feet, 15 cm sideways)",
+    "called": false
    }
   ],
   "verdict": {
@@ -1663,5 +1810,15 @@
  "before_first_tag": {
   "until": 65,
   "text": "Before the serve: players getting ready"
+ },
+ "before_log": {
+  "until": 79,
+  "text": "Before the serve: play not in the rally log (not scored)"
+ },
+ "before_log_tag_counts": {
+  "mode": "typed",
+  "shown": 1,
+  "untyped_hidden": 3,
+  "merged": 0
  }
 }
