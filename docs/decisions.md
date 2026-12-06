@@ -1663,3 +1663,13 @@ Brief: `~/padel-overnight/overnight-K3.md`. Started 06:58 on Sun 6 Dec on `main`
 - **One function feeds both views** (`sidePaths()` in `app.js`): solid, dashed and rejected paths for the
   switch's choice. The checked mode draws exactly what it did (rejected count equal to `counts.hidden` on all 8
   clips; eval 20 frame 839 before and after in that mode differ only by the new shading and label).
+- **The page test follows the switch:** `tests/js/demo_page.js` expected the checked flights' speed label, which the
+  fit's default view does not draw, so it failed after the item 2 commit. It now sets the switch to "checked
+  flights" for the old checks and adds checks of the fit's mode; the old checks themselves are unchanged.
+
+### Item 3: rebuild
+
+- **Data re-exported, and identical:** `refresh_display.py` and `v2_page_block.py --write` change no byte, so I
+  committed nothing for the data.
+- **No re-render:** the rendered clips and reels draw neither the side view nor the serve's lines
+  (`padel.viz.render`), so the brief's condition for re-rendering does not hold.

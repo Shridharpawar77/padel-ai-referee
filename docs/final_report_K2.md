@@ -1,5 +1,8 @@
 # Final report, session K2 (Saturday 5 Dec 2026: finish session K, the serve's details, then the side view draws the whole rally)
 
+**K2 stopped after its item 2** (API errors from 17:14 on; its runner was stopped on Sunday 06:58), **and session K3
+did its items 3 and 4** (the side view, the rebuild): see docs/final_report_K3.md.
+
 Started **16:52:08 (+04)**, Sat 5 Dec 2026. Start nothing new but item 4 after 22:52; stop everything at 00:22;
 K2.done by 00:52. Folder /Users/shridharpawar/Computer_vision_test, branch main, clean tree at 12511da.
 Free space at the start: 16 GiB. Fingerprint at the start: 865 files checked, 0 changed or missing, 0 new.
