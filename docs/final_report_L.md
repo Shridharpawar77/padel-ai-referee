@@ -15,7 +15,7 @@ IDE sessions, not `claude -p`; left alone). Tree clean; no earlier report L.
 | 1a. The serve, checked by its own bounce | 10:22 | **done** 10:53 (commit 9b0b59a) |
 | 1b. Events from frame 1 | 10:45 | **done** 10:58: page swapped in (`dist/site`; previous `dist/site_before_l`) |
 | 2. Version 1.2 (hits checked by padel's logic) | 10:59 | **stopped on dev** 11:05: check 2 fails and no number can move it (no logged racket hit in the labelled dev rallies is a labelled floor bounce); not scored, not on the page; the rule, the switch (`PIPELINE_VERSION = "1.1"`) and the tests are committed |
-| 3. The whole rally rebuilt in 3D | 11:03 | running: solver anchor term and rebuild script committed (45a33f5), the page's block and switches committed (9e377a1); dev runs and hold-outs finished 11:28, defaults stay K3's (decisions); eval and Kuwait runs launched 11:07 (detached, 4 at a time, 90 min limit) |
+| 3. The whole rally rebuilt in 3D | 11:03 | **done** 12:15: all 11 runs finished (last 12:06); rebuilt view behind the "Flights" and "Ball path" switches, defaults K3's and "tracked" (dev hold-out 26 px against a 12 px bound); page swapped in |
 | 4. Rebuild | | not started |
 | 5. Report and finish | | not started |
 
@@ -151,3 +151,65 @@ consecutively" is right as padel's logic, and the logs break it often (24 retype
 labelled dev rallies such a pair more often hides a missed hit by the other team than a false one; "ground hits
 captured as hits" does not occur in the labelled dev rallies, so dev cannot test a fix for it. Item 3 uses the
 first observation the other way round: it infers the missing hit.
+
+## Item 3: the whole rally rebuilt in 3D (display only, not scored)
+
+**How** (details and every rule's reason: docs/decisions.md, session L, item 3):
+
+- `padel.v2.rally_fit` takes an optional soft anchor per knot (3 residuals, its miss in sigmas times 6 px). With
+  none, the problem is session I's exactly: a test checks the residuals and the sparsity are identical, and on the
+  real clips every chain with no hit in it came out with session K's RMS to the hundredth (dev 30: 16.44, 26.63,
+  89.02 px).
+- `scripts/v2_rebuild.py`: the log's racket hits (version 1.1's, since version 1.2 stopped; the play before the log
+  included) and item 1's found serves, each anchored at the hitter's wrist lifted onto their foot plane (0.5 m);
+  hits inferred by padel's logic between two hits in a row by one end; session K's chains with every hit as a knot,
+  solved with the anchors; bridges over the gaps from the rally's first event to its last. Runs detached
+  (`data/scratch_l/launch_l.py`, 4 at a time, one thread, 90-minute limit; logs `data/scratch_l/rebuild_*.log`),
+  output `data/demo_v2_rebuild/<clip>.json`.
+- `padel.viz.rebuild_display` and `scripts/v2_rebuild_block.py` make the page's `rebuild` block in each
+  overlay.json: one position per frame, solid only on detections within 12 px of the path and short gaps between
+  them, dashed elsewhere; the serve's own bounce (where item 1a saw it) as a vertical drop at the bounce point;
+  the speed off the racket and the peak height per shot; bridge flights longer than 2.5 s, running into a serve, or
+  failing a physics check left out; chain flights failing a physics check replaced by an arc between their knots.
+
+### QA per clip
+
+Frames: from the rally's first event to its last (the serve's drop included). Hit miss: the fit's point at a hit
+against its anchor (m, median / worst). Physics breaks and jumps: K3's measures, on what is drawn. All runs finished
+inside the 90-minute limit.
+
+| Clip | Frames | With a position | Solid | Dashed | Hits (anchored, inferred) | Hit miss (m) | Flights left out or replaced | Breaks | Jumps | Solve (min) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dev 32 | 703 | 703 (100%) | 381 | 322 | 15 (14, 4) | 1.3 / 10.6 | 0 | 0 | 0 | 19.9 |
+| dev 80 | 667 | 651 (98%) | 308 | 343 | 14 (14, 5) | 1.3 / 6.3 | 1 arc, 2 left out | 0 | 0 | 16.5 |
+| dev 30 | 563 | 434 (77%: the dead ball between its two serves) | 153 | 281 | 6 (6, 1) | 1.0 / 1.3 | 2 bridges left out | 0 | 0 | 6.4 |
+| eval 20 | 1115 | 1068 (96%) | 492 | 576 | 17 (16, 5) | 0.7 / 5.5 | 1 arc, 1 left out, 2 bridges | 0 | 0 | 24.8 |
+| eval 18 | 1006 | 912 (91%) | 347 | 565 | 23 (23, 5) | 1.0 / 13.1 | 3 left out | 0 | 0 | 29.7 |
+| eval 67 | 752 | 718 (95%) | 366 | 352 | 8 (8, 2) | 1.6 / 5.0 | 1 left out, 1 bridge | 0 | **1** | 20.2 |
+| Kuwait 3 | 970 | 965 (99%) | 660 | 305 | 23 (23, 3) | 0.6 / 10.7 | 1 left out | 0 | 0 | 39.9 |
+| Kuwait 15 | 810 | 810 (100%) | 580 | 230 | 31 (31, 10) | 1.0 / 11.1 | 1 arc | 0 | 0 | 30.9 |
+
+**Hold-out, on dev only** (every third run of 10 frames of detections hidden from the solve, the path drawn by the
+same rules): dev 32 a median 8.9 px from the hidden detections (p90 178 px, 121 detections), dev 80 49.2 (162, 132),
+dev 30 53.5 (295, 65); **pooled 26.2 px, p90 234 px** (318). The caption's N is 26 px. Inside the hold-out runs'
+chains the hidden detections sit a median 17 to 21 px from the path; most of the error is in bridges, where a missed
+bounce or hit in the gap leaves one flight to explain a V.
+
+**The defaults, decided on dev:** the hold-out bound is 12 px (K3's bound for a drawn flight); 26.2 px fails it, so
+**the side view and the 3D view stay on K3's whole-rally fit**, and the rebuilt view is the third choice of the
+"Flights" switch. On the dev 80 crop sheet (`demo/qa/l/rebuild_on_video_shot_080.jpg`) the solid parts stay on the
+ball (after the second solid rule), but where the ball reappears the dashed path meets it smoothly in about 6 of 10
+crops; **the video stays "tracked (as now)"** and the rebuilt trail is the switch's second choice. Every other
+check of the brief passes on dev: no physics break, no jump; positions on 100%, 98% and 77% of the frames (dev 30's
+missing frames are the dead ball between a faulted first serve and the second serve).
+
+**Stills** (`demo/qa/l/`): before `item3_before/<clip>_<frame>_{video.jpg,side.png,view3d.png}` and after (both
+switches on the rebuilt view) `item3_after/`, for eval 20 (clip 0: frames 200, 600, 900), eval 18 (clip 1: 300, 600,
+900) and eval 67 (clip 2: 200, 400, 650); crop sheets of the rebuilt path on the video:
+`rebuild_on_video_shot_080.jpg` (dev, the decision), `..._shot_030.jpg`, `..._shot_020.jpg`.
+
+**Regression check after item 3:** with both switches at today's values, the 48 stills and texts of
+`dist/site_l3` equal those after item 1 exactly (0 differences, no console error); with the switches on
+"checked"/"rebuild" and "rebuild"/"tracked", no console error on any clip. overlay.json differs from before only by
+the new `rebuild` block (22 to 51 kB per clip); site 37 files, 92.0 MB, largest 13.2 MB. Swapped in as `dist/site`
+(previous: `dist/site_l1_kept`).

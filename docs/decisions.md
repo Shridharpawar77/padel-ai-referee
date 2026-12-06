@@ -1821,6 +1821,9 @@ compared pixel for pixel, the side view, the 3D view, the panel's lines and the 
     then rising to the hit, x and y moving in a straight line from the bounce to the fit's hit point (dev 80's fit
     puts the hit 1.6 m further along the court than the bounce: the camera's depth error; without the blend the
     ball jumped there).
+  - every drawn path passes the side view's physics checks (K3's rule for the fit's flights): a bridge flight that
+    fails one is left out too. No dev bridge failed one; eval 20 has two, found when its block was built, and
+    the rule is K3's, not a number chosen on eval.
   - **solid** only on a detection within 12 px of the path's projection (K3's bound) and on the frames between two
     such detections at most 2 frames away on each side. The first rule tried (every frame within 2 frames of one
     supported detection) drew solid lines off the ball on the dev 80 crop sheet, where the path meets a detection
@@ -1829,10 +1832,10 @@ compared pixel for pixel, the side view, the 3D view, the panel's lines and the 
   event to its last (dev 30's gaps are the dead ball between its two serves); solid 381, 308, 153; 0 physics breaks
   and 0 jumps on all three; hits 1.0 to 1.3 m from their anchors (median; the racket reaches 0.5 m and depth is
   uncertain). **Hold-out** (every third run of 10 frames of detections hidden from the solve, the path drawn by the
-  same rules): a median 9.6, 49.2 and 66.3 px from the hidden detections (p90 163, 162 and 364 px); pooled over
-  the three, **median 26.7 px, p90 242 px** (337 detections). The caption's N is 27 px.
+  same rules): a median 8.9, 49.2 and 53.5 px from the hidden detections (p90 178, 162 and 295 px); pooled over
+  the three, **median 26.2 px, p90 234 px** (318 detections on a drawn frame). The caption's N is 26 px.
 - **Defaults, decided on dev:** the bound for the hold-out median is **12 px**, K3's bound for a drawn flight (a
-  filled-in path should sit as close to the ball as a drawn one). 26.7 px fails it, so **the side view and the 3D
+  filled-in path should sit as close to the ball as a drawn one). 26.2 px fails it, so **the side view and the 3D
   view stay on K3's whole-rally fit** and the rebuilt view is the third choice of the "Flights" switch. On the dev 80
   crop sheet (`demo/qa/l/rebuild_on_video_shot_080.jpg`) the solid parts stay on the ball, but where the ball
   reappears the dashed path meets it smoothly in about 6 of 10 crops and comes in from the wrong side or across the

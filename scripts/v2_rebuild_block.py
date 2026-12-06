@@ -118,7 +118,8 @@ def holdout_misses(clip: dict, overlay: dict, events: dict) -> tuple[list[float]
         return None
     contacts = kfit.ClipContacts(events["rows"], {e["frame"]: e["players"] for e in overlay["players"]})
     fit, _ = rd.repaired_chains(json.loads(path.read_text()), contacts.check, clip["fps"])
-    points = rd.points_by_frame(fit, rd.bridge_flights(fit))
+    bridges = [f for f in rd.bridge_flights(fit) if not contacts.check(f["points_m"], f["first"], clip["fps"])]
+    points = rd.points_by_frame(fit, bridges)
     misses = rd.misses_px(pixels_of(points, clip), detected(overlay), fit["hidden_frames"])
     return misses, rd.summary_px(misses) | {"finished": fit["finished"], "hidden": len(fit["hidden_frames"])}
 
@@ -144,7 +145,9 @@ def block(clip: dict, overlay: dict, events: dict, derived: Path, holdout: dict)
     fit, repairs = rd.repaired_chains(json.loads((FITS / f"{clip['id']}.json").read_text()), contacts.check, fps)
     bounces = serve_bounces(clip, events, derived)
     drops = [(b["bounce"] - rd.drop_frames(fps), b["hit"]) for b in bounces]
-    bridges = rd.bridge_flights(fit, drops)
+    # A drawn path passes the side view's physics checks (session K3's rule for the fit's flights): a bridge flight
+    # that fails one is left out, as a chain flight whose arc fails (rd.repaired_chains).
+    bridges = [f for f in rd.bridge_flights(fit, drops) if not contacts.check(f["points_m"], f["first"], fps)]
     points = rd.points_by_frame(fit, bridges)
     hits = hit_records(fit, points)
     spans = with_serve_bounces(points, bounces, fps)

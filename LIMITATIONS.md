@@ -46,7 +46,7 @@ flights" switches show everything that was hidden.
 - **What:** the page's "whole rally, rebuilt" view (version 2 preview, display only, behind the "Flights" and
   "Ball path on the video" switches) gives the ball a position on almost every frame of play, solid where a
   detection supports it and dashed where physics and the anchors filled it in. On dev, with every third run of 10
-  frames of detections hidden from the solve, the dashed path sits a median 27 px (p90 242 px) from the hidden
+  frames of detections hidden from the solve, the dashed path sits a median 26 px (p90 234 px) from the hidden
   detections: most of the error is where a missed bounce or hit lies inside a gap, which one flight between two
   anchored moments cannot show. Gaps longer than one flight (2.5 s: the ball out of play or lost) are left empty.
 - **Assumptions:** one camera, gravity and drag, no spin; each hit is anchored at the hitter's wrist lifted onto
