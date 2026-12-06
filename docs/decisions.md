@@ -1673,3 +1673,91 @@ Brief: `~/padel-overnight/overnight-K3.md`. Started 06:58 on Sun 6 Dec on `main`
   committed nothing for the data.
 - **No re-render:** the rendered clips and reels draw neither the side view nor the serve's lines
   (`padel.viz.render`), so the brief's condition for re-rendering does not hold.
+
+
+## 2026-12-06, session L (where each point starts, events from frame 1, hits checked by padel's logic, the rally in 3D)
+
+Brief: `~/padel-overnight/overnight-L.md`. Started 10:14 on Sun 6 Dec on `main` at daf36c9, clean tree,
+fingerprint unchanged (865 of 865), 16 GiB free. No other overnight session was running (two VS Code Claude
+sessions from Wednesday are interactive, not `claude -p`; left alone). Regression stills of the page before any
+change: `demo/qa/l/baseline/` (`~/padel-overnight/l_regress.py`: 6 fixed frames per clip, the overlay canvas
+compared pixel for pixel, the side view, the 3D view, the panel's lines and the event list's text).
+
+### Item 1a: the serve, checked by its own bounce (display only)
+
+- **The test is `padel.viz.serve_bounce`**, run on every floor-bounce candidate beside a player's feet (contacts
+  typed floor or untyped with the bounce signature, the track's down-then-up turns, session K's fit knots under
+  0.3 m). Verdicts: own bounce, came over the net, not tracked, arrived (not dropped), no hit by that player.
+  The serve's crossing after the hit is recorded separately: on dev 80 and 30 the serve's landing is not a
+  contact and session K's fit puts the serve too slow and short (dev 80: y 10.0 m only at the labelled landing),
+  so a missing crossing does not fail a logged serve's bounce. A serve the log does not have is shown only when
+  the crossing is seen.
+- **Bounds, all chosen on dev** (the five labelled dev rallies 7, 30, 34, 50, 80; dev 32 has no rally label):
+  - "where": the brief's 1 m from the foot point missed dev 30's and dev 34's labelled serves (1.12 and 1.32 m);
+    **1.5 m**.
+  - "beside the body": the box widened by **0.3 box heights** each side (half a metre; widening by the box's own
+    width depends on the pose: dev 80's bounce lands 40 px left of an 80 px wide box), from 0.3 box heights
+    above its top (the ball held up) to 0.15 below its bottom; **one stray detection** may sit outside (dev 34,
+    frame 10079: a point 2 m above the server whose ground point is 29 m down the court).
+  - "sideways": measured **from the bounce to the hit**, not from 0.5 s before it. Before the bounce the track sits
+    on the server's hand or racket for a few frames (dev 30, frames 8542 to 8547; dev 80, 24415 to 24418), which
+    moved the window's points 0.35 to 0.7 box heights sideways though the ball only drops. Bound 0.3 box heights,
+    as briefed; the dev serves move 0.03 to 0.14.
+  - the crossing after the hit: **any contact** on the other half (a serve's landing is often untyped) or a fitted
+    point, within **3 s**. Before the bounce only floor and racket contacts count (a contact's side comes from its
+    floor point, so a ball in the air can map to the wrong half), within the brief's 2 s.
+  - Kept as briefed: 0.5 s beside the body, 5 detections, the hit 0.2 to 1 s after the bounce.
+- **Dev result:** the three labelled serves the track covers (80, 30, 34) come out "own bounce"; dev 7's and
+  dev 50's serves are at their shot's first frame (no bounce in the shot). One labelled non-serve racket hit comes
+  out "own bounce, then the serve": **dev 30 frame 8819**. The sheet (`demo/qa/l/serve/shot_030_found_serve_8819.jpg`)
+  shows near left behind her service line, dropping the ball beside her at 10.4 s and hitting it underhand at
+  10.94 s, 7 s after the first serve (8570) hit the net (8584): a **second serve**, labelled as a plain racket hit
+  because the rally label holds one serve. I count it as right, so no bound moved for it.
+- **Serves whose own bounce is not tracked** (cut off before the first frame, or hidden by the body) are found where
+  they land: a hit by a player behind their service line (0.5 m margin: they step in) whose first floor contact,
+  within 1.5 s and with no racket contact between, is in the diagonal service box (0.5 m margin). The diagonal is
+  taken from where the server stands, not from the slot's name (dev 7's "far_left" stands at x = 5.36 m and serves
+  to the near left box, as labelled). Used only (a) at a clip's first frame, with the ball's first detection within
+  racket reach (0.7 box heights) of the server, and (b) for the hit a logged "serve"'s bounce came over the net from.
+  The racket reach was first the dropped ball's 0.3 box heights, which missed eval 20's serve at its first frame
+  that I had seen by eye (0.58 box heights); 0.7 is an arm and a racket, and changes no dev result (dev 7 found
+  either way, dev 50 not). This is weaker evidence than the bounce test: a groundstroke from the back can land in
+  that box too, which is why it is used only in those two places.
+- **Eval 20 (applied unchanged; looked at, not tuned on):** the serve is at the clip's first frame (far left
+  serves; the ball lands in the near right box at 0.77 s; its own bounce was before the cut). The 3 s of source
+  before the clip are the same camera view with the players walking between points; the score graphic changes
+  there (1-40 to a new game, 2-2) and again at the cut (to 15-15). **Inside the clip the score graphic never
+  changes** (15-15 for all 37 s), the logged serve's bounce (13.98 s) came over the net (session K's fitted path
+  on the near half at 12.6 s, and 8 of its 15 detections in the 0.5 s before the bounce are away from the
+  server's body), and the hitter at 14.41 s is the player who served at 0.00 s, from the same side (a next
+  point's serve would come from the other side). So 14.41 s is not a serve: the log picks up the point mid-way,
+  and K2's "previous point" (0 to 10.7 s) is most likely the start of the same point. Left for the user first.
+- **Eval 18 and Kuwait 3:** the logged serve's bounce came over the net from the other team's racket hit 1.2 to
+  1.6 s earlier, which was made from behind the service line and lands in the diagonal box: that hit is the serve
+  (the sheets show the server's own bounce before it), and the logged "serve" is the return.
+- **What a pipeline rule would change** (for a later version; nothing is changed now): "a rally starts at a serve
+  that follows the server's own bounce, and a live shot can hold more than one point". On dev: dev 80, 30 and 34
+  keep their start (own bounce); dev 30's second serve (8819) would start a second rally or, better, be recognised
+  as a second serve of the same point (the first hit the net); dev 7 and 50 (serve at the first frame) would need
+  the landing rule to be found at all. On eval: eval 20 would start at 0.00 s (one point, 37 s), eval 18 at 2.17 s
+  and Kuwait 3 at 0.77 s, each with the real serve and its calls; eval 67 (under way at the cut) is unchanged.
+
+### Item 1b: events from frame 1 (display only)
+
+- **The rows before the log are built the way the log's own contacts are** (`padel.viz.before_log`: the contact
+  candidates before the first rally's start, `rally_builder.contact_event` with its in/out call on floor contacts,
+  calls version 1.1's no-calls), marked `before_log`, and tagged by session H3's rule among themselves (so no
+  burst merges across the log's start and the log's rows keep their tags). They show in the panel and the event
+  list only: the minimap, the side view, the 3D view and the raw-mode rings keep reading the log's rows
+  (`logRows()` in `demo/app.js`), so those stills are unchanged.
+- **K2's server's bounce row is that bounce:** a candidate within 3 frames of it is left out, so it is not shown
+  twice.
+- **The header line** replaces K2's line where there is play before the log: "Start of this point, before the
+  log picks it up at X s: serve at Y s" where a serve was found where it lands (eval 20, eval 18, Kuwait 3);
+  "Before the serve: play not in the rally log (not scored)" on dev 30 (the server's own racket taps before the
+  serve, typed racket by the type stage). K2's line stays on eval 67, Kuwait 15, dev 32 and 80 (no shown contact
+  before the log). No clip has "a point the log misses" (no score change before any log's start inside a clip),
+  so version 1.1's point rule never adds a point line; it runs only where the play before the log is not the start
+  of the logged point.
+- **A serve found where it lands and the type stage's "Hit" at the same frame both show** (eval 18 at 2.17 s,
+  Kuwait 3 at 0.77 s): the hit is what the pipeline typed, the serve tag is what the serve check adds.

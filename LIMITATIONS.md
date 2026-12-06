@@ -19,6 +19,42 @@ flights" switches show everything that was hidden.
 
 ## Known failures
 
+### 2026-12-06 (session L): on three demo clips the logged "serve" is the receiver's return
+
+- **What:** the rally builder takes the first racket hit that follows a bounce beside the hitter's feet as the
+  serve (`padel.events.serve_calls.find_serve`). A real serve's landing also falls beside the receiver's feet,
+  and the receiver hits it 0.4 to 0.5 s later, so on eval 18 (3.80 s), Kuwait 3 (2.14 s) and eval 20 (14.41 s)
+  the logged serve is a return. Session L's serve check (`padel.viz.serve_bounce`, display only, bounds chosen
+  on dev) finds the ball came over the net in the 2 s before each of those bounces (a racket hit or a fitted
+  point on the other half), and on eval 18 and Kuwait 3 the hit it came from was made from behind the service
+  line and lands in the diagonal service box: the real serve, 1.4 to 1.6 s earlier. On eval 20 the serve is at
+  the clip's first frame (it lands in the diagonal box at 0.77 s), and the score graphic reads 15-15 for the whole
+  clip, so session K2's "previous point" (the first 10.7 s) is most likely the start of the same point.
+- **Evidence:** `demo/qa/l/serve/` (crop sheets before each logged serve, eval 20 at 0 to 3 s and 10 to 16 s,
+  the 3 s before eval 20), `data/scratch_l/score_*.jpg` (score graphic crops), `docs/final_report_L.md`.
+- **Affects:** the frozen and version 1.1 logs of these shots (start, serve calls, and the first rally's
+  contacts); the eval labels were reviewed from the pipeline's proposals, and eval 20's and 18's labelled serve
+  is the same return (6126, 4041), so the labels may share the mistake. Nothing is changed: the logs, the
+  scores and the labels are frozen.
+- **Status:** open; on the page (display only) the serve block says "Server's own bounce: not seen: the ball came
+  over the net ...", and the serve found where it lands is shown with the play before the log. A pipeline rule
+  ("a rally starts at a serve that follows the server's own bounce") is written up for a later version in
+  docs/decisions.md (session L).
+
+### 2026-12-06 (session L): the serve check measures in box heights and often cannot see the server's bounce
+
+- **Assumption:** sizes are in the server's box height, taken as 1.7 m, so a crouching server's box reads the
+  drop and the sideways motion larger. The bounce's court point uses the floor homography (the ball is on the
+  floor there); a far bounce a frame off maps further back.
+- **What:** the server's own bounce is often not tracked (the ball in the hand is hidden by the body, or it
+  bounced before the cut): eval 18's and Kuwait 3's serves, eval 20's and dev 7's at the first frame. There
+  the serve is found only where it lands (a hit from behind the service line whose first bounce is in the
+  diagonal box), which a groundstroke from the back can also do; it is shown only where it explains a logged
+  "serve" that came over the net, or at a clip's first frame. Dev 50's labelled serve (at the shot's first frame)
+  is not found by either.
+- **Affects:** the page's serve line and the play shown before the log; nothing scored.
+- **Status:** open.
+
 ### 2026-12-06 (session K3): the whole-rally fit on the side view is checked only where the ball was detected
 
 - **What:** the page's side view and 3D view now draw, by default, session I's whole-rally fit (version 2
@@ -51,7 +87,9 @@ flights" switches show everything that was hidden.
 - **Affects:** any shot holding more than one point; the eval scores count only the logged rallies.
 - **Status:** open; it needs a pipeline change (a rally per serve, or a mid-point rally before the first serve),
   so the frozen pipeline keeps it. The page now says, before the first tag, "Not logged before 13.98 s: the
-  previous point, then the ball passed to the server" (display only).
+  previous point, then the ball passed to the server" (display only). **Read again in session L (6 Dec):** the
+  score graphic does not change in eval 20 and the 13.98 s bounce came over the net, so the first 14 s are most
+  likely the start of the same point (entry above); the page now shows that play from the first frame.
 
 ### 2026-12-05 (session J): the frozen point call never read the rally's end
 
