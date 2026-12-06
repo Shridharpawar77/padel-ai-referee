@@ -159,6 +159,12 @@ async function checkClip(index) {
     assert.ok(drawnText.includes(before.text), `"${before.text}" drawn at frame 0`);
   }
 
+  // Session K3: the page opens on the whole-rally fit (FLIGHTS_DEFAULT); the checked flights first, as before.
+  const source = element("flights-source");
+  assert.strictEqual(source.value, "v2", "the side view opens on the whole-rally fit");
+  source.value = "checked";
+  source.listeners.change();
+
   // A presented frame inside a labelled flight that passed the physics checks draws its numbers (speed, height or
   // "uncertain") in the side view; a flight that failed draws nothing until "show rejected flights" is ticked,
   // then its failed check in grey; an inferred arc is labelled "inferred, no detections".
@@ -189,6 +195,31 @@ async function checkClip(index) {
     assert.ok(drawnText.includes("inferred, no detections"), "an inferred arc is labelled");
   }
   assert.match(element("side-caption").textContent, /^This clip: \d+ of \d+ fitted flights drawn solid/);
+
+  // Session K3, the whole-rally fit: its caption and hidden count; inside a drawn flight the ball's half is named,
+  // where no solid path is drawn it is "not tracked here"; a hidden flight shows its checks with "show rejected".
+  source.value = "v2";
+  source.listeners.change();
+  const v2 = page("state.overlay.side_view_v2");
+  assert.match(element("side-caption").textContent, /^Version 2 preview: one physics model for the whole rally/);
+  assert.strictEqual(element("rejected-count").textContent, String(v2.flights.filter((f) => !f.drawn).length));
+  const drawnFlight = v2.flights.find((f) => f.drawn);
+  drawnText.length = 0;
+  page(`showFrame(${drawnFlight.first + 1}, true)`);
+  const half = drawnFlight.points_m[1][1] < 10 ? "near" : "far";
+  assert.ok(drawnText.includes(`ball: ${half} court`), `"ball: ${half} court" in a drawn flight`);
+  const solid = page("sidePaths().solid");
+  const untracked = [...Array(clip.n_frames).keys()].find((f) => solid.every((p) => f < p.first || f > p.last));
+  if (untracked !== undefined) {
+    drawnText.length = 0;
+    page(`showFrame(${untracked}, true)`);
+    assert.ok(drawnText.includes("ball: not tracked here"), `"not tracked here" at frame ${untracked}`);
+  }
+  const hiddenFlight = v2.flights.find((f) => !f.drawn);
+  element("show-rejected").checked = true;
+  drawnText.length = 0;
+  page(`showFrame(${hiddenFlight.first + 2}, true)`);
+  assert.ok(drawnText.includes(hiddenFlight.failed.join(", ")), "a hidden fit flight's checks are drawn");
 
   // Session I: the 3D view's broadcast camera (the camera sample at a frame, at the source's 1920 px) puts the
   // near-left floor corner exactly where the overlay's walls (projected by the pipeline through the same camera)
