@@ -48,6 +48,13 @@ const SIDE_TRAIL_FRAMES = 45;         // the fitted path's trail: 1.5 s, fading
 const SIDE_CONTACT_FRAMES = 60;       // a contact's marker stays 2 s
 const SIDE_REJECTED_COLOUR = "#9a9a9a";
 const SIDE_DASH = [7, 5];             // inferred arcs and the depth outline are dashed
+// Session K3: the flights the side view and the 3D view draw at first: "v2", the whole-rally fit (version 2
+// preview, not scored, overlay.json's side_view_v2), or "checked", session G's checked flights. Chosen on the dev
+// clips 32, 80 and 30 (docs/decisions.md, session K3): the fit draws more of the rally with no more physics breaks.
+const FLIGHTS_DEFAULT = "v2";
+const SIDE_HALF_SHADE = "rgba(255, 230, 0, 0.08)";   // the half of the court the ball is in, shaded faintly
+const TURN_COLOUR = "#ffffff";        // a turn the fit found itself (no logged contact): a small open diamond
+const TURN_DIAMOND_PX = 6;            // the diamond's half-height
 const COURT = { width: 10, length: 20, net: 10, serviceNear: 3.05, serviceFar: 16.95 };
 const TEAM_COLOURS = { team_A: "#ffb703", team_B: "#8ecae6" };
 const SLOT_COLOURS = { near_left: "#ffd166", near_right: "#06d6a0", far_left: "#ef476f", far_right: "#a78bfa" };
@@ -644,18 +651,76 @@ function flightPassed(i) {
   return !sideView || sideView.checks[i].failed.length === 0;
 }
 
+// Session K3: "v2" when the switch asks for the whole-rally fit and this clip has it, else "checked".
+function flightsMode() {
+  return state.overlay.side_view_v2 && byId("flights-source").value === "v2" ? "v2" : "checked";
+}
+
+// The paths the side view and the 3D view draw, for the switch's choice; each has first, last and points_m (one
+// [x, y, z] in metres per frame from first). solid: checked flights that passed every check (with their label
+// and mid-air mark), or the fit's drawn flights plus the checked pieces where the fit has no flight; dashed:
+// inferred arcs (no detections); rejected: hidden flights, each with `why`, the checks it failed.
+function sidePaths() {
+  if (flightsMode() === "v2") {
+    const v2 = state.overlay.side_view_v2;
+    return {
+      solid: [...v2.flights.filter((f) => f.drawn), ...v2.fill.filter((p) => !p.dashed)],
+      dashed: v2.fill.filter((p) => p.dashed),
+      rejected: v2.flights.filter((f) => !f.drawn).map((f) => ({ ...f, why: f.failed.join(", ") })),
+    };
+  }
+  const sideView = state.overlay.side_view;
+  const flights = (state.overlay.flights || []).map((f, i) => ({ ...f, passed: flightPassed(i),
+    midair: Boolean(sideView && sideView.checks[i].midair_start),
+    why: sideView ? sideView.checks[i].failed.join(", ") : "" }));
+  return {
+    solid: flights.filter((f) => f.points_m && f.passed),
+    dashed: sideView ? sideView.inferred : [],
+    rejected: flights.filter((f) => f.points_m && !f.passed),
+  };
+}
+
+// The ball's point (m) at a frame on a solid path, or null where none covers the frame.
+function ballNowPoint(paths, frame) {
+  const path = paths.solid.find((p) => p.first <= frame && frame <= p.last);
+  return path ? path.points_m[frame - path.first] : null;
+}
+
 // Where a contact sits in the side view: its 3D point if the log has one, a floor bounce on the floor,
-// else a flight that passed the checks at that frame; null when nothing places it.
-function sideContactPoint(row) {
+// else a solid path at that frame; null when nothing places it.
+function sideContactPoint(row, paths) {
   if (row.court_m && row.court_m.length === 3) {
     return [row.court_m[1], row.court_m[2]];
   }
   if (row.court_m && row.surface === "floor") {
     return [row.court_m[1], 0];
   }
-  const flight = (state.overlay.flights || []).find((f, i) => flightPassed(i) && f.points_m && f.first <= row.frame &&
-                                                              row.frame <= f.last);
-  return flight ? flight.points_m[row.frame - flight.first].slice(1) : null;
+  const point = ballNowPoint(paths, row.frame);
+  return point ? point.slice(1) : null;
+}
+
+// A small open diamond centred on a canvas point (px).
+function diamondPx(ctx, [x, y], radius, colour) {
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = 2;
+  drawPolyline(ctx, [[x, y - radius], [x + radius, y], [x, y + radius], [x - radius, y]], true);
+}
+
+// The fit's own turns (version 2 only) of the last SIDE_CONTACT_FRAMES, fading as the contacts do, through
+// `project` (a court point in metres to canvas pixels, or null).
+function drawTurns(ctx, frame, project) {
+  if (flightsMode() !== "v2") {
+    return;
+  }
+  for (const turn of state.overlay.side_view_v2.turns) {
+    const at = turn.drawn && turn.frame <= frame && frame - turn.frame < SIDE_CONTACT_FRAMES ? project(turn.point_m)
+      : null;
+    if (at) {
+      ctx.globalAlpha = 1 - (frame - turn.frame) / SIDE_CONTACT_FRAMES;
+      diamondPx(ctx, at, TURN_DIAMOND_PX, TURN_COLOUR);
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 
 // A path (one [x, y, z] point per frame from `first`) up to the current frame, as one polyline whose opacity
@@ -687,13 +752,13 @@ function sideVisible(path, frame) {
   return frame >= path.first && frame <= path.last + SIDE_TRAIL_FRAMES;
 }
 
-// Flights that passed the checks: a crisp 2 px line, its trail fading, the ball's position while it flies; with
-// "show uncertainty", a faint dashed outline as wide as the depth uncertainty along the camera's line of sight.
-function drawSideFlights(ctx, frame) {
+// Solid paths: a crisp 2 px line, its trail fading (the ball's dot is drawBallNow's); with "show uncertainty", a
+// faint dashed outline as wide as the depth uncertainty along the camera's line of sight.
+function drawSideFlights(ctx, frame, paths) {
   const sideView = state.overlay.side_view;
-  (state.overlay.flights || []).forEach((flight, i) => {
-    if (!flight.points_m || !flightPassed(i) || !sideVisible(flight, frame)) {
-      return;
+  for (const flight of paths.solid) {
+    if (!sideVisible(flight, frame)) {
+      continue;
     }
     if (byId("show-uncertainty").checked && sideView && sideView.camera_m) {
       for (const sign of [-0.5, 0.5]) {
@@ -708,33 +773,26 @@ function drawSideFlights(ctx, frame) {
       sideLine(ctx, flight.points_m[k - 1].slice(1), flight.points_m[k].slice(1), BALL_COLOUR, 2);
     }
     ctx.globalAlpha = 1;
-    if (frame <= flight.last) {
-      sideDot(ctx, flight.points_m[upTo].slice(1), 6, BALL_COLOUR);
-    }
     // Session H: a flight the tracker picked up mid-air (not at a logged contact) gets a small hollow circle
     // at its first point.
-    if (sideView && sideView.checks[i].midair_start) {
+    if (flight.midair) {
       sideDot(ctx, flight.points_m[0].slice(1), 5, BALL_COLOUR, true);
     }
-  });
+  }
 }
 
-// Flights that failed a check, only with "show rejected flights": grey, each labelled with what it failed.
+// Rejected paths, only with "show rejected flights": grey, each labelled with the checks it failed.
 // Inferred arcs between contacts the track lost: dashed, labelled "inferred, no detections".
-function drawSideOthers(ctx, canvas, frame) {
-  const sideView = state.overlay.side_view;
-  if (!sideView) {
-    return;
-  }
+function drawSideOthers(ctx, canvas, frame, paths) {
   if (byId("show-rejected").checked) {
-    (state.overlay.flights || []).forEach((flight, i) => {
-      if (!flightPassed(i) && sideVisible(flight, frame)) {
+    for (const flight of paths.rejected) {
+      if (sideVisible(flight, frame)) {
         drawSidePolyline(ctx, flight.points_m, flight.first, frame, SIDE_REJECTED_COLOUR, 2, []);
-        sideText(ctx, canvas, sideView.checks[i].failed.join(", "), flight.points_m, SIDE_REJECTED_COLOUR);
+        sideText(ctx, canvas, flight.why, flight.points_m, SIDE_REJECTED_COLOUR);
       }
-    });
+    }
   }
-  for (const arc of sideView.inferred) {
+  for (const arc of paths.dashed) {
     if (sideVisible(arc, frame)) {
       drawSidePolyline(ctx, arc.points_m, arc.first, frame, BALL_COLOUR, 2, SIDE_DASH);
       sideText(ctx, canvas, "inferred, no detections", arc.points_m, BALL_COLOUR);
@@ -754,23 +812,72 @@ function sideText(ctx, canvas, text, points, colour) {
 
 // Each drawn flight's numbers above its highest point: the speed just after the contact that started it and
 // the height, or "uncertain" where the fit's own uncertainty is 15% or more (padel.viz.overlay_data).
-function drawSideLabels(ctx, canvas, frame) {
+function drawSideLabels(ctx, canvas, frame, paths) {
   ctx.fillStyle = "#ffffff";
   ctx.font = "13px sans-serif";
-  (state.overlay.flights || []).forEach((flight, i) => {
-    if (!flight.label || !flight.points_m || !flightPassed(i) || !sideVisible(flight, frame)) {
-      return;
+  for (const flight of paths.solid) {          // the fit's flights carry no label: only the checked ones do
+    if (!flight.label || !sideVisible(flight, frame)) {
+      continue;
     }
     const [x, y] = sideXY(...flight.points_m[flight.apex_index].slice(1));
     const width = ctx.measureText(flight.label).width;
     const left = Math.min(Math.max(x - width / 2, 4), canvas.width - width - 4);
     ctx.fillText(flight.label, left, Math.max(y - 12, 14));
-  });
+  }
+}
+
+// Session K3: where the ball is now. The half of the court its point is in, shaded faintly (call before the
+// paths, so they draw over it); returns that point (m) or null.
+function shadeBallHalf(ctx, paths, frame) {
+  const point = ballNowPoint(paths, frame);
+  if (point) {
+    const [from, to] = point[1] < COURT.net ? [0, COURT.net] : [COURT.net, COURT.length];
+    const [left, top] = sideXY(from, SIDE.heightM);
+    const [right, bottom] = sideXY(to, 0);
+    ctx.fillStyle = SIDE_HALF_SHADE;
+    ctx.fillRect(left, top, right - left, bottom - top);
+  }
+  return point;
+}
+
+// The ball's dot at its point now, and the label "ball: near court", "ball: far court" or "ball: not tracked
+// here" (no solid path at this frame) at the top left.
+function drawBallNow(ctx, point) {
+  if (point) {
+    sideDot(ctx, point.slice(1), 6, BALL_COLOUR);
+  }
+  const text = point ? `ball: ${point[1] < COURT.net ? "near" : "far"} court` : "ball: not tracked here";
+  ctx.font = "bold 13px sans-serif";
+  ctx.fillStyle = point ? BALL_COLOUR : "#bbbbbb";
+  ctx.fillText(text, SIDE.left + 4, 18);
+}
+
+function pxText(value) {
+  return value === null ? "n/a" : `${value} px`;
+}
+
+// Session K3: the caption for the whole-rally fit, with this clip's numbers (scripts/v2_page_block.py).
+function v2Caption(block) {
+  const { v2, checked } = block.counts;
+  const why = Object.entries(v2.rejected_by_check).map(([check, n]) => `${check} ${n}`).join(", ");
+  const fill = v2.frames_from_checked ? `, ${v2.frames_from_checked} of them from the checked flights where the ` +
+    "fit has no flight" : "";
+  return "Version 2 preview: one physics model for the whole rally, anchored at its contacts, with the net and " +
+    "the walls as limits. Not scored. Its path sits a median " + pxText(v2.rms_px.median) + " from the " +
+    `detections (checked flights: ${pxText(checked.rms_px.median)}); heights are uncertain by about half a metre.` +
+    (block.finished ? "" : " The fit covers part of this rally.") +
+    ` This clip: ${v2.drawn} of ${v2.flights} flights of the fit drawn (every physics check passed, and within ` +
+    `${block.rms_bound_px} px of their detections), ${v2.frames_drawn} frames of path, ` +
+    `${Math.round(100 * v2.share)}% of the rally (checked flights: ${Math.round(100 * checked.share)}%)${fill}; ` +
+    `${v2.flights - v2.drawn} hidden (${why}; a flight can fail more than one).`;
 }
 
 // The caption under the side view: this clip's counts of drawn, hidden (by check) and inferred paths.
 function sideCaption(overlay) {
   const sideView = overlay.side_view;
+  if (flightsMode() === "v2") {
+    return v2Caption(overlay.side_view_v2);
+  }
   if (!sideView) {
     return "";
   }
@@ -789,13 +896,16 @@ function drawSideView(frame) {
     return;
   }
   const ctx = canvas.getContext("2d");
+  const paths = sidePaths();
   drawSideCourt(ctx, canvas);
-  drawSideOthers(ctx, canvas, frame);
-  drawSideFlights(ctx, frame);
-  drawSideLabels(ctx, canvas, frame);
+  const now = shadeBallHalf(ctx, paths, frame);
+  drawSideOthers(ctx, canvas, frame, paths);
+  drawSideFlights(ctx, frame, paths);
+  drawSideLabels(ctx, canvas, frame, paths);
+  drawTurns(ctx, frame, (p) => sideXY(p[1], p[2]));
   for (const row of state.events.rows) {
     if (["bounce", "hit", "wall"].includes(row.kind) && row.frame <= frame && frame - row.frame < SIDE_CONTACT_FRAMES) {
-      const point = sideContactPoint(row);
+      const point = sideContactPoint(row, paths);
       if (point) {
         ctx.globalAlpha = 1 - (frame - row.frame) / SIDE_CONTACT_FRAMES;
         sideDot(ctx, point, 7, kindColour(row), true);
@@ -803,6 +913,16 @@ function drawSideView(frame) {
     }
   }
   ctx.globalAlpha = 1;
+  drawBallNow(ctx, now);
+}
+
+// Session K3: the side view's caption and rejected count for the switch's choice; the switch's fit option is
+// off for a clip without the fit.
+function updateSideTexts() {
+  const overlay = state.overlay;
+  byId("flights-v2-option").disabled = !overlay.side_view_v2;
+  byId("side-caption").textContent = sideCaption(overlay);
+  byId("rejected-count").textContent = String(sidePaths().rejected.length);
 }
 
 // ------------------------------------------------------------ event table
@@ -1078,8 +1198,7 @@ async function loadClip(clip) {
   canvas.height = clip.height;
   byId("scrub").max = String(clip.n_frames - 1);
   byId("ball-note").textContent = ballNote(overlay);
-  byId("side-caption").textContent = sideCaption(overlay);
-  byId("rejected-count").textContent = overlay.side_view ? String(overlay.side_view.counts.hidden) : "0";
+  updateSideTexts();
   // Session I's 3D view needs the clip's view3d block; data built before it (older app runs) has none.
   byId("view3d-toggle").hidden = !overlay.view3d;
   byId("view3d-panel").hidden = byId("view3d-panel").hidden || !overlay.view3d;
@@ -1112,6 +1231,11 @@ function wireControls(clips) {
                     "show-rejected"]) {
     byId(id).addEventListener("change", redraw);
   }
+  byId("flights-source").value = FLIGHTS_DEFAULT;
+  byId("flights-source").addEventListener("change", () => {
+    updateSideTexts();
+    redraw();
+  });
   byId("show-raw").addEventListener("change", () => {
     byId("ball-note").textContent = ballNote(state.overlay);
     redraw();

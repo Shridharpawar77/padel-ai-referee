@@ -66,6 +66,12 @@ pixels (1920 x 1080); the canvas is drawn at that size and scaled by CSS.
     `no_foot_point`, or `third_on_half` (a half held more than 2 players, so
     the ones whose slot belongs to the other half were hidden).
     `minimap_counts` says how often each happened in the clip.
+  - `side_view_v2` (session K3, written by `scripts/v2_page_block.py`; display only, not scored): session I's
+    whole-rally fit for the side view and the 3D view's "Flights" switch. `flights` (`{first, last, points_m,
+    failed, rms_px, drawn}`: drawn when `failed` is empty, an RMS over `rms_bound_px` failing "off the
+    detections"), `turns` (`{frame, source, point_m, drawn}`: knots the fit found itself), `fill` (checked
+    flights and inferred arcs cut to the frames the fit has no flight, `dashed` for an arc), `finished`,
+    `source` (the fit file) and `counts` (the QA numbers, `checked` and `v2`, the page's caption reads).
 - `events.json`: `status` (`ready` or `pending`), `calibrated`, `rallies`
   (the rally logs as written by the pipeline, `src/padel/io/event_log.py`
   format, validated), and `rows`: one per event, with `frame`,

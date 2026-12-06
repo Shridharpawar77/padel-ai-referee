@@ -1595,3 +1595,71 @@ fingerprint unchanged (865 of 865), 16 GiB free.
   80, 30), else "Not logged before <time>: ..." (eval 20, the previous point; eval 18 and Kuwait 3, the ball
   passed to the server; eval 67, a rally under way at the cut). A clip whose sheet was not read gets no line.
 - **Only the page:** the rendered reels and clip videos keep session J's panel (they do not show the block).
+
+
+## 2026-12-06, session K3 (finish session K2: the side view draws the whole rally)
+
+Brief: `~/padel-overnight/overnight-K3.md`. Started 06:58 on Sun 6 Dec on `main` at 7a69370, fingerprint unchanged
+(865 of 865), 15 GiB free.
+
+### Start
+
+- **K2's runner stopped:** `run_overnight.sh K2` was still running (started 06:49 by hand, sleeping 10 minutes
+  between tries that had failed since Saturday 17:14 on API errors: 25 "can't reach the API server", 5 "can't use
+  your Claude subscription"). No Claude process of K2's was alive. I stopped the runner and its sleep, nothing
+  else; this session replaces it.
+- **K2's uncommitted work kept and built on:** the overlays of dev 32, 80 and 30 carried a new `side_view_v2` block
+  and nothing else changed (checked key by key against HEAD), written by K2's untracked
+  `scripts/v2_page_block.py` with `src/padel/viz/v2_display.py`; `scripts/qa_v2_on_video.py` was its crop sheet.
+  That is the start of the side-view item and it reads clearly, so I kept it (the diff is saved in
+  `data/scratch_k3/k2_uncommitted.patch`).
+
+### Item 1: the two unfinished fits
+
+- **Both finished on Saturday:** eval 18 (6 of 6 chains, 52 min) and Kuwait 15 (4 of 4, 58 min), well inside the
+  150-minute limit (`data/scratch_k2/launcher.log`). `v2_page_block.load_fit` already prefers a `.full.json` that
+  solved at least as many chains, so both replace K's partial fits on the page.
+
+### Item 2: the side view draws the whole rally
+
+- **The fill goes only where the fit has no flight, drawn or hidden.** First I filled every frame the fit's
+  *drawn* flights leave empty with the checked flights, as K2's QA counted. On dev that made the drawn ball jump
+  further than 45 m/s allows from one frame to the next 3, 4 and 2 times (dev 32, 80, 30; the checked view: 0),
+  each time where a checked flight met a fit flight it disagreed with by 1.5 to 18.5 m. The brief's cases are "a
+  failed or unfinished chain, or a long gap": a flight the bound hides is still a flight the fit has, so its frames
+  stay empty (grey with "show rejected flights"). That left one jump (dev 30, frame 356).
+- **A fill piece that meets the fit with a jump is left out** (`v2_display.joins_without_jump`): dev 30's inferred
+  arc from 357 starts 18.5 m from where the fit's flight ends at 356. Drawing both would show the ball jump; the
+  fit's flight has its detections and the arc has none, so the arc goes. Counted in the QA
+  (`fill_dropped_at_jump`). With these two rules the fit has 0 jumps on all 8 clips; in fact the fit covers every
+  frame the checked flights cover on every clip, so the fill draws nothing anywhere now (it stays for a fit that
+  fails a chain).
+- **The jump count is my addition to "physics breaks".** The drawn flights of both views pass every per-flight
+  check by construction, so "no more physics breaks" would hold trivially; a jump between two paths is the break
+  those checks cannot see. Both views have 0 on dev (Kuwait 3's checked view has 1).
+- **RMS bound: 12 px, as started.** On every dev clip the per-flight RMS has a gap around it (dev 32: 10.1 then
+  12.6; dev 80: 11.1 then 16.5; dev 30: 9.9 then 14.3 px). The crop sheets (`demo/qa/k3/v2_on_video_shot_080_*`,
+  `..._shot_030_near-bound.jpg`) show every drawn flight of dev 80 (29) on its detections, and on both clips every
+  flight from 14 px up visibly leaving them. Not moved for eval 67 (its median over all flights is 19.7 px; its
+  drawn ones, 17 of 48, have a median of 3.1 px).
+- **The checked flights' RMS is measured the fit's way** for the caption's M (each detection's distance to the
+  path through its frame's camera, quarter-frame tolerance): 1.7 to 4.3 px median per clip, against the C3 fit's
+  own residual of 1.6 to 4.2 px. The caption compares like with like.
+- **Default: the whole-rally fit** (`FLIGHTS_DEFAULT` in `demo/app.js`), chosen on dev only: it draws 50, 49 and
+  40% of the rally's frames on dev 32, 80 and 30 against the checked flights' 31, 23 and 16% (inferred arcs
+  counted with them), with 0 drawn flights failing a check and 0 jumps in both, and on the dev 80 and 30 sheets its
+  drawn flights stay on the ball. Applied to every clip.
+- **What the fit's mode does not draw:** the checked flights' speed and height labels (the fit's flights carry
+  none; computing new numbers was not asked for) and session H's mid-air circles (every fit flight starts at a
+  knot). The inferred arcs show only in the fill, so where the fit has a hidden flight the checked view's dashed
+  arc does not show.
+- **"Ball now" in both modes:** the dot sits on the first solid path covering the frame; the half it is in is
+  shaded faintly and labelled at the top left; a frame with no solid path says "ball: not tracked here" (an inferred
+  arc has no detections, so it does not count). The per-flight dot is gone, so two flights meeting at a knot no
+  longer draw two dots. The 3D view's dot follows the same point. Contacts without a 3D point sit on the same
+  path.
+- **Turns:** a small open white diamond, side and 3D view, for 2 s after the knot as the contacts are, only for
+  knots on a drawn flight. Legend line in the side panel and in the side view's text.
+- **One function feeds both views** (`sidePaths()` in `app.js`): solid, dashed and rejected paths for the
+  switch's choice. The checked mode draws exactly what it did (rejected count equal to `counts.hidden` on all 8
+  clips; eval 20 frame 839 before and after in that mode differ only by the new shading and label).

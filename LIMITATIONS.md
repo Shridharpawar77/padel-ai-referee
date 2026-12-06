@@ -19,6 +19,23 @@ flights" switches show everything that was hidden.
 
 ## Known failures
 
+### 2026-12-06 (session K3): the whole-rally fit on the side view is checked only where the ball was detected
+
+- **What:** the page's side view and 3D view now draw, by default, session I's whole-rally fit (version 2
+  preview, display only, not scored). A flight of it is drawn if it passes the side view's physics checks and its
+  path sits within 12 px RMS of its detections. **Assumption:** between detections the path is the model's
+  (gravity, drag, no spin, one camera), not something seen; a flight with few detections is confirmed only where
+  they are. On dev 30, flight 338 to 356 (9.9 px) has detections only near its start; the rest of its 19 frames
+  is unconfirmed, and the checked view's inferred arc for the same frames lies 18.5 m away along the court
+  (the page leaves that arc out rather than show the ball jump).
+- **Also:** one camera fixes depth along its line of sight to about 0.8 m, so the fit and the checked flights can
+  disagree about where along the court the ball is at the same moment (eval 20, frame 839: 4.6 m apart at about
+  5 m up). The "ball: near court / far court" label reads the drawn path, so near the net it can be wrong.
+- **Evidence:** `demo/qa/k3/v2_on_video_shot_080_drawn.jpg`, `..._near-bound.jpg` (dev 80 and 30), the stills
+  `demo/qa/k3/before_*` and `after_*`, and the QA table in `docs/final_report_K3.md`.
+- **Affects:** the page's side view, 3D view and its "ball now" label only; no score, call or log.
+- **Status:** open; the "Flights" switch shows the checked flights instead.
+
 ### 2026-12-05 (session K2): a point played before the serve in the same shot is not logged
 
 - **What:** the rally builder makes one rally log per live shot, starting at the serve it finds

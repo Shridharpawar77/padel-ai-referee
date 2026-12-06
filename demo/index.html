@@ -26,7 +26,8 @@
       Yellow ring: the ball, where its track is consistent; thin yellow line: its path over the last second; an
       ellipse on the floor: a bounce (green in, red out, grey abstained).<br>
       The side view shows the ball's fitted 3D flights from the side (court length across, height up), only
-      those that pass the physics checks.</p>
+      those that pass the physics checks: by default the whole-rally fit (a version 2 preview, not scored), or the
+      checked flights with the "Flights" switch.</p>
     <p>Rotterdam footage supplied by the client for this assignment. Code, labels and every result:
       <a href="https://github.com/Shridharpawar77/padel-ai-referee">github.com/Shridharpawar77/padel-ai-referee</a>.</p>
   </div>
@@ -69,6 +70,11 @@
       <h2>Side view of the ball's flight</h2>
       <canvas id="sideview" width="830" height="336"></canvas>
       <div class="controls toggles">
+        <label title="the side view and the 3D view draw these flights">Flights:
+          <select id="flights-source">
+            <option id="flights-v2-option" value="v2">whole-rally fit (version 2 preview)</option>
+            <option value="checked">checked flights</option>
+          </select></label>
         <label><input type="checkbox" id="show-uncertainty"> show uncertainty</label>
         <label><input type="checkbox" id="show-rejected"> show rejected flights (<span id="rejected-count">0</span>)</label>
         <button id="view3d-toggle" type="button" title="the same flights in 3D">3D view</button>
@@ -98,7 +104,14 @@
         detections), drawn only if it passes the same checks. <strong>Hidden:</strong> fitted flights that failed
         a check; tick "show rejected flights" to see them in grey with the check they failed. One camera measures
         depth poorly (about 0.8 m along its line of sight, "show uncertainty"), and that is how a fit ends up
-        under the net or behind the glass.</p>
+        under the net or behind the glass.<br>
+        <strong>Flights: whole-rally fit</strong> (the default; version 2 preview, not scored): one physics model
+        fitted to the whole rally, anchored at the logged contacts, with the net and the walls as limits; a flight
+        of it is drawn if it passes the same checks and sits within 12 px of its detections, and the checked
+        flights fill in where it has no flight. <span class="turn-mark">◇</span> a turn the fit found itself (no
+        logged contact). <strong>Checked flights:</strong> the flights described above. In both, the yellow dot is
+        the ball now on the drawn path, the half of the court it is in is shaded, and the label at the top left
+        says which half ("not tracked here" where no path is drawn).</p>
       <p id="side-caption" class="hint"></p>
     </section>
 
@@ -120,6 +133,8 @@
           <li>Minimap, last 4 bounces of the last 6 s: <span class="cross in">✕</span> in
             <span class="cross out">✕</span> out <span class="cross abstain">✕</span> abstained</li>
           <li><span class="dot landing"></span> fitted landing point (3D flight)</li>
+          <li>Side and 3D view, whole-rally fit: <span class="turn-mark">◇</span> turn the fit found (no logged
+            contact)</li>
           <li>Event log: <span class="dot kind-bounce"></span> bounce <span class="dot kind-hit"></span> hit
             <span class="dot kind-wall"></span> wall <span class="dot kind-serve"></span> serve
             <span class="dot kind-point"></span> point</li>

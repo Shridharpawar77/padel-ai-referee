@@ -1,7 +1,8 @@
 // The page's 3D view (session I). The same flights, inferred arcs and contacts as the side view, with the same
 // rules (solid flights that passed every physics check, a hollow circle where the tracker picked the ball up
 // mid-air, dashed inferred arcs, contacts in the event log's colours, rejected flights in grey only with "show
-// rejected flights"), drawn in 3D through a simple pinhole camera on a plain canvas: no library, no CDN.
+// rejected flights"), drawn in 3D through a simple pinhole camera on a plain canvas: no library, no CDN. Session
+// K3: it follows the side view's "Flights" switch (checked flights or the whole-rally fit, with its turns).
 // Closed by default; the "3D view" button beside the side view opens it.
 //
 // Views: "broadcast camera" projects through the camera fitted nearest the current frame (overlay.json's
@@ -170,54 +171,47 @@ function trail3d(ctx, project, points, first, frame, colour, dash) {
   ctx.globalAlpha = 1;
 }
 
-// The side view's paths in 3D: passing flights solid with the ball on them while they fly (and a hollow circle at
-// a mid-air start), inferred arcs dashed, rejected flights grey with "show rejected flights".
-function drawView3dPaths(ctx, project, frame) {
-  const sideView = state.overlay.side_view;
-  (state.overlay.flights || []).forEach((flight, i) => {
-    if (!flight.points_m || !sideVisible(flight, frame)) {
-      return;
+// The side view's paths in 3D (app.js's sidePaths, so the "Flights" switch applies): solid paths (and a hollow
+// circle at a mid-air start), inferred arcs dashed, rejected paths grey with "show rejected flights"; the ball's
+// dot where a solid path covers this frame (session K3: the side view's "ball now" point).
+function drawView3dPaths(ctx, project, frame, paths) {
+  if (byId("show-rejected").checked) {
+    for (const flight of paths.rejected.filter((f) => sideVisible(f, frame))) {
+      trail3d(ctx, project, flight.points_m, flight.first, frame, SIDE_REJECTED_COLOUR, []);
     }
-    if (!flightPassed(i)) {
-      if (byId("show-rejected").checked) {
-        trail3d(ctx, project, flight.points_m, flight.first, frame, SIDE_REJECTED_COLOUR, []);
-      }
-      return;
-    }
+  }
+  for (const flight of paths.solid.filter((f) => sideVisible(f, frame))) {
     trail3d(ctx, project, flight.points_m, flight.first, frame, BALL_COLOUR, []);
-    if (sideView && sideView.checks[i].midair_start) {
+    if (flight.midair) {
       dot3d(ctx, project, flight.points_m[0], 5, BALL_COLOUR, { hollow: true });
     }
-    if (frame <= flight.last) {
-      dot3d(ctx, project, flight.points_m[frame - flight.first], 6, BALL_COLOUR, { shadow: true });
-    }
-  });
-  for (const arc of (sideView ? sideView.inferred : [])) {
-    if (sideVisible(arc, frame)) {
-      trail3d(ctx, project, arc.points_m, arc.first, frame, BALL_COLOUR, SIDE_DASH);
-    }
+  }
+  for (const arc of paths.dashed.filter((a) => sideVisible(a, frame))) {
+    trail3d(ctx, project, arc.points_m, arc.first, frame, BALL_COLOUR, SIDE_DASH);
+  }
+  const now = ballNowPoint(paths, frame);
+  if (now) {
+    dot3d(ctx, project, now, 6, BALL_COLOUR, { shadow: true });
   }
 }
 
-// Where a contact sits in 3D: its 3D point if the log has one, a floor bounce on the floor, else a flight that
-// passed the checks at that frame (as the side view's sideContactPoint); null when nothing places it.
-function contactPoint3d(row) {
+// Where a contact sits in 3D: its 3D point if the log has one, a floor bounce on the floor, else a solid path at
+// that frame (as the side view's sideContactPoint); null when nothing places it.
+function contactPoint3d(row, paths) {
   if (row.court_m && row.court_m.length === 3) {
     return row.court_m;
   }
   if (row.court_m && row.surface === "floor") {
     return [row.court_m[0], row.court_m[1], 0];
   }
-  const flight = (state.overlay.flights || []).find((f, i) => flightPassed(i) && f.points_m && f.first <= row.frame &&
-                                                              row.frame <= f.last);
-  return flight ? flight.points_m[row.frame - flight.first] : null;
+  return ballNowPoint(paths, row.frame);
 }
 
 // Contacts of the last SIDE_CONTACT_FRAMES, fading, in the event log's colours (the side view's rule).
-function drawView3dContacts(ctx, project, frame) {
+function drawView3dContacts(ctx, project, frame, paths) {
   for (const row of state.events.rows) {
     if (["bounce", "hit", "wall"].includes(row.kind) && row.frame <= frame && frame - row.frame < SIDE_CONTACT_FRAMES) {
-      const point = contactPoint3d(row);
+      const point = contactPoint3d(row, paths);
       if (point) {
         ctx.globalAlpha = 1 - (frame - row.frame) / SIDE_CONTACT_FRAMES;
         dot3d(ctx, project, point, 7, kindColour(row), { hollow: true });
@@ -238,9 +232,11 @@ function drawView3d(frame) {
   const project = view3dProjection(canvas, frame);
   ctx.fillStyle = VIEW3D_COLOURS.background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const paths = sidePaths();
   drawView3dCourt(ctx, project);
-  drawView3dPaths(ctx, project, frame);
-  drawView3dContacts(ctx, project, frame);
+  drawView3dPaths(ctx, project, frame, paths);
+  drawTurns(ctx, frame, project);
+  drawView3dContacts(ctx, project, frame, paths);
   byId("view3d-mode").textContent = view3d.mode === "broadcast" && state.overlay.view3d.cameras.length > 0
     ? "broadcast camera (fitted nearest this frame)" : "orbit (drag to turn)";
 }

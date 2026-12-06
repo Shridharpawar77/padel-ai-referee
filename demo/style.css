@@ -47,6 +47,9 @@ table.results td:first-child { width: 55%; }
 .dot.ball { background: #ffe600; border: 1px solid #b8a600; }
 .dot.ball.hollow { background: transparent; border: 2px solid #d4be00; }
 .dot.raw { background: #ff8c00; }
+/* Session K3: the side view's white turn diamond, on the side view's own dark background */
+.turn-mark { display: inline-block; padding: 0 3px; border-radius: 3px; background: #14213d; color: #ffffff;
+             font-weight: bold; line-height: 1.2; }
 .cross { font-weight: bold; }
 .cross.in { color: #2ecc71; }
 .cross.out { color: #e74c3c; }
