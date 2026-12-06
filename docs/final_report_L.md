@@ -118,3 +118,36 @@ inside the event panel's box (x 18 to 1125, y 474 to 929 of 1920 x 1080) and all
 at 1.1, 7.4 and 14.9 s; eval 18 at 1.1 s; Kuwait 3 at 1.0 s; dev 30 at 0.6, 4.3 and 12.8 s); the side view and 3D
 stills: 0 differ; the event list differs on the six clips with a serve line or rows before the log; no console
 error. Overlay and scouting data byte-identical on all 8 clips.
+
+## Item 2: hits checked by padel's logic (version 1.2): stopped on dev
+
+**The dev measure** (`docs/hits_check_dev.md`, 5 labelled dev rallies, matched as the scorer matches): version
+1.1 logs 19 racket hits there: 13 labelled racket, 6 with no label; **none is labelled a floor bounce, glass or
+mesh**. 7 pairs of consecutive racket hits by one end with nothing logged on the other half between them; in 2
+pairs both hits are labelled racket (dev 30, 8819 and 8894; dev 80, 24816 and 24848): there the other team's hit was
+missed, not a hit invented.
+
+**The rule** (`padel.events.hits_v1_2`): of two hits in a row by one end (at most 90 frames apart, no contact on
+the other half between), the weaker is retyped: floor if the ball is at floor height (0.15 m), "other" if no wrist
+is within 0.6 box heights, else the lower P(real) if at least 0.2 lower; a hit at floor height with no wrist in
+reach is a floor bounce on its own. Everything after the type stage runs unchanged. The switch is
+`PIPELINE_VERSION` in that module ("1.1" by default; `scripts/calls_versions.py --check` rebuilds results/ and
+results_v1_1/ unchanged with it). Each number and why: docs/decisions.md (session L, item 2).
+
+| Dev check | Version 1.1 | Version 1.2, first try | Version 1.2, P_MARGIN 0.2 | Passes? |
+| --- | --- | --- | --- | --- |
+| 1. Retypes right at least twice as often as wrong | | 2 right, 2 wrong | 2 right, 0 wrong | yes |
+| 2. More labelled floor bounces shown as floor | 8 of 28 | 8 | 8 | **no** |
+| 3. Racket precision up, at most 2 labelled hits lost | 0.684 (13 of 19) | 0.733 (13 lost 2: 11 of 15) | 0.765 (13 of 17) | yes |
+
+**Check 2 cannot pass on dev:** no logged racket hit in the labelled dev rallies is within the scorer's 3 frames of
+a labelled floor bounce, so no retype can add a floor tag; the floor-height rule fires on two dev hits, both outside
+the labelled rallies. So, as the brief says, **version 1.2 stops here: no eval score**, no results_v1_2/, no
+docs/results/ file, the page stays on version 1.1 and gets no version 1.2 switch, and the app is unchanged.
+Versions 1.0, 1.1 and 1.2 on eval: not run. Item 3 builds on version 1.1's log.
+
+What the measure says about the user's two observations: "2 racket hits can't be there in the same side
+consecutively" is right as padel's logic, and the logs break it often (24 retypes over the dev shots), but on the
+labelled dev rallies such a pair more often hides a missed hit by the other team than a false one; "ground hits
+captured as hits" does not occur in the labelled dev rallies, so dev cannot test a fix for it. Item 3 uses the
+first observation the other way round: it infers the missing hit.
