@@ -3,39 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Padel AI referee: try it on your own video</title>
-  <link rel="stylesheet" href="upload/style.css">
+  <title>Padel AI referee</title>
+  <link rel="stylesheet" href="/upload/style.css">
 </head>
 <body>
-  <h1>Padel AI referee: try it on your own video</h1>
-  <p class="hint">Runs the frozen pipeline on this Mac (about 7 minutes per minute of video on an M4, 10 for a
-    one-minute clip), then opens the
-    referee page for the video's clips: the overlay with the clean ball, the event log, the side view and the
-    scouting panel. It needs an elevated broadcast view from behind a baseline, at 29.97, 30, 59.94 or 60 fps,
-    at most 10 minutes long. Nothing here is scored: your video has no labels.</p>
+  <h1>Padel AI referee</h1>
+  <p class="lead">An AI referee for padel broadcast video. It tracks the ball and the players, logs every bounce and
+    hit, and makes the calls (in or out, double bounce, the serve, who won the point), each with its confidence, or
+    no call when it isn't sure.</p>
+  <p class="lead">Not an official referee.</p>
 
   <section>
+    <h2>Try a sample</h2>
+    <p class="note">Eight rallies the pipeline has already run on (precomputed): each opens at once in the referee's
+      viewer.</p>
+    <ul id="samples" class="samples"></ul>
+  </section>
+
+  <section>
+    <h2>Your own clip</h2>
+    <p class="note" id="limits">mp4, mov or mkv.</p>
+    <p class="note">What works: a broadcast-style view from behind one end of the court, like the samples.</p>
+    <p id="closed" class="message error" hidden></p>
     <div id="drop" class="drop" tabindex="0">Drop a video file here, or
-      <label class="pick">choose one<input type="file" id="file" accept="video/*" hidden></label></div>
-    <form id="link-form" class="link">
-      <input type="url" id="link" placeholder="or paste a link (fetched with yt-dlp on this Mac)" size="60">
-      <button type="submit">Fetch and run</button>
+      <label class="pick">choose one<input type="file" id="file" accept=".mp4,.mov,.mkv,video/mp4,video/quicktime,video/x-matroska" hidden></label></div>
+    <p id="upload-message" class="message" hidden></p>
+
+    <form id="link-form" class="link" hidden>
+      <label>YouTube link <input type="url" id="link" placeholder="https://www.youtube.com/watch?v=..." size="44"
+        required></label>
+      <label>from <input type="text" id="start" placeholder="1:00" size="7" required></label>
+      <label>to <input type="text" id="end" placeholder="1:20" size="7" required></label>
+      <button type="submit">Download that part and run</button>
     </form>
-    <p class="note">A link is only for videos you have the right to use: you are downloading it to your own
-      Mac. The footage stays in <code>data/uploads/</code> and is never committed.</p>
+    <p id="link-note" class="note" hidden>Only the part between the two times is downloaded (at most 10 minutes),
+      with yt-dlp on this computer. A link is only for videos you have the right to use: you are downloading it to
+      your own computer. The footage stays in <code>data/uploads/</code> and is never committed.</p>
+    <p id="hosted-youtube" class="note" hidden>YouTube links work in the version you run on your own computer.
+      Here, please upload the file.</p>
+    <p id="privacy" class="note" hidden>Clips up to 60 seconds. Your clip and its results are deleted 24 hours after
+      the run.</p>
   </section>
 
-  <section id="progress" hidden>
-    <h2 id="run-title"></h2>
-    <p id="run-message"></p>
-    <button type="button" id="cancel" hidden>Cancel this run</button>
-    <ol id="stages"></ol>
-  </section>
-
-  <section>
+  <section id="earlier" hidden>
     <h2>Earlier runs</h2>
     <ul id="runs"></ul>
   </section>
-  <script src="upload/upload.js"></script>
+  <script src="/upload/home.js"></script>
 </body>
 </html>

@@ -19,6 +19,27 @@ flights" switches show everything that was hidden.
 
 ## Known failures
 
+### 2026-12-07 (session M): on a short upload the court fit often finds no court, even from the broadcast camera
+
+- **What:** the court stage (`scripts/fit_court.py`) starts each run from one "automatic reference": a cold fit
+  (no starting homography) on the middle frame of at most 8 main-camera shots, keeping the best. The cold fit
+  fails on most broadcast frames: on a 20 s Rotterdam dev cut (540 to 560 s), of 12 frames tried every 20 frames
+  (60 to 280) it gave no homography on 7 and a line error of 5 to 25 px on 5 (a pass needs under 4 px); it passes
+  on frame 138 (0.70 px), the middle of one shot. A 20 s clip has only 2 main-camera shots, so only 2 middle
+  frames are tried. When neither passes, every live shot fails its check and the web app stops with "This app needs the
+  broadcast camera behind one end of the court. I couldn't find the court lines in this video." The full
+  Rotterdam run had dozens of shots to try, which is why the demo never met it.
+- **Found by:** the earlier app's lossy rewrite of every upload (x264 CRF 14). On that 20 s cut it moved pixels by
+  0.65 grey levels on average, and the cold fit on frame 138 went from 0.70 px to no fit at all: the run stopped
+  at the court. The app now rewrites losslessly (the upload's pixels unchanged; decisions.md, session M), and the
+  same cut passes again, but only because frame 138 does.
+- **Also:** the reference is tried only on "dev" shots by frame index (`configs/splits.yaml`, made for the
+  Rotterdam video's own timeline), so on an upload longer than 2 minutes the shots between 120 and 240 s (and
+  every other 2-minute block) are never tried.
+- **Affects:** the web app on short clips (the hosted mode's 60 s limit above all). Not the frozen Rotterdam run.
+- **Status:** open; the court stage is part of the frozen pipeline, so the app does not change it. A later version
+  could try the cold fit on more frames of each shot before giving up.
+
 ### 2026-12-06 (session L): on three demo clips the logged "serve" is the receiver's return
 
 - **What:** the rally builder takes the first racket hit that follows a bounce beside the hitter's feet as the

@@ -1890,3 +1890,124 @@ is about the app (limits, time limits, queue sizes), not about the results.
   check the accelerator against the CPU on 10 frames before trusting it (unchanged on this Mac: MPS passes as
   before). `PADEL_DEVICE=cpu` forces the CPU, for the timing of a server without a GPU. Shot boundaries, the shot
   pre-labels and pose stay on the CPU, as before.
+
+### Item 2: the web app
+
+- **No web framework:** scripts/app.py stays on the standard library's ThreadingHTTPServer, as session G's app.
+  Hosted mode needs only a queue, a rate limit, a clean-up thread and a few more routes, a few dozen lines each;
+  a framework would add a dependency for something the standard library already does.
+- **The rules apart from the server:** `padel.app_rules` holds the two modes and their limits, the upload checks,
+  the YouTube arguments, the queue, the rate limit and the clean-up rule, so unit tests cover them without a server;
+  scripts/app.py holds the routes and the job.
+- **The numbers (all about the app):** local mode as before (10 minutes, no size limit, no queue limit, runs kept);
+  hosted mode as the brief (60 s and 300 MB, one job at a time and 5 waiting, 3 jobs per address over the last
+  hour, everything deleted 24 hours after its job ends, looked for every 10 minutes); port $PORT or 7860 (a Hugging
+  Face Space's). The rate limit counts accepted jobs only: a refused upload does not use one of the three.
+- **Random job ids in both modes** (16 hex characters, 64 bits): the user's file name is kept in state.json to show
+  on the page (escaped), and only its suffix (.mp4, .mov or .mkv) is used, from a fixed list, in the saved file's
+  name. Earlier local runs keep their names and still open.
+- **Every upload is checked before anything runs:** the length, the suffix and the size from the request's headers
+  before its body is read, then ffprobe on the saved file (a video stream, its length, its size, its frame rate and
+  shape, as session G's checks) in the same request; a refused upload is deleted at once and answered in plain
+  words. The rewrite and the pipeline start only for a job that passed.
+- **The address behind a proxy:** the last X-Forwarded-For entry (the one the host's proxy appends), else the
+  socket's peer. Earlier entries come from the client and could be anything.
+- **Hosted mode lists no runs** (they are other people's) and has no YouTube route at all (404), not only no box.
+- **The YouTube box downloads only the part asked for** (yt-dlp's `--download-sections "*start-end"`, at most 10
+  minutes), with `--` before the link so a link can never be read as an option; never cookies, a login or a proxy.
+  On this Mac tonight YouTube refused the match's video ("The uploader has not made this video available in your
+  country"): the network is outside the countries the uploader allows. Nothing is missing on the Mac; it works
+  from a country on the uploader's list (the United Arab Emirates and the United States among them).
+- **A run's own link, /run/<id>/:** the progress page while it waits or runs, the demo's viewer once it is done
+  (the server decides from its state), so a reload or a closed tab loses nothing.
+- **The samples open on the chosen clip without touching the demo:** /samples/<clip>/ serves the exported site
+  (dist/site/) as it is, except clips.json, sent with that clip first; the viewer opens on clips[0].
+- **Downloads:** the rally logs as the pipeline wrote them (event_log.json) and the video with the overlay burned in,
+  per rally (item 1: about 10 s for a 60 s clip).
+
+#### Item 2, this start (06:41, the updated plan)
+
+- **The run folders are the app's only record** (replacing the earlier start's queue and rate limit in the
+  server's memory). Each run's state.json says whether it waits ("queued", with the time it was queued), runs or
+  ended; the queue's order and its 5 places, the rate limit and the daily cap are read from them
+  (`padel.app_rules.waiting`, `rate_limited`, `over_daily_cap`). Why: on Modal the web container sleeps when idle
+  (and could be replaced), while jobs run on other containers; whatever only lived in its memory (the waiting
+  jobs, the hour's count per address) would be lost, and the daily cap has to outlive every container anyway.
+  One lock in the server makes "check the limits, then mark it queued" one step, so two uploads cannot both take
+  the last place (Modal runs one web container, so one lock covers every request).
+- **The daily cap: 2 hours of processing per UTC day across everyone** (the brief), counted as each job's time from
+  leaving the queue to its end (the rewrite and the pipeline: the GPU's time; the whole-rally fit afterwards runs
+  on CPUs only and is not counted). A job accepted just before the cap is reached still runs, so a day can go over
+  by at most one job (30 minutes on Modal). The home page then hides the upload box and shows "The app has done
+  its share of work for today. Please come back tomorrow, or open a sample."; the samples keep working (static
+  files). `--daily-cap-minutes` sets it lower, only to test the refusal.
+- **The rate limit keeps a salted hash of the address, not the address** (16 hex characters of SHA-256 over a
+  random 16-byte salt kept beside the runs, `.address_salt`): enough to count one address's jobs for an hour, and
+  it cannot be turned back into an address by trying all 2^32 IPv4 addresses without the salt. The key is never
+  sent to the page in a run's status.
+- **Whose address:** Modal's documentation does not say which header carries the client's address to a
+  `web_server` app (checked today: modal.com/docs/guide/webhooks shows only FastAPI's `request.client.host`). The
+  app keeps its rule (the last X-Forwarded-For entry, which a proxy appends; else the socket's peer) and adds
+  `GET /api/address` (where the address came from, and its salted key), so scripts/go_live.py can check on the live
+  app that the key does not follow a header the client sets. If it does, the report says the rate limit can be
+  dodged there.
+- **An upload is checked in a temporary folder** (the system's), and its run folder is made only once it passed
+  ffprobe's checks and the limits: a refused upload leaves nothing behind, and on Modal no Volume file is open
+  while a 300 MB upload trickles in (a Volume cannot reload while a file on it is open).
+- **The rewrite is lossless** (x264 -qp 0, as the Kuwait window's, instead of the earlier app's CRF 14): the
+  pipeline then reads the upload's own decoded pixels, as the demo read its source's. Found on the earlier start's
+  test of a 20 s Rotterdam cut through the app: the CRF 14 rewrite moved pixels by 0.65 grey levels on average,
+  the court's cold fit on the one frame it had passed on (frame 138, 0.70 px) failed, and the run stopped with "no
+  court"; the lossless rewrite gives the same pixels (max difference 0) and the fit passes again (LIMITATIONS.md,
+  2026-12-07). Not a setting of the pipeline: the pipeline now gets the pixels it would have read from the file.
+  Cost: about 270 MB per minute of 1080p (90 MB for 20 s; written in 1.9 s on this Mac), so the rewrite is deleted
+  when its job ends (nothing after the pipeline reads it; the upload stays as long as the run).
+- **Modal's limits that bear on the app** (modal.com/docs, read today): request bodies up to 4 GiB, so the 300 MB
+  limit stands; but a web request times out after 150 s, so a 300 MB upload needs about 16 Mbit/s up to arrive in
+  time (a 60 s clip of 20 to 150 MB needs 1 to 8 Mbit/s). The page says when an upload is cut off.
+
+### Item 3: ready to host
+
+- **Pose stays on the CPU on every host** (plain `onnxruntime`, as on the Mac), not ONNX Runtime's GPU package.
+  PyPI's torch 2.14.1 Linux wheel brings CUDA 13 (cuda-toolkit 13.0.3, nvidia-cudnn-cu13), while PyPI's
+  onnxruntime-gpu 1.23.2 (the venv's version) is built for CUDA 12 and needs the cu12 libraries beside them: two
+  CUDA stacks and two builds of cuDNN 9 in one image, which could not be tested here without a GPU, on the one
+  stage every job runs. Pose on the CPU is the demo's own setting, so the results are those of the Mac's pose. The
+  cost: on this Mac pose (players_assign) took 204 s of a 60 s clip's 505 s; on Modal's 8 cores it should be about
+  as slow. Worth trying once an onnxruntime-gpu built for CUDA 13 is the venv's version.
+- **torch from PyPI works on Modal's GPUs:** Modal's GPU hosts have NVIDIA driver 610.57.04 and CUDA driver API
+  13.3 (modal.com/docs/guide/cuda, read today), above the 580 driver CUDA 13.0 needs.
+- **requirements-app.txt pins the whole closure** (91 packages: every package the app's 25 top-level packages pull
+  in, from the venv's own metadata with Linux markers; `data/scratch_m/pin_closure.py`), not only the top level:
+  transformers, timm, huggingface-hub and the rest would otherwise come in at whatever version is newest on the
+  day of the build. A dry run of pip for Linux x86_64, Python 3.10, wheels only, resolves all of it (pip evaluates
+  the platform markers on the Mac, so torch's Linux-only CUDA packages, which torch pins itself, were not part of
+  that check). **opencv-python and opencv-contrib-python, not opencv-python-headless:** rtmlib, trackers and
+  scenedetect require the desktop build, so a headless pin would be overruled at install; the image installs
+  libGL instead. The earlier start's requirements-app-cpu.txt (a CPU-only torch for Render and Spaces) is gone: one
+  Dockerfile and one requirements file for every host, as the brief asks; a CPU-only host just finds no GPU.
+- **One Dockerfile:** python:3.10.19-slim-trixie (the venv's Python; trixie's ffmpeg 7.1 is the nearest to the
+  Mac's), ffmpeg, libGL, the pinned packages, the weights fetched at build time (`scripts/download.py --app`,
+  SHA-256 checked), the repo (less .dockerignore's list), `HF_HUB_OFFLINE=1` (the CLIP weights are read from
+  weights/ only: no call to the Hub at run time), and hosted mode on $PORT (7860 when unset). No EXPOSE, no USER:
+  Modal refuses EXPOSE and ignores USER; a Hugging Face Space's user 1000 gets a writable data/ instead.
+- **deploy/modal_app.py, rebuilt to the plan:** the app "padel-ai-referee"; the image from the Dockerfile with the
+  repo as its context and .dockerignore's list passed explicitly (Modal reads a .dockerignore from the folder the
+  command runs in; passing it makes the build the same from anywhere); four functions: `web` (1 core, 2 GiB, one
+  container, asleep after 5 idle minutes), `gpu_job` (an L4, 8 cores, 16 GiB, one container, 30 minutes),
+  `cpu_fit` (4 cores, 8 GiB, 2 hours: run_fit.py stops each clip at 15 minutes) and `clean_up` (hourly).
+- **Spawn at once, poll on request:** the web container spawns `gpu_job` when it accepts an upload (Modal holds the
+  calls while the one GPU container is busy), and polls the call (`FunctionCall.get(timeout=0)`) whenever a page
+  asks about a job that has not ended: a call that ended with an error (the 30-minute limit, a crash) while the
+  job still says it runs is marked failed with its error's name. Nothing waits in the web container's memory, so
+  it can sleep while jobs run.
+- **One writer per Volume file:** Modal's Volumes keep the last commit of a file, so a file written by two
+  containers loses one of them. state.json is the job's (the web container writes it before the spawn and on a
+  cancel only); the call's id goes to call.json (the web container's). A cancel stops the GPU container
+  (`cancel(terminate_containers=True)`, so every process the job started goes with it) and writes "cancelled"
+  again 20 s later, after that container's last commit.
+- **Videos are streamed from a copy on the web container's disk:** a Volume cannot reload while one of its files is
+  open, and a browser keeps a video's request open while it plays; copies of runs no longer on the Volume are
+  dropped. Uploads land in the container's temporary folder first (item 2).
+- **Memory:** 16 GiB for the job container (the Mac's runs did not record their peak; RF-DETR, WASB and the
+  1080p frames fit well within it on the Mac's 16 GB alongside everything else).

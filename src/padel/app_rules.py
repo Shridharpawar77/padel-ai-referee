@@ -1,0 +1,242 @@
+"""The web app's rules, apart from its server (session M): the two modes and their limits, the upload checks, the
+YouTube download's arguments, the queue, the rate limit, the daily cap and the clean-up. scripts/app.py serves them.
+
+The queue, the rate limit and the daily cap are read from the runs' own states (each run folder's state.json), not
+kept in the server's memory: on Modal the web container sleeps when idle and the jobs run on other containers, so
+the run folders on the Volume are the only record that outlives a container.
+
+Every number here is about the app (how long, how big, how many, how often), not about the referee's results.
+"""
+
+from __future__ import annotations
+
+import calendar
+import hashlib
+import json
+import re
+import secrets
+import subprocess
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Mode:
+    """What one mode of the app allows."""
+    name: str
+    host: str                      # the address the server listens on
+    port: int
+    max_seconds: float             # the longest video accepted (s)
+    max_bytes: int | None          # the largest upload accepted (bytes); None: no limit
+    youtube: bool                  # the YouTube box (local only: downloading is for videos you have the right to use)
+    max_waiting: int | None        # jobs that may wait behind the running one; None: no limit
+    jobs_per_hour: int | None      # jobs one address may start in any hour; None: no limit
+    keep_hours: float | None       # an upload and its results are deleted this long after its job ends; None: kept
+    list_runs: bool                # the home page lists earlier runs (never in hosted mode: they are other people's)
+    daily_cap_s: float | None      # processing time all jobs may use per UTC day (s); None: no cap
+
+
+# On this Mac, as the earlier app (session G): up to 10 minutes, no size limit, runs kept in data/uploads/.
+LOCAL = Mode("local", "127.0.0.1", 8003, 10 * 60, None, True, None, None, None, True, None)
+# A public page that runs the pipeline on strangers' files (the brief's limits): 60 s and 300 MB per clip (a
+# minute of 1080p broadcast is 20 to 150 MB), one job at a time with at most 5 waiting, 3 jobs per address per
+# hour, 2 hours of processing per UTC day across everyone (the GPU's bill), and everything deleted 24 hours after
+# its job ends. The port is $PORT on the host (7860 by default: a Hugging Face Space's).
+HOSTED = Mode("hosted", "0.0.0.0", 7860, 60, 300 * 1000 * 1000, False, 5, 3, 24, False, 2 * 3600)
+MODES = {"local": LOCAL, "hosted": HOSTED}
+DAILY_CAP_MESSAGE = ("The app has done its share of work for today. Please come back tomorrow, or open a "
+                     "sample.")
+
+VIDEO_SUFFIXES = (".mp4", ".mov", ".mkv")
+# The pipeline counts its limits in frames at 29.97 fps (gaps, windows, the ball's speed per frame), so a run
+# takes 29.97 or 30 fps as is, and 59.94 or 60 fps at every other frame; other rates are refused (session G).
+FRAME_RATES = {30000 / 1001: 1, 30.0: 1, 60000 / 1001: 2, 60.0: 2}
+RATE_TOLERANCE = 0.05
+WIDE_ASPECT, ASPECT_TOLERANCE = 16 / 9, 0.02
+RATE_WINDOW_S = 3600.0             # "3 jobs an hour": counted over the last hour, not per clock hour
+YOUTUBE_FORMAT = "bv*[height<=1080]"          # the pipeline's thresholds were set on 1080p broadcast video
+YOUTUBE_SORT = "fps,res,vcodec:h264"
+
+
+def probe(path: Path) -> dict:
+    """ffprobe's facts about a file's first video stream: duration (s), frame rate (fps), width, height (px), and
+    the file's size (bytes); {} if ffprobe finds no video stream (not a video, or a broken one)."""
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          "stream=width,height,r_frame_rate:format=duration,size", "-of", "json", str(path)],
+                         capture_output=True, text=True).stdout
+    data = json.loads(out or "{}")
+    if not data.get("streams") or "duration" not in data.get("format", {}):
+        return {}
+    stream = data["streams"][0]
+    num, den = (int(v) for v in stream["r_frame_rate"].split("/"))
+    return {"duration_s": float(data["format"]["duration"]), "fps": num / den if den else 0.0,
+            "width": int(stream["width"]), "height": int(stream["height"]), "bytes": int(data["format"]["size"])}
+
+
+def frame_step(fps: float) -> int | None:
+    """1 to keep every frame, 2 to keep every other one, None if the rate is not one the pipeline takes."""
+    return next((step for rate, step in FRAME_RATES.items() if abs(fps - rate) < RATE_TOLERANCE), None)
+
+
+def too_long(duration_s: float, mode: Mode) -> str | None:
+    """The refusal for a video over the mode's length limit, or None."""
+    if duration_s <= mode.max_seconds:
+        return None
+    limit = f"{mode.max_seconds:.0f} seconds" if mode.max_seconds < 120 else f"{mode.max_seconds / 60:.0f} minutes"
+    length = f"{duration_s:.0f} seconds" if duration_s < 120 else f"{duration_s / 60:.1f} minutes"
+    return f"This clip is {length} long; the limit here is {limit}."
+
+
+def too_big(size_bytes: int, mode: Mode) -> str | None:
+    """The refusal for an upload over the mode's size limit, or None."""
+    if mode.max_bytes is None or size_bytes <= mode.max_bytes:
+        return None
+    return f"This file is {size_bytes / 1e6:.0f} MB; the limit here is {mode.max_bytes / 1e6:.0f} MB."
+
+
+def refusal(facts: dict, mode: Mode) -> str | None:
+    """Why a video cannot run (not a video, too long, too big, an unsupported frame rate or shape), or None."""
+    if not facts:
+        return "This file is not a video I can read (ffprobe found no video stream in it)."
+    reason = too_long(facts["duration_s"], mode) or too_big(facts.get("bytes", 0), mode)
+    if reason:
+        return reason
+    if frame_step(facts["fps"]) is None:
+        return (f"The video runs at {facts['fps']:.2f} fps; the pipeline counts its limits in frames at 29.97 fps, "
+                "so only 29.97, 30, 59.94 or 60 fps footage is accepted.")
+    if abs(facts["width"] / facts["height"] - WIDE_ASPECT) > ASPECT_TOLERANCE:
+        return f"The video is {facts['width']}x{facts['height']}; a 16:9 broadcast picture is needed."
+    return None
+
+
+def upload_suffix(filename: str) -> str | None:
+    """The upload's suffix if it is one the app takes (.mp4, .mov or .mkv, any case), else None. Only this fixed
+    suffix is kept from the user's file name; the name itself never reaches a path."""
+    match = re.search(r"\.[A-Za-z0-9]+$", filename or "")
+    suffix = match.group(0).lower() if match else ""
+    return suffix if suffix in VIDEO_SUFFIXES else None
+
+
+def parse_time(text: str) -> float | None:
+    """Seconds from "75", "1:15" or "0:01:15" (h:mm:ss), or None if it is none of those."""
+    if not re.fullmatch(r"\d{1,6}(\.\d+)?|(\d{1,3}:)?\d{1,2}:\d{2}(\.\d+)?", (text or "").strip()):
+        return None
+    seconds = 0.0
+    for part in text.strip().split(":"):
+        seconds = seconds * 60 + float(part)
+    return seconds
+
+
+def youtube_section(start_text: str, end_text: str, mode: Mode) -> tuple[float, float] | str:
+    """(start, end) in seconds for the part of a link to download, or the reason it cannot be used."""
+    start, end = parse_time(start_text), parse_time(end_text)
+    if start is None or end is None:
+        return "Give the start and the end as minutes:seconds, for example 1:00 and 1:20."
+    if end <= start:
+        return "The end must come after the start."
+    return too_long(end - start, mode) or (start, end)
+
+
+def youtube_args(url: str, start: float, end: float, target: Path) -> list[str]:
+    """The yt-dlp command (an argument list, never a shell string) that downloads only start..end (s) of a
+    link, as 1080p at most, into target. "--" ends the options, so a link can never be read as one."""
+    return [sys.executable, "-m", "yt_dlp", "-f", YOUTUBE_FORMAT, "-S", YOUTUBE_SORT, "--js-runtimes", "node",
+            "--no-playlist", "--download-sections", f"*{start:.2f}-{end:.2f}", "--merge-output-format", "mp4",
+            "-o", str(target), "--", url]
+
+
+def is_web_link(url: str) -> bool:
+    """Does the text look like one http(s) link (no spaces, no shell or option tricks)?"""
+    return bool(re.fullmatch(r"https?://[^\s\"'<>]+", url or ""))
+
+
+def waiting(states: list[dict]) -> list[str]:
+    """The ids of the jobs waiting their turn, first in first: every state "queued", by the time it was queued.
+    Each state carries its run's "id"."""
+    queued = [s for s in states if s.get("state") == "queued"]
+    return [s["id"] for s in sorted(queued, key=lambda s: (s.get("queued_at", 0.0), s["id"]))]
+
+
+def queue_position(states: list[dict], job_id: str) -> int | None:
+    """1 for the next job to run, 2 for the one after it, ...; None if the job is not waiting."""
+    ids = waiting(states)
+    return ids.index(job_id) + 1 if job_id in ids else None
+
+
+def queue_full(states: list[dict], mode: Mode) -> bool:
+    """Are max_waiting jobs already waiting (never, without a limit)?"""
+    return mode.max_waiting is not None and len(waiting(states)) >= mode.max_waiting
+
+
+def jobs_this_hour(states: list[dict], address_key: str, now: float) -> int:
+    """How many jobs this address (its key: address_key) had accepted over the last RATE_WINDOW_S seconds."""
+    return sum(1 for s in states if s.get("address") == address_key
+               and now - s.get("queued_at", 0.0) < RATE_WINDOW_S)
+
+
+def rate_limited(states: list[dict], address_key: str, now: float, mode: Mode) -> bool:
+    """Has this address started the mode's jobs_per_hour already (never, without a limit)?"""
+    return mode.jobs_per_hour is not None and jobs_this_hour(states, address_key, now) >= mode.jobs_per_hour
+
+
+def utc_day_start(now: float) -> float:
+    """The epoch second at which the UTC day holding `now` began (the daily cap counts per UTC day)."""
+    day = time.gmtime(now)
+    return float(calendar.timegm((day.tm_year, day.tm_mon, day.tm_mday, 0, 0, 0)))
+
+
+def processing_today(states: list[dict], now: float) -> float:
+    """Seconds of processing every job used in the current UTC day: each job's time from "started" (it left the
+    queue) to "ended" (or now, while it runs), the part of it inside today. The whole-rally fit afterwards runs on
+    CPUs only and is not counted: the cap is about the GPU's time."""
+    day_start = utc_day_start(now)
+    used = 0.0
+    for state in states:
+        if state.get("started") is None:
+            continue
+        end = state.get("ended") or now
+        used += max(0.0, min(end, now) - max(state["started"], day_start))
+    return used
+
+
+def over_daily_cap(states: list[dict], now: float, mode: Mode) -> bool:
+    """Has today's processing reached the mode's daily cap (never, without a cap)? A job accepted just before the
+    cap is reached still runs to its end, so a day can go over by at most one job's time."""
+    return mode.daily_cap_s is not None and processing_today(states, now) >= mode.daily_cap_s
+
+
+def address_key(address: str, salt: bytes) -> str:
+    """What a run's state keeps of the address that sent it, for the rate limit: a salted hash (16 hex
+    characters), not the address itself. The salt is a random secret kept beside the runs, so the key cannot be
+    turned back into an address by trying every IPv4 address."""
+    return hashlib.sha256(salt + address.encode()).hexdigest()[:16]
+
+
+def client_address(peer: str, forwarded_for: str | None) -> str:
+    """The address a request came from. Behind a host's proxy (Modal, Render, a Hugging Face Space) the socket's
+    peer is the proxy, which appends the client's address to X-Forwarded-For; its last entry is the one the
+    proxy added (earlier entries come from the client and could be anything)."""
+    if forwarded_for and forwarded_for.strip():
+        return forwarded_for.split(",")[-1].strip()
+    return peer
+
+
+def expired(state: dict, now: float, keep_hours: float | None) -> bool:
+    """Should a run's folder be deleted? Yes when the mode deletes runs and its job ended over keep_hours ago.
+    A queued or running job (no end yet) is never deleted, unless it was created over twice keep_hours ago: a job
+    cut off without an end (its container stopped) must not stay forever."""
+    if keep_hours is None:
+        return False
+    if state.get("ended") is None:
+        return now - state.get("created", now) > 2 * keep_hours * 3600
+    return now - state["ended"] > keep_hours * 3600
+
+
+def new_job_id() -> str:
+    """A random job id: 16 hex characters (64 bits), so nobody can guess another person's run."""
+    return secrets.token_hex(8)
+
+
+JOB_ID = re.compile(r"[0-9a-f]{16}|[A-Za-z0-9_-]{1,80}")   # new ids, and the earlier app's run names (local)
