@@ -57,6 +57,7 @@ function element(id) {
 element("show-walls").checked = true;   // draw everything in the test, including the optional walls
 element("show-raw").checked = false;    // the page opens on session G's clean ball
 element("show-all-tags").checked = false;   // ...and on session H3's typed tags only
+element("live-app").hidden = true;          // index.html's hidden attribute (session M: the live app's line)
 
 function fakeFetch(url) {
   const file = path.join(DEMO, url);
@@ -86,7 +87,8 @@ const sandbox = {
 vm.createContext(sandbox);
 // The page loads view3d.js (session I's 3D view) before app.js, which calls into it.
 vm.runInContext(fs.readFileSync(path.join(DEMO, "view3d.js"), "utf8"), sandbox);
-vm.runInContext(fs.readFileSync(path.join(DEMO, "app.js"), "utf8"), sandbox);
+// DEMO_APP_JS: another copy of app.js (tests/test_demo_page.py runs one with LIVE_APP_URL set, as go_live.py sets it).
+vm.runInContext(fs.readFileSync(process.env.DEMO_APP_JS || path.join(DEMO, "app.js"), "utf8"), sandbox);
 const page = (expression) => vm.runInContext(expression, sandbox);
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -335,6 +337,12 @@ async function checkClip(index) {
   assert.strictEqual(element("events-status").hidden, false, "pending events show the banner");
   assert.strictEqual(tbody.children.length, 0);
   present(5);
+  // Session M: "Try it on your own clip" shows only once scripts/go_live.py has set LIVE_APP_URL.
+  const liveApp = page("LIVE_APP_URL");
+  assert.strictEqual(element("live-app").hidden, !liveApp, "the live app's line shows only when its link is set");
+  if (liveApp) {
+    assert.strictEqual(element("live-app").children[0].href, liveApp);
+  }
   console.log(`demo page ok: ${seen.join(", ")}`);
 })().catch((error) => {
   console.error(error);

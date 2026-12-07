@@ -3,6 +3,7 @@
 ## Start here
 
 - **Live page:** LIVE_PAGE_URL (precomputed results played back over the clips) · **Deck:** DECK_URL · **What fails:** [LIMITATIONS.md](LIMITATIONS.md)
+- **Live app:** LIVE_APP_URL (run the AI referee on your own clip, up to 60 s; [section 5](#5-try-it-on-your-own-video), [GO_LIVE.md](docs/GO_LIVE.md))
 - **Labelled eval set:** `labels/eval/` (14 rallies of the Rotterdam final, from alternate 2-minute blocks never tuned on): every proposal confirmed or corrected by hand against a lead-up video, then the 94 bounces the pipeline missed added on a second look ([section 6](#6-how-the-labelled-set-was-made)).
 - **Reproduce the eval scores** (no video or weights needed): `.venv/bin/python scripts/score_eval.py --split eval --rallies results/rallies --out /tmp/eval.json`
 - **Headline, eval after the second look** ([eval.md](docs/results/eval.md)): asserted bounces 72% precision [52, 92], 7% recall [3, 11]; every candidate 37% / 34% [27, 39]; 0 of 8 serve calls made at the 0.90 threshold (5 of 8 right by their leaning): a contact proposer with an honest abstain, not yet a referee.
@@ -122,33 +123,52 @@ make sure). The app below does all of that for you.
 
 ## 5. Try it on your own video
 
+The AI referee as a web app. Upload a clip (or, on your own computer, give
+a YouTube link with a start and an end) and get the demo's referee page for
+it: the video with the ball's ring and the tags, the event list with every
+bounce and hit, the calls (in or out, double bounce, the serve, who won the
+point) each with its confidence or no call, the serve block, the side view
+and the 3D view, and the scouting panel. Nothing is scored: your video has
+no labels. Not an official referee.
+
 ```bash
 .venv/bin/python scripts/app.py        # then open http://localhost:8003
 ```
 
-Drop a video file on the page (or pick one), or paste a link. The app checks
-the file with ffprobe, rewrites it at a constant 29.97 fps in 1080p, runs the
-frozen pipeline on it into `data/uploads/<name>/` (gitignored), shows each
-stage with an estimate of the time left, and opens the referee page for the
-video's clips: the clean ball, the event log, the side view and the
-scouting panel. Nothing is scored: your video has no labels. "Cancel this
-run" stops a running run and every process it started, and keeps its folder.
-
-- **Time on the M4, upload to page:** 10.2 minutes for a 60 s Rotterdam
-  clip (each stage loads its models, which weighs on a short clip), 20.0
-  minutes for the 3-minute Kuwait window: **about 7 minutes per minute of
-  video**, 10 for a clip of a minute or less. Pose and player detection take
-  two thirds of it.
-- **Limits:** an elevated broadcast view from behind a baseline (the court
-  fit needs to see the court's lines from there; if it passes its own check
-  on fewer than half the live shots, the page says it cannot calibrate this
-  camera view instead of guessing); at most 10 minutes; 29.97, 30, 59.94 or
-  60 fps (the pipeline counts its limits in frames at 29.97 fps); a 16:9
-  picture. A clip shorter than about a minute may hold no shot long enough
-  for the page (6 s of live play).
-- **Links** are fetched with yt-dlp on your Mac. Use them only for videos
-  you have the right to use: you are downloading the video to your own
-  machine.
+- **What it does:** "Try a sample" opens the 8 demo clips at once (their
+  precomputed data). "Your own clip": the app checks the file with ffprobe,
+  rewrites it losslessly at a constant 29.97 fps in 1080p (the pipeline
+  reads your pixels unchanged), and runs the frozen pipeline and the demo's
+  own display steps on it (`scripts/run_clip.py`) into
+  `data/uploads/<id>/` (gitignored). The run has its own page
+  (`/run/<id>/`; a reload or a closed tab loses nothing) with each stage,
+  the time left, its place in the queue and "Cancel this run" (which stops
+  every process it started). The whole-rally fit (the side view's
+  "Flights") runs afterwards in the background, up to 15 minutes per rally
+  (`scripts/run_fit.py`). Downloads: the JSON event log, and the video with
+  the overlay burned in.
+- **Time on the M4, upload to page:** about 2.5 minutes for a 20 s clip,
+  8.5 minutes for 60 s ([final_report_M.md](docs/final_report_M.md)).
+- **Limits:** a broadcast-style view from behind one end of the court, like
+  the samples (if the court's lines are not found, it says so instead of
+  guessing; on a short clip that happens more often than it should:
+  LIMITATIONS.md, 2026-12-07); at most 10 minutes; 29.97, 30, 59.94 or
+  60 fps; a 16:9 picture. A clip may hold no shot long enough for the page
+  (6 s of live play).
+- **YouTube links** are fetched with yt-dlp on your computer, only the part
+  between the start and the end (at most 10 minutes). Use them only for
+  videos you have the right to use: you are downloading the video to your
+  own machine.
+- **Two modes:** `--mode local` (the default, above) and `--mode hosted`, a
+  public page: uploads only (no YouTube box), 60 s and 300 MB per clip, one
+  job at a time with 5 waiting, 3 jobs per address an hour, 2 hours of
+  processing per UTC day, every clip and result deleted 24 hours after its
+  run; port `$PORT`, or 7860.
+- **Online:** the same app on Modal, an NVIDIA L4 per job
+  (`deploy/modal_app.py`, built from the `Dockerfile`).
+  [docs/GO_LIVE.md](docs/GO_LIVE.md) has the steps, one command at a time;
+  [docs/DEPLOY.md](docs/DEPLOY.md) the costs, the timings and two other
+  hosts. The link is under "Start here" once it is live.
 
 ## 6. How the labelled set was made
 

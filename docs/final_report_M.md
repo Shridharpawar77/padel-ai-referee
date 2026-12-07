@@ -31,7 +31,7 @@ item 2 lines). Built on, not discarded.
 | 2. The web app | 06:10 (earlier start), 06:55 | **done** 07:23, committed cfafef4 (tests and stills below) |
 | 3. Ready to host | 06:27 (earlier start), 07:00 | **done** 07:54, committed (below) |
 | 4. go_live.py | 07:13 | **done** 07:58, committed (below) |
-| 5. README, the demo page and the checks | 07:22 | README and demo/app.js changed, not yet checked |
+| 5. README, the demo page and the checks | 07:22 | **done** 08:00, committed (below) |
 | 6. Report and finish | | |
 
 ## Item 1: one clip in, the demo's page out
@@ -322,3 +322,7 @@ beside two fits (231 s).
   (`demo/qa/m/after_m/`); in Chrome: no console error, every panel draws, no "Try it on your own clip" line. Then
   swapped in: dist/site/ is the new export, the previous one `dist/site_before_m`. **Nothing visible changed on
   the demo page.**
+- **The whole test suite: 633 pass** (569 at session L's end; 64 new: the app, its rules, Modal's file with a
+  stand-in, go_live.py's pure parts, the demo page with the link set). **The fingerprint: 865 files checked, 0
+  changed or missing, 0 new** (after every item).
+

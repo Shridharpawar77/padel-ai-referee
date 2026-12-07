@@ -7,9 +7,13 @@
 // (clip frame k = source frame source_start_frame + k). Pixels are source pixels (1920 x 1080);
 // the canvas is drawn at that size and CSS scales it with the video.
 
+// Session M: the web app's public link, set by scripts/go_live.py once every check of the live app passes. While it
+// is empty the page shows nothing about the app; once set, the first screen has one line, "Try it on your own clip".
+const LIVE_APP_URL = "";
+
 // Same rules and layout as the demo video (src/padel/viz/render.py); sizes here are source pixels,
 // 1.5 x the video's 720p pixels.
-const TRAIL_FRAMES = 10;              // ball positions kept in the trail (one third of a second)
+const TRAIL_FRAMES = 10;             // ball positions kept in the trail (one third of a second)
 const BADGE_FRAMES = 75;              // an event panel line stays about 2.5 s
 const MAX_BADGES = 4;                 // lines in the event panel
 const OLDER_LINE_ALPHA = 0.55;        // older panel lines are dimmed, so the newest (bottom) line reads as "now"
@@ -1071,6 +1075,12 @@ function updateSideTexts() {
   byId("flights-v2-option").disabled = !overlay.side_view_v2;
   byId("flights-rebuild-option").disabled = !overlay.rebuild;
   byId("ball-path-rebuild-option").disabled = !overlay.rebuild;
+  // Session M: a clip without the fit the switch asks for (an upload whose whole-rally fit still runs) draws the
+  // checked flights, so the switch shows that rather than its disabled choice. Every demo clip has both fits.
+  const flights = byId("flights-source");
+  if ((flights.value === "v2" && !overlay.side_view_v2) || (flights.value === "rebuild" && !overlay.rebuild)) {
+    flights.value = "checked";
+  }
   byId("side-caption").textContent = sideCaption(overlay);
   byId("rejected-count").textContent = String(sidePaths().rejected.length);
 }
@@ -1427,7 +1437,20 @@ function wireControls(clips) {
   });
 }
 
+// Session M: one line on the first screen linking to the live web app, only once LIVE_APP_URL is set.
+function showLiveAppLink() {
+  if (!LIVE_APP_URL) {
+    return;
+  }
+  const link = document.createElement("a");
+  link.href = LIVE_APP_URL;
+  link.textContent = "Try it on your own clip";
+  byId("live-app").append(link);
+  byId("live-app").hidden = false;
+}
+
 async function init() {
+  showLiveAppLink();
   const { clips } = await loadJson("data/clips.json");
   wireControls(clips);
   await loadClip(clips[0]);

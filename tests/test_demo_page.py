@@ -82,3 +82,16 @@ def test_page_script_runs_on_the_real_data():
                             capture_output=True, text=True, timeout=60)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "demo page ok" in result.stdout
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_page_script_runs_with_the_live_apps_link_set(tmp_path):
+    """As scripts/go_live.py leaves it (session M): the page still runs, and its first screen links to the app."""
+    script = (DEMO / "app.js").read_text()
+    with_link = re.sub(r'^const LIVE_APP_URL = ".*";', 'const LIVE_APP_URL = "https://me--padel-ai-referee-web.modal.run";',
+                       script, count=1, flags=re.M)
+    assert with_link != script or "me--padel-ai-referee" in script
+    (tmp_path / "app.js").write_text(with_link)
+    result = subprocess.run([NODE, str(Path(__file__).parent / "js" / "demo_page.js")], capture_output=True,
+                            text=True, timeout=60, env={"DEMO_APP_JS": str(tmp_path / "app.js"), "PATH": "/usr/bin"})
+    assert result.returncode == 0, result.stdout + result.stderr
