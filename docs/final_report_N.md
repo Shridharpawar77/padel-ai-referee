@@ -32,7 +32,7 @@ since); no earlier start of this session (no final_report_N.md). Fingerprint: 86
 | 2. The fix | 23:09 | **done** 23:29, committed 3dc2901 (647 tests pass, fingerprint unchanged) |
 | 3. Madrid end to end | 23:29 | **done** 23:59 (both clips through the app on 8010; stills in `demo/qa/n/app/`) |
 | 4. Frame rates stated before the upload | 23:36 | **done** 23:45, committed 51b987d |
-| 5. Checks and the report | 23:33 | **done** 00:03 (checks below; report committed, N.done written) |
+| 5. Checks and the report | 23:33 | **done** 00:01, committed 031931d (checks below); N.done written 00:01 |
 
 ## Item 1: why the app found no court
 
