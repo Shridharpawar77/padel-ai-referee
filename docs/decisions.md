@@ -2021,3 +2021,80 @@ is about the app (limits, time limits, queue sizes), not about the results.
   left out of the build context, and should be.
 - **The web container reloads the Volume for a run's state, page and data, not for its videos** (a browser asks for
   a video in many small ranges, and videos never change once written).
+
+## 2026-12-07/08, session N (the app finds the court on other venues)
+
+The app said "no court" on a YouTube link whose court lines are plainly visible (Premier Padel Madrid P1). The
+cause, with numbers: docs/final_report_N.md, item 1. In short: the time box read "2.10" as 2.1 seconds, so the app
+ran a third of a second of the video's opening; and on the real Madrid point the frozen court fit's own fits were
+**wrong** (a court drawn too short, line error 0.3 px) on 84% of the samples and missing on the rest.
+
+### Item 2: a fallback behind the frozen court fit, in the app's runs only
+
+- **Plan, in plain words:** the frozen court fit runs first, unchanged. On a shot where it found no court (its own
+  check passed on fewer than 90% of the samples, the share the app and the page need, padel.viz.clips), the
+  app's runs fit the shot again with padel.court.fallback, and keep the result only if more samples pass. The
+  bound stays the frozen 4 px, and the fallback adds a stricter check on top. A shot it cannot fit stays refused,
+  so the app says "no court" rather than draw a wrong one.
+- **Switched on only in the app:** `fit_court.py --court-fallback`, which `run_video.stages(court_fallback=True)`
+  adds; `scripts/run_clip.py` (local and hosted modes, and deploy/modal_jobs.py, which runs it) passes True;
+  `scripts/run_video.py` passes False unless `--court-fallback` is given, so a re-run of the frozen pipeline gives
+  the frozen outputs. Checked: fit_court.py without the flag gives dev 80's reference run and the Kuwait run's
+  court samples back exactly (report N, item 2).
+- **The one change to the frozen module (padel.court.fit), a pure split:** `fit_frame`'s loop is now
+  `refine_starts(frame, guesses, near_half)`, which fit_frame calls with its starts plus its near-half guess, as
+  before; `bright_floor` and `near_half_mask` take an optional hue range whose default is the frozen one. No
+  number and no step changed; the frozen fit's results are the same (checked above, and by the regression checks
+  of item 5).
+- **What the fallback does differently, and why each:**
+  1. *The floor's hue is the frame's own* (median of the saturated, bright pixels in the frame's lower middle, rows
+     55-85%, columns 30% wide around the centre, where the main camera shows the near half; refused when under
+     half that box is such pixels: a grey court, a close-up). The hue range keeps the frozen width (±8 around it).
+     Why: Madrid's floor is hue 112-113 (the frozen range ends at 112) and a World Padel Tour court in the same
+     video is 114, so the frozen mask saw little or no floor.
+  2. *A second, dimmer near-half mask:* floor pixels down to 75% of the floor's own median value (Madrid: 230,
+     so 172), closed by 15 px (wider than a painted line, the line mask's own kernel), its largest region only.
+     Why: Madrid's floor dims towards the near wall (value 243 mid court, 192 at the wall's middle, under 190 at
+     its corners), so the frozen V >= 190 mask ended near the service line and every guess drew the court too
+     short. The far half, lit on such courts, stays a separate region beyond the net's dark band (about 100 px).
+  3. *A guess from the mask's 4 extreme points* besides the frozen 4-sided simplification. Why: a hull with its
+     near corners cut off is not 4-sided (6 of 7 Madrid frames).
+  4. *Every painted line must be on paint* (`lines_on_paint`: each painted line with 1 m or more in the frame
+     has its own median distance under the frozen 4 px), for every fit the fallback accepts **and for every
+     frozen sample it would carry from** (`recheck`). Why: the pooled median passes a wrong court. On Madrid the
+     frozen fit's "0.3 px" fits put the centre line on the real centre line and the far service line on the net's
+     white tape (more than half the points) while the near service line lay 30 px from any paint. On right fits
+     (Rotterdam dev 80, WPT, Madrid after the fix) every line is within 1.6 px (3.2 at worst). This only refuses
+     more; the bound is not loosened.
+  5. *A fit carried from the neighbouring sample is kept while it passes;* the floor guesses are tried only when
+     it does not. Why: on Madrid frame 280 a floor guess drew the court squeezed between the near service line
+     and the net tape with all three lines on paint, and it won on cost over the right fit carried from frame
+     270 (its lines were less hidden by players). The frozen jump check caught it, but continuity should not
+     depend on that.
+  6. *Two passes over the shot's samples,* forward then backward in time, each carrying the last good fit. Why: the
+     frozen pass only carries forward, so samples before a shot's first good fit had nothing to start from
+     (Madrid's first 15 samples).
+  The frozen jump check runs again on the result.
+- **Tried and dropped:** the closed mask read as the near half with the frozen value bound (the closing joined both
+  halves on Rotterdam and WPT: a court twice its length at 2.2 to 2.7 px, inside the pooled bound, wrong;
+  demo/qa/n/court/debug_union_closed.jpg); the closed hull read as the whole court and refined on the lines alone
+  (it wandered; try_whole_madrid.jpg); the largest region alone at the frozen value bound (no 4-sided quad on
+  Madrid).
+- **Constants and their reasons:** in src/padel/court/fallback.py beside each (FLOOR_BOX_ROWS, FLOOR_BOX_COLUMNS,
+  MIN_FLOOR_SHARE_IN_BOX 0.5, HUE_HALF_WIDTH 8, DIM_VALUE_SHARE 0.75, CLOSE_KERNEL_PX 15, MIN_LINE_POINTS 10).
+  They were chosen on the Madrid and WPT clips of this video, which are not part of the Rotterdam dev/eval split
+  and are never scored; nothing of the frozen pipeline was tuned.
+- **Each shot's court file records** `"fallback": {used, ok_share_frozen, ok_share_fallback, constants}` when the
+  fallback ran; a sample it fitted has `"start": "fallback_previous" | "fallback_next" | "fallback_near_half"`; a
+  frozen sample its recheck refused has `"failed_line_check": true`. summary.csv's note says "court fallback used"
+  or "tried, not used".
+- **The refusal says what failed** (run_clip.no_court_message), after the same first sentence ("This app needs the
+  broadcast camera behind one end of the court."): no live-play shot; no court at all ("no court floor with lines
+  I could fit"); or court lines found but not matched closely enough on enough frames (with the counts).
+- **The time box** (padel.app_rules.youtube_section): a dot is refused with "Write the times with a colon, for
+  example 2:10 and 2:40" instead of being read as a decimal point (whole seconds only; nothing needs fractions of a
+  second there); a part shorter than the page's shortest clip (6 s, padel.viz.clips.MIN_CLIP_SECONDS) is refused,
+  because it can never give a result. Uploads are not given the minimum: a file is what its owner chose, and its
+  refusal comes from the run.
+- **Not changed:** the 90% and 50% rules (a shot is calibrated at 90% of its samples, the court found on half the
+  live shots), the bound, the live-play filter, and everything after the court stage.

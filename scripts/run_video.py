@@ -35,14 +35,17 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_FLIGHT_WORKERS = 4         # the flight stage's processes: leaves cores free on a shared Mac
 
 
-def stages(video: Path, data: Path, prefix: str, workers: int) -> list[tuple[str, list[str]]]:
-    """(name, script and arguments) of every stage, in order."""
+def stages(video: Path, data: Path, prefix: str, workers: int,
+           court_fallback: bool = False) -> list[tuple[str, list[str]]]:
+    """(name, script and arguments) of every stage, in order. court_fallback adds fit_court.py's --court-fallback
+    (the web app's runs, scripts/run_clip.py; off here by default, so a re-run gives the frozen outputs)."""
     on = ["--data", str(data)]
+    fallback = ["--court-fallback"] if court_fallback else []
     return [
         ("detect_shots", ["detect_shots.py", "--video", str(video), *on]),
         ("shot_features", ["shot_features.py", *on]),
         ("prelabel_shots", ["prelabel_shots.py", *on]),
-        ("fit_court", ["fit_court.py", "--no-click-references", *on]),
+        ("fit_court", ["fit_court.py", "--no-click-references", *fallback, *on]),
         ("check_court_jumps", ["check_court_jumps.py", *on]),
         ("players_detect", ["run_players_detect.py", *on]),
         ("ball_wasb", ["run_ball.py", "--model", "wasb_tennis", "--shots", "live", *on]),
@@ -76,11 +79,13 @@ def main() -> None:
     parser.add_argument("--from", dest="start", help="resume at this stage (earlier outputs are kept)")
     parser.add_argument("--to", dest="stop", help="stop after this stage (to time the first stages only)")
     parser.add_argument("--workers", type=int, default=DEFAULT_FLIGHT_WORKERS)
+    parser.add_argument("--court-fallback", action="store_true",
+                        help="the web app's second court fit on shots the frozen fit found no court on (session N)")
     args = parser.parse_args()
     video, data = args.video.resolve(), args.data.resolve()
     if data == (REPO_ROOT / "data").resolve():
         sys.exit("--data must be a new folder: data/ holds the frozen Rotterdam run")
-    all_stages = stages(video, data, args.prefix, args.workers)
+    all_stages = stages(video, data, args.prefix, args.workers, args.court_fallback)
     names = [name for name, _ in all_stages]
     todo = all_stages[names.index(args.start):] if args.start else all_stages
     if args.stop:

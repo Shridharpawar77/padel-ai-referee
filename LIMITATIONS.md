@@ -19,6 +19,46 @@ flights" switches show everything that was hidden.
 
 ## Known failures
 
+### 2026-12-07 (session N): the frozen court fit draws a wrong court on Madrid P1 and passes its own check
+
+- **What:** on Premier Padel Madrid P1's broadcast (a compilation's Madrid point, SOURCES.md), the frozen court fit
+  passes its check (median line error 0.2 to 0.4 px) on a court drawn too short: the centre line lies on the real
+  centre line and the far service line on the net's white tape, which is more than half the line points, while
+  the near service line lies 30 px from any paint. Why it lands there: Madrid's floor is hue 112-113 (the frozen
+  range ends at 112) and dims towards the near wall (value 192 at the wall's middle, under 190 at its corners), so
+  the floor mask ends near the service line and the near-half guess is too short. This is the 2026-12-02 entry
+  below ("the court fit's line error is a self-check, and it can pass a wrong fit") seen on another venue.
+- **Evidence:** `demo/qa/n/court/madrid_f450_frozen_fit_full.jpg` (not committed; docs/final_report_N.md, item 1).
+- **Affects:** the web app on other venues. The app's court fallback (padel.court.fallback, session N) checks each
+  painted line on its own and refuses these fits, but it runs only on shots the frozen fit did not find (fewer
+  than 90% of samples passing). On the 30 s tested the frozen fit passed 84%, so the fallback ran and replaced
+  them with right fits; a Madrid clip where the frozen fit's wrong court passed 90% would be shown wrong.
+- **The line-by-line check on the frozen Rotterdam run** (3 ok samples per shot, 137 in all; report N): it
+  refuses 3. One is visibly off (shot 34, frame 10413: the near-left corner, hidden by a player, about 80 px out);
+  two look right by eye but their far service line is 7.6 px off (shot 30, frame 8491) or missing from the line
+  mask (shot 7, frame 1213). So the check is strict at the far end: it can refuse a usable fit, never pass one the
+  pooled check refuses.
+- **Status:** open. A later version could apply the line-by-line check to every shot in the app's runs (at the
+  cost of those few refusals).
+
+### 2026-12-07 (session N): the app's court fallback assumes a single-colour floor below the net, seen from behind
+
+- **Assumes:** the main camera behind one end, high up, with the near half of a single-colour court in the lower
+  middle of the frame (rows 55-85%, the middle 30% across), where the fallback measures the floor's colour; a
+  floor at least 75% as bright there as in that box; a court whose far half is separated from the near half by
+  the net's darker band. A grey court (Brussels P2 in the same video) has no colour to measure and is refused; a
+  red floor (OpenCV hue near 0, where it wraps) would get a one-sided hue range (none seen so far).
+- **Status:** open; on the clips tried it found Madrid's and a WPT court's lines (every line on paint, checked by
+  eye) and refused the grey court.
+
+### 2026-12-07 (session N): the app's time box read "2.10" as 2.1 seconds (fixed)
+
+- **What:** the YouTube box's start and end accepted decimals, so "2.10" to "2.40" (meant as 2 min 10 s to 2 min
+  40 s) fetched 2.1 to 2.4 s: 10 frames from the video's opening, which showed another tournament. The run then
+  said "no court" (`data/uploads/7413b19f7ce5f447`).
+- **Status:** fixed (padel.app_rules.youtube_section): a dot is refused with a request for a colon, and a part
+  shorter than the page's shortest clip (6 s) is refused.
+
 ### 2026-12-07 (session M): on a short upload the court fit often finds no court, even from the broadcast camera
 
 - **What:** the court stage (`scripts/fit_court.py`) starts each run from one "automatic reference": a cold fit

@@ -19,8 +19,14 @@ Outputs (gitignored):
 method is "auto" if the shot's first good sample started from an automatic
 guess, "ref" if from a clicked reference, "none" if no sample is good.
 
+--court-fallback (the web app's runs only, session N; off by default, so the
+frozen run is unchanged): after the frozen fit, a shot whose fit passed its
+own check on fewer than MIN_SELF_CHECK_OK_SHARE of its samples is fitted
+again (fallback_samples); the result is kept only if more samples pass, under
+the same bound. The shot's file then has a "fallback" record.
+
 Usage:
-    python scripts/fit_court.py
+    python scripts/fit_court.py [--court-fallback]
 """
 
 from __future__ import annotations
@@ -33,12 +39,13 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from padel.court import fit, jumps
+from padel.court import fallback, fit, jumps
 from padel.court.model import model_lines, sample_segment
 from padel.io.derived import add_data_argument, derived_dir, qa_dir, set_data_dir
 from padel.io.meta import make_meta
 from padel.io.video import iter_frames, read_frame
 from padel.splits import split_for_frame
+from padel.viz.clips import MIN_SELF_CHECK_OK_SHARE
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CLICKS = REPO_ROOT / "labels" / "dev" / "court_points.json"
@@ -133,6 +140,78 @@ def shot_method(samples: list[dict]) -> str:
     return "ref" if good[0]["start"] == "click_reference" else "auto"
 
 
+def ok_share(samples: list[dict]) -> float:
+    """Share of a shot's samples whose fit passed its own check (0 for no samples)."""
+    return sum(s["ok"] for s in samples) / len(samples) if samples else 0.0
+
+
+def needs_fallback(samples: list[dict]) -> bool:
+    """Did the frozen fit find no court on this shot, by the web app's and the page's rule (padel.viz.clips:
+    its own check passed on at least MIN_SELF_CHECK_OK_SHARE of the samples)?"""
+    return ok_share(samples) < MIN_SELF_CHECK_OK_SHARE
+
+
+def refit_failed(video: Path, samples: list[dict], references: list[tuple[str, np.ndarray]],
+                 backwards: bool) -> list[dict]:
+    """One pass over a shot's samples, forward or backward in time, with padel.court.fallback.fit_frame. A sample
+    that passed is kept and its H carried to the next sample in the pass; one that failed is fitted again from the
+    carried H (the camera barely moves between samples 10 frames apart), the references and the fallback's own
+    floor guesses, and replaced only if it now passes: the frozen bound (fit.OK_LINE_ERROR_PX) with every painted
+    line on paint (fallback.fit_frame refuses anything else)."""
+    out, carried = [dict(s) for s in samples], None
+    for k in (range(len(out) - 1, -1, -1) if backwards else range(len(out))):
+        if out[k]["ok"]:
+            carried = np.array(out[k]["H"])
+            continue
+        starts = ([("next" if backwards else "previous", carried)] if carried is not None else []) + references
+        H, error, won = fallback.fit_frame(read_frame(video, out[k]["frame"]), [h for _, h in starts])
+        if H is not None and error < fit.OK_LINE_ERROR_PX:
+            start = starts[won][0] if won < len(starts) else "near_half"
+            out[k] = {"frame": out[k]["frame"], "H": np.round(H, 9).tolist(), "line_err_px": round(error, 3),
+                      "ok": True, "start": f"fallback_{start}"}
+            carried = H
+    return out
+
+
+def recheck(video: Path, samples: list[dict]) -> list[dict]:
+    """The samples with each passed sample checked again by padel.court.fallback.lines_on_paint (each painted line
+    on paint, not only their pooled median): one that fails is marked not ok ("failed_line_check"), so the fallback
+    neither keeps nor carries it."""
+    out = []
+    for s in samples:
+        if s["ok"] and not fallback.lines_on_paint(read_frame(video, s["frame"]), np.array(s["H"])):
+            s = dict(s, ok=False, failed_line_check=True)
+        out.append(s)
+    return out
+
+
+def fallback_samples(video: Path, samples: list[dict], references: list[tuple[str, np.ndarray]]) -> list[dict]:
+    """The web app's second try on a shot (session N): the frozen samples checked again line by line, the failed
+    ones fitted again forward, then backward (so the samples before the shot's first good fit start from it), then
+    the jump check again."""
+    forward = refit_failed(video, recheck(video, samples), references, backwards=False)
+    return check_jumps(video, refit_failed(video, forward, references, backwards=True))
+
+
+def apply_fallback(video: Path, shot: dict, doc: dict, references: list[tuple[str, np.ndarray]]) -> dict:
+    """The shot's court file with the fallback applied if the frozen fit needs it: its samples replaced only when
+    more of them pass, and a "fallback" record either way. A shot the frozen fit found is returned unchanged."""
+    if not needs_fallback(doc["samples"]) or "fallback" in doc:
+        return doc
+    samples = fallback_samples(video, doc["samples"], references)
+    used = ok_share(samples) > ok_share(doc["samples"])
+    record = {"used": used, "ok_share_frozen": round(ok_share(doc["samples"]), 3),
+              "ok_share_fallback": round(ok_share(samples), 3), "hue_half_width": fallback.HUE_HALF_WIDTH,
+              "floor_box_rows": fallback.FLOOR_BOX_ROWS, "floor_box_columns": fallback.FLOOR_BOX_COLUMNS,
+              "min_floor_share_in_box": fallback.MIN_FLOOR_SHARE_IN_BOX, "dim_value_share": fallback.DIM_VALUE_SHARE,
+              "close_kernel_px": fallback.CLOSE_KERNEL_PX, "min_line_points": fallback.MIN_LINE_POINTS}
+    print(f"shot {shot['shot_id']}: fallback {'used' if used else 'not used'}, ok {record['ok_share_frozen']:.0%} "
+          f"-> {record['ok_share_fallback']:.0%}", flush=True)
+    if not used:
+        return doc | {"fallback": record}
+    return doc | {"samples": samples, "method": shot_method(samples), "fallback": record}
+
+
 def draw_court(frame: np.ndarray, H: np.ndarray, caption: str) -> np.ndarray:
     """720p copy of the frame with the projected model lines and a caption."""
     image = frame.copy()
@@ -192,11 +271,29 @@ def summary_row(shot: dict, samples: list[dict], method: str) -> dict:
             "visual_verdict": "", "note": "" if shot["main_camera"] else "not main camera (pre-label)"}
 
 
+def run_fallback(video: Path, shot: dict, references: list[tuple[str, np.ndarray]]) -> dict:
+    """apply_fallback on one shot's court file, written back (with its QA image) when it changed; returns the shot's
+    summary row, its note saying whether the fallback was used."""
+    path = court_dir() / f"shot_{shot['shot_id']:03d}.json"
+    doc = json.loads(path.read_text())
+    after = apply_fallback(video, shot, doc, references)
+    if after is not doc:
+        path.write_text(json.dumps(after) + "\n")
+        cv2.imwrite(str(qa_dir() / "court" / f"shot_{shot['shot_id']:03d}.jpg"), qa_image(video, shot, after["samples"]))
+    row = summary_row(shot, after["samples"], after["method"])
+    if "fallback" in after:
+        row["note"] = "; ".join(filter(None, [row["note"], "court fallback " + (
+            "used" if after["fallback"]["used"] else "tried, not used")]))
+    return row
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     # The clicked references are frames of the Rotterdam video: another video must not use them.
     parser.add_argument("--no-click-references", action="store_true",
                         help="ignore labels/dev/court_points.json (for any video but the Rotterdam one)")
+    parser.add_argument("--court-fallback", action="store_true",
+                        help="the web app's second try on shots the frozen fit found no court on (session N)")
     add_data_argument(parser)
     args = parser.parse_args()
     set_data_dir(args.data)
@@ -226,6 +323,8 @@ def main() -> None:
         rows.append(summary_row(shot, samples, method))
         print(f"shot {shot['shot_id']}: {method}, ok {rows[-1]['ok_share']:.0%}, "
               f"median err {rows[-1]['median_line_err_px']} px", flush=True)
+    if args.court_fallback:
+        rows = [run_fallback(video, shot, references) for shot in shots]
     with (court_dir() / "summary.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()

@@ -57,17 +57,19 @@ CLICK_RANSAC_PX = 5.0
 MAX_CENTRE_LINE_TILT_DEG = 15.0     # main camera: the centre line is close to vertical in the image               # a clicked landmark further than this from the fit is an outlier
 
 
-def bright_floor(frame: np.ndarray) -> np.ndarray:
-    """Bright, saturated blue pixels (uint8 0/255), specks removed."""
+def bright_floor(frame: np.ndarray, hue_range: tuple[int, int] = FLOOR_HUE_RANGE) -> np.ndarray:
+    """Bright, saturated blue pixels (uint8 0/255), specks removed. hue_range (OpenCV hue) is the frozen one unless
+    the web app's fallback passes the court's own (padel.court.fallback)."""
     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
-    blue = cv2.inRange(hsv, (FLOOR_HUE_RANGE[0], FLOOR_MIN_SATURATION, FLOOR_MIN_VALUE),
-                       (FLOOR_HUE_RANGE[1], 255, 255))
+    blue = cv2.inRange(hsv, (hue_range[0], FLOOR_MIN_SATURATION, FLOOR_MIN_VALUE),
+                       (hue_range[1], 255, 255))
     return cv2.morphologyEx(blue, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
 
 
-def near_half_mask(frame: np.ndarray) -> np.ndarray | None:
-    """Filled convex hull (uint8 0/255) of the large bright-blue regions, or None if too small."""
-    blue = bright_floor(frame)
+def near_half_mask(frame: np.ndarray, hue_range: tuple[int, int] = FLOOR_HUE_RANGE) -> np.ndarray | None:
+    """Filled convex hull (uint8 0/255) of the large bright-blue regions, or None if too small. hue_range as in
+    bright_floor."""
+    blue = bright_floor(frame, hue_range)
     count, labels, stats, _ = cv2.connectedComponentsWithStats(blue)
     big = [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= FLOOR_MIN_COMPONENT_SHARE * blue.size]
     if not big:
@@ -234,12 +236,21 @@ def fit_frame(frame: np.ndarray, starts: list[np.ndarray]) -> tuple[np.ndarray |
     index is into `starts`, or len(starts) for the near-half guess.
     Returns (None, inf, -1) if nothing plausible was found.
     """
-    lines = line_mask(frame)
     near_half = near_half_mask(frame)
-    edge_distance = None if near_half is None else distance_to(outline(near_half))
     guesses = list(starts)
     if near_half is not None and (guess := guess_from_near_half(near_half)) is not None:
         guesses.append(guess)
+    return refine_starts(frame, guesses, near_half)
+
+
+def refine_starts(frame: np.ndarray, guesses: list[np.ndarray],
+                  near_half: np.ndarray | None) -> tuple[np.ndarray | None, float, int]:
+    """fit_frame's steps for given starting H's: refine each plausible one on the frame's painted lines (and the
+    near-half mask's outline, uint8 0/255, if not None) and keep the plausible fit with the lowest fit_cost.
+    fit_frame passes its starts plus its near-half guess; the web app's fallback (padel.court.fallback) its own.
+    Returns (H, line error in px, index into guesses), or (None, inf, -1)."""
+    lines = line_mask(frame)
+    edge_distance = None if near_half is None else distance_to(outline(near_half))
     best, best_cost, best_error, best_index = None, float("inf"), float("inf"), -1
     for index, guess in enumerate(guesses):
         if not plausible(guess, frame.shape):

@@ -52,6 +52,18 @@ def test_a_bad_youtube_part_is_refused(start, end, words):
     assert words in rules.youtube_section(start, end, rules.LOCAL)
 
 
+@pytest.mark.parametrize("start, end", [("2.10", "2.40"), ("1:05", "2.09"), ("75.5", "90")])
+def test_a_dot_is_never_read_as_a_decimal_point(start, end):
+    # Session N: "2.10" to "2.40" was read as 2.1 to 2.4 seconds and fetched a third of a second.
+    assert "with a colon, for example 2:10 and 2:40" in rules.youtube_section(start, end, rules.LOCAL)
+    assert rules.youtube_section("2:10", "2:40", rules.LOCAL) == (130.0, 160.0)
+
+
+def test_a_part_shorter_than_the_pages_shortest_clip_is_refused():
+    assert "is 3 seconds long" in rules.youtube_section("1:00", "1:03", rules.LOCAL)
+    assert rules.youtube_section("1:00", "1:06", rules.LOCAL) == (60.0, 66.0)
+
+
 def test_the_youtube_download_is_an_argument_list_for_that_part_only(tmp_path):
     url = "https://www.youtube.com/watch?v=MO6ZyevAtdU"
     args = rules.youtube_args(url, 60.0, 80.0, tmp_path / "source_link.mp4")

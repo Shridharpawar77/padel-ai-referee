@@ -21,6 +21,9 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+# A part shorter than the page's shortest clip (a live-play shot of 6 s) can never give a result (session N).
+from padel.viz.clips import MIN_CLIP_SECONDS
+
 
 @dataclass(frozen=True)
 class Mode:
@@ -120,8 +123,10 @@ def upload_suffix(filename: str) -> str | None:
 
 
 def parse_time(text: str) -> float | None:
-    """Seconds from "75", "1:15" or "0:01:15" (h:mm:ss), or None if it is none of those."""
-    if not re.fullmatch(r"\d{1,6}(\.\d+)?|(\d{1,3}:)?\d{1,2}:\d{2}(\.\d+)?", (text or "").strip()):
+    """Seconds from "75", "1:15" or "0:01:15" (h:mm:ss, whole seconds), or None if it is none of those. A dot is
+    not read (session N): "2.10" meant 2 minutes 10 seconds to the person who typed it, and the app had read it as
+    2.1 seconds and fetched a third of a second from the video's start."""
+    if not re.fullmatch(r"\d{1,6}|(\d{1,3}:)?\d{1,2}:\d{2}", (text or "").strip()):
         return None
     seconds = 0.0
     for part in text.strip().split(":"):
@@ -131,11 +136,16 @@ def parse_time(text: str) -> float | None:
 
 def youtube_section(start_text: str, end_text: str, mode: Mode) -> tuple[float, float] | str:
     """(start, end) in seconds for the part of a link to download, or the reason it cannot be used."""
+    if "." in f"{start_text}{end_text}":
+        return "Write the times with a colon, for example 2:10 and 2:40 (minutes:seconds); a dot is not read as one."
     start, end = parse_time(start_text), parse_time(end_text)
     if start is None or end is None:
         return "Give the start and the end as minutes:seconds, for example 1:00 and 1:20."
     if end <= start:
         return "The end must come after the start."
+    if end - start < MIN_CLIP_SECONDS:
+        return (f"This part is {end - start:.0f} seconds long; the page needs a live-play shot of at least "
+                f"{MIN_CLIP_SECONDS:.0f} seconds, so ask for a longer part.")
     return too_long(end - start, mode) or (start, end)
 
 

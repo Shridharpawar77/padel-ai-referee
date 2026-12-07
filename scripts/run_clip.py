@@ -4,8 +4,10 @@ scripts/run_video.py.
 1. scripts/run_video.py's stages, unchanged and in its order: the frozen pipeline with its rules for a video
    nobody labelled (its docstring says which), ending with build_demo.py's clips (overlay.json, events.json,
    scouting.json, and the 720p clip encoded for the web with its index at the front, padel.viz.media.cut_clip).
-2. No court, no guess: right after the court fit, the run stops (exit code 3, <out>/stopped.json) if the fit
-   passed its own check on fewer than half the live shots, or there were none.
+2. No court, no guess: the court fit runs with its fallback on (fit_court.py --court-fallback, session N: a second
+   try only on shots the frozen fit found no court on, never with a looser bound); right after it, the run stops
+   (exit code 3, <out>/stopped.json, a message saying what failed) if the fit passed its own check on fewer than
+   half the live shots, or there were none.
 3. The page's display data for each clip, made the way the demo's 8 clips got theirs (refresh_display.refresh_clip:
    version 1.1's calls, the clean ball, the side view's checked flights, the 3D view's court and cameras, the
    serve block with session L's own-bounce line, and the events from frame 1), and <out>/event_log.json: every
@@ -43,8 +45,13 @@ from run_video import DEFAULT_FLIGHT_WORKERS, REPO_ROOT, run_stage, stages  # no
 # rule for a camera view it can calibrate, session G).
 MIN_CALIBRATED_SHARE = 0.5
 NO_COURT_EXIT = 3
-NO_COURT_MESSAGE = ("This app needs the broadcast camera behind one end of the court. "
-                    "I couldn't find the court lines in this video.")
+# The refusal's first sentence, then what failed (no_court_message), in plain words (session N).
+NO_COURT_FIRST = "This app needs the broadcast camera behind one end of the court."
+NO_LIVE_SHOT = "I couldn't find a live-play shot from the broadcast camera in this video."
+NO_COURT_SEEN = "I couldn't find a padel court in its live-play shots: no court floor with lines I could fit."
+NOT_CLOSE_ENOUGH = ("I found court lines, but couldn't match them to a padel court closely enough: the match held "
+                    "on {frames:.0%} of the frames in {good} of {fitted} live-play shots, and {shots:.0%} of the "
+                    "shots need it.")
 PAGE_STAGE = "page_data"
 OVERLAY_STAGE = "overlay_video"
 COURT_STAGE = "fit_court"          # the stage after which the court check runs
@@ -54,6 +61,12 @@ OVERLAY_CRF = 23                   # x264's default quality: the download is for
 def stage_names() -> list[str]:
     """Every stage of a run, in order: run_video.py's, then the page data and the overlay video."""
     return [name for name, _ in stages(Path("v"), Path("d"), "p", 1)] + [PAGE_STAGE, OVERLAY_STAGE]
+
+
+def clip_stages(video: Path, out: Path, prefix: str, workers: int) -> list[tuple[str, list[str]]]:
+    """The run's stages: run_video.py's with the court fallback on (the app's runs only), then the page data and
+    the overlay video (run here, no script)."""
+    return stages(video, out, prefix, workers, court_fallback=True) + [(PAGE_STAGE, []), (OVERLAY_STAGE, [])]
 
 
 def calibrated_share(summary_csv: Path) -> tuple[int, int]:
@@ -122,12 +135,33 @@ def overlay_videos(out: Path) -> list[str]:
     return [clip["id"] for clip in clips]
 
 
+def any_court_fit(court_dir: Path) -> bool:
+    """Did the court fit make a court (passed or not) on any sample of any shot (derived/court/shot_*.json)?"""
+    return any(sample["H"] is not None for path in court_dir.glob("shot_*.json")
+               for sample in json.loads(path.read_text())["samples"])
+
+
+def no_court_message(out: Path) -> str:
+    """The refusal in plain words: NO_COURT_FIRST, then whether there was no live-play shot, no court at all, or a
+    court not matched closely enough on enough frames."""
+    good, fitted = calibrated_share(out / "derived" / "court" / "summary.csv")
+    if fitted == 0:
+        reason = NO_LIVE_SHOT
+    elif not any_court_fit(out / "derived" / "court"):
+        reason = NO_COURT_SEEN
+    else:
+        reason = NOT_CLOSE_ENOUGH.format(frames=MIN_SELF_CHECK_OK_SHARE, good=good, fitted=fitted,
+                                         shots=MIN_CALIBRATED_SHARE)
+    return f"{NO_COURT_FIRST} {reason}"
+
+
 def stop_without_court(out: Path) -> None:
     """Write <out>/stopped.json with the no-court message and exit with NO_COURT_EXIT."""
     good, fitted = calibrated_share(out / "derived" / "court" / "summary.csv")
-    (out / "stopped.json").write_text(json.dumps({"reason": "no_court", "message": NO_COURT_MESSAGE,
+    message = no_court_message(out)
+    (out / "stopped.json").write_text(json.dumps({"reason": "no_court", "message": message,
                                                   "calibrated": f"{good} of {fitted} live shots"}) + "\n")
-    print(NO_COURT_MESSAGE, f"(court fit passed its check on {good} of {fitted} live shots)", flush=True)
+    print(message, f"(court fit passed its check on {good} of {fitted} live shots)", flush=True)
     sys.exit(NO_COURT_EXIT)
 
 
@@ -142,7 +176,7 @@ def main() -> None:
     video, out = args.video.resolve(), args.out.resolve()
     if out == (REPO_ROOT / "data").resolve():
         sys.exit("--out must be a new folder: data/ holds the frozen Rotterdam run")
-    todo = stages(video, out, args.prefix, args.workers) + [(PAGE_STAGE, []), (OVERLAY_STAGE, [])]
+    todo = clip_stages(video, out, args.prefix, args.workers)
     names = [name for name, _ in todo]
     todo = todo[names.index(args.start):] if args.start else todo
     out.mkdir(parents=True, exist_ok=True)
