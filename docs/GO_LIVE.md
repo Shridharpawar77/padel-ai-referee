@@ -40,6 +40,10 @@ month). Then, in Terminal:
 
 A browser window opens: click "Authorize". Terminal then says the token was saved.
 
+Modal prints a warning that Python 3.10 is end-of-life and that its version 1.7.0 will not support it: only a
+warning. The Modal client the app was checked with (1.6.4) runs on 3.10, and pip on 3.10 installs the newest
+client that still does. The image itself runs Python 3.10.19 (the pipeline's).
+
 ## 2. Deploy
 
 ```
