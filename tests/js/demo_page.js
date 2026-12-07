@@ -60,6 +60,7 @@ element("show-walls").checked = true;   // draw everything in the test, includin
 element("show-raw").checked = false;    // the page opens on session G's clean ball
 element("show-all-tags").checked = false;   // ...and on session H3's typed tags only
 element("live-app").hidden = true;          // index.html's hidden attribute (session M: the live app's line)
+element("try-own").hidden = true;           // ...and session O's button on the front
 
 function fakeFetch(url) {
   const file = path.join(DEMO, url);
@@ -433,6 +434,11 @@ async function checkClip(index) {
   assert.strictEqual(element("live-app").hidden, !liveApp, "the live app's line shows only when its link is set");
   if (liveApp) {
     assert.strictEqual(element("live-app").children[0].href, liveApp);
+  }
+  // Session O: the front's "Try your own clip" button follows the same link, hidden while it is empty.
+  assert.strictEqual(element("try-own").hidden, !liveApp, "the front's button shows only when the link is set");
+  if (liveApp) {
+    assert.strictEqual(element("try-own").href, liveApp);
   }
   console.log(`demo page ok: ${seen.join(", ")}`);
 })().catch((error) => {
