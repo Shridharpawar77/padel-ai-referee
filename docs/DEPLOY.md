@@ -2,9 +2,11 @@
 
 The web app (`scripts/app.py --mode hosted`) in one Docker image (the repo's `Dockerfile`), on **Modal** (a GPU per
 job: your choice, and the one `scripts/go_live.py` checks), or on **Render** or a **Hugging Face Space** (CPUs
-only). Every host runs the same code: uploads only (60 s and 300 MB per clip), one job at a time with at most 5
-waiting, 3 jobs per address per hour, 2 hours of processing per UTC day across everyone, and every upload and result
-deleted 24 hours after its job ends. YouTube links work only in the version you run on your own computer.
+only). Every host runs the same code: uploads (60 s and 300 MB per clip) and YouTube video links (session O: a part
+of up to 60 s, or the whole video if it is that short), one job at a time with at most 5 waiting, 3 jobs per address
+per hour (uploads and links together), 2 hours of processing per UTC day across everyone, and every upload and result
+deleted 24 hours after its job ends. YouTube often blocks downloads from cloud servers: `scripts/go_live.py` says in
+one line whether it answers the hosted app; when it does not, the page says why and suggests uploading the part.
 
 Written on 7 Dec 2026 (session M) without an account anywhere: **nothing here has been deployed, and the image has
 never been built** (no Docker on the Mac it was written on). "What was tested" at the end says what was checked.
@@ -117,7 +119,8 @@ https://render.com/pricing). A 60 s clip on Pro takes about as long as on the fr
 
 See docs/final_report_M.md, item 3, for the details.
 
-- **Tested on this Mac:** the app in hosted mode on port 8010 (the YouTube box gone, a 61 s upload refused before
+- **Tested on this Mac:** the app in hosted mode on port 8010 (in session M without the YouTube box, which session
+  O added with a 60 s limit and tested on this Mac with the Madrid link: docs/final_report_O.md; a 61 s upload refused before
   anything ran, a second upload waiting its turn, a fourth from one address refused, the daily cap's refusal with
   the samples still opening); `deploy/modal_app.py` imported with a stand-in for the `modal` package in a bare
   Python (nothing but `modal` needed), with what it asks Modal for checked (tests/test_modal_app.py); the job's

@@ -2173,3 +2173,57 @@ but not computer vision, without changing what the pipeline found. Display only,
   none once it stopped), the time left, Cancel, and the same states as before.
 - **The run page's fit line** (upload/run_view.js) says "a finer view of the ball's flight" for the whole-rally fit;
   its meaning and timing are unchanged.
+
+### Item 3b: YouTube links in both modes (the one change to the app's server, rules and image)
+
+- **The limit per mode is the mode's own length limit** (`Mode.max_seconds`): 10 minutes on this Mac, as before, and
+  60 seconds in hosted mode, the same as its uploads. Why 60 s hosted: a 10-minute part would need 70 to 100 minutes
+  on the L4 (session M's timings scale about linearly with length), past the job's 30-minute limit and most of the
+  day's 2-hour cap. One number per mode, so uploads and links can never drift apart.
+- **Empty times:** with the video's length from its details, an empty start means 0:00 and an empty end the video's
+  end, so no times runs the whole video when it is within the limit. Without the length (`youtube_section` called
+  with no `duration_s`) both times are still needed, so session M's and N's tests of the times still hold unedited.
+  Times are m:ss, or h:mm:ss past an hour (`parse_time` already read both); a dot is still refused with session N's
+  message.
+- **A video over the limit with a time left empty** is refused with its length: "This video is 1:52:10 long. Pick a
+  part of up to 10 minutes with Start and End." (hosted: 60 seconds); two explicit times over the limit keep the
+  existing "This clip is ... long; the limit here is ..." message.
+- **The details route** (`GET /api/link-details?url=`): yt-dlp's `--dump-single-json --skip-download` on the rebuilt
+  link, with a 45 s time limit (`DETAILS_TIMEOUT_S`; Modal ends a web request at 150 s). It answers the title (the
+  page puts it in with textContent), the length, the frame rate of the format the download would fetch, and whether
+  it fits. A live or upcoming stream, an unknown length, or a frame rate other than 29.97, 30, 59.94 or 60 is
+  refused there, before any download, the frame rate with session N's line.
+- **Its rate limit:** 30 look-ups per address an hour in hosted mode (`details_per_hour`), none on this Mac. Counted in
+  the web process's memory, not in the run folders: a look-up starts no job and costs one yt-dlp call, and a count
+  that starts again when Modal's web container sleeps (after 5 idle minutes) still stops a script from using the app
+  as a YouTube proxy. A refused look-up never reaches yt-dlp.
+- **The server checks everything again at submit,** whatever the page sent: the link rebuilt, the queue and the hour
+  first (a full queue costs no call to YouTube), then the details again (counted as a look-up), then the part with the
+  details' length. Only then is the job queued; the download runs in the job (on Modal, the GPU container), never in
+  the web request. A link run counts exactly as an upload does: the queue, 3 runs per address an hour, the daily cap,
+  deleted after 24 hours.
+- **Hosted mode takes only a YouTube video link** (youtube.com/watch, youtu.be, youtube.com/shorts, with an 11-character
+  id), rebuilt as `https://www.youtube.com/watch?v=<id>`, so a playlist, a start time or any other parameter the user
+  typed never reaches yt-dlp; playlists, channels and other sites are refused. On this Mac any other http(s) link still
+  goes to yt-dlp as before (`Mode.youtube_only`).
+- **Every yt-dlp call** is an argument list with `--ignore-config` (no config files), `--no-playlist`,
+  `--use-extractors youtube` for a YouTube link, `--socket-timeout 20`, `--js-runtimes node` as on the Mac, and "--"
+  before the link; the download also gets `--max-filesize` at the mode's upload cap (300 MB hosted, none on this
+  Mac). Never cookies, an account or a proxy.
+- **The downloaded part is checked with 1 s of slack** (`SECTION_SLACK_S`): yt-dlp cuts at whole frames and its
+  container rounds up (session N's 30 s Madrid part probed 30.06 s), so a 60 s part must not be refused as 61 s.
+- **When YouTube refuses** (a country list, cloud servers, a private or removed video), the message is yt-dlp's own
+  reason after "YouTube refused this link:" (details) or "The download from YouTube failed:" (the job), and the page
+  adds what to do: "Download the part you need and upload it here, or run the app on your own computer." (on this
+  Mac, the first half only).
+- **The image:** yt-dlp 2026.10.21 and yt-dlp-ejs 0.8.0 (the Mac's versions) in requirements-app.txt, and Debian's
+  nodejs (trixie: Node 20) in the Dockerfile, because the Mac's yt-dlp runs YouTube's JavaScript with node. The image
+  is still not built here (no Docker on this Mac).
+- **scripts/go_live.py** now expects the YouTube box in hosted mode with its 60 s and checks that another site's link
+  is refused (its home-page probe asks whether the box is laid out); it asks the hosted app for the Madrid video's
+  details (no download) and prints "YouTube from the hosted app: works" or "YouTube refused the hosted app:
+  <reason>", a line that never stops it. Its check of the re-exported site opens the first clip (`#clip=<id>`), since
+  the site's root is now the front page (item 2).
+- **Tests changed to the new rule:** tests/test_app.py's `test_hosted_mode_has_no_youtube_box_and_no_list_of_runs`
+  (now `test_hosted_mode_has_the_youtube_box_and_no_list_of_runs`), and go_live.py's own dry-run checks
+  (`check_routes`, `check_home` and its probe). Every other test is as it was; the new ones mock yt-dlp.

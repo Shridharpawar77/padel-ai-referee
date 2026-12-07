@@ -5,7 +5,9 @@ Run it after deploying (docs/GO_LIVE.md, step 3):
     ~/.venvs/padel-cv/bin/python scripts/go_live.py <link> --dry-run    # the checks only: changes no file in the repo
 
 The checks, from this Mac (HTTP requests, and headless Chrome through the app's own pages):
-1. the link answers as the app in hosted mode, with no YouTube box (none on the page, and its route answers 404);
+1. the link answers as the app in hosted mode, with the YouTube box and its 60-second limit (session O; another site
+   is refused); and it asks the app for one YouTube video's details (no download) and says in one line whether
+   YouTube answers the hosted app, a line that never stops it (YouTube often blocks cloud servers);
 2. the home page and two samples open with no console error, and every panel of the viewer draws, the video too;
 3. an upload over 60 seconds is refused before anything runs;
 4. the 22.8 s cut of dev 80 (data/app_test/dev80_src24402.mp4, the demo clip's 683 frames), uploaded through the
@@ -38,6 +40,7 @@ import tempfile
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -59,6 +62,8 @@ POLL_S = 10
 WITHIN_FRAMES = 2                               # the brief's matching window for events
 MIN_MATCH_SHARE = 0.9                           # events matched within 2 frames: below this the check fails
 LOG_EVENTS = ("contact", "serve", "rally_start", "rally_end", "outcome")
+HOSTED_LINK_LIMIT_S = 60                        # session O: hosted mode's YouTube parts, as its uploads
+YOUTUBE_CHECK = "https://www.youtube.com/watch?v=A9ABYEeOxOs"   # the Madrid point's video (session N): details only
 # Modal's prices (modal.com/pricing, 2026-12-07): per second.
 PRICE_L4_S, PRICE_CORE_S, PRICE_GIB_S = 0.000206, 0.0000131, 0.00000222
 # This Mac on MPS (docs/final_report_M.md, item 1): a 60 s Rotterdam clip took 505.4 s through scripts/run_clip.py.
@@ -103,18 +108,33 @@ def app_config(link: str) -> dict:
 
 
 def check_routes(link: str, config: dict) -> list[str]:
-    """No YouTube box (config, and its route answers 404), at least two samples; returns lines for the report."""
-    if config.get("youtube") is not False:
-        raise NotLive("the app offers the YouTube box in hosted mode")
-    status = request(f"{link}/api/link", json.dumps({"url": "https://example.com", "start": "0",
-                                                     "end": "5"}).encode())[0]
-    if status != 404:
-        raise NotLive(f"the YouTube route answered HTTP {status}, not 404")
+    """The YouTube box with hosted mode's 60 s, another site refused by its route before anything runs, at least two
+    samples; returns lines for the report."""
+    if config.get("youtube") is not True or config.get("max_seconds") != HOSTED_LINK_LIMIT_S:
+        raise NotLive(f"the hosted app does not offer the YouTube box with its {HOSTED_LINK_LIMIT_S}-second limit")
+    status, body, _ = request(f"{link}/api/link", json.dumps({"url": "https://example.com/video", "start": "0:00",
+                                                              "end": "0:10"}).encode())
+    if status != 400 or "Only a YouTube video link" not in json.loads(body or b"{}").get("error", ""):
+        raise NotLive(f"the link route did not refuse another site (HTTP {status})")
     if len(config.get("samples", [])) < SAMPLES_TO_OPEN:
         raise NotLive(f"the app lists {len(config.get('samples', []))} samples (dist/site/ missing from the image?)")
-    return [f"Hosted mode, no YouTube box (route: 404), {len(config['samples'])} samples, limits "
-            f"{config['max_seconds']:.0f} s and {config['max_mb']:.0f} MB, closed for today: "
-            f"{config['closed_for_today']}."]
+    return [f"Hosted mode with the YouTube box ({config['max_seconds']:.0f} s; another site refused: HTTP 400), "
+            f"{len(config['samples'])} samples, limits {config['max_seconds']:.0f} s and {config['max_mb']:.0f} MB, "
+            f"closed for today: {config['closed_for_today']}."]
+
+
+def youtube_line(link: str) -> str:
+    """Whether YouTube answers the hosted app: the app's details of YOUTUBE_CHECK (no download), in one line. Never a
+    failed check: YouTube often blocks cloud servers, and uploads work either way."""
+    url = f"{link}/api/link-details?url={urllib.parse.quote(YOUTUBE_CHECK, safe='')}"
+    try:
+        status, body, _ = request(url, timeout=120)
+        answer = json.loads(body or b"{}")
+    except (urllib.error.URLError, OSError, ValueError) as error:
+        return f"YouTube refused the hosted app: {type(error).__name__}: {error}"
+    if status == 200 and answer.get("title") is not None:
+        return "YouTube from the hosted app: works"
+    return f"YouTube refused the hosted app: {answer.get('error') or f'HTTP {status}'}"
 
 
 def check_address(link: str) -> list[str]:
@@ -216,8 +236,8 @@ async function home(task) {
   await wait(2500);
   const doc = f.contentDocument;
   const shown = (id) => doc.getElementById(id).getClientRects().length > 0;   // laid out on the page, not only unhidden
-  return { youtube_form_hidden: !shown("link-form"), hosted_line_shown: shown("hosted-youtube"),
-           samples: doc.querySelectorAll("#samples li").length, title: doc.title };
+  return { youtube_form_shown: shown("link-form"), samples: doc.querySelectorAll("#samples li").length,
+           title: doc.title };
 }
 async function upload(task) {
   await open(task.url);
@@ -419,8 +439,8 @@ def check_pages_and_run(link: str, config: dict, clip: Path, reference_run: Path
           f"{RUN_TIMEOUT_S // 60} minutes)", flush=True)
     reports = run_probe(tasks, clip, QA, lambda job: final.update(follow(link, job)), RUN_TIMEOUT_S + 600)
     check_home(reports.get("home"))
-    lines.append(f"The home page opens with no console error, no YouTube box, and {reports['home']['result']['samples']}"
-                 " samples.")
+    lines.append(f"The home page opens with no console error, the YouTube box, and "
+                 f"{reports['home']['result']['samples']} samples.")
     for sample in samples:
         problem = panels_problem(f"sample {sample}", reports.get(f"sample_{sample}"))
         if problem:
@@ -446,9 +466,8 @@ def check_pages_and_run(link: str, config: dict, clip: Path, reference_run: Path
 
 
 def check_home(home: dict | None) -> None:
-    """The home page: no console error, the YouTube box hidden and the hosted line shown in its place."""
-    if home is None or home["errors"] or not home["result"]["youtube_form_hidden"] or \
-            not home["result"]["hosted_line_shown"]:
+    """The home page: no console error, and the YouTube box laid out (session O: hosted mode has it too)."""
+    if home is None or home["errors"] or not home["result"].get("youtube_form_shown"):
         raise NotLive(f"the home page: {home and (home['errors'] or home['result'])}")
 
 
@@ -540,8 +559,10 @@ def check_site(site: Path, link: str) -> list[str]:
     links to the live app, which answers."""
     server = ThreadingHTTPServer(("127.0.0.1", 0), site_handler(site))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    reports = run_probe([{"kind": "viewer", "name": "site", "url": f"http://127.0.0.1:{server.server_port}/"}],
-                        None, QA)
+    # Session O: the site's root is the front page; its first clip opens the viewer (#clip=<id>).
+    first = json.loads((site / "data" / "clips.json").read_text())["clips"][0]["id"]
+    reports = run_probe([{"kind": "viewer", "name": "site",
+                          "url": f"http://127.0.0.1:{server.server_port}/#clip={first}"}], None, QA)
     server.shutdown()
     problem = panels_problem("the new demo page", reports.get("site"))
     if problem:
@@ -593,6 +614,7 @@ def run_checks(link: str, dry_run: bool, sections: dict[str, list[str]]) -> str:
         if not re.fullmatch(r"https?://[^\s\"'<>\\]+", link):
             raise NotLive(f"{link!r} is not a web link (it should start with https://)")
         config = app_config(link)
+        sections["YouTube"].append(youtube_line(link))
         sections["Checks"] += check_routes(link, config) + check_address(link) + check_long_upload(link)
         lines, status = check_pages_and_run(link, config, clip, reference_run)
         sections["Checks"] += lines
@@ -610,7 +632,7 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true", help="the checks only: change no file in the repo")
     args = parser.parse_args()
     link = args.link.strip().rstrip("/")
-    sections = {"Checks": [], "Time and cost": [], "The demo page": []}
+    sections = {"Checks": [], "Time and cost": [], "The demo page": [], "YouTube": []}
     verdict = run_checks(link, args.dry_run, sections)
     report = DRY_REPORT if args.dry_run else REPORT
     write_report(report, link, verdict, sections, args.dry_run)

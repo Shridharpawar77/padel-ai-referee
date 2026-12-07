@@ -65,13 +65,14 @@ file for a while. Wait an hour and run the same command again.
 ~/.venvs/padel-cv/bin/python scripts/go_live.py https://<your-workspace>--padel-ai-referee-web.modal.run
 ```
 
-(Paste your own link from step 2.) It checks the live app from this Mac: the home page and two samples, a 61 s
-upload refused, then the 22.8 s cut of dev 80 uploaded through the page and followed to its results (up to 30
+(Paste your own link from step 2.) It checks the live app from this Mac: the home page (with its YouTube box) and two
+samples, a 61 s upload refused, another site's link refused, then the 22.8 s cut of dev 80 uploaded through the page and followed to its results (up to 30
 minutes; it prints each stage as it goes: the first run also waits for the GPU container to start). It prints each
 stage's time beside this Mac's, the cost of the run, and an estimate for a 60 s clip. Only if every check passes
 does it put the link on the demo page (demo/app.js and the README), export dist/site/ again (the old one is kept
-beside it), check that page, and commit. Its last line is either `Live: <link>` or `Not live yet: <what failed>`;
-the details are in docs/go_live_report.md.
+beside it), check that page, and commit. Its last lines say whether YouTube answers the hosted app ("YouTube from the
+hosted app: works" or "YouTube refused the hosted app: <reason>"; this never stops it: uploads work either way) and
+then `Live: <link>` or `Not live yet: <what failed>`; the details are in docs/go_live_report.md.
 
 To run the checks without changing anything, add `--dry-run` at the end.
 

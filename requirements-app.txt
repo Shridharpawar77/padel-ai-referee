@@ -9,8 +9,9 @@
 #   tested without a GPU (docs/decisions.md, session M).
 # - opencv-python and opencv-contrib-python, as in the venv (rtmlib, trackers and scenedetect require them), so the
 #   image needs libGL (the Dockerfile installs it).
-# Not here: pytest (tests only); yt-dlp and yt-dlp-ejs (hosted mode has no YouTube box). The package itself
-# (src/padel) goes on PYTHONPATH.
+# - yt-dlp and yt-dlp-ejs (session O): hosted mode takes YouTube links too, at the Mac's versions; yt-dlp-ejs runs
+#   YouTube's JavaScript with node, which the Dockerfile installs.
+# Not here: pytest (tests only). The package itself (src/padel) goes on PYTHONPATH.
 annotated-doc==0.0.6
 annotated-types==0.8.0
 anyio==4.16.0
@@ -102,3 +103,5 @@ typing-inspection==0.4.5
 tzdata==2026.6
 urllib3==2.8.0
 wcwidth==0.9.5
+yt-dlp==2026.10.21
+yt-dlp-ejs==0.8.0

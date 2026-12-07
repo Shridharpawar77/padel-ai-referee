@@ -95,3 +95,14 @@ def test_page_script_runs_with_the_live_apps_link_set(tmp_path):
     result = subprocess.run([NODE, str(Path(__file__).parent / "js" / "demo_page.js")], capture_output=True,
                             text=True, timeout=60, env={"DEMO_APP_JS": str(tmp_path / "app.js"), "PATH": "/usr/bin"})
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_every_page_script_parses():
+    """Session O: a page script with a syntax error draws nothing at all (upload/run_view.js had one for a while, found
+    in a browser); node --check reads each one without running it."""
+    scripts = sorted(DEMO.glob("*.js")) + sorted((DEMO.parent / "upload").glob("*.js"))
+    assert len(scripts) == 5                # app.js, view3d.js; home.js, run.js, run_view.js
+    for script in scripts:
+        result = subprocess.run([NODE, "--check", str(script)], capture_output=True, text=True, timeout=60)
+        assert result.returncode == 0, f"{script.name}: {result.stderr}"

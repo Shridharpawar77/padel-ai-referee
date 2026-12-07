@@ -168,13 +168,16 @@ no labels. Not an official referee.
   and a World Padel Tour court, and refuses a grey court:
   [final_report_N.md](docs/final_report_N.md)). The frozen pipeline never
   uses it.
-- **YouTube links** are fetched with yt-dlp on your computer, only the part
-  between the start and the end (at least 6 seconds, at most 10 minutes;
-  times as minutes:seconds with a colon, 2:10, since "2.10" is refused).
-  Use them only for videos you have the right to use: you are downloading
-  the video to your own machine.
+- **YouTube links** are fetched with yt-dlp, only the part between the
+  start and the end (at least 6 seconds, at most 10 minutes; times as
+  minutes:seconds with a colon, 2:10, or h:mm:ss past an hour, since "2.10"
+  is refused). Leave both times empty to run the whole video, up to 10
+  minutes; 60 seconds in the hosted app. The page shows the video's title
+  and length first, and asks for a part when it is longer. Use them only for
+  videos you have the right to use.
 - **Two modes:** `--mode local` (the default, above) and `--mode hosted`, a
-  public page: uploads only (no YouTube box), 60 s and 300 MB per clip, one
+  public page: uploads and YouTube video links (no playlists, channels or
+  other sites), 60 s per clip or part and 300 MB per upload, one
   job at a time with 5 waiting, 3 jobs per address an hour, 2 hours of
   processing per UTC day, every clip and result deleted 24 hours after its
   run; port `$PORT`, or 7860.

@@ -57,11 +57,14 @@ def upload(request, path, name="rally.mp4", address="1.2.3.4"):
     return status, json.loads(body)
 
 
-def test_hosted_mode_has_no_youtube_box_and_no_list_of_runs(server):
+def test_hosted_mode_has_the_youtube_box_and_no_list_of_runs(server, monkeypatch):
+    # Session O: hosted mode has the YouTube box too (it had none), with its uploads' 60 s; another site is refused.
     status, body, _ = server("/api/config")
     config = json.loads(body)
-    assert status == 200 and config["youtube"] is False and config["max_seconds"] == 60 and config["max_mb"] == 300
-    assert server("/api/link", json.dumps({"url": "https://x.y/z", "start": "0", "end": "5"}).encode())[0] == 404
+    assert status == 200 and config["youtube"] is True and config["max_seconds"] == 60 and config["max_mb"] == 300
+    monkeypatch.setattr(app, "fetch_details", lambda link: pytest.fail("another site never reaches yt-dlp"))
+    status, body, _ = server("/api/link", json.dumps({"url": "https://x.y/z", "start": "0", "end": "5"}).encode())
+    assert status == 400 and "Only a YouTube video link" in json.loads(body)["error"] and app.run_folders() == []
     assert json.loads(server("/api/runs")[1]) == []
 
 
@@ -227,3 +230,125 @@ def test_clean_up_deletes_only_runs_that_ended_over_24_hours_ago(tmp_path, monke
     assert sorted(p.name for p in tmp_path.iterdir()) == sorted([recent, running])
     app.set_mode(rules.LOCAL)
     assert app.clean_up(now + 100 * 3600) == []                   # this Mac keeps its runs
+
+
+# ------------------------------------------------------------------ session O: YouTube links in both modes
+# yt-dlp is never called: fetch_details is replaced by a fake that returns a video's details as yt-dlp would.
+
+MADRID = "https://www.youtube.com/watch?v=A9ABYEeOxOs"
+
+
+def fake_details(monkeypatch, duration=446.0, fps=30.0, live=False, title="The Best POINTS in All of Padel HISTORY"):
+    """Replace yt-dlp's details call; returns the list of links it was asked about."""
+    asked = []
+
+    def details(link):
+        asked.append(link)
+        return {"title": title, "duration_s": duration, "live": live, "fps": fps}
+    monkeypatch.setattr(app, "fetch_details", details)
+    return asked
+
+
+def link(request, url=MADRID, start="", end="", address="1.2.3.4"):
+    status, body, _ = request("/api/link", json.dumps({"url": url, "start": start, "end": end}).encode(),
+                              {"X-Forwarded-For": address})
+    return status, json.loads(body)
+
+
+@pytest.mark.parametrize("start, end, part", [("", "", (0.0, 45.0)), ("0:20", "", (20.0, 45.0)),
+                                              ("", "0:30", (0.0, 30.0))])
+def test_empty_times_queue_the_whole_video_or_the_rest_of_it(server, monkeypatch, start, end, part):
+    asked = fake_details(monkeypatch, duration=45.0)
+    status, answer = link(server, "https://youtu.be/A9ABYEeOxOs?t=3", start, end)
+    state = app.read_state(app.UPLOADS / answer["id"])
+    assert status == 200 and (state["start_s"], state["end_s"]) == part and state["state"] == "queued"
+    assert state["link"] == MADRID == asked[0]                  # rebuilt from the video's id
+    assert state["source"] == "The Best POINTS in All of Padel HISTORY"
+
+
+@pytest.mark.parametrize("mode, words", [(rules.LOCAL, "up to 10 minutes"), (rules.HOSTED, "up to 60 seconds")])
+def test_a_video_over_the_limit_is_refused_before_any_download_with_its_length(server, monkeypatch, mode, words):
+    app.set_mode(mode)
+    fake_details(monkeypatch, duration=6730.0)
+    status, answer = link(server)
+    assert status == 400 and answer["error"] == f"This video is 1:52:10 long. Pick a part of {words} with Start and End."
+    assert app.run_folders() == []                               # nothing queued, so nothing downloaded
+    status, details, _ = server(f"/api/link-details?url={MADRID}")
+    details = json.loads(details)
+    assert status == 200 and details["length_text"] == "1:52:10" and details["within_limit"] is False
+
+
+def test_the_time_checks_hold_at_submit_whatever_the_page_sent(server, monkeypatch):
+    fake_details(monkeypatch, duration=446.0)
+    assert "with a colon, for example 2:10 and 2:40" in link(server, start="2.10", end="2.40")[1]["error"]
+    assert "is 3 seconds long" in link(server, start="2:10", end="2:13")[1]["error"]
+    assert "after the video's end" in link(server, start="7:00", end="7:40")[1]["error"]
+    assert app.run_folders() == []
+
+
+@pytest.mark.parametrize("url", ["https://www.youtube.com/playlist?list=PL1234567890",
+                                 "https://www.youtube.com/@premierpadel", "https://vimeo.com/123456"])
+def test_a_playlist_a_channel_or_another_site_is_refused_in_hosted_mode(server, monkeypatch, url):
+    asked = fake_details(monkeypatch)
+    assert link(server, url)[0] == 400
+    status, body, _ = server(f"/api/link-details?url={url}")
+    assert status == 400 and "Only a YouTube video link" in json.loads(body)["error"] and asked == []
+
+
+def test_a_live_stream_or_another_frame_rate_is_refused_from_the_details(server, monkeypatch):
+    fake_details(monkeypatch, fps=25.0)
+    status, body, _ = server(f"/api/link-details?url={MADRID}")
+    assert status == 422 and rules.FRAME_RATES_LINE in json.loads(body)["error"]
+    assert link(server)[0] == 422 and app.run_folders() == []
+    fake_details(monkeypatch, live=True)
+    assert "live stream" in link(server)[1]["error"]
+
+
+def test_youtube_refusing_says_why(server, monkeypatch):
+    monkeypatch.setattr(app, "fetch_details", lambda link: "YouTube refused this link: Video unavailable")
+    status, body, _ = server(f"/api/link-details?url={MADRID}")
+    assert status == 502 and json.loads(body)["error"] == "YouTube refused this link: Video unavailable"
+
+
+def test_the_details_route_is_rate_limited_per_address(server, monkeypatch):
+    app.set_mode(dataclasses.replace(rules.HOSTED, details_per_hour=2))
+    monkeypatch.setattr(app, "LOOKUPS", {})
+    asked = fake_details(monkeypatch)
+    ask = lambda address: server(f"/api/link-details?url={MADRID}", headers={"X-Forwarded-For": address})[0]
+    assert [ask("9.9.9.9"), ask("9.9.9.9"), ask("9.9.9.9"), ask("8.8.8.8")] == [200, 200, 429, 200]
+    assert len(asked) == 3                                       # the refused look-up never reached yt-dlp
+
+
+def test_a_youtube_run_counts_like_an_upload(server, monkeypatch, tmp_path):
+    fake_details(monkeypatch)
+    for _ in range(3):
+        assert link(server, start="1:10", end="1:40")[0] == 200
+    status, answer = link(server, start="1:10", end="1:40")
+    assert status == 429 and "3 runs in the last hour" in answer["error"]
+    write_video(tmp_path / "clip.mp4", 2)
+    assert upload(server, tmp_path / "clip.mp4")[0] == 429      # an upload from the same address too
+    app.set_mode(dataclasses.replace(rules.HOSTED, daily_cap_s=1))
+    make_run({"state": "done", "started": time.time() - 100, "ended": time.time() - 10})
+    status, answer = link(server, start="1:10", end="1:40", address="5.6.7.8")
+    assert status == 503 and answer["error"] == rules.DAILY_CAP_MESSAGE
+
+
+def test_the_download_runs_in_the_job_with_the_size_cap_and_says_why_it_failed(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "UPLOADS", tmp_path)
+    app.set_mode(rules.HOSTED)
+    folder = tmp_path / "0123456789abcdef"
+    folder.mkdir()
+    seen = []
+
+    def run_child(job_folder, args, **popen):
+        seen.append(args)
+        popen["stdout"].write("ERROR: [youtube] A9ABYEeOxOs: The uploader has not made this video available in "
+                              "your country\n")
+        return 1
+    monkeypatch.setattr(app, "run_child", run_child)
+    answer = app.fetch_link(folder, {"link": MADRID, "start_s": 70.0, "end_s": 100.0})
+    assert answer == ("The download from YouTube failed: The uploader has not made this video available in your "
+                      "country")
+    assert seen[0][seen[0].index("--max-filesize") + 1] == str(rules.HOSTED.max_bytes)
+    app.set_mode(rules.LOCAL)
+

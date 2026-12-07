@@ -1,12 +1,12 @@
-"""The AI referee as a web app (session M, built on session G's local app): upload a clip (or, on this Mac, give a
-YouTube link with a start and an end) and get the demo's referee page for it.
+"""The AI referee as a web app (session M, built on session G's local app): upload a clip or give a YouTube link
+(with a start and an end, or none for the whole video) and get the demo's referee page for it.
 
 Two modes from the same code (their limits: padel.app_rules):
-- local (the default): http://localhost:8003 on this Mac; uploads up to 10 minutes, YouTube links fetched with the
+- local (the default): http://localhost:8003 on this Mac; uploads and links up to 10 minutes, links fetched with the
   venv's yt-dlp (only for videos you have the right to use), every run kept in data/uploads/<id>/;
-- hosted: a public page: uploads only (60 s and 300 MB at most), one job at a time with at most 5 waiting, 3 jobs
-  per address per hour, 2 hours of processing per UTC day across everyone, every upload and result deleted 24
-  hours after its job ends; port $PORT (7860 by default).
+- hosted: a public page: uploads and YouTube video links (session O) of 60 s at most (uploads 300 MB), one job at a
+  time with at most 5 waiting, 3 jobs per address per hour, 2 hours of processing per UTC day across everyone, every
+  upload and result deleted 24 hours after its job ends; port $PORT (7860 by default).
 
 Routes:
 - GET  /                         the home page (upload/index.html and upload/home.js)
@@ -15,7 +15,10 @@ Routes:
                                  its salted key: lets scripts/go_live.py check the rate limit's address on a host
 - GET  /api/runs                 earlier runs, newest first (local mode only)
 - POST /api/upload               a video's bytes (header X-Filename: only its suffix is used), checked, then queued
-- POST /api/link                 {"url", "start", "end"} (local mode only): queued, then fetched with yt-dlp
+- GET  /api/link-details?url=   a link's video: title, length, frame rate and whether it fits the limit, from yt-dlp
+                                 without downloading (session O; rate-limited per address in hosted mode)
+- POST /api/link                 {"url", "start", "end"}: checked again against the video's details (empty times: the
+                                 video's start and end), then queued; the job downloads the part with yt-dlp
 - GET  /api/status/<id>          a run: state, stage, stages done, time so far and left, place in the queue, fit
 - POST /api/cancel/<id>          stop a queued or running job and everything it started
 - GET  /run/<id>/                the run's own page: its progress, then the demo's viewer on its clips
@@ -50,6 +53,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.parse
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -109,6 +113,12 @@ WAKE = threading.Event()                   # set when a job is queued, so the wo
 # everything it started (run_clip.py's stages, ffmpeg, yt-dlp).
 CHILDREN: dict[str, subprocess.Popen] = {}
 CHILDREN_LOCK = threading.Lock()
+# Session O: when each address (its salted key) looked up a link's details, for the mode's details_per_hour. Kept in
+# this process's memory: a look-up starts no job and costs only a yt-dlp call, so a count that starts again when the
+# web container sleeps (after minutes without a request) is enough; the runs themselves are counted from the run
+# folders like uploads.
+LOOKUPS: dict[str, list[float]] = {}
+LOOKUPS_LOCK = threading.Lock()
 
 
 # ------------------------------------------------------------------ hooks for a host with shared storage
@@ -251,17 +261,29 @@ def cancel_job(folder: Path) -> None:
 # ------------------------------------------------------------------ one job
 
 def fetch_link(folder: Path, state: dict) -> Path | str:
-    """Download the link's chosen part with the venv's yt-dlp; the file, or why it failed."""
+    """Download the link's chosen part with the venv's yt-dlp (in the job, never in a web request); the file, or why
+    it failed in plain words (yt-dlp's own reason, for example a video not available in this country)."""
     target = folder / "source_link.mp4"
     with (folder / "fetch.log").open("w") as log:
-        code = run_child(folder, rules.youtube_args(state["link"], state["start_s"], state["end_s"], target),
-                         stdout=log, stderr=subprocess.STDOUT)
+        code = run_child(folder, rules.youtube_args(state["link"], state["start_s"], state["end_s"], target,
+                                                    MODE.max_bytes), stdout=log, stderr=subprocess.STDOUT)
     if code != 0 or not target.exists():
-        log = (folder / "fetch.log").read_text()
-        # yt-dlp's reason is its last "ERROR: [site] id: reason" line (for example a video not available here)
-        errors = [line.split(": ", 2)[-1] for line in log.splitlines() if line.startswith("ERROR:")]
-        return "yt-dlp could not fetch the link: " + (errors[-1] if errors else log[-300:])
+        site = "YouTube" if rules.youtube_video_id(state["link"]) else "the video's site"
+        return f"The download from {site} failed: {rules.ytdlp_error((folder / 'fetch.log').read_text())}"
     return target
+
+
+def fetch_details(link: str) -> dict | str:
+    """A link's details from yt-dlp, without downloading (padel.app_rules.parse_details), or why it failed in plain
+    words. The tests replace this function, so no test calls YouTube."""
+    try:
+        done = subprocess.run(rules.details_args(link), capture_output=True, text=True,
+                              timeout=rules.DETAILS_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        return f"YouTube did not answer within {rules.DETAILS_TIMEOUT_S} seconds; please try again."
+    if done.returncode != 0:
+        return "YouTube refused this link: " + rules.ytdlp_error(done.stdout + done.stderr)
+    return rules.parse_details(done.stdout)
 
 
 def normalise(folder: Path, source: Path, out: Path) -> int:
@@ -297,7 +319,7 @@ def prepare(folder: Path, state: dict) -> str | None:
         source = fetch_link(folder, state)
         if isinstance(source, str):
             return source
-        reason = rules.refusal(rules.probe(source), MODE)
+        reason = rules.refusal(rules.probe(source), MODE, rules.SECTION_SLACK_S)
         if reason:
             return reason
     write_state(folder, stage="rewriting at 29.97 fps, 1080p")
@@ -501,7 +523,8 @@ def config() -> dict:
     return {"mode": MODE.name, "max_seconds": MODE.max_seconds,
             "max_mb": None if MODE.max_bytes is None else MODE.max_bytes / 1e6, "youtube": MODE.youtube,
             "keep_hours": MODE.keep_hours, "list_runs": MODE.list_runs, "max_waiting": MODE.max_waiting,
-            "jobs_per_hour": MODE.jobs_per_hour, "samples": sample_ids(),
+            "jobs_per_hour": MODE.jobs_per_hour, "samples": sample_ids(), "youtube_only": MODE.youtube_only,
+            "limit_text": rules.limit_text(MODE),
             "closed_for_today": rules.over_daily_cap(all_states(), time.time(), MODE),
             "closed_message": rules.DAILY_CAP_MESSAGE}
 
@@ -588,16 +611,70 @@ def queue_job(source: str, address: str, video: Path | None, **fields) -> tuple[
     return {"id": folder.name}, HTTPStatus.OK
 
 
+def may_look_up(address: str) -> bool:
+    """Count one detail look-up for this address; False (and not counted) when it has made the mode's
+    details_per_hour in the last hour."""
+    if MODE.details_per_hour is None:
+        return True
+    key, now = rules.address_key(address, address_salt()), time.time()
+    with LOOKUPS_LOCK:
+        recent = [t for t in LOOKUPS.get(key, []) if now - t < rules.RATE_WINDOW_S]
+        allowed = len(recent) < MODE.details_per_hour
+        LOOKUPS[key] = recent + ([now] if allowed else [])
+    return allowed
+
+
+def checked_details(url: str, address: str) -> tuple[str, dict] | tuple[dict, HTTPStatus]:
+    """The link rebuilt and its video's details, both checked: (link, details), or (refusal answer, HTTP status)."""
+    link, reason = rules.link_to_fetch(url, MODE)
+    if reason:
+        return {"error": reason}, HTTPStatus.BAD_REQUEST
+    if not may_look_up(address):
+        return ({"error": f"This address has looked up {MODE.details_per_hour} links in the last hour, the limit "
+                          "here; please try again later."}, HTTPStatus.TOO_MANY_REQUESTS)
+    details = fetch_details(link)
+    if isinstance(details, str):
+        return {"error": details}, HTTPStatus.BAD_GATEWAY
+    refused = rules.details_refusal(details, MODE)
+    if refused:
+        return {"error": refused, **details_answer(details)}, HTTPStatus.UNPROCESSABLE_ENTITY
+    return link, details
+
+
+def details_answer(details: dict) -> dict:
+    """What the page shows about a link's video: its title (escaped by the page), length, and the mode's limit."""
+    duration = details["duration_s"]
+    return {"title": details["title"], "duration_s": duration, "fps": details["fps"],
+            "length_text": None if duration is None else rules.length_text(duration),
+            "limit_s": MODE.max_seconds, "limit_text": rules.limit_text(MODE),
+            "within_limit": duration is not None and duration <= MODE.max_seconds}
+
+
+def link_details(url: str, address: str) -> tuple[dict, HTTPStatus]:
+    """The details route (session O): the link's video, checked, without downloading anything."""
+    checked = checked_details(url, address)
+    if isinstance(checked[0], dict):
+        return checked
+    return details_answer(checked[1]), HTTPStatus.OK
+
+
 def accept_link(body: dict, address: str) -> tuple[dict, HTTPStatus]:
-    """The YouTube route (local mode): check the link and the part to download, then queue the job."""
-    url = str(body.get("url", "")).strip()
-    if not rules.is_web_link(url):
-        return {"error": "A link starts with http:// or https://."}, HTTPStatus.BAD_REQUEST
-    section = rules.youtube_section(str(body.get("start", "")), str(body.get("end", "")), MODE)
+    """The link route: check everything again, whatever the page sent (the link, the video's details, the part with
+    its length from the details), then queue the job; the download runs in the job. Empty times: the video's start
+    and end (session O)."""
+    early = busy(address)                  # a full queue or a used-up hour needs no call to YouTube
+    if early:
+        return {"error": early[0]}, early[1]
+    checked = checked_details(str(body.get("url", "")).strip(), address)
+    if isinstance(checked[0], dict):
+        return checked
+    link, details = checked
+    section = rules.youtube_section(str(body.get("start", "")), str(body.get("end", "")), MODE, details["duration_s"])
     if isinstance(section, str):
         return {"error": section}, HTTPStatus.BAD_REQUEST
     start, end = section
-    return queue_job(url, address, None, link=url, start_s=start, end_s=end, minutes=(end - start) / 60)
+    return queue_job(details["title"][:200] or link, address, None, link=link, start_s=start, end_s=end,
+                     minutes=(end - start) / 60)
 
 
 def make_handler():
@@ -674,6 +751,9 @@ def make_handler():
                                        "key": rules.address_key(self.address(), address_salt())})
             if route == "/api/runs":
                 return self.send_json(all_runs() if MODE.list_runs else [])
+            if route == "/api/link-details" and MODE.youtube:
+                url = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("url", [""])[0]
+                return self.send_json(*link_details(url, self.address()))
             if route.startswith("/api/status/"):
                 folder = run_folder(route[len("/api/status/"):])
                 return self.send_json(status(folder)) if folder else self.not_found()

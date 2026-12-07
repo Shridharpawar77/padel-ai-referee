@@ -1,6 +1,8 @@
 """padel.app_rules (session M): the upload checks, the YouTube arguments, the queue, the rate limit and the
 clean-up rule of the web app, without a server."""
 
+import json
+
 import pytest
 
 from padel import app_rules as rules
@@ -139,3 +141,84 @@ def test_runs_are_deleted_24_hours_after_their_job_ends():
     assert not rules.expired({"state": "running", "created": 0}, 47 * hour, 24)   # a job still going is kept
     assert rules.expired({"state": "running", "created": 0}, 49 * hour, 24)       # unless it was cut off long ago
     assert not rules.expired({"ended": 0}, 100 * hour, None)              # this Mac keeps its runs
+
+
+# ------------------------------------------------------------------ session O: YouTube links in both modes
+
+MADRID = "https://www.youtube.com/watch?v=A9ABYEeOxOs"
+
+
+@pytest.mark.parametrize("start, end, duration, expected", [
+    ("", "", 45.0, (0.0, 45.0)),                      # no times: the whole video
+    ("0:20", "", 45.0, (20.0, 45.0)),                 # a start alone: to the video's end
+    ("", "0:30", 45.0, (0.0, 30.0)),                  # an end alone: from 0:00
+    ("1:00:10", "1:00:40", 7200.0, (3610.0, 3640.0)),  # h:mm:ss past an hour
+    ("2:10", "2:40", 446.0, (130.0, 160.0))])
+def test_empty_times_mean_the_videos_start_and_end(start, end, duration, expected):
+    assert rules.youtube_section(start, end, rules.HOSTED, duration) == expected
+
+
+@pytest.mark.parametrize("mode, words", [(rules.LOCAL, "up to 10 minutes"), (rules.HOSTED, "up to 60 seconds")])
+def test_a_video_over_the_limit_asks_for_a_part_with_its_length(mode, words):
+    answer = rules.youtube_section("", "", mode, 6730.0)
+    assert answer == f"This video is 1:52:10 long. Pick a part of {words} with Start and End."
+    assert "This video is 1:52:10 long" in rules.youtube_section("1:30:00", "", mode, 6730.0)
+    assert "61 seconds long; the limit here is 60 seconds" in rules.youtube_section("0:00", "1:01", rules.HOSTED, 6730.0)
+
+
+def test_a_part_outside_the_video_under_6_s_or_with_a_dot_is_refused():
+    assert "after the video's end (0:45)" in rules.youtube_section("0:30", "0:50", rules.HOSTED, 45.0)
+    assert "The start (1:00) is after the video's end" in rules.youtube_section("1:00", "", rules.HOSTED, 45.0)
+    assert "is 3 seconds long" in rules.youtube_section("0:40", "", rules.HOSTED, 43.0)
+    assert "with a colon, for example 2:10 and 2:40" in rules.youtube_section("2.10", "", rules.HOSTED, 446.0)
+
+
+@pytest.mark.parametrize("url, video_id", [
+    (MADRID, "A9ABYEeOxOs"), ("https://youtu.be/A9ABYEeOxOs?t=70", "A9ABYEeOxOs"),
+    ("https://youtube.com/shorts/A9ABYEeOxOs", "A9ABYEeOxOs"),
+    ("https://m.youtube.com/watch?v=A9ABYEeOxOs&t=5", "A9ABYEeOxOs"),
+    ("https://www.youtube.com/watch?v=A9ABYEeOxOs&list=PL1234567890", "A9ABYEeOxOs"),   # the list is dropped
+    ("https://www.youtube.com/playlist?list=PL1234567890", None), ("https://www.youtube.com/@premierpadel", None),
+    ("https://www.youtube.com/channel/UC1234567890", None), ("https://vimeo.com/123456", None),
+    ("https://www.youtube.com.evil.example/watch?v=A9ABYEeOxOs", None), ("file:///etc/passwd", None),
+    ("https://www.youtube.com/watch?v=short", None)])
+def test_only_a_youtube_video_link_has_a_video_id(url, video_id):
+    assert rules.youtube_video_id(url) == video_id
+
+
+def test_hosted_mode_takes_only_a_youtube_video_rebuilt_from_its_id():
+    assert rules.link_to_fetch("https://youtu.be/A9ABYEeOxOs?si=x", rules.HOSTED) == (MADRID, None)
+    for other in ("https://www.youtube.com/playlist?list=PL1", "https://www.youtube.com/@channel", "https://x.y/z"):
+        assert rules.link_to_fetch(other, rules.HOSTED) == (None, rules.ONLY_YOUTUBE)
+    assert rules.link_to_fetch("https://x.y/z", rules.LOCAL) == ("https://x.y/z", None)     # this Mac, as before
+    assert rules.link_to_fetch("x.y/z", rules.LOCAL)[0] is None
+
+
+def test_every_ytdlp_call_is_an_argument_list_with_no_config_playlist_or_cookies(tmp_path):
+    download = rules.youtube_args(MADRID, 70.0, 100.0, tmp_path / "part.mp4", 300_000_000)
+    details = rules.details_args(MADRID)
+    for args in (download, details):
+        assert args[-2:] == ["--", MADRID] and "--ignore-config" in args and "--no-playlist" in args
+        assert args[args.index("--use-extractors") + 1] == "youtube"
+        assert not {"--cookies", "--cookies-from-browser", "--proxy", "--username"} & set(args)
+    assert download[download.index("--max-filesize") + 1] == "300000000"
+    assert "--skip-download" in details and "--dump-single-json" in details
+    assert "--use-extractors" not in rules.details_args("https://x.y/z")       # another site, on this Mac
+
+
+def test_a_videos_details_refuse_a_live_stream_or_another_frame_rate_before_any_download():
+    def details(**more):
+        return rules.parse_details(json.dumps({"title": "A point", "duration": 446, "fps": 30, **more}))
+    assert details() == {"title": "A point", "duration_s": 446, "live": False, "fps": 30.0}
+    assert rules.details_refusal(details(), rules.HOSTED) is None
+    assert "live stream" in rules.details_refusal(details(is_live=True), rules.HOSTED)
+    assert "live stream" in rules.details_refusal(details(live_status="is_upcoming"), rules.LOCAL)
+    refused = rules.details_refusal(details(fps=25), rules.HOSTED)
+    assert "25 frames per second" in refused and rules.FRAME_RATES_LINE in refused
+    assert rules.details_refusal(details(fps=59.94), rules.HOSTED) is None
+    assert "length" in rules.details_refusal(details(duration=None), rules.HOSTED)
+
+
+def test_ytdlps_reason_is_its_last_error_line():
+    log = "[youtube] A9: Downloading\nERROR: [youtube] A9ABYEeOxOs: Video unavailable. This video is private\n"
+    assert rules.ytdlp_error(log) == "Video unavailable. This video is private"

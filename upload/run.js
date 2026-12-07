@@ -28,6 +28,10 @@ const NEXT_STEPS = {
   refused: "Check the limits on the home page, then try again with another clip or part.",
 };
 
+// A link's download refused (YouTube often blocks servers): what to do, per mode. Never cookies or accounts.
+const YOUTUBE_NEXT = { hosted: "Download the part you need and upload it here, or run the app on your own computer.",
+                       local: "Download the part you need and upload it here." };
+
 function byId(id) {
   return document.getElementById(id);
 }
@@ -132,7 +136,8 @@ function showEnd(run) {
   what.textContent = statusLine(run);
   const next = document.createElement("span");
   next.className = "next";
-  next.textContent = NEXT_STEPS[run.state] || "";
+  const youtube = run.state === "refused" && /download from/.test(run.message || "");
+  next.textContent = youtube ? YOUTUBE_NEXT[run.mode] || YOUTUBE_NEXT.local : NEXT_STEPS[run.state] || "";
   message.replaceChildren(what, next);
 }
 

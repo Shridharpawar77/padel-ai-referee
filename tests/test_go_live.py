@@ -1,6 +1,8 @@
 """scripts/go_live.py's pure parts (session M): the link going onto the demo page and the README, the event
 matching against the Mac's run, what it reads from deploy/modal_app.py, a viewer's report, and a wrong link."""
 
+import json
+
 import pytest
 
 from conftest import load_script
@@ -57,3 +59,42 @@ def test_a_viewer_report_fails_on_a_console_error_or_an_empty_panel():
 def test_a_wrong_link_stops_with_a_plain_message():
     with pytest.raises(go_live.NotLive, match="does not answer as the app"):
         go_live.app_config("http://127.0.0.1:9")                               # nothing listens on port 9
+
+
+# ------------------------------------------------------------------ session O: the YouTube box in hosted mode
+
+HOSTED_CONFIG = {"mode": "hosted", "youtube": True, "max_seconds": 60, "max_mb": 300, "closed_for_today": False,
+                 "samples": ["shot_020", "shot_018"]}
+
+
+def test_the_hosted_app_must_offer_the_youtube_box_and_refuse_another_site(monkeypatch):
+    refused = (400, json.dumps({"error": "Only a YouTube video link works here: ..."}).encode(), {})
+    monkeypatch.setattr(go_live, "request", lambda url, data=None, headers=None, timeout=120: refused)
+    assert "with the YouTube box (60 s" in go_live.check_routes("http://app", HOSTED_CONFIG)[0]
+    with pytest.raises(go_live.NotLive, match="YouTube box"):
+        go_live.check_routes("http://app", {**HOSTED_CONFIG, "youtube": False})      # session M's hosted mode
+    monkeypatch.setattr(go_live, "request", lambda url, data=None, headers=None, timeout=120: (200, b"{}", {}))
+    with pytest.raises(go_live.NotLive, match="did not refuse another site"):
+        go_live.check_routes("http://app", HOSTED_CONFIG)
+
+
+def test_the_home_page_must_lay_out_the_youtube_box():
+    go_live.check_home({"errors": [], "result": {"youtube_form_shown": True, "samples": 8}})
+    with pytest.raises(go_live.NotLive):
+        go_live.check_home({"errors": [], "result": {"youtube_form_shown": False, "samples": 8}})
+
+
+def test_one_line_says_whether_youtube_answers_the_hosted_app_and_never_stops_it(monkeypatch):
+    asked = []
+
+    def answer(status, body):
+        def fake(url, data=None, headers=None, timeout=120):
+            asked.append(url)
+            return status, json.dumps(body).encode(), {}
+        return fake
+    monkeypatch.setattr(go_live, "request", answer(200, {"title": "The Best POINTS", "duration_s": 446}))
+    assert go_live.youtube_line("http://app") == "YouTube from the hosted app: works"
+    assert asked[0] == "http://app/api/link-details?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DA9ABYEeOxOs"
+    monkeypatch.setattr(go_live, "request", answer(502, {"error": "YouTube refused this link: Sign in to confirm"}))
+    assert go_live.youtube_line("http://app") == ("YouTube refused the hosted app: YouTube refused this link: Sign in "
+                                                  "to confirm")

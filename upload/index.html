@@ -74,24 +74,26 @@
               <label for="link">YouTube link</label>
               <input type="url" id="link" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" required>
             </div>
+            <div id="link-facts" class="video-facts" aria-live="polite" hidden></div>
             <div class="times">
               <div class="field">
                 <label for="start">Start (m:ss)</label>
-                <input type="text" id="start" placeholder="2:10" inputmode="numeric" autocomplete="off" required>
+                <input type="text" id="start" placeholder="2:10" inputmode="numeric" autocomplete="off">
+                <p id="start-error" class="field-error" hidden></p>
               </div>
               <div class="field">
                 <label for="end">End (m:ss)</label>
-                <input type="text" id="end" placeholder="2:40" inputmode="numeric" autocomplete="off" required>
+                <input type="text" id="end" placeholder="2:40" inputmode="numeric" autocomplete="off">
+                <p id="end-error" class="field-error" hidden></p>
               </div>
             </div>
-            <button type="submit" class="button primary" id="link-run">Download that part and run</button>
+            <button type="submit" class="button primary" id="link-run" disabled>Download and run</button>
           </form>
           <p id="link-note" class="note" hidden>Write the times as minutes:seconds with a colon, for example 2:10 to
             2:40. Only the part between the two times is downloaded (at least 6 seconds, at most 10 minutes),
             with yt-dlp on this computer. A link is only for videos you have the right to use: you are downloading it
             to your own computer. The footage stays in <code>data/uploads/</code> and is never committed.</p>
-          <p id="hosted-youtube" class="note" hidden>YouTube links work in the version you run on your own computer.
-            Here, please upload the file.</p>
+          <p id="link-empty" class="note" hidden>Leave both empty to run the whole video (up to 10 minutes).</p>
           <div id="link-message" class="message" hidden></div>
         </div>
       </div>

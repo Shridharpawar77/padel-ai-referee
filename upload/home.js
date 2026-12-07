@@ -1,6 +1,6 @@
 "use strict";
-// The home page of scripts/app.py: the samples, the upload box and the YouTube box (on this computer).
-// Every text from a user or a server goes in with textContent, never as HTML.
+// The home page of scripts/app.py: the samples, the upload box and the YouTube box (both modes since session O).
+// Every text from a user or a server (a video's title too) goes in with textContent, never as HTML.
 
 // Session O: the footer's links; each shows only once it is set.
 const CODE_URL = "https://github.com/Shridharpawar77/padel-ai-referee";
@@ -24,17 +24,26 @@ function element(tag, className, text) {
 // scripts/run_clip.py); the message itself is shown as it is.
 const NEXT_STEPS = [
   [/not a video|mp4, mov or mkv/, "Upload an mp4, mov or mkv file, as exported from your video editor or phone."],
+  [/Only a YouTube video link/, "Paste the link of one YouTube video (on YouTube: Share, then Copy link)."],
+  [/live stream/, "Pick a recorded video, or try again once the stream is saved as one."],
+  [/Pick a part/, "Fill in Start and End with a part within the limit."],
   [/long; the limit/, "Cut the part you want (one rally is plenty) and upload that."],
   [/MB; the limit/, "Export the clip at a lower quality, or cut it shorter."],
-  [/fps/, "Export the clip at 30 or 60 frames per second (29.97 and 59.94 work too)."],
+  [/fps|frames per second/, "Use a video at 30 or 60 frames per second (29.97 and 59.94 work too)."],
   [/16:9/, "Upload the full broadcast picture, without black bars or cropping."],
-  [/already waiting|runs in the last hour|share of work/, "Please try again later; the samples above open any time."],
+  [/already waiting|in the last hour|share of work/, "Please try again later; the samples above open any time."],
   [/cut off|connection/, "Check your connection and try again."],
-  [/colon|minutes:seconds|after the start|seconds long; the page needs/, "Fix the times and run it again."],
-  [/yt-dlp|YouTube/, "Download the part you need and upload it here, or run the app on your own computer."],
+  [/colon|minutes:seconds|after the start|seconds long; the page needs|video's end/, "Fix the times and run it again."],
 ];
+// YouTube refused (it often blocks servers, some countries, private or removed videos): never cookies or accounts.
+const YOUTUBE_NEXT = { hosted: "Download the part you need and upload it here, or run the app on your own computer.",
+                       local: "Download the part you need and upload it here." };
+let appMode = "local";                 // set from /api/config
 
 function nextStep(text) {
+  if (/YouTube refused|download from|yt-dlp|did not answer/.test(text)) {
+    return YOUTUBE_NEXT[appMode] || YOUTUBE_NEXT.local;
+  }
   const found = NEXT_STEPS.find(([pattern]) => pattern.test(text));
   return found ? found[1] : "Please try again; if it keeps failing, try another clip.";
 }
@@ -131,14 +140,186 @@ function sendFile(file) {
 
 async function sendLink(event) {
   event.preventDefault();
+  if (byId("link-run").disabled) {
+    return;
+  }
+  byId("link-run").disabled = true;
+  say("Checking the link again, then queueing the run…", false, "link-message");
   const body = { url: byId("link").value, start: byId("start").value, end: byId("end").value };
   const response = await fetch("/api/link", { method: "POST", body: JSON.stringify(body) });
   const answer = await response.json();
   if (answer.id) {
     window.location.href = `/run/${answer.id}/`;
+    return;
+  }
+  const field = timeField(answer.error || "");
+  if (field) {
+    byId("link-message").hidden = true;
+    fieldError(field, answer.error);
   } else {
     say(answer.error || `HTTP ${response.status}`, true, "link-message");
   }
+  checkPart();
+}
+
+// ------------------------------------------------------------------ the YouTube box (session O)
+// When a link is entered the page asks the server for its video's details (no download) and shows its title and
+// length. Within the mode's limit the times are optional (empty: the video's start and end); over it, Start and End
+// are needed and Run stays off until the part is valid. The server checks everything again at submit
+// (padel.app_rules.youtube_section); these checks only say it sooner, beside the field they are about.
+
+const DETAILS_WAIT_MS = 600;           // look a link up once the typing pauses this long
+const MIN_PART_S = 6;                  // the page's shortest clip (padel.viz.clips.MIN_CLIP_SECONDS)
+const SECTION_SLACK_S = 1;             // padel.app_rules.SECTION_SLACK_S: an end may sit this far past the video's
+const DOT_MESSAGE = "Write the times with a colon, for example 2:10 and 2:40 (minutes:seconds); a dot is not " +
+  "read as one.";
+const linkBox = { limit: 600, limitText: "10 minutes", details: null, asked: 0, timer: null };
+
+// Seconds from "75", "1:15" or "1:00:15" (whole seconds), null otherwise: padel.app_rules.parse_time's forms.
+function parseClock(text) {
+  if (!/^(\d{1,6}|(\d{1,3}:)?\d{1,2}:\d{2})$/.test(text)) {
+    return null;
+  }
+  return text.split(":").reduce((seconds, part) => seconds * 60 + Number(part), 0);
+}
+
+// A length as the server writes it ("1:52:10", "7:26").
+function lengthText(seconds) {
+  const whole = Math.round(seconds);
+  const hours = Math.floor(whole / 3600);
+  const rest = whole % 3600;
+  const mmss = `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}`;
+  return hours ? `${hours}:${mmss.padStart(5, "0")}` : mmss;
+}
+
+// A part's length as padel.app_rules.too_long writes it: seconds under 2 minutes, else minutes.
+function clipLength(seconds) {
+  return seconds < 120 ? `${Math.round(seconds)} seconds` : `${(seconds / 60).toFixed(1)} minutes`;
+}
+
+// The field a server's refusal is about, from its words; null when it is about neither time.
+function timeField(text) {
+  if (text.startsWith("Write the times with a colon")) {
+    return byId("start").value.includes(".") ? "start" : "end";
+  }
+  if (/^The start /.test(text)) {
+    return "start";
+  }
+  return /^(The end |This part is |This clip is |Give the start)/.test(text) ? "end" : null;
+}
+
+function fieldError(field, text) {
+  byId(`${field}-error`).hidden = !text;
+  byId(`${field}-error`).textContent = text || "";
+  byId(field).setAttribute("aria-invalid", text ? "true" : "false");
+}
+
+// What is wrong with the part, as { field, text }, or null: the server's rules with the video's length.
+function partProblem() {
+  const startText = byId("start").value.trim();
+  const endText = byId("end").value.trim();
+  const duration = linkBox.details.duration_s;
+  for (const [field, text] of [["start", startText], ["end", endText]]) {
+    if (text.includes(".")) {
+      return { field, text: DOT_MESSAGE };
+    }
+    if (text && parseClock(text) === null) {
+      return { field, text: "Give the start and the end as minutes:seconds, for example 1:00 and 1:20." };
+    }
+  }
+  const start = startText ? parseClock(startText) : 0;
+  const end = endText ? parseClock(endText) : duration;
+  if (start >= duration) {
+    return { field: "start", text: `The start (${lengthText(start)}) is after the video's end (${lengthText(duration)}).` };
+  }
+  if (end > duration + SECTION_SLACK_S) {
+    return { field: "end", text: `The end (${lengthText(end)}) is after the video's end (${lengthText(duration)}).` };
+  }
+  if (end <= start) {
+    return { field: "end", text: "The end must come after the start." };
+  }
+  if (end - start < MIN_PART_S) {
+    return { field: "end", text: `This part is ${Math.round(end - start)} seconds long; the page needs a live-play ` +
+      `shot of at least ${MIN_PART_S} seconds, so ask for a longer part.` };
+  }
+  if (end - start > linkBox.limit) {
+    return { field: null, text: (!startText || !endText) ? "" :
+      `This clip is ${clipLength(end - start)} long; the limit here is ${linkBox.limitText}.` };
+  }
+  return null;
+}
+
+// Run is on only for a looked-up video and a valid part; a problem shows beside its field.
+function checkPart() {
+  fieldError("start", "");
+  fieldError("end", "");
+  const ready = linkBox.details && !linkBox.details.error;
+  const problem = ready ? partProblem() : null;
+  if (problem && problem.text) {
+    fieldError(problem.field || "end", problem.text);
+  }
+  byId("link-run").disabled = !ready || Boolean(problem);
+}
+
+function showFacts(details) {
+  const facts = byId("link-facts");
+  facts.hidden = false;
+  const title = element("strong", "", details.title || "Untitled video");
+  const length = details.length_text ? `${details.length_text} long. ` : "";
+  const guide = details.within_limit ? "Leave the times empty to run the whole video, or pick a part." :
+    `This video is ${details.length_text} long. Pick a part of up to ${details.limit_text} with Start and End.`;
+  facts.replaceChildren(title, element("span", "", details.within_limit ? `${length}${guide}` : guide));
+  for (const field of ["start", "end"]) {
+    byId(field).required = !details.within_limit;
+  }
+}
+
+async function lookUp() {
+  const url = byId("link").value.trim();
+  const asked = ++linkBox.asked;
+  linkBox.details = null;
+  byId("link-message").hidden = true;
+  byId("link-facts").hidden = true;
+  checkPart();
+  if (!/^https?:\/\/\S+$/.test(url)) {
+    return;
+  }
+  say("Looking the video up…", false, "link-message");
+  const response = await fetch(`/api/link-details?url=${encodeURIComponent(url)}`);
+  const answer = await response.json();
+  if (asked !== linkBox.asked) {              // the link changed meanwhile: a newer look-up answers
+    return;
+  }
+  byId("link-message").hidden = true;
+  linkBox.details = answer;
+  if (answer.title !== undefined) {
+    showFacts(answer);
+  }
+  if (answer.error) {
+    say(answer.error, true, "link-message");
+  }
+  checkPart();
+}
+
+function wireLinkBox(config) {
+  linkBox.limit = config.max_seconds;
+  linkBox.limitText = config.limit_text;
+  byId("link-empty").hidden = false;
+  byId("link-empty").textContent = `Leave both empty to run the whole video (up to ${config.limit_text}).`;
+  if (config.mode === "hosted") {           // the note's facts differ on a server; its rules (colon, 6 s) do not
+    byId("link-note").textContent = "Write the times as minutes:seconds with a colon, for example 2:10 to 2:40. " +
+      `Only the part between the two times is downloaded (at least 6 seconds, at most ${config.limit_text}), to ` +
+      "this app's server. A link is only for videos you have the right to use. The part and its results are " +
+      `deleted ${config.keep_hours} hours after the run.`;
+  }
+  byId("link").addEventListener("input", () => {
+    clearTimeout(linkBox.timer);
+    linkBox.timer = setTimeout(lookUp, DETAILS_WAIT_MS);
+  });
+  for (const field of ["start", "end"]) {
+    byId(field).addEventListener("input", checkPart);
+  }
+  byId("link-form").addEventListener("submit", sendLink);
 }
 
 const ENDED = ["refused", "failed", "no_court", "no_clip", "cancelled", "interrupted"];
@@ -200,12 +381,14 @@ function showFooterLinks() {
 async function init() {
   showFooterLinks();
   const config = await (await fetch("/api/config")).json();
+  appMode = config.mode;
   byId("limits").textContent = describeLimits(config);
   byId("link-form").hidden = !config.youtube;
   byId("link-note").hidden = !config.youtube;
-  byId("hosted-youtube").hidden = config.youtube;
   byId("privacy").hidden = !config.keep_hours;
-  byId("link-form").addEventListener("submit", sendLink);
+  if (config.youtube) {
+    wireLinkBox(config);
+  }
   if (config.closed_for_today) {
     closeForToday(config.closed_message);
   } else {
