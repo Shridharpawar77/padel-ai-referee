@@ -2011,3 +2011,13 @@ is about the app (limits, time limits, queue sizes), not about the results.
   dropped. Uploads land in the container's temporary folder first (item 2).
 - **Memory:** 16 GiB for the job container (the Mac's runs did not record their peak; RF-DETR, WASB and the
   1080p frames fit well within it on the Mac's 16 GB alongside everything else).
+- **The image has no git, so the outputs' commit comes from the deploy** (found while checking the job's body in a
+  folder laid out like the image): every stage's meta block ran `git rev-parse HEAD` with check=True
+  (`padel.io.meta.code_version`, and `padel.evaluation.meta.code_commit` in the rallies stage), so the first stage
+  on Modal would have failed. Both now fall back, only where git or .git is missing, to `PADEL_CODE_COMMIT`, which
+  deploy/modal_app.py sets as an image layer of its own from the deploying repo's `git rev-parse HEAD` ("+dirty"
+  if tracked files differ), or "unknown" (Render, a Space). On this Mac git answers, so nothing changes (no output
+  of the frozen run is touched; the fingerprint stays). Installing git in the image instead would not help: .git is
+  left out of the build context, and should be.
+- **The web container reloads the Volume for a run's state, page and data, not for its videos** (a browser asks for
+  a video in many small ranges, and videos never change once written).

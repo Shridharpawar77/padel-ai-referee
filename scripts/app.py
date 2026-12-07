@@ -649,12 +649,17 @@ def make_handler():
                 remaining = last - first + 1
                 while remaining > 0:
                     chunk = f.read(min(CHUNK_BYTES, remaining))
-                    self.wfile.write(chunk)
+                    try:
+                        self.wfile.write(chunk)
+                    except (BrokenPipeError, ConnectionResetError):   # the browser stopped reading: it seeks or left
+                        return
                     remaining -= len(chunk)
 
         def do_GET(self) -> None:
             route = self.path.split("?")[0]
-            if route.startswith(("/api/", "/run/", "/runs/")):
+            # A run's state, page and data may have changed on another container; its videos never change, and a
+            # browser asks for a video in many small ranges, so those requests skip the reload.
+            if route.startswith(("/api/", "/run/", "/runs/")) and "/media/" not in route:
                 before_read()
             if route in ("/", "/index.html"):
                 return self.send_file(REPO / "upload" / "index.html")

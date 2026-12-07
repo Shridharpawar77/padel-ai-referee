@@ -1,0 +1,17 @@
+# What the app's image leaves out (session M; the Dockerfile, and deploy/modal_app.py reads this list too): footage
+# and run data (data/, with every scratch folder), weights (fetched at build time instead), the older site copies,
+# probe pages and fresh-clone checks, the demo's own media and QA images, logs, git and caches.
+# dist/site/ (the 8 samples) stays.
+data
+weights
+logs
+dist/site_*
+dist/clone_*
+dist/probe*
+demo/media
+demo/qa
+.git
+.venv
+.pytest_cache
+**/__pycache__
+*.egg-info

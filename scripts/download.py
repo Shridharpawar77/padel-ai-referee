@@ -16,6 +16,7 @@ Usage (from the repo root, with the venv):
     python scripts/download.py --check      # check only, no network
     python scripts/download.py --skip-video
     python scripts/download.py --kuwait     # also the Kuwait 2026 window, another match (never tuned on)
+    python scripts/download.py --app        # only what the web app loads (a server's build: Dockerfile, Modal)
 Needs ffmpeg and ffprobe (the video checks) and node (yt-dlp's YouTube challenge solver).
 """
 
@@ -62,6 +63,9 @@ WEIGHT_FILES = [
      "ac4f8c4b88af6d963118cbf40ad93176d092abbedfcb752601ae1866352656e6"),
 ]
 TRANSNETV2_SHA256 = "a313d0b3bebfa9a71914b375bfdf918a30b5c3b1e6be51972d35dd8078b442de"
+# What the web app's pipeline loads (session M; --app): all but TrackNetV3, which only the ball bake-off ran (the
+# pipeline's ball stage is WASB).
+APP_WEIGHT_FILES = [entry for entry in WEIGHT_FILES if not entry[0].startswith("tracknetv3/")]
 
 # Another match, never tuned on (session E's item 9): the Kuwait 2026 men's final highlights, the window
 # 60-240 s fixed before anyone looked at it. 1080p at the highest frame rate, no audio; YouTube gave
@@ -100,6 +104,7 @@ def fetch_url(url: str, dest: Path) -> None:
 def fetch_weight(relative: str, how: str, source: str) -> None:
     """Fetch one weights file the way its source serves it."""
     dest = WEIGHTS / relative
+    dest.parent.mkdir(parents=True, exist_ok=True)     # a fresh machine (the app's image) has no weights/ yet
     if how == "gdown":
         subprocess.run([sys.executable, "-m", "gdown", source, "-O", str(dest)], check=True)
     elif how == "gdown_zip":           # TrackNetV3: one zip with both checkpoints, unpacked flat
@@ -124,10 +129,10 @@ def fetch_weight(relative: str, how: str, source: str) -> None:
         raise ValueError(f"unknown way to fetch {relative}: {how}")
 
 
-def check_weights(fetch: bool) -> list[str]:
+def check_weights(fetch: bool, files: list[tuple] = WEIGHT_FILES) -> list[str]:
     """Fetch missing weights (if asked), then check every SHA-256; returns the problems."""
     problems = []
-    for relative, how, source, expected in WEIGHT_FILES:
+    for relative, how, source, expected in files:
         path = WEIGHTS / relative
         if not path.exists() and fetch:
             fetch_weight(relative, how, source)
@@ -212,9 +217,11 @@ def main() -> None:
     parser.add_argument("--check", action="store_true", help="check what is there; download nothing")
     parser.add_argument("--skip-video", action="store_true")
     parser.add_argument("--kuwait", action="store_true", help="also the Kuwait 2026 window (another match)")
+    parser.add_argument("--app", action="store_true",
+                        help="only the weights the web app's pipeline loads (no TrackNetV3), and no video")
     args = parser.parse_args()
-    problems = check_weights(fetch=not args.check)
-    if not args.skip_video:
+    problems = check_weights(fetch=not args.check, files=APP_WEIGHT_FILES if args.app else WEIGHT_FILES)
+    if not args.skip_video and not args.app:
         if not VIDEO.exists() and not args.check:
             fetch_video()
         problems += check_video()

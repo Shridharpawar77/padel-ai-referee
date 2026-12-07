@@ -1,5 +1,10 @@
 # Final report, session M (the AI referee as a web app)
 
+> **A licence question to decide before you deploy.** The pose weights (RTMPose-m body7, OpenMMLab) state no
+> licence of their own, and four of their seven training sets have research-only terms (SOURCES.md), so **no
+> licence clearly lets a public server use them.** The other four weights files (RF-DETR Small, OpenCLIP, WASB,
+> TransNetV2) are Apache-2.0 or MIT and do. Ways to solve it: docs/GO_LIVE.md, at its top.
+
 **This start (the updated plan): 06:41:27 (+04), Mon 7 Dec 2026** (the runner's try 1 of this plan: 06:41:24). The
 time rules count from it: item 3 starts by 11:41 at the latest; nothing new but item 6 and the report after 16:41;
 everything stopped at 18:11; M.done by 18:41. An earlier start ran the plan before you updated it, 05:56:57 to
@@ -22,11 +27,11 @@ item 2 lines). Built on, not discarded.
 | --- | --- | --- |
 | 0. Start checks | 05:57, again 06:41 | done |
 | Baseline stills | 05:59 | done: `demo/qa/m/baseline/` (48 stills, no console error) |
-| 1. One clip in, the demo's page out | 06:00 | **done** 06:30, committed cd91193; timings finished 06:39 (below) |
-| 2. The web app | 06:10 (earlier start), 06:55 | **done** 07:23, committed (tests and stills below) |
-| 3. Ready to host | 06:27 (earlier start) | started by the earlier start, to the old plan |
-| 4. go_live.py | | |
-| 5. README, the demo page and the checks | | |
+| 1. One clip in, the demo's page out | 06:00 | **done** 06:30, committed cd91193; timings finished 06:39; compared again with the demo's own pixels 06:54 to 07:17 (below) |
+| 2. The web app | 06:10 (earlier start), 06:55 | **done** 07:23, committed cfafef4 (tests and stills below) |
+| 3. Ready to host | 06:27 (earlier start), 07:00 | **done** 07:54, committed (below) |
+| 4. go_live.py | 07:13 | written; its dry run against hosted mode on this Mac running |
+| 5. README, the demo page and the checks | 07:22 | README and demo/app.js changed, not yet checked |
 | 6. Report and finish | | |
 
 ## Item 1: one clip in, the demo's page out
@@ -198,3 +203,122 @@ page check), `home_hosted.png`, `run_waiting_hosted.png`, `home_hosted_closed.pn
 **Left as it is:** before the fit is ready, the side view's "Flights" switch shows its default "whole-rally fit"
 (disabled) while the checked flights are drawn; the caption says which are drawn. Fixed in item 5 with the demo's
 other change (it touches demo/app.js, so the regression check covers it).
+
+## Item 3: ready to host
+
+**Licences first** (also at the top of this report and of docs/GO_LIVE.md):
+
+| Weights file (what loads it) | Size | Source | Licence | A public server may use it? |
+| --- | ---: | --- | --- | --- |
+| RTMPose-m body7 `end2end.onnx` (pose) | 54 MB | download.openmmlab.com | none stated for the weights; MMPose's code Apache-2.0; 4 of 7 training sets research-only | **unclear** |
+| RF-DETR Small `rf-detr-small.pth` (players) | 386 MB | repo.roboflow.com | Apache-2.0 | yes |
+| OpenCLIP ViT-B/32 LAION-2B (shot types) | 605 MB | Hugging Face, laion | MIT | yes |
+| WASB tennis `wasb_tennis_best.pth.tar` (ball) | 6 MB | Google Drive (WASB-SBDT's model zoo) | MIT (the repository's) | yes |
+| TransNetV2 (camera cuts) | 31 MB | inside transnetv2-pytorch 1.0.5 (PyPI) | MIT | yes |
+
+`scripts/download.py --app` fetches the first four from their sources into `weights/` and checks each SHA-256
+(TransNetV2's comes with its package); `--app --check` passes on this Mac. TrackNetV3's weights are not fetched for
+the app (only the ball bake-off used them).
+
+**What was built:**
+- `requirements-app.txt`: the 91 packages the app's 25 top-level packages pull in, pinned to the venv's versions
+  (transitive ones too), torch 2.14.1 from PyPI (CUDA 13 inside its Linux wheel; Modal's GPU hosts have driver
+  610.57, CUDA 13.3), `onnxruntime` (CPU), not onnxruntime-gpu: PyPI's 1.23.2 GPU build is for CUDA 12, beside
+  torch's CUDA 13, untestable here; pose stays on the CPU as on the Mac (decisions.md). opencv-python and
+  opencv-contrib-python as in the venv (three packages require them; headless would be overruled), so the image
+  installs libGL.
+- **Device:** `padel.device.accelerator()` (CUDA, else MPS, else the CPU; `PADEL_DEVICE=cpu` forces the CPU), with
+  `tests/test_device.py` (item 1's commit); the detectors still check the accelerator against the CPU on 10 frames.
+- **One Dockerfile** for every host: python:3.10.19-slim-trixie, ffmpeg and libGL, the pinned packages, the weights
+  fetched at build time, the repo less `.dockerignore`'s list, `HF_HUB_OFFLINE=1`, hosted mode on $PORT (7860). No
+  EXPOSE, HEALTHCHECK, LABEL, VOLUME or `${VAR:-default}`; no USER (Modal ignores it; a Space's user 1000 gets a
+  writable data/). **Docker is not on this Mac (`which docker`: not found), so the image was never built.**
+- **`deploy/modal_app.py`**, app `padel-ai-referee`: the image from the Dockerfile (plus one layer with the commit),
+  `web` (1 core, 2 GiB, one container, asleep after 5 idle minutes, serves hosted mode with Modal's hooks), `gpu_job`
+  (`GPU = "L4"`, 8 cores, 16 GiB, one container, 30 minutes), `cpu_fit` (4 cores, 8 GiB, no GPU), `clean_up`
+  (hourly). The web container spawns the GPU call when it accepts an upload and polls the call when a page asks;
+  the Volume `padel-ai-referee-runs` holds the runs, committed after every write and reloaded before reads; each
+  file has one writer (the call's id in call.json, apart from the job's state.json); videos are streamed from a
+  copy on the web container's disk; the 8 samples come from the image's dist/site/. The bodies are plain Python
+  in `deploy/modal_jobs.py`. Decisions: docs/decisions.md, session M, item 3.
+- **Found and fixed on the way:** every stage's meta block called `git rev-parse HEAD`, and the image has neither
+  git nor .git, so the first stage on Modal would have failed; it now takes the commit from `PADEL_CODE_COMMIT`
+  where git is missing (set by modal_app.py at deploy), unchanged on the Mac. `.dockerignore`'s `dist/*.html`
+  could also drop `dist/site/index.html` under a matcher whose `*` crosses folders (Python's fnmatch does; Docker's
+  does not; Modal's is not documented): now `dist/probe*`.
+
+**Checked on this Mac:**
+- `tests/test_modal_app.py` (9): modal_app.py imports in a bare Python (`-I -S`, no site-packages) with a stand-in
+  `modal` (only stdlib and `modal` at its top level); the app's name, the image from the repo's Dockerfile and
+  context, the ignore list, the commit layer, the L4, the 30-minute limit, one GPU container, one web container that
+  sleeps, the fit and the page without a GPU, the hourly clean-up, the Volume on every function; every path it uses
+  exists; the Dockerfile has none of the instructions Modal refuses; a queued job is spawned with its call kept in
+  call.json; a call that ended badly marks its job failed; a cancel stops the call's container; videos are streamed
+  from a copy; the commit fallback without git.
+- **The job's body as a plain Python function in a folder laid out like the image** (`data/scratch_m/image_like.py`:
+  795 files copied by `.dockerignore`'s rules, only the app's weights, no .git, `HF_HUB_OFFLINE=1`,
+  `TRANSFORMERS_OFFLINE=1` and an empty Hugging Face cache; `padel` imported from the copy): `modal_jobs.job_body`
+  on the 22.8 s cut of dev 80, made queued as the web container makes it: **done in 229 s** (the lossless rewrite,
+  all 18 stages, the court found at 0.21 px, one clip), with the commit recorded as "unknown" (no variable set
+  there). Then `modal_jobs.fit_body` the same way: run_fit.py stopped at its 15-minute limit with 3 of 4 chains, its block written into the clip's overlay.json (`side_view_v2`), returned after 930 s; then `clean_up_body`: nothing ended 24 hours ago, nothing deleted.
+- **The weights fetched fresh from their sources** (`scripts/download.py --app` alone in an empty folder, as the Dockerfile's build step runs it): all four downloaded and their SHA-256 match, in about 6 minutes. **It first failed:** the Google Drive download did not make `weights/wasb/` on a machine without it, so the image's build would have stopped there; fixed (the folder is made first).
+- pip's dry run for Linux x86_64 and Python 3.10, wheels only: all 91 pins resolve (pip evaluates the platform
+  markers on the Mac, so torch's Linux-only CUDA packages were not part of it).
+
+**Not tested:** anything on Modal (no account); the Docker image (no Docker here); a CUDA GPU; fetching the weights
+on a fresh machine (Google Drive can refuse gdown for a while); which address Modal's proxy passes (go_live.py
+checks it live); Modal's error when a Volume reload meets an open file (the app then answers from the view it has).
+
+## Item 4: go_live.py
+
+`scripts/go_live.py <link> [--dry-run]`, run with `~/.venvs/padel-cv/bin/python` after deploying (docs/GO_LIVE.md,
+step 3). **Its checks**, in order, the first failure stopping them: the link answers as the app in hosted mode; no
+YouTube box (`/api/config`, the route answers 404, and in Chrome the form is not laid out while the hosted line is);
+at least two samples; whether the rate limit's address follows a header the client sets (a warning only); a 61 s
+upload refused before anything runs; then in headless Chrome through the app's own pages: the home page and two
+samples with no console error and every panel drawn (the overlay, the side view, the 3D view, the video's picture,
+the event rows, the scouting panel); the 22.8 s cut of dev 80 uploaded through the home page, followed to its
+results up to 30 minutes (each stage printed as it goes), every panel drawn; the JSON event log downloads; its log
+events against this Mac's run of the same cut (`data/app_test/go_live_reference.json`): at least 90% within 2 frames
+(the brief allows small GPU differences), with the calls compared on the matched events. Then each stage's time
+beside the Mac's, the job's cost at Modal's prices for what deploy/modal_app.py asks (L4, 8 cores, 16 GiB:
+$0.000346 a second), the fit's (4 cores, 8 GiB: at most $0.063 per clip), and a 60 s clip's time and cost (the
+Mac's 60 s run over its run of this cut, 2.2 times). **Only if every check passes and it is not a dry run:**
+LIVE_APP_URL in demo/app.js and the README's "Live app:" line become the link, dist/site/ is exported again
+beside the old one (kept as `dist/site_before_live_<n>`), the new site is checked in Chrome (no console error,
+every panel, "Try it on your own clip" links to the app, which answers), swapped in, and demo/app.js and README.md
+are committed by path with a plain message. The report goes to docs/go_live_report.md (a dry run's to
+data/go_live/report_dry_run.md, gitignored); the last line is "Live: <link>" or "Not live yet: <the check that
+failed>", and the exit code is 1 when not live.
+
+**Its dry run against the hosted mode on this Mac** (`data/scratch_m/item4_dry_run.py`, port 8010, 250 s): every
+check ran and passed. The address check warned, as it should here, that without a proxy every visitor counts as
+one address. The run: 220 s from the upload to its end; 55 of the reference's 55 log events matched within 2 frames
+(all 55 in the live run). Two wrong links stopped at once with a plain message: `http://127.0.0.1:8019` ("Not live
+yet: the link does not answer as the app (URLError: ... Connection refused)") and `not-a-link` ("... is not a web
+link (it should start with https://)"). `git status --porcelain` was the same before and after the three dry runs.
+Fixed after it: the calls count (it counted matched events without calls as "the same"), the order of the report's
+lines, the exit code. DRY_RUN_2_PLACEHOLDER
+
+**The reference** is now that dry run's run (hosted mode, nothing else running: 211 s of stages), copied to
+`data/app_test/go_live_reference_run/`; item 2's local-mode run of the same cut had the same 55 events but ran
+beside two fits (231 s). 
+
+## Item 5: README, the demo page and the checks
+
+- **README:** "Start here" has a "Live app:" line with the placeholder LIVE_APP_URL (go_live.py fills it); section 5,
+  "Try it on your own video", is the app: the command that starts it on a Mac, what it does, its time on the M4,
+  its limits, the YouTube box and its rights note, the two modes, and pointers to docs/GO_LIVE.md and
+  docs/DEPLOY.md.
+- **The demo page:** `const LIVE_APP_URL = "";` in demo/app.js, and an empty hidden line at the top of the intro
+  (`<p id="live-app" hidden>` in demo/index.html) that shows "Try it on your own clip", linking to the app, only
+  once the constant is set. Also in demo/app.js: a clip without the fit the Flights switch asks for (an upload
+  whose whole-rally fit still runs) sets the switch to "checked flights", the flights it draws (every demo clip has
+  both fits, so the demo never meets it). The node test of the page runs it both ways (`tests/test_demo_page.py`:
+  the line hidden while the link is empty, shown with the link once set).
+- **Re-exported and checked:** `scripts/export_site.py --out dist/site_m` (37 files, 92.0 MB); **the regression
+  check: 48 stills of the 8 clips (the video with its overlay, the side view, the 3D view, the texts), every switch at
+  today's value, against `demo/qa/m/baseline/` (taken before item 1): 0 differences, no console error**
+  (`demo/qa/m/after_m/`); in Chrome: no console error, every panel draws, no "Try it on your own clip" line. Then
+  swapped in: dist/site/ is the new export, the previous one `dist/site_before_m`. **Nothing visible changed on
+  the demo page.**

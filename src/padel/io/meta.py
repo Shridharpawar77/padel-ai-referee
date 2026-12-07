@@ -7,12 +7,23 @@ had uncommitted changes), when (UTC), and which models with which weights.
 from __future__ import annotations
 
 import hashlib
+import os
+import shutil
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 HASH_CHUNK_BYTES = 1 << 20
+# A server built from the web app's Docker image has neither git nor .git (session M): there the commit comes from
+# this environment variable, which deploy/modal_app.py sets from the deploying repo's git ("unknown" on a host
+# that does not set it). Where git answers (this Mac), nothing changes.
+CODE_COMMIT_ENV = "PADEL_CODE_COMMIT"
+
+
+def git_available() -> bool:
+    """Can the commit be read from git here (git installed, and the repo's .git present)?"""
+    return shutil.which("git") is not None and (REPO_ROOT / ".git").exists()
 
 
 def sha256_file(path: Path) -> str:
@@ -25,7 +36,11 @@ def sha256_file(path: Path) -> str:
 
 
 def code_version() -> dict:
-    """Current git commit and whether code under src/, scripts/ or configs/ is uncommitted."""
+    """Current git commit and whether code under src/, scripts/ or configs/ is uncommitted. Without git (a server
+    built from the app's image): the commit the image was built from, and "dirty" unknown (None)."""
+    if not git_available():
+        return {"commit": os.environ.get(CODE_COMMIT_ENV, "unknown"), "dirty": None}
+
     def git(*args: str) -> str:
         return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout
     return {
