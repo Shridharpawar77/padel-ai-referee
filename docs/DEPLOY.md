@@ -123,11 +123,12 @@ See docs/final_report_M.md, item 3, for the details.
   Python (nothing but `modal` needed), with what it asks Modal for checked (tests/test_modal_app.py); the job's
   body (`deploy/modal_jobs.job_body`) called as a plain Python function on a 22.8 s clip in a folder laid out like
   the image (only what .dockerignore lets in, only the app's weights, `HF_HUB_OFFLINE=1` and an empty Hugging Face
-  cache), then the fit's body and the clean-up's; `scripts/download.py --app --check`; the Linux packages resolved
-  by pip (a dry run for Linux x86_64 and Python 3.10, wheels only); scripts/go_live.py against the hosted mode on
-  this Mac (`--dry-run`).
+  cache), then the fit's body and the clean-up's; `scripts/download.py --app` alone in an empty folder, as the
+  image's build step runs it: the four weights fetched from their sources, SHA-256 matching (it first failed: the
+  Google Drive download did not make its folder; fixed); the Linux packages resolved by pip (a dry run for Linux
+  x86_64 and Python 3.10, wheels only); scripts/go_live.py against the hosted mode on this Mac (`--dry-run`).
 - **Not tested:** anything on Modal or another host (no account); the Docker image (no Docker on this Mac); a CUDA
   GPU (the detectors still check the GPU against the CPU on 10 frames before trusting it, as on the Mac's MPS);
-  fetching the weights on a fresh machine (Google Drive can refuse gdown for a while when a file is popular: run
-  the build again later); Modal's error when a Volume reload meets an open file (the app then answers from the
-  view it has); the client address Modal's proxy passes (go_live.py checks it on the live app).
+  Google Drive refusing a download on the build machine (it can, for a while, when a file is popular: run the
+  build again later); Modal's error when a Volume reload meets an open file (the app then answers from the view
+  it has); the client address Modal's proxy passes (go_live.py checks it on the live app).

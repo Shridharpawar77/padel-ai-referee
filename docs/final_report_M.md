@@ -30,7 +30,7 @@ item 2 lines). Built on, not discarded.
 | 1. One clip in, the demo's page out | 06:00 | **done** 06:30, committed cd91193; timings finished 06:39; compared again with the demo's own pixels 06:54 to 07:17 (below) |
 | 2. The web app | 06:10 (earlier start), 06:55 | **done** 07:23, committed cfafef4 (tests and stills below) |
 | 3. Ready to host | 06:27 (earlier start), 07:00 | **done** 07:54, committed (below) |
-| 4. go_live.py | 07:13 | written; its dry run against hosted mode on this Mac running |
+| 4. go_live.py | 07:13 | **done** 07:58, committed (below) |
 | 5. README, the demo page and the checks | 07:22 | README and demo/app.js changed, not yet checked |
 | 6. Report and finish | | |
 
@@ -298,7 +298,7 @@ one address. The run: 220 s from the upload to its end; 55 of the reference's 55
 yet: the link does not answer as the app (URLError: ... Connection refused)") and `not-a-link` ("... is not a web
 link (it should start with https://)"). `git status --porcelain` was the same before and after the three dry runs.
 Fixed after it: the calls count (it counted matched events without calls as "the same"), the order of the report's
-lines, the exit code. DRY_RUN_2_PLACEHOLDER
+lines, the exit code. **Run again after the fixes** (07:54, nothing else running, against the quiet reference; `data/scratch_m/item4_dry_run_2.log`): every check passed again; 55 of 55 log events within 2 frames, **the calls the same on 9 of 9** matched events with calls; the stage times 212 s against the reference's 211 s (no stage more than 0.4 s apart); the cost lines as on Modal's prices: this job (214 s) would be $0.074 on the L4 container, a 60 s clip about 9 minutes and $0.18 (the Mac's 60 s run is 2.4 times its run of this cut; on the L4 go_live.py measures it instead); the wrong links exited with code 1. Its git check showed one change, docs/DEPLOY.md, which I edited myself while it ran; the first dry run's showed none.
 
 **The reference** is now that dry run's run (hosted mode, nothing else running: 211 s of stages), copied to
 `data/app_test/go_live_reference_run/`; item 2's local-mode run of the same cut had the same 55 events but ran
