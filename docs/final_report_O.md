@@ -14,10 +14,10 @@ checked, 0 changed or missing, 0 new. Free space: 17 GiB.
 | --- | --- | --- |
 | 0. Start checks | 02:48 | done |
 | 1. Audit | 02:51 | **done** 02:56 (stills in `demo/qa/o/before/`; list below) |
-| 2. The results viewer | | |
-| 3. The app's pages | | |
-| 3b. YouTube links in both modes | | |
-| 4. The demo page's front | | |
+| 2. The results viewer | 02:56 | **done** 03:20, committed 868892f (page tests pass; fingerprint unchanged) |
+| 3. The app's pages | 03:20 | **done** 03:24, committed 526ebea |
+| 3b. YouTube links in both modes | 03:25 | **done** 03:44, committed 4f42ab6 (tests pass; the real checks on 8010 below) |
+| 4. The demo page's front | 03:45 | |
 | 5. Checks | | |
 | 6. Stills and the report | | |
 
