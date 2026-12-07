@@ -5,6 +5,18 @@
 > licence clearly lets a public server use them.** The other four weights files (RF-DETR Small, OpenCLIP, WASB,
 > TransNetV2) are Apache-2.0 or MIT and do. Ways to solve it: docs/GO_LIVE.md, at its top.
 
+**In short:** the app is built, tested on this Mac and ready to deploy with one command. Local mode
+(`scripts/app.py`, port 8003) and hosted mode run from the same code; a real upload ran through the page to a results
+page that draws every panel; hosted mode's limits (60 s, the queue, 3 jobs an hour per address, 2 hours a day, the
+24-hour clean-up) were checked through real requests; `deploy/modal_app.py` (L4) imports with the real Modal client
+and its job and fit bodies ran on a clip in a folder laid out like the image; `scripts/go_live.py` passed every check
+in a dry run against hosted mode on this Mac. Given the demo's own pixels the app reproduces the demo exactly (dev 80:
+49 of 49 events at the same frame; eval 20: 59 of 59; the same calls and serve blocks). The demo page is unchanged
+(48 stills, 0 differences). Not tested: anything on Modal itself, the Docker image (no Docker here), a CUDA GPU, the
+YouTube box's download (the match video is not available in this Mac's country today). Two server bugs were found
+and fixed on the way (every stage called git; the weights' download did not make its folder), and one page bug
+(hosted mode showed the YouTube box). Your steps: "Left for me" at the end, then docs/GO_LIVE.md.
+
 **This start (the updated plan): 06:41:27 (+04), Mon 7 Dec 2026** (the runner's try 1 of this plan: 06:41:24). The
 time rules count from it: item 3 starts by 11:41 at the latest; nothing new but item 6 and the report after 16:41;
 everything stopped at 18:11; M.done by 18:41. An earlier start ran the plan before you updated it, 05:56:57 to
@@ -29,10 +41,14 @@ item 2 lines). Built on, not discarded.
 | Baseline stills | 05:59 | done: `demo/qa/m/baseline/` (48 stills, no console error) |
 | 1. One clip in, the demo's page out | 06:00 | **done** 06:30, committed cd91193; timings finished 06:39; compared again with the demo's own pixels 06:54 to 07:17 (below) |
 | 2. The web app | 06:10 (earlier start), 06:55 | **done** 07:23, committed cfafef4 (tests and stills below) |
-| 3. Ready to host | 06:27 (earlier start), 07:00 | **done** 07:54, committed (below) |
-| 4. go_live.py | 07:13 | **done** 07:58, committed (below) |
-| 5. README, the demo page and the checks | 07:22 | **done** 08:00, committed (below) |
-| 6. Report and finish | | |
+| 3. Ready to host | 06:27 (earlier start), 07:00 | **done** 07:54, committed 8e198cb; the real Modal client's checks 08:05, 2f615dc |
+| 4. go_live.py | 07:13 | **done** 07:58, committed c56918a |
+| 5. README, the demo page and the checks | 07:22 | **done** 08:00, committed 5a77f56 |
+| 6. Report and finish | 08:08 | **done** (this report; M.done written after its commit) |
+
+At the end (08:12): fingerprint 865 checked, 0 changed or missing, 0 new; nothing this session started is still running (the background fits its test runs started were stopped); free space 18 GiB (22 at this start: the weights fetched again into data/scratch_m/build_step and the test runs).
+
+Pauses: none. `~/padel-overnight/logs/M.runs.log` shows the earlier start (try 1, 05:56:53 to 06:40:35, exit 0, the plan before your update) and this start (try 1, 06:41:24), which ran without a stop.
 
 ## Item 1: one clip in, the demo's page out
 
@@ -263,6 +279,7 @@ the app (only the ball bake-off used them).
   there). Then `modal_jobs.fit_body` the same way: run_fit.py stopped at its 15-minute limit with 3 of 4 chains, its block written into the clip's overlay.json (`side_view_v2`), returned after 930 s; then `clean_up_body`: nothing ended 24 hours ago, nothing deleted.
 - **The weights fetched fresh from their sources** (`scripts/download.py --app` alone in an empty folder, as the Dockerfile's build step runs it): all four downloaded and their SHA-256 match, in about 6 minutes. **It first failed:** the Google Drive download did not make `weights/wasb/` on a machine without it, so the image's build would have stopped there; fixed (the folder is made first).
 - **With the real Modal client** (after the commit, 08:05: modal 1.6.4 installed by pip with `--target` into `data/scratch_m/modal_pkgs/`, not into any venv; `data/scratch_m/real_modal_import.py`): deploy/modal_app.py imports as `modal deploy` would import it, every decorator and argument accepted, the app named padel-ai-referee with its four functions registered; no token used, nothing sent to Modal. In the client's source: `FunctionCall.get(timeout=0)` raises Python's own TimeoutError while a call runs (what `check_call` catches), a call over its time limit raises Modal's FunctionTimeoutError (so the job is marked failed), `cancel(terminate_containers=...)` exists; the client's requirements (click ~8.1, protobuf <8, typing_extensions ~4.6) fit the image's pins. It warns that Python 3.10 is end-of-life for Modal and its 1.7.0 will drop it (docs/GO_LIVE.md, step 1).
+- **Modal's own pattern matcher** (from that client) on `.dockerignore`'s list, as modal_app.py passes it: dist/site/, demo/ (less media and QA), src/, scripts/, deploy/, third_party/, configs/ and upload/ go into the build context; data/, weights/, logs/, the old site copies, the probe pages, demo/media, demo/qa, .git and caches stay out (`data/scratch_m/modal_ignore_check.py`: 23 paths, none wrong).
 - pip's dry run for Linux x86_64 and Python 3.10, wheels only: all 91 pins resolve (pip evaluates the platform
   markers on the Mac, so torch's Linux-only CUDA packages were not part of it).
 
@@ -327,3 +344,34 @@ beside two fits (231 s).
   stand-in, go_live.py's pure parts, the demo page with the link set). **The fingerprint: 865 files checked, 0
   changed or missing, 0 new** (after every item).
 
+## Left for me, in order
+
+1. **Decide the pose weights' licence question** (top of this report and of docs/GO_LIVE.md). You said you won't
+   deploy until it's solved.
+2. **docs/GO_LIVE.md's steps,** one command at a time: (1) a Modal account and `modal setup` in ~/.venvs/modal;
+   (2) `cd ~/Computer_vision_test && ~/.venvs/modal/bin/modal deploy deploy/modal_app.py` (the first build takes
+   10 to 20 minutes; the link is printed beside `web`); (3) `~/.venvs/padel-cv/bin/python scripts/go_live.py
+   <link>` (it checks the live app for up to 30 minutes, then puts the link on the demo page and commits);
+   (4) upload dist/site/ to Cloudflare Pages again; (5) after a change, deploy again; (6) when the review is over,
+   `~/.venvs/modal/bin/modal app stop padel-ai-referee`.
+3. **Read go_live.py's warnings,** in docs/go_live_report.md: above all the address check (Modal's documentation
+   does not say which header carries a visitor's address; if go_live.py warns, the 3-jobs-an-hour limit is either
+   shared by everyone or can be dodged; the daily cap still holds the bill). And its stage times beside the Mac's.
+4. **Keep what go_live.py needs** (all gitignored): `data/app_test/dev80_src24402.mp4` (the 22.8 s cut it uploads),
+   `data/app_test/go_live_reference.json` and `data/app_test/go_live_reference_run/` (this Mac's run it compares
+   with), and dist/site/ (the samples go into the image from it).
+5. **Know before sharing the link:** on a short clip the court fit often finds no court even from the broadcast
+   camera (LIMITATIONS.md, 2026-12-07; a later version could try more frames per shot); on Modal a web request times
+   out at 150 s, so a large upload on a slow connection can fail (about 16 Mbit/s up for 300 MB, 1 to 8 Mbit/s for
+   a typical 60 s clip); the YouTube box works only from a country where the video is allowed (both match videos
+   were refused here today).
+6. **Python 3.10 is ageing:** Modal warns it will drop it in its client 1.7.0 and yt-dlp warns the same; both still
+   work. Pose could run on the L4 once an onnxruntime-gpu built for CUDA 13 is the venv's version (decisions.md).
+7. **Everything from sessions J, K3 and L's lists still stands** (make the repository public and push `main`,
+   never `backup-before-rewrite`; fill LIVE_PAGE_URL and DECK_URL; upload dist/site/; the deck; L's item 1a
+   questions on the serve).
+8. **Local copies to delete once you are happy:** `dist/site_before_m` (the site before item 5), `data/scratch_m/`
+   (scripts, logs, the lossless test cuts, `image_app/` (hard links to the weights, so little real space),
+   `modal_pkgs/` and `modal_venv/`, `build_step/` with a second copy of the weights, 1.1 GB), `data/app_test/`
+   except item 4's three, `demo/qa/m/` (stills; `baseline/` and `after_m/` are the regression check's). The
+   earlier lists (L's, K3's) still stand.
