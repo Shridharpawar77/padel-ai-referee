@@ -40,13 +40,13 @@ item 2 lines). Built on, not discarded.
 | 0. Start checks | 05:57, again 06:41 | done |
 | Baseline stills | 05:59 | done: `demo/qa/m/baseline/` (48 stills, no console error) |
 | 1. One clip in, the demo's page out | 06:00 | **done** 06:30, committed cd91193; timings finished 06:39; compared again with the demo's own pixels 06:54 to 07:17 (below) |
-| 2. The web app | 06:10 (earlier start), 06:55 | **done** 07:23, committed cfafef4 (tests and stills below) |
-| 3. Ready to host | 06:27 (earlier start), 07:00 | **done** 07:54, committed 8e198cb; the real Modal client's checks 08:05, 2f615dc |
+| 2. The web app | 06:10 (earlier start), 06:55 | **done** 07:22, committed cfafef4 (tests and stills below) |
+| 3. Ready to host | 06:27 (earlier start), 07:00 | **done** 07:53, committed 8e198cb; the real Modal client's checks 08:01, 2f615dc |
 | 4. go_live.py | 07:13 | **done** 07:58, committed c56918a |
-| 5. README, the demo page and the checks | 07:22 | **done** 08:00, committed 5a77f56 |
-| 6. Report and finish | 08:08 | **done** (this report; M.done written after its commit) |
+| 5. README, the demo page and the checks | 07:22 | **done** 07:59, committed 5a77f56 |
+| 6. Report and finish | 08:01 | **done** (this report; M.done written after its commit) |
 
-At the end (08:12): fingerprint 865 checked, 0 changed or missing, 0 new; nothing this session started is still running (the background fits its test runs started were stopped); free space 18 GiB (22 at this start: the weights fetched again into data/scratch_m/build_step and the test runs).
+At the end (08:02): fingerprint 865 checked, 0 changed or missing, 0 new; nothing this session started is still running (the background fits its test runs started were stopped); free space 18 GiB (22 at this start: the weights fetched again into data/scratch_m/build_step and the test runs).
 
 Pauses: none. `~/padel-overnight/logs/M.runs.log` shows the earlier start (try 1, 05:56:53 to 06:40:35, exit 0, the plan before your update) and this start (try 1, 06:41:24), which ran without a stop.
 
@@ -278,7 +278,7 @@ the app (only the ball bake-off used them).
   all 18 stages, the court found at 0.21 px, one clip), with the commit recorded as "unknown" (no variable set
   there). Then `modal_jobs.fit_body` the same way: run_fit.py stopped at its 15-minute limit with 3 of 4 chains, its block written into the clip's overlay.json (`side_view_v2`), returned after 930 s; then `clean_up_body`: nothing ended 24 hours ago, nothing deleted.
 - **The weights fetched fresh from their sources** (`scripts/download.py --app` alone in an empty folder, as the Dockerfile's build step runs it): all four downloaded and their SHA-256 match, in about 6 minutes. **It first failed:** the Google Drive download did not make `weights/wasb/` on a machine without it, so the image's build would have stopped there; fixed (the folder is made first).
-- **With the real Modal client** (after the commit, 08:05: modal 1.6.4 installed by pip with `--target` into `data/scratch_m/modal_pkgs/`, not into any venv; `data/scratch_m/real_modal_import.py`): deploy/modal_app.py imports as `modal deploy` would import it, every decorator and argument accepted, the app named padel-ai-referee with its four functions registered; no token used, nothing sent to Modal. In the client's source: `FunctionCall.get(timeout=0)` raises Python's own TimeoutError while a call runs (what `check_call` catches), a call over its time limit raises Modal's FunctionTimeoutError (so the job is marked failed), `cancel(terminate_containers=...)` exists; the client's requirements (click ~8.1, protobuf <8, typing_extensions ~4.6) fit the image's pins. It warns that Python 3.10 is end-of-life for Modal and its 1.7.0 will drop it (docs/GO_LIVE.md, step 1).
+- **With the real Modal client** (after the commit, 08:00: modal 1.6.4 installed by pip with `--target` into `data/scratch_m/modal_pkgs/`, not into any venv; `data/scratch_m/real_modal_import.py`): deploy/modal_app.py imports as `modal deploy` would import it, every decorator and argument accepted, the app named padel-ai-referee with its four functions registered; no token used, nothing sent to Modal. In the client's source: `FunctionCall.get(timeout=0)` raises Python's own TimeoutError while a call runs (what `check_call` catches), a call over its time limit raises Modal's FunctionTimeoutError (so the job is marked failed), `cancel(terminate_containers=...)` exists; the client's requirements (click ~8.1, protobuf <8, typing_extensions ~4.6) fit the image's pins. It warns that Python 3.10 is end-of-life for Modal and its 1.7.0 will drop it (docs/GO_LIVE.md, step 1).
 - **Modal's own pattern matcher** (from that client) on `.dockerignore`'s list, as modal_app.py passes it: dist/site/, demo/ (less media and QA), src/, scripts/, deploy/, third_party/, configs/ and upload/ go into the build context; data/, weights/, logs/, the old site copies, the probe pages, demo/media, demo/qa, .git and caches stay out (`data/scratch_m/modal_ignore_check.py`: 23 paths, none wrong).
 - pip's dry run for Linux x86_64 and Python 3.10, wheels only: all 91 pins resolve (pip evaluates the platform
   markers on the Mac, so torch's Linux-only CUDA packages were not part of it).
