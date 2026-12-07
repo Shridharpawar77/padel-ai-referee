@@ -3,7 +3,7 @@
 // mid-air, dashed inferred arcs, contacts in the event log's colours, rejected flights in grey only with "show
 // rejected flights"), drawn in 3D through a simple pinhole camera on a plain canvas: no library, no CDN. Session
 // K3: it follows the side view's "Flights" switch (checked flights or the whole-rally fit, with its turns).
-// Closed by default; the "3D view" button beside the side view opens it.
+// Closed by default; the "3D view" tab beside the side view opens it (session O; before, a button).
 //
 // Views: "broadcast camera" projects through the camera fitted nearest the current frame (overlay.json's
 // view3d.cameras, padel.viz.view3d), so the court lines up with the video; "side" and "top" look at the court's
@@ -279,14 +279,9 @@ function dragView3d(event) {
   drawView3d(state.frame);
 }
 
-// The button that opens and closes the panel, the preset and reset buttons, and drag to orbit.
+// The preset and reset buttons, and drag to orbit. Session O: the panel opens as a tab beside the side view
+// (app.js, showViewTab), no longer with its own open and close button.
 function wireView3d() {
-  byId("view3d-toggle").addEventListener("click", () => {
-    const panel = byId("view3d-panel");
-    panel.hidden = !panel.hidden;
-    byId("view3d-toggle").textContent = panel.hidden ? "3D view" : "close 3D view";
-    drawView3d(state.frame);
-  });
   for (const name of ["broadcast", "side", "top"]) {
     byId(`view3d-${name}`).addEventListener("click", () => setView3d(name));
   }

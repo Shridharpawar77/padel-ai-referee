@@ -2098,3 +2098,59 @@ ran a third of a second of the video's opening; and on the real Madrid point the
   refusal comes from the run.
 - **Not changed:** the 90% and 50% rules (a shot is calibrated at 90% of its samples, the court found on half the
   live shots), the bound, the live-play filter, and everything after the court stage.
+
+## 2026-12-08, session O (a clean, professional look for the app and the demo page)
+
+The brief: the app's home, progress and results pages and the demo page redesigned for a stakeholder who knows padel
+but not computer vision, without changing what the pipeline found. Display only, except YouTube links in both modes
+(item 3b, its own entries below).
+
+### Item 2: the results viewer
+
+- **One page, two views.** demo/index.html holds the front (the demo site's home: hero, clip cards, how it works,
+  what it can't do) and the viewer. The front shows only at the demo site's root with no `#clip=<id>` in the
+  address; the web app serves the same file under `/samples/<clip>/` and `/run/<id>/` (scripts/app.py), where it
+  opens on the clip (app.js `wantsFront`, by the path). Why: the app's server code may not change for the look, and
+  it serves dist/site/index.html for its samples, so a separate front page at index.html would have broken them.
+- **Every element id the tests, the app and scripts/go_live.py read is kept**, with its default and its meaning:
+  the switches, the clip picker (now in Advanced; the cards drive it), the frame readout, the full event table
+  (`#events`, now "Full event log" in Advanced), `#side-caption`, `#ball-note`, `#tags-note`, `#live-app`,
+  `#view3d-toggle` and `#view3d-panel` (now the "3D view" tab), and `<p id="clip-label"` (the app inserts its run's
+  banner just before it).
+- **The words drawn on the video are the data's own, unchanged** (the event panel's badges, its serve lines and the
+  players' box labels such as "team_A_right"). Why: tests/js/demo_page.js checks that the panel draws each row's badge
+  and each serve line as events.json holds them (checks of a message, which this session may not change), and the
+  rendered reels draw the same. The plain words are beside the video: the summary, the event list and the scouting
+  cards; the team colours tie the boxes to the names.
+- **Players are named by where they play in this rally:** the slot (near_left, far_right, ...) the overlay gives a
+  player on most of the clip's frames, read as "Far team, left" (left and right as the broadcast camera sees the
+  court). The internal id is in Advanced's table.
+- **Calls in the referee's own words:** a call's decision and confidence when made ("In, 0.94"); below 0.90 its
+  leaning and confidence ("Leans in, not called (0.45)"); "Can't tell" with no leaning. These come from each call's
+  `decision`, `leaning` and `confidence` in events.json, never re-thresholded on the page.
+- **A contact with no call** (a hit, a wall) shows how sure the pipeline is that it happened, its event p in words:
+  "Sure" from 0.90 (the referee's own bar), "Likely" from 0.50 (more likely than not), "Unsure" below
+  (app.js `SURE_P`, `LIKELY_P`). Display only: nothing is decided by them.
+- **The serve's lines** are the data's lines (padel.viz.serve_block and before_log), rewritten by a few patterns into
+  plain words ("p 1.00, no call (0.43 < 0.90)" becomes "leans yes, not called (0.43)", times as m:ss, frame numbers
+  and "floor homography" dropped); a line matching no pattern shows as it is, and the data's own lines stay in
+  Advanced's full event log.
+- **The summary cards** read the rally log: the serve's verdict call and server, the point's rally_outcome call,
+  shots and bounces from events.json's `rally_stats` (the build's own counts at the rally's last step; they equal
+  the rally log's racket and floor contacts on all 8 clips, which the page test checks), the in/out calls of the
+  log's rows, and the rally's length from rally_stats' start and end. "Looks like a return" comes from session L's
+  own-bounce line.
+- **Two tabs, Side view and 3D view,** each with a one-line caption; the court seen from above (the old minimap) sits
+  beside the side view in its tab, and the long captions are under "More about this view". The 3D view still draws
+  only while its tab is open.
+- **Clip cards with a still:** scripts/export_site.py cuts one frame per clip at 30% of its length (when the rally is
+  under way) into the site's media/<id>.jpg, 640 px wide; a frame, so only in dist/ (gitignored), never committed.
+  An app run has no stills: its card shows a court pattern and asks for none.
+- **The results table stays visible**, titled "Results: how accurate is it?" (the app's run banner points to "the
+  Results panel further down"), with every number and footnote as before.
+- **Fonts:** Inter and Space Grotesk (SIL OFL 1.1), Latin subsets of the variable fonts (48 and 22 kB), in
+  demo/fonts/ and a copy in upload/fonts/: the app serves only upload/ on its home page and may not change. A test
+  could check the copies match; for now `cmp` did.
+- **The page test** (tests/js/demo_page.js) gains `location` and a global `addEventListener` in its sandbox (the page
+  now routes) and a recorder for drawn arcs, plus new checks (the event list, the summary cards, raw detections);
+  none of its earlier assertions changed.

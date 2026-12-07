@@ -3,129 +3,308 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Padel AI referee and scouting: demo</title>
+  <title>Padel AI Referee</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>Padel AI referee and scouting</h1>
-    <label>Clip
-      <select id="clip-picker"></select>
-    </label>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a id="brand" class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Padel AI Referee</a>
+      <nav class="header-nav" aria-label="Main">
+        <button type="button" id="nav-clips" class="link-button">Sample rallies</button>
+        <p id="live-app" class="live-app" hidden></p>
+      </nav>
+    </div>
   </header>
 
-  <div class="banner intro">
-    <p id="live-app" hidden></p>
-    <p>A computer-vision pipeline that watches padel broadcast footage and writes officiating calls, each with a
-      confidence and the option to abstain, plus per-player scouting metrics with a trust flag on each.</p>
-    <p><strong>Precomputed on a laptop (about 4 fps end to end), so this page plays the results back.</strong>
-      The pipeline is frozen; clips marked <em>eval: never tuned on</em> were never used to tune or calibrate
-      anything, unlike the <em>dev</em> clips, and the <em>Kuwait 2026</em> clips are another match it has never
-      seen.</p>
-    <p class="how-to"><strong>How to read it.</strong> Each clip is one rally of broadcast video with the
-      pipeline's output drawn on top; press Play, or click a row under "Calls and events" to jump to it.<br>
-      Yellow ring: the ball, where its track is consistent; thin yellow line: its path over the last second; an
-      ellipse on the floor: a bounce (green in, red out, grey abstained).<br>
-      The side view shows the ball's fitted 3D flights from the side (court length across, height up), only
-      those that pass the physics checks: by default the whole-rally fit (a version 2 preview, not scored), or the
-      checked flights with the "Flights" switch.</p>
-    <p>Rotterdam footage supplied by the client for this assignment. Code, labels and every result:
-      <a href="https://github.com/Shridharpawar77/padel-ai-referee">github.com/Shridharpawar77/padel-ai-referee</a>.</p>
-  </div>
-  <p id="clip-label" class="clip-label"></p>
-  <p id="synthetic-banner" class="banner" hidden>
-    Synthetic sample: a test pattern with a made-up rally pushed through the real rules engine.
-  </p>
-
-  <main>
-    <section class="player">
-      <div class="video-wrap">
-        <video id="video" muted playsinline preload="auto"></video>
-        <canvas id="overlay"></canvas>
-      </div>
-      <div class="controls">
-        <button id="play" title="play or pause (space)">Play</button>
-        <label>Speed
-          <select id="speed">
-            <option value="0.5">0.5×</option>
-            <option value="1" selected>1×</option>
-          </select>
-        </label>
-        <button id="step-back" title="one frame back">◀ frame</button>
-        <button id="step-forward" title="one frame forward">frame ▶</button>
-        <input id="scrub" type="range" min="0" max="0" value="0" step="1" aria-label="clip frame">
-        <span id="frame-readout">frame –</span>
-      </div>
-      <div class="controls toggles">
-        <label><input type="checkbox" id="show-court" checked> court lines</label>
-        <label><input type="checkbox" id="show-walls"> walls and net</label>
-        <label><input type="checkbox" id="show-ball" checked> ball</label>
-        <label><input type="checkbox" id="show-players" checked> players</label>
-        <label><input type="checkbox" id="show-badges" checked> event log</label>
-        <label title="every per-frame ball detection, as drawn before session G"><input type="checkbox"
-          id="show-raw"> raw detections</label>
-        <label title="every contact's tag, untyped ones and repeats in a burst included (hidden by default)"><input
-          type="checkbox" id="show-all-tags"> all contacts</label>
-        <label title="session L: the whole rally rebuilt in 3D, projected onto the video (version 2 preview)">Ball path
-          on the video: <select id="ball-path">
-            <option value="tracked">tracked (as now)</option>
-            <option id="ball-path-rebuild-option" value="rebuild">whole rally (rebuilt)</option>
-          </select></label>
-      </div>
-      <p id="ball-note" class="hint"></p>
-      <h2>Side view of the ball's flight</h2>
-      <canvas id="sideview" width="830" height="336"></canvas>
-      <div class="controls toggles">
-        <label title="the side view and the 3D view draw these flights">Flights:
-          <select id="flights-source">
-            <option id="flights-v2-option" value="v2">whole-rally fit (version 2 preview)</option>
-            <option value="checked">checked flights</option>
-            <option id="flights-rebuild-option" value="rebuild">whole rally, rebuilt (version 2 preview)</option>
-          </select></label>
-        <label><input type="checkbox" id="show-uncertainty"> show uncertainty</label>
-        <label><input type="checkbox" id="show-rejected"> show rejected flights (<span id="rejected-count">0</span>)</label>
-        <button id="view3d-toggle" type="button" title="the same flights in 3D">3D view</button>
-      </div>
-      <div id="view3d-panel" hidden>
-        <canvas id="view3d" width="830" height="467" aria-label="3D view of the court and the fitted flights"></canvas>
-        <div class="controls">
-          <button id="view3d-broadcast" type="button">broadcast camera</button>
-          <button id="view3d-side" type="button">side</button>
-          <button id="view3d-top" type="button">top</button>
-          <button id="view3d-reset" type="button">reset view</button>
-          <span id="view3d-mode" class="hint"></span>
+  <!-- The front (session O): the demo site's home. Shown only at the site's root with no clip asked for; the web app
+       serves this same page under /samples/<clip>/ and /run/<id>/, where it opens on the clip (app.js, wantsFront). -->
+  <main id="front" class="wrap front" hidden>
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Computer vision for padel broadcasts</p>
+        <h1>An AI referee that shows its work</h1>
+        <p class="lead">It watches broadcast video, tracks the ball and the four players, logs every bounce and hit,
+          and makes the calls: in or out, the serve, who won the point. Each call says how sure it is, and below
+          0.90 it doesn't call: it says "Can't tell".</p>
+        <div class="hero-actions">
+          <button type="button" id="watch-sample" class="button primary">Watch a sample</button>
+          <a id="try-own" class="button secondary" hidden>Try your own clip</a>
         </div>
-        <p class="hint">The same flights as the side view, with the same rules, in 3D (drag to orbit; the broadcast
-          camera is the one fitted nearest the current frame, so the court lines up with the video). One camera
-          measures depth along its line of sight poorly (about 0.8 m), so a flight can sit nearer or further than
-          drawn; the thin line under the ball drops to the floor below it.</p>
+        <p class="note">These rallies were run through the pipeline in advance; this page plays the results back.
+          Not an official referee.</p>
       </div>
-      <p class="hint">The court from the side (length across, height up; glass blue, mesh pink; the net 0.92 m at
-        the posts, its tape 0.88 m at the centre; the service lines on the floor), with the contacts where the
-        pipeline put them, in the event log's colours. <strong>Solid:</strong> a fitted 3D flight that passed
-        every physics check (it clears the net, stays inside the walls and above the floor, and is at most
-        45 m/s), labelled with its speed just after the contact that started it and its highest point where the
-        fit's own uncertainty is under 15% ("uncertain" otherwise). <strong>Hollow circle:</strong> the tracker
-        picks the ball up here, not at a logged contact. <strong>Dashed:</strong> an
-        inferred arc, the flight under gravity and drag that joins two contacts where the track was lost (no
-        detections), drawn only if it passes the same checks. <strong>Hidden:</strong> fitted flights that failed
-        a check; tick "show rejected flights" to see them in grey with the check they failed. One camera measures
-        depth poorly (about 0.8 m along its line of sight, "show uncertainty"), and that is how a fit ends up
-        under the net or behind the glass.<br>
-        <strong>Flights: whole-rally fit</strong> (the default; version 2 preview, not scored): one physics model
-        fitted to the whole rally, anchored at the logged contacts, with the net and the walls as limits; a flight
-        of it is drawn if it passes the same checks and sits within 12 px of its detections, and the checked
-        flights fill in where it has no flight. <span class="turn-mark">◇</span> a turn the fit found itself (no
-        logged contact). <strong>Checked flights:</strong> the flights described above. In both, the yellow dot is
-        the ball now on the drawn path, the half of the court it is in is shaded, and the label at the top left
-        says which half ("not tracked here" where no path is drawn).</p>
-      <p id="side-caption" class="hint"></p>
+      <div class="hero-picture" id="hero-picture" aria-hidden="true"></div>
     </section>
 
-    <aside class="side-panel">
-      <h2>Court (top view)</h2>
-      <canvas id="minimap" width="220" height="420"></canvas>
-      <p class="minimap-legend">● players · ✕ bounces · ○ landing (3D fit)</p>
+    <section class="block" aria-labelledby="clips-heading">
+      <h2 id="clips-heading">Sample rallies</h2>
+      <p class="section-lead">Eight rallies from two professional matches. Pick one to see the calls, the ball's flight
+        and the players' numbers.</p>
+      <div id="clip-cards" class="clip-cards"></div>
+    </section>
+
+    <section class="block" aria-labelledby="how-heading">
+      <h2 id="how-heading">How it works</h2>
+      <ol class="steps">
+        <li><span class="step-number">1</span><h3>Finds the live play</h3><p>It cuts the broadcast into shots and
+          keeps the live rallies seen from the main camera behind one end, then fits the court lines in each shot.</p></li>
+        <li><span class="step-number">2</span><h3>Tracks the ball and the players</h3><p>It follows the ball frame
+          by frame and the four players on court, and rebuilds the ball's flight in 3D between contacts.</p></li>
+        <li><span class="step-number">3</span><h3>Logs and calls</h3><p>It logs every bounce, hit and wall, then
+          applies padel's rules. A call is made only at 0.90 or above; below that it shows its leaning, or
+          "Can't tell".</p></li>
+      </ol>
+    </section>
+
+    <section class="block limits-block" aria-labelledby="limits-heading">
+      <h2 id="limits-heading">What it can't do yet</h2>
+      <ul class="limits">
+        <li><strong>One broadcast camera.</strong> It needs the main camera behind one end of the court; other angles
+          and replays are skipped.</li>
+        <li><strong>30 or 60 frames per second.</strong> Its timings are counted in frames at 29.97 fps, so other
+          frame rates are refused for now.</li>
+        <li><strong>Highlights cut rallies short.</strong> A clip that starts mid-rally has no serve to judge and may
+          miss the end of the point.</li>
+        <li><strong>Other venues.</strong> A grey court is refused, and a camera farther back than Rotterdam's
+          leaves most calls at "Can't tell".</li>
+        <li><strong>It says "Can't tell" rather than guess.</strong> Below 0.90 it makes no call; today that is most
+          close calls, so a person still decides them.</li>
+      </ul>
+    </section>
+  </main>
+
+  <main id="viewer" class="wrap viewer">
+    <div class="clip-head">
+      <div class="clip-titles">
+        <p id="clip-label" class="eyebrow clip-label"></p>
+        <h1 id="clip-title" class="clip-title">Loading the rally…</h1>
+      </div>
+      <button type="button" id="back-to-clips" class="button secondary back" hidden>← All rallies</button>
+    </div>
+    <p id="synthetic-banner" class="notice" hidden>
+      Synthetic sample: a test pattern with a made-up rally pushed through the real rules engine.
+    </p>
+
+    <section id="summary" class="summary" aria-label="The rally at a glance">
+      <div class="stat" id="sum-serve"><p class="stat-label">Serve</p><p class="stat-main"><span class="team-dot" id="sum-serve-dot" hidden></span><span class="stat-value" id="sum-serve-value">–</span></p>
+        <p class="stat-note" id="sum-serve-note"></p></div>
+      <div class="stat" id="sum-point"><p class="stat-label">Point</p><p class="stat-main"><span class="team-dot" id="sum-point-dot" hidden></span><span class="stat-value" id="sum-point-value">–</span></p>
+        <p class="stat-note" id="sum-point-note"></p></div>
+      <div class="stat" id="sum-shots"><p class="stat-label">Shots</p><p class="stat-main"><span class="team-dot" id="sum-shots-dot" hidden></span><span class="stat-value" id="sum-shots-value">–</span></p>
+        <p class="stat-note" id="sum-shots-note"></p></div>
+      <div class="stat" id="sum-bounces"><p class="stat-label">Bounces</p>
+        <p class="stat-main"><span class="team-dot" id="sum-bounces-dot" hidden></span><span class="stat-value" id="sum-bounces-value">–</span></p><p class="stat-note" id="sum-bounces-note"></p></div>
+      <div class="stat" id="sum-length"><p class="stat-label">Rally length</p>
+        <p class="stat-main"><span class="team-dot" id="sum-length-dot" hidden></span><span class="stat-value" id="sum-length-value">–</span></p><p class="stat-note" id="sum-length-note"></p></div>
+    </section>
+
+    <div class="stage">
+      <section class="player card" aria-label="Video">
+        <div class="video-wrap">
+          <video id="video" muted playsinline preload="auto"></video>
+          <canvas id="overlay"></canvas>
+        </div>
+        <div class="transport">
+          <button id="play" class="button primary play" type="button" title="Play or pause (space)">Play</button>
+          <button id="step-back" class="icon-button" type="button" title="One frame back (left arrow)"
+            aria-label="One frame back">‹</button>
+          <button id="step-forward" class="icon-button" type="button" title="One frame forward (right arrow)"
+            aria-label="One frame forward">›</button>
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+          <div class="timeline" id="timeline">
+            <input id="scrub" type="range" min="0" max="0" value="0" step="1" aria-label="Position in the rally">
+            <div id="timeline-marks" class="timeline-marks"></div>
+          </div>
+          <label class="speed">Speed
+            <select id="speed">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+            </select>
+          </label>
+        </div>
+        <div class="toggles" role="group" aria-label="Show on the video">
+          <label class="toggle"><input type="checkbox" id="show-ball" checked><span class="swatch-ball"></span>Ball</label>
+          <label class="toggle"><input type="checkbox" id="show-players" checked><span class="swatch-team"></span>Players</label>
+          <label class="toggle"><input type="checkbox" id="show-court" checked><span class="swatch-line"></span>Court lines</label>
+          <p class="legend-line">Bounces on the floor: <span class="key in">green</span> in, <span class="key out">red</span>
+            out, <span class="key none">grey</span> not called. Teams: <span class="team-dot near-team" id="legend-team-a"></span>
+            <span id="legend-team-a-text">amber</span>, <span class="team-dot far-team" id="legend-team-b"></span>
+            <span id="legend-team-b-text">blue</span>.</p>
+        </div>
+      </section>
+
+      <aside class="events-panel card" aria-labelledby="events-heading">
+        <div class="panel-head">
+          <h2 id="events-heading">What happened</h2>
+          <p class="panel-sub">Click an event to jump to it.</p>
+        </div>
+        <p id="events-status" class="notice" hidden>Calls pending: the pipeline has not written a rally log for this
+          clip yet.</p>
+        <ol id="event-list" class="event-list"></ol>
+        <p id="event-list-note" class="panel-foot"></p>
+      </aside>
+    </div>
+
+    <section class="views card" aria-label="The ball's flight and the court">
+      <div class="tabs" role="tablist">
+        <button type="button" id="tab-side" class="tab" role="tab" aria-selected="true" aria-controls="side-panel">Side view</button>
+        <button type="button" id="view3d-toggle" class="tab" role="tab" aria-selected="false"
+          aria-controls="view3d-panel">3D view</button>
+      </div>
+      <div id="side-panel" class="tab-panel" role="tabpanel">
+        <p id="side-plain" class="caption"></p>
+        <div class="side-row">
+          <canvas id="sideview" width="830" height="336" aria-label="The ball's flight from the side of the court"></canvas>
+          <figure class="topview">
+            <canvas id="minimap" width="220" height="420" aria-label="The court from above"></canvas>
+            <figcaption>From above: the players now and the last bounces (<span class="key in">✕</span> in,
+              <span class="key out">✕</span> out, <span class="key none">✕</span> not called).</figcaption>
+          </figure>
+        </div>
+        <details class="more">
+          <summary>More about this view</summary>
+          <p id="side-caption" class="fine"></p>
+          <p class="fine">The court from the side (length across, height up; glass blue, mesh pink; the net 0.92 m at
+            the posts, its tape 0.88 m at the centre; the service lines on the floor), with the contacts where the
+            pipeline put them, in the event log's colours. <strong>Solid:</strong> a fitted 3D flight that passed
+            every physics check (it clears the net, stays inside the walls and above the floor, and is at most
+            45 m/s), labelled with its speed just after the contact that started it and its highest point where the
+            fit's own uncertainty is under 15% ("uncertain" otherwise). <strong>Hollow circle:</strong> the tracker
+            picks the ball up here, not at a logged contact. <strong>Dashed:</strong> an inferred arc, the flight
+            under gravity and drag that joins two contacts where the track was lost (no detections), drawn only if
+            it passes the same checks. <strong>Hidden:</strong> fitted flights that failed a check; tick "show
+            rejected flights" (Advanced) to see them in grey with the check they failed. One camera measures depth
+            poorly (about 0.8 m along its line of sight, "show uncertainty"), and that is how a fit ends up under the
+            net or behind the glass.</p>
+          <p class="fine"><strong>Flights: whole-rally fit</strong> (the default; version 2 preview, not scored): one
+            physics model fitted to the whole rally, anchored at the logged contacts, with the net and the walls as
+            limits; a flight of it is drawn if it passes the same checks and sits within 12 px of its detections,
+            and the checked flights fill in where it has no flight. <span class="turn-mark">◇</span> a turn the fit
+            found itself (no logged contact). <strong>Checked flights:</strong> the flights described above. In both,
+            the yellow dot is the ball now on the drawn path, the half of the court it is in is shaded, and the label
+            at the top left says which half ("not tracked here" where no path is drawn).</p>
+        </details>
+      </div>
+      <div id="view3d-panel" class="tab-panel" role="tabpanel" hidden>
+        <p class="caption">The same flights in 3D, seen from the broadcast camera; drag to turn it. One camera judges
+          depth poorly (about 0.8 m), so a flight can sit nearer or further than drawn.</p>
+        <canvas id="view3d" width="830" height="467" aria-label="3D view of the court and the fitted flights"></canvas>
+        <div class="view3d-controls">
+          <button id="view3d-broadcast" class="chip" type="button">Broadcast camera</button>
+          <button id="view3d-side" class="chip" type="button">Side</button>
+          <button id="view3d-top" class="chip" type="button">Top</button>
+          <button id="view3d-reset" class="chip" type="button">Reset view</button>
+          <span id="view3d-mode" class="fine"></span>
+        </div>
+        <p class="fine">The same flights as the side view, with the same rules, in 3D (the broadcast camera is the one
+          fitted nearest the current frame, so the court lines up with the video); the thin line under the ball drops
+          to the floor below it.</p>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="scouting-heading">
+      <h2 id="scouting-heading">The players</h2>
+      <p id="scouting-scope" class="section-lead"></p>
+      <div id="scouting" class="scouting"></div>
+    </section>
+
+    <section id="results" class="block" aria-labelledby="results-heading">
+      <h2 id="results-heading">Results: how accurate is it?</h2>
+      <p class="section-lead">Measured on 14 held-out rallies that were never used to build or tune it. As frozen, it
+        defers every call to a person: its value today is in proposing contacts and their surface, not in deciding
+        them.</p>
+      <div class="card table-card">
+        <table class="results">
+          <thead><tr><th>Measure</th><th>On held-out rallies</th><th>Not called</th></tr></thead>
+          <tbody>
+            <tr><td>Bounce detection (floor, glass, mesh, net), asserted contacts: precision</td>
+              <td>72% [52, 92] (13/18)</td><td>n/a</td></tr>
+            <tr><td>Bounce recall, missed bounces included</td>
+              <td>7% [3, 11] (13/191); 34% [27, 39] counting every candidate</td><td>n/a</td></tr>
+            <tr><td>Missed bounces with no ball detection (WASB) at the bounce</td>
+              <td>29 of 94 (TrackNetV3 had one at 28)</td><td>n/a</td></tr>
+            <tr><td>Racket hits: precision (a lower bound)</td><td>75% [57, 89] (18/24)</td><td>n/a</td></tr>
+            <tr><td>In/out, serves only (the serve's lands-in-box check)*</td>
+              <td>1 call, right if answered</td><td>100% (1/1)</td></tr>
+            <tr><td>Rally bounces the rally shows were in (play went on): in/out leans in</td>
+              <td>30 of 31</td><td>100% (31/31)</td></tr>
+            <tr><td>Serves: labelled serves the pipeline found and called</td>
+              <td>2 of 14 found; legality scored on 1, wrong if forced</td><td>100% (1/1)</td></tr>
+            <tr><td>All 8 serve calls at the 0.90 threshold</td><td>none made; 5 of 8 right if answered</td><td>100%</td></tr>
+            <tr><td>Live-play shot classification (34 eval shots)</td><td>97% [85, 99.5]</td><td>n/a</td></tr>
+            <tr><td>Ball on 78 random eval frames with a ball: final track within 15 px</td>
+              <td>60% (TrackNetV3 raw: 81%)</td><td>n/a</td></tr>
+            <tr><td>Who won the point (12 rallies with a labelled winner)</td>
+              <td>none called; leans right on 4 of 12, but 11 of those leanings were a 0.00 default</td><td>100% (12/12)</td></tr>
+            <tr class="fix"><td>Who won the point, <strong>calls version 1.1, a fix after the freeze</strong>**</td>
+              <td>none called; leans right on 6 of 12, "no call" on 5</td><td>100% (12/12)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">Frozen pipeline (commit e89f7c5) on 14 eval rallies labelled by a model-assisted review, with
+        the bounces the pipeline missed added on a second look (pipeline unchanged). 95% intervals bootstrap over
+        rallies. Full tables:
+        <a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval.md">docs/results/eval.md</a>;
+        what went wrong and why:
+        <a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/error_analysis.md">error analysis</a>.</p>
+      <p class="fine">**Version 1.1 changes only the calls: the point is judged after the last racket hit with padel's
+        double bounce, and a call without evidence says "no call". It fixes a bug found after the freeze by watching
+        this page's eval clips, so its eval figures are not a clean held-out test. Nothing was tuned on eval. The tags
+        and the event list show version 1.1's calls; every other number here is version 1.0's
+        (<a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval_v1_1.md">eval_v1_1.md</a>).</p>
+      <p class="fine">*The reviewer's in/out answers mean in front of or behind the service line, the padel rule for
+        a serve's bounce; inside the court's lines a rally bounce is always in. So in/out is scored on serves only.
+        First score, before the missed bounces were added: recall 13% (13/97) asserted, 58% counting every
+        candidate (<a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval_first_labels.md">eval_first_labels.md</a>).</p>
+    </section>
+
+    <section id="more-rallies" class="block" aria-labelledby="more-heading">
+      <h2 id="more-heading">More rallies</h2>
+      <div id="clip-strip" class="clip-cards compact"></div>
+    </section>
+
+    <details id="advanced" class="advanced card">
+      <summary><span>Advanced</span> <span class="fine">every switch, frame numbers, ids and the raw files</span></summary>
+      <div class="advanced-grid">
+        <div>
+          <h3>On the video</h3>
+          <label class="check"><input type="checkbox" id="show-walls"> Walls and net</label>
+          <label class="check"><input type="checkbox" id="show-badges" checked> Event log on the video</label>
+          <label class="check" title="every per-frame ball detection, as drawn before session G"><input type="checkbox"
+            id="show-raw"> Raw detections (every detection of the ball)</label>
+          <label class="check" title="every contact's tag, untyped ones and repeats in a burst included (hidden by default)"><input
+            type="checkbox" id="show-all-tags"> All contacts (unclear ones and repeats too)</label>
+          <label class="check" title="session L: the whole rally rebuilt in 3D, projected onto the video (version 2 preview)">Ball
+            path on the video: <select id="ball-path">
+              <option value="tracked">tracked (as now)</option>
+              <option id="ball-path-rebuild-option" value="rebuild">whole rally (rebuilt)</option>
+            </select></label>
+          <p id="ball-note" class="fine"></p>
+        </div>
+        <div>
+          <h3>Flight views</h3>
+          <label class="check" title="the side view and the 3D view draw these flights">Flights:
+            <select id="flights-source">
+              <option id="flights-v2-option" value="v2">whole-rally fit (version 2 preview)</option>
+              <option value="checked">checked flights</option>
+              <option id="flights-rebuild-option" value="rebuild">whole rally, rebuilt (version 2 preview)</option>
+            </select></label>
+          <label class="check"><input type="checkbox" id="show-uncertainty"> Show uncertainty</label>
+          <label class="check"><input type="checkbox" id="show-rejected"> Show rejected flights
+            (<span id="rejected-count">0</span>)</label>
+        </div>
+        <div>
+          <h3>This clip</h3>
+          <label class="check">Clip <select id="clip-picker"></select></label>
+          <p id="frame-readout" class="mono">frame –</p>
+          <p id="version-line" class="fine"></p>
+          <p id="json-links" class="fine"></p>
+          <table id="player-ids" class="small-table"><thead><tr><th>Player</th><th>Id in the data</th></tr></thead>
+            <tbody id="player-ids-body"></tbody></table>
+        </div>
+      </div>
       <div class="legend">
         <h3>Legend</h3>
         <ul>
@@ -148,87 +327,35 @@
           <li><span class="swatch glass"></span> glass <span class="swatch mesh"></span> mesh</li>
         </ul>
       </div>
-    </aside>
+      <h3>Full event log</h3>
+      <p class="fine">Click a row to jump to its frame. A call's confidence is calibrated on dev rallies and is its
+        own confidence times the probability that its bounce or serve is real; under 0.90 it abstains.
+        "abstained (confidence 0.38; leans IN, 1.00 if the event is real)" means: not sure enough to call, and if
+        the bounce is real the geometry says IN.</p>
+      <div class="table-scroll">
+        <table id="events" class="small-table">
+          <thead><tr><th>Time</th><th>Frame</th><th>Event</th><th>Who / where</th><th>Calls</th><th>Why</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="tags-note" class="fine"></p>
+      <details>
+        <summary>JSON event log (rally logs as the pipeline wrote them; source frames)</summary>
+        <pre id="event-json"></pre>
+      </details>
+    </details>
   </main>
 
-  <section>
-    <h2>Calls and events</h2>
-    <p id="events-status" class="banner" hidden>Calls pending: the pipeline has not written a rally log for this clip yet.</p>
-    <p class="hint">Click a row to jump to its frame. A call's confidence is calibrated on dev rallies and is its
-      own confidence times the probability that its bounce or serve is real; under 0.90 it abstains.
-      "abstained (confidence 0.38; leans IN, 1.00 if the event is real)" means: not sure enough to call, and if
-      the bounce is real the geometry says IN. Most calls abstain (see Results).</p>
-    <table id="events">
-      <thead><tr><th>Time</th><th>Frame</th><th>Event</th><th>Who / where</th><th>Calls</th><th>Why</th></tr></thead>
-      <tbody></tbody>
-    </table>
-    <p id="tags-note" class="hint"></p>
-    <details>
-      <summary>JSON event log (rally logs as the pipeline wrote them; source frames)</summary>
-      <pre id="event-json"></pre>
-    </details>
-  </section>
-
-  <section id="results">
-    <h2>Results on held-out (eval) rallies</h2>
-    <p class="hint">Frozen pipeline (commit e89f7c5) on 14 eval rallies labelled by a model-assisted review, with
-      the bounces the pipeline missed added on a second look (pipeline unchanged). 95% intervals bootstrap over
-      rallies. Full tables:
-      <a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval.md">docs/results/eval.md</a>;
-      what went wrong and why:
-      <a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/error_analysis.md">error analysis</a>.</p>
-    <table class="results">
-      <thead><tr><th>Measure</th><th>Eval</th><th>Abstain rate</th></tr></thead>
-      <tbody>
-        <tr><td>Bounce detection (floor, glass, mesh, net), asserted contacts: precision</td>
-          <td>72% [52, 92] (13/18)</td><td>n/a</td></tr>
-        <tr><td>Bounce recall, missed bounces included</td>
-          <td>7% [3, 11] (13/191); 34% [27, 39] counting every candidate</td><td>n/a</td></tr>
-        <tr><td>Missed bounces with no ball detection (WASB) at the bounce</td>
-          <td>29 of 94 (TrackNetV3 had one at 28)</td><td>n/a</td></tr>
-        <tr><td>Racket hits: precision (a lower bound)</td><td>75% [57, 89] (18/24)</td><td>n/a</td></tr>
-        <tr><td>In/out, serves only (the serve's lands-in-box check)*</td>
-          <td>1 call, right if answered</td><td>100% (1/1)</td></tr>
-        <tr><td>Rally bounces the rally shows were in (play went on): in/out leans in</td>
-          <td>30 of 31</td><td>100% (31/31)</td></tr>
-        <tr><td>Serves: labelled serves the pipeline found and called</td>
-          <td>2 of 14 found; legality scored on 1, wrong if forced</td><td>100% (1/1)</td></tr>
-        <tr><td>All 8 serve calls at the 0.90 threshold</td><td>none made; 5 of 8 right if answered</td><td>100%</td></tr>
-        <tr><td>Live-play shot classification (34 eval shots)</td><td>97% [85, 99.5]</td><td>n/a</td></tr>
-        <tr><td>Ball on 78 random eval frames with a ball: final track within 15 px</td>
-          <td>60% (TrackNetV3 raw: 81%)</td><td>n/a</td></tr>
-        <tr><td>Who won the point (12 rallies with a labelled winner)</td>
-          <td>none called; leans right on 4 of 12, but 11 of those leanings were a 0.00 default</td><td>100% (12/12)</td></tr>
-        <tr class="fix"><td>Who won the point, <strong>calls version 1.1, a fix after the freeze</strong>**</td>
-          <td>none called; leans right on 6 of 12, "no call" on 5</td><td>100% (12/12)</td></tr>
-      </tbody>
-    </table>
-    <p class="hint">**Version 1.1 changes only the calls: the point is judged after the last racket hit with padel's
-      double bounce, and a call without evidence says "no call". It fixes a bug found after the freeze by watching
-      this page's eval clips, so its eval figures are not a clean held-out test. Nothing was tuned on eval. The tags
-      and the event list show version 1.1's calls; every other number here is version 1.0's
-      (<a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval_v1_1.md">eval_v1_1.md</a>).</p>
-    <p class="hint">*The reviewer's in/out answers mean in front of or behind the service line, the padel rule for
-      a serve's bounce; inside the court's lines a rally bounce is always in. So in/out is scored on serves only.
-      First score, before the missed bounces were added: recall 13% (13/97) asserted, 58% counting every
-      candidate (<a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval_first_labels.md">eval_first_labels.md</a>).
-      As frozen, the system defers every call to a person; its value today is in proposing contacts and their
-      surface, not in deciding them.</p>
-  </section>
-
-  <section>
-    <h2>Scouting</h2>
-    <p id="scouting-scope" class="hint"></p>
-    <p class="hint">Every number carries a trust flag: <span class="trust reliable">reliable</span>
-      <span class="trust indicative">indicative</span> <span class="trust unreliable">unreliable</span>, with the reason.</p>
-    <div id="scouting"></div>
-  </section>
-
-  <footer>Results are precomputed by the pipeline in this repository. Footage: Premier Padel Rotterdam 2026,
-    women's final highlights (beIN SPORTS USA), supplied by the client for this assignment. The clips marked
-    "Kuwait 2026: another match, never tuned on" come from "Coello/Tapia vs Tello/Arce | HIGHLIGHTS Premier Padel -
-    Kuwait 2026" (beIN SPORTS USA), <a href="https://www.youtube.com/watch?v=FqOTXaY-i_w">youtube.com/watch?v=FqOTXaY-i_w</a>,
-    the window from 60 s to 240 s, run through the frozen pipeline unchanged; it has no labels, so no score.</footer>
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p>Rotterdam footage: Premier Padel Rotterdam 2026, women's final highlights (beIN SPORTS USA), supplied by the
+        client for this assignment. The Kuwait clips come from "Coello/Tapia vs Tello/Arce | HIGHLIGHTS Premier Padel -
+        Kuwait 2026" (beIN SPORTS USA), <a href="https://www.youtube.com/watch?v=FqOTXaY-i_w">youtube.com/watch?v=FqOTXaY-i_w</a>,
+        the window from 60 s to 240 s, run through the frozen pipeline unchanged; it has no labels, so no score.</p>
+      <p class="footer-links"><a href="https://github.com/Shridharpawar77/padel-ai-referee">Code, labels and every
+        result</a><a id="method-link" hidden>Method</a><a id="deck-link" hidden>Deck</a></p>
+    </div>
+  </footer>
   <script src="view3d.js"></script>
   <script src="app.js"></script>
 </body>

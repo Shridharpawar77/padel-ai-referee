@@ -14,18 +14,19 @@ async function showFit() {
   const fit = (await response.json()).fit;
   if (fit === null || fit.state === "running") {
     const limit = fit ? Math.round(fit.limit_s / 60) : 15;
-    line.textContent = "The whole-rally fit is running in the background (each clip up to " +
-      `${limit} minutes); until it is ready the side view and the 3D view show the checked flights.`;
+    line.textContent = "A finer view of the ball's flight (a fit of the whole rally, a preview) is still being " +
+      `worked out, up to ${limit} minutes per rally; until then the side view and the 3D view show the checked ` +
+      "flights.";
     setTimeout(showFit, FIT_POLL_MS);
     return;
   }
   const clips = Object.values(fit.clips);
   const shown = clips.filter((clip) => clip.state === "shown").length;
   const partial = clips.filter((clip) => clip.state === "shown" && !clip.finished).length;
-  line.textContent = shown === 0 ? "The whole-rally fit finished no flight within its time limit: the side view " +
-    "shows the checked flights." : `The whole-rally fit is ready on ${shown} of ${clips.length} clip` +
-    `${clips.length === 1 ? "" : "s"}${partial ? ` (${partial} cover part of their rally)` : ""}: reload the ` +
-    "page to see it under \"Flights\".";
+  line.textContent = shown === 0 ? "The finer view of the ball's flight finished no flight within its time " +
+    "limit: the side view shows the checked flights." : `The finer view of the ball's flight is ready on ${shown} ` +
+    `of ${clips.length} rall${clips.length === 1 ? "y" : "ies"}${partial ? ` (${partial} covering part of the ` +
+    "rally)" : ""}: reload the page to see it.";
 }
 
 showFit();

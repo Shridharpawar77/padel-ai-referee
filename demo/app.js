@@ -10,6 +10,9 @@
 // Session M: the web app's public link, set by scripts/go_live.py once every check of the live app passes. While it
 // is empty the page shows nothing about the app; once set, the first screen has one line, "Try it on your own clip".
 const LIVE_APP_URL = "";
+// Session O: the footer's links to the method write-up and the deck; each is hidden while it is empty.
+const METHOD_URL = "";
+const DECK_URL = "";
 
 // Same rules and layout as the demo video (src/padel/viz/render.py); sizes here are source pixels,
 // 1.5 x the video's 720p pixels.
@@ -76,7 +79,29 @@ const WALL_COLOURS = { glass: "rgba(0, 220, 255, 0.8)", mesh: "rgba(255, 0, 200,
 const KIND_COLOURS = { bounce: "#ff6ec7", hit: BALL_COLOUR, wall: "#00d4ff", serve: "#b388ff", point: "#ffffff",
                        other: "#9e9e9e" };
 
-const state = { clip: null, overlay: null, events: null, scouting: null, frame: null, index: null };
+// Session O: the page in plain words. Players are named by where they play in this rally (from the overlay's slots),
+// events by what happened, and each call by the referee's own rule: called at 0.90 or above ("In, 0.94"), else its
+// leaning ("Leans in, not called (0.72)"), or "Can't tell" with no leaning. The numbers are the data's, unchanged.
+const SIDE_WORDS = { near: "Near", far: "Far" };
+const SURFACE_WHAT = { floor: "Bounce", racket: "Hit", glass: "Off the glass", mesh: "Off the fence", net: "Net",
+                       player: "Off a player", other: "Unclear contact" };
+const EVENT_WHAT = { serve: "Serve", found_serve: "Serve", server_bounce: "Server's bounce",
+                     rally_start: "Rally log starts", rally_end: "Rally log ends", outcome: "Point" };
+const DECISION_WORDS = { in: "In", out: "Out", yes: "Yes", no: "No", legal: "In", fault: "Fault", let: "Let",
+                         near: "Near team wins", far: "Far team wins" };
+const LEAN_WORDS = { in: "in", out: "out", yes: "yes", no: "no", legal: "in", fault: "fault",
+                     "near wins": "near team", "far wins": "far team" };
+const CHECK_WORDS = { double_bounce: "Double bounce", below_waist: "Hit below the waist",
+                      bounce_behind_line: "Bounce behind the line", server_behind_line: "Server behind the line",
+                      lands_in_box: "Lands in the box", serve: "Serve", rally_outcome: "Point" };
+// A contact with no call shows how sure the pipeline is that it happened (its event p) in words: "Sure" from the
+// referee's own 0.90, "Likely" from an even chance, "Unsure" below that. Display only: nothing is decided by these.
+const SURE_P = 0.9;
+const LIKELY_P = 0.5;
+const POSTER_SUFFIX = ".jpg";          // scripts/export_site.py writes media/<clip>.jpg beside each clip's video
+
+const state = { clip: null, overlay: null, events: null, scouting: null, frame: null, index: null, clips: [],
+                people: new Map(), loopStarted: false, listFrame: null };
 
 function byId(id) {
   return document.getElementById(id);
@@ -147,11 +172,14 @@ function showFrame(frame, force = false) {
   byId("frame-readout").textContent =
     `clip frame ${frame} / ${state.clip.n_frames - 1} · source frame ${source} · ${(frame / state.clip.fps).toFixed(2)} s`;
   byId("scrub").value = String(frame);
+  byId("time-readout").textContent =
+    `${clock(frame / state.clip.fps)} / ${clock((state.clip.n_frames - 1) / state.clip.fps)}`;
   drawOverlay(frame);
   drawMinimap(frame);
   drawSideView(frame);
   drawView3d(frame);              // demo/view3d.js (session I); draws nothing while its panel is closed
   highlightRows(frame);
+  highlightList(frame);
 }
 
 function redraw() {
@@ -1082,8 +1110,21 @@ function updateSideTexts() {
     flights.value = "checked";
   }
   byId("side-caption").textContent = sideCaption(overlay);
+  byId("side-plain").textContent = SIDE_PLAIN[flightsMode()];
   byId("rejected-count").textContent = String(sidePaths().rejected.length);
 }
+
+// Session O: the side view's one-line caption, by the flights it draws (the full caption is under "More about this
+// view").
+const SIDE_PLAIN = {
+  v2: "The ball's path seen from the side of the court (camera end on the left), from a fit of the whole rally: a " +
+    "preview, not scored. Heights are estimates from one camera (about half a metre either way); flights that fail " +
+    "a physics check are left out.",
+  checked: "The ball's checked flights seen from the side of the court (camera end on the left). Heights are " +
+    "estimates from one camera; flights that fail a physics check are left out.",
+  rebuild: "The whole rally rebuilt from the side (camera end on the left): a preview, not scored; dashed where the " +
+    "camera lost the ball and physics fills in.",
+};
 
 // ------------------------------------------------------------ event table
 
@@ -1208,18 +1249,20 @@ function highlightRows(frame) {
 
 // ---------------------------------------------------------------- scouting
 
+// Session O: plain labels (the numbers and their formats are unchanged).
 const METRIC_LABELS = {
-  zone_share: "Time at net / transition / back",
+  zone_share: "Time at the net / mid-court / back",
   partner_distance_m: "Distance to partner",
-  distance_m_per_min: "Distance per minute",
+  distance_m_per_min: "Distance covered per minute",
   sprints_per_min: "Sprints per minute",
   accelerations_per_min: "Accelerations per minute",
-  lateral_share: "Lateral share of distance",
+  lateral_share: "Share of movement sideways",
   winners: "Winners",
   errors: "Errors",
   forced_vs_unforced: "Forced vs unforced errors",
-  outcomes: "Winners, errors, forced vs unforced",
+  outcomes: "Winners and errors",
 };
+const TRUST_WORDS = { reliable: "Reliable", indicative: "Indicative", unreliable: "Unreliable" };
 // Session I: the outcome counts in scouting.json are 0 because no rally outcome is ever called (the outcome call
 // abstains on every rally), not because none happened; the page says "withheld" instead of showing a 0.
 const OUTCOMES_WITHHELD = {
@@ -1248,19 +1291,28 @@ function formatValue(name, value) {
   return typeof value === "number" && !Number.isInteger(value) ? value.toFixed(2) : String(value);
 }
 
-function metricBlock(name, metric) {
-  const block = document.createElement("div");
-  block.className = "metric";
-  const label = document.createElement("span");
-  label.textContent = `${METRIC_LABELS[name] || name}: ${formatValue(name, metric.value)}`;
-  const badge = document.createElement("span");
-  badge.className = `trust ${metric.trust}`;
-  badge.textContent = metric.trust;
-  const reason = document.createElement("span");
-  reason.className = "reason";
-  reason.textContent = metric.reason;
-  block.append(label, badge, reason);
-  return block;
+function element(tag, className, text) {
+  const el = document.createElement(tag);
+  el.className = className;
+  if (text !== undefined) {
+    el.textContent = text;
+  }
+  return el;
+}
+
+// The flag a card carries: the trust and reason most of its metrics share.
+function commonTrust(metrics) {
+  const counts = new Map();
+  for (const metric of metrics) {
+    const key = `${metric.trust}\n${metric.reason}`;
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  const [trust, reason] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0].split("\n");
+  return { trust, reason };
+}
+
+function flagPill(trust, words) {
+  return element("span", `trust ${trust}`, words || TRUST_WORDS[trust] || trust);
 }
 
 function heatmapCanvas(heatmap) {
@@ -1281,33 +1333,61 @@ function heatmapCanvas(heatmap) {
   return canvas;
 }
 
+// Session O: one card per player, named by where they play in this rally: the metrics as tiles, the trust flag and
+// its why once (with any reason a metric adds), and the winners and errors "Withheld", with why (session I).
 function playerCard(name, panel) {
-  const card = document.createElement("div");
-  card.className = "card";
-  const title = document.createElement("h3");
-  title.textContent = `${name} (${panel.tracked_seconds.toFixed(0)} s tracked)`;
-  title.style.color = playerColour({ name });
-  card.append(title, heatmapCanvas(panel.positioning.heatmap_seconds));
-  for (const group of ["positioning", "movement"]) {
-    for (const [metric, value] of Object.entries(panel[group])) {
-      if (metric !== "heatmap_seconds") {
-        card.append(metricBlock(metric, value));
-      }
-    }
-  }
-  card.append(metricBlock("outcomes", OUTCOMES_WITHHELD));
+  const card = element("article", "card scout");
+  const head = element("div", "scout-head");
+  const dot = element("span", "team-dot");
+  dot.style.background = playerColour({ name });
+  const metrics = ["positioning", "movement"].flatMap((group) => Object.entries(panel[group]))
+    .filter(([metric]) => metric !== "heatmap_seconds");
+  const flag = commonTrust(metrics.map(([, value]) => value));
+  head.append(dot, element("h3", "", personName(name)), flagPill(flag.trust));
+  const tiles = element("div", "metrics");
+  tiles.append(...metrics.map(([metric, value]) => metricTile(metric, value)));
+  const where = element("div", "metric heat");
+  where.append(element("span", "metric-label", "Where they stood"), heatmapCanvas(panel.positioning.heatmap_seconds));
+  tiles.append(where);
+  const why = element("div", "scout-why");
+  why.append(element("p", "", `${TRUST_WORDS[flag.trust] || flag.trust}: ${flag.reason}.`),
+             ...extraReasons(metrics, flag).map((text) => element("p", "", text)));
+  const withheld = element("div", "withheld");
+  withheld.append(element("span", "metric-label", METRIC_LABELS.outcomes), flagPill("unreliable", "Withheld"),
+                  element("p", "scout-why", `Why: ${OUTCOMES_WITHHELD.reason}.`));
+  card.append(head, element("p", "scout-sub", `${panel.tracked_seconds.toFixed(0)} s tracked across the video`),
+              tiles, why, withheld);
   return card;
 }
 
+function metricTile(name, metric) {
+  const tile = element("div", name === "zone_share" ? "metric wide" : "metric");
+  tile.append(element("span", "metric-label", METRIC_LABELS[name] || name),
+              element("span", "metric-value", formatValue(name, metric.value)));
+  return tile;
+}
+
+// What a metric's reason adds to the card's (its other clauses), or its own flag where that differs.
+function extraReasons(metrics, flag) {
+  const shared = flag.reason.split("; ");
+  return metrics.filter(([, value]) => value.reason !== flag.reason || value.trust !== flag.trust)
+    .map(([metric, value]) => {
+      const extra = value.reason.split("; ").filter((clause) => !shared.includes(clause)).join("; ");
+      const trust = value.trust !== flag.trust ? `${TRUST_WORDS[value.trust] || value.trust}: ` : "also ";
+      return `${METRIC_LABELS[metric] || metric}: ${trust}${extra || value.reason}.`;
+    });
+}
+
 function sidesCard(sides) {
-  const card = document.createElement("div");
-  card.className = "card";
-  const title = document.createElement("h3");
-  title.textContent = "Points won by court end";
+  const card = element("article", "card scout sides");
+  const head = element("div", "scout-head");
   const value = sides.value;
   const called = value.points ? { ...sides, value: `near ${value.near} / far ${value.far} of ${value.points}` }
     : OUTCOMES_WITHHELD;
-  card.append(title, metricBlock("points by end", called));
+  head.append(element("h3", "", "Points won by court end"),
+              called === OUTCOMES_WITHHELD ? flagPill("unreliable", "Withheld") : flagPill(called.trust));
+  card.append(head, element("p", "metric-value big", called === OUTCOMES_WITHHELD ? "Withheld" : called.value),
+              element("p", "scout-why", `Why: ${called.reason}`));
   return card;
 }
 
@@ -1318,7 +1398,9 @@ function renderScouting() {
     byId("scouting-scope").textContent = "Scouting pending: the pipeline has not written its scouting file yet.";
     return;
   }
-  byId("scouting-scope").textContent = `Scope: ${state.scouting.scope || "this clip"}.`;
+  byId("scouting-scope").textContent = "Measured across every live rally in the video, not only this one " +
+    "(highlights show a selection of points, not the whole match). Each player is named by where they play in this " +
+    "rally; every number carries a flag for how far it can be trusted.";
   for (const [name, panel] of Object.entries(state.scouting.players)) {
     container.append(playerCard(name, panel));
   }
@@ -1367,9 +1449,12 @@ async function loadClip(clip) {
   state.index = buildIndex(overlay);
   state.events = events;
   state.scouting = scouting;
+  state.people = playerPlaces(overlay);
   state.frame = null;
+  state.listFrame = null;
   byId("synthetic-banner").hidden = !clip.synthetic;
-  byId("clip-label").textContent = `This clip: ${clip.split_label || clip.split}`;
+  byId("clip-label").textContent = clipTag(clip);
+  byId("clip-title").textContent = clipTitle(clip);
   const canvas = byId("overlay");
   canvas.width = clip.width;      // draw in source pixels; CSS scales the canvas with the video
   canvas.height = clip.height;
@@ -1379,10 +1464,18 @@ async function loadClip(clip) {
   // Session I's 3D view needs the clip's view3d block; data built before it (older app runs) has none.
   byId("view3d-toggle").hidden = !overlay.view3d;
   byId("view3d-panel").hidden = byId("view3d-panel").hidden || !overlay.view3d;
+  if (!overlay.view3d) {
+    byId("side-panel").hidden = false;   // session O: the side view's tab, when the 3D tab cannot show
+  }
   byId("video").src = clip.video;
   byId("video").playbackRate = Number(byId("speed").value);
   renderEventTable();
+  renderEventList();
+  renderSummary();
+  renderLegend();
+  renderAdvanced(base);
   renderScouting();
+  markCurrentCard();
   showFrame(0);
 }
 
@@ -1395,6 +1488,20 @@ function togglePlay() {
   }
 }
 
+// Session O: the keys. Space plays and pauses (as before, except in a form field: a checkbox keeps its own space);
+// the left and right arrows step one frame.
+function onKey(event) {
+  const field = ["INPUT", "SELECT", "TEXTAREA"].includes(event.target.tagName);
+  if (event.key === " " && !field) {
+    event.preventDefault();
+    togglePlay();
+  } else if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && !field && state.clip &&
+             !byId("viewer").hidden) {
+    event.preventDefault();
+    seekToFrame(state.frame + (event.key === "ArrowLeft" ? -1 : 1));
+  }
+}
+
 function wireControls(clips) {
   const picker = byId("clip-picker");
   clips.forEach((clip, i) => {
@@ -1403,7 +1510,7 @@ function wireControls(clips) {
     option.textContent = clip.title;
     picker.append(option);
   });
-  picker.addEventListener("change", () => loadClip(clips[Number(picker.value)]).catch(showLoadError));
+  picker.addEventListener("change", () => showClip(Number(picker.value)).catch(showLoadError));
   for (const id of ["show-court", "show-walls", "show-ball", "show-players", "show-badges", "show-uncertainty",
                     "show-rejected"]) {
     byId(id).addEventListener("change", redraw);
@@ -1421,6 +1528,7 @@ function wireControls(clips) {
   });
   byId("show-all-tags").addEventListener("change", () => {
     renderEventTable();
+    renderEventList();
     redraw();
   });
   byId("play").addEventListener("click", togglePlay);
@@ -1429,15 +1537,22 @@ function wireControls(clips) {
   byId("step-forward").addEventListener("click", () => seekToFrame(state.frame + 1));
   byId("scrub").addEventListener("input", () => seekToFrame(Number(byId("scrub").value)));
   wireView3d();                   // demo/view3d.js (session I)
-  document.addEventListener("keydown", (event) => {
-    if (event.key === " " && event.target.tagName !== "SELECT") {
-      event.preventDefault();
-      togglePlay();
-    }
-  });
+  byId("tab-side").addEventListener("click", () => showViewTab("side"));
+  byId("view3d-toggle").addEventListener("click", () => showViewTab("3d"));
+  document.addEventListener("keydown", onKey);
+}
+
+// Session O: the side view and the 3D view are two tabs; the 3D view draws only while its tab is open (view3d.js).
+function showViewTab(name) {
+  byId("side-panel").hidden = name !== "side";
+  byId("view3d-panel").hidden = name !== "3d";
+  byId("tab-side").setAttribute("aria-selected", String(name === "side"));
+  byId("view3d-toggle").setAttribute("aria-selected", String(name === "3d"));
+  drawView3d(state.frame);
 }
 
 // Session M: one line on the first screen linking to the live web app, only once LIVE_APP_URL is set.
+// Session O: the line sits in the header, and the front's "Try your own clip" button shows with it.
 function showLiveAppLink() {
   if (!LIVE_APP_URL) {
     return;
@@ -1447,14 +1562,630 @@ function showLiveAppLink() {
   link.textContent = "Try it on your own clip";
   byId("live-app").append(link);
   byId("live-app").hidden = false;
+  byId("try-own").href = LIVE_APP_URL;
+  byId("try-own").hidden = false;
+}
+
+// Session O: the footer's method and deck links, each only once its link is set.
+function showFooterLinks() {
+  for (const [id, url] of [["method-link", METHOD_URL], ["deck-link", DECK_URL]]) {
+    byId(id).hidden = !url;
+    if (url) {
+      byId(id).href = url;
+    }
+  }
+}
+
+// ------------------------------------------------------------ front and clips (session O)
+
+// The web app serves this page under /samples/<clip>/ and /run/<id>/, where it opens on a clip.
+function inApp() {
+  return /\/(samples|run|runs)\//.test(location.pathname);
+}
+
+function clipFromHash() {
+  return location.hash.startsWith("#clip=") ? decodeURIComponent(location.hash.slice("#clip=".length)) : null;
+}
+
+// The front shows only on the demo site with no clip asked for.
+function wantsFront() {
+  return !inApp() && clipFromHash() === null;
+}
+
+async function route() {
+  if (wantsFront()) {
+    showFront();
+    return;
+  }
+  const index = Math.max(0, state.clips.findIndex((clip) => clip.id === clipFromHash()));
+  if (!state.clip || state.clip.id !== state.clips[index].id || byId("viewer").hidden) {
+    await showClip(index);
+  }
+}
+
+function showFront() {
+  byId("video").pause();
+  byId("viewer").hidden = true;
+  byId("front").hidden = false;
+  document.title = "Padel AI Referee";
+}
+
+async function showClip(index) {
+  byId("front").hidden = true;
+  byId("viewer").hidden = false;
+  byId("clip-picker").value = String(index);
+  await loadClip(state.clips[index]);
+  document.title = `${clipTitle(state.clip)} · Padel AI Referee`;
+  if (!state.loopStarted) {
+    startFrameLoop();
+    state.loopStarted = true;
+  }
+}
+
+// A card's click: the demo site keeps the clip in the address (#clip=<id>), so a reload or a shared link opens it.
+function openClip(index) {
+  const hash = `#clip=${encodeURIComponent(state.clips[index].id)}`;
+  if (location.hash === hash) {
+    showClip(index).catch(showLoadError);
+  } else {
+    location.hash = hash;
+  }
+  scrollTo(0, 0);
+}
+
+function clipSeconds(clip) {
+  return clip.n_frames / clip.fps;
+}
+
+// Where a clip comes from, in plain words: the split decides it for Rotterdam, the label for Kuwait; anything else
+// is an upload to the web app.
+function clipPlace(clip) {
+  if (clip.synthetic) {
+    return "Synthetic test";
+  }
+  if (clip.split === "eval" || clip.split === "dev") {
+    return "Rotterdam 2026, women's final";
+  }
+  return /Kuwait/.test(clip.split_label || "") ? "Kuwait 2026, Coello/Tapia vs Tello/Arce" : "Your clip";
+}
+
+function clipTitle(clip) {
+  const index = state.clips.indexOf(clip);
+  const rally = clipPlace(clip) === "Your clip" && state.clips.length > 1 ? `, rally ${index + 1}` : "";
+  return `${clipPlace(clip)}${rally}: a ${Math.round(clipSeconds(clip))}-second rally`;
+}
+
+// The line above the title: how far the clip was from the tuning (the split), in plain words.
+function clipTag(clip) {
+  if (clip.split === "eval") {
+    return "Held-out rally · never used to tune the referee";
+  }
+  if (clip.split === "dev") {
+    return "Tuning rally · used to tune the referee's settings";
+  }
+  return /Kuwait/.test(clip.split_label || "") ? "Another match · never used to tune the referee"
+    : "Nobody labelled this clip, so nothing here is scored";
+}
+
+function shortTag(clip) {
+  return { eval: "Held out", dev: "Tuning set" }[clip.split] || (/Kuwait/.test(clip.split_label || "") ?
+    "Another match" : "Your clip");
+}
+
+function posterOf(clip) {
+  return clip.video.replace(/\.mp4$/, POSTER_SUFFIX);
+}
+
+// An app run (/run/<id>/) has no stills: its cards show the court pattern, and no request is made for one.
+function posterImage(clip) {
+  if (/\/(run|runs)\//.test(location.pathname)) {
+    return element("span", "no-poster");
+  }
+  const img = document.createElement("img");
+  img.alt = "";
+  img.src = posterOf(clip);
+  img.addEventListener("error", () => { img.hidden = true; });   // no still: the court pattern shows
+  return img;
+}
+
+function clipCard(clip, index) {
+  const card = element("button", "clip-card");
+  card.type = "button";
+  card.dataset.clip = clip.id;
+  const poster = element("span", "poster");
+  poster.append(posterImage(clip), element("span", "poster-length", clock(clipSeconds(clip))));
+  card.append(poster, element("span", "clip-card-title", clipPlace(clip).split(",")[0]),
+              element("span", "clip-card-sub", shortTag(clip)));
+  card.addEventListener("click", () => openClip(index));
+  return card;
+}
+
+function renderClipCards() {
+  byId("clip-cards").replaceChildren(...state.clips.map(clipCard));
+  byId("clip-strip").replaceChildren(...state.clips.map(clipCard));
+  byId("more-rallies").hidden = state.clips.length < 2;     // an app run of one rally has nothing to switch to
+  if (state.clips.length) {
+    byId("hero-picture").replaceChildren(posterImage(state.clips[0]));
+  }
+}
+
+function markCurrentCard() {
+  for (const card of byId("clip-strip").children) {
+    card.classList.toggle("current", card.dataset.clip === state.clip.id);
+  }
+}
+
+// The header's links: on the demo site they lead to the front; in the web app, to its home page.
+function wireNavigation() {
+  const toFront = () => {
+    if (inApp()) {
+      location.href = "/";
+    } else {
+      location.hash = "";
+    }
+  };
+  if (inApp()) {
+    byId("brand").href = "/";
+    byId("nav-clips").textContent = "Home";
+  }
+  byId("back-to-clips").hidden = inApp();
+  byId("back-to-clips").addEventListener("click", toFront);
+  byId("nav-clips").addEventListener("click", () => {
+    toFront();
+    byId("clips-heading").scrollIntoView();
+  });
+  byId("watch-sample").addEventListener("click", () => openClip(0));
+  addEventListener("hashchange", () => route().catch(showLoadError));
+}
+
+// ------------------------------------------------------------ plain words (session O)
+
+function clock(seconds) {
+  const whole = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}
+
+function capital(text) {
+  return text ? text[0].toUpperCase() + text.slice(1) : text;
+}
+
+// Each player's place in this rally: the slot (near_left, far_right, ...) the overlay gives them on most frames.
+function playerPlaces(overlay) {
+  const counts = new Map();
+  for (const entry of overlay.players) {
+    for (const player of entry.players) {
+      if (player.name && player.slot) {
+        const slots = counts.get(player.name) || new Map();
+        slots.set(player.slot, (slots.get(player.slot) || 0) + 1);
+        counts.set(player.name, slots);
+      }
+    }
+  }
+  const places = new Map();
+  for (const [name, slots] of counts) {
+    places.set(name, [...slots.entries()].sort((a, b) => b[1] - a[1])[0][0]);
+  }
+  return places;
+}
+
+// "Far team, left" for the slot far_left (left and right as the broadcast camera sees the court).
+function slotName(slot) {
+  const [side, hand] = (slot || "").split("_");
+  return SIDE_WORDS[side] ? `${SIDE_WORDS[side]} team, ${hand}` : "A player";
+}
+
+function personName(name) {
+  return state.people.has(name) ? slotName(state.people.get(name)) : "A player";
+}
+
+// "near" or "far": where team A (letter "A") or B plays in this rally; null if the overlay does not say.
+function teamSide(letter) {
+  for (const [name, slot] of state.people) {
+    if (name.startsWith(`team_${letter}`)) {
+      return slot.split("_")[0];
+    }
+  }
+  return null;
+}
+
+// The colour of the team that plays on a side in this rally (the overlay's team colours).
+function sideColour(side) {
+  for (const [name, slot] of state.people) {
+    if (slot.startsWith(side)) {
+      return playerColour({ name });
+    }
+  }
+  return null;
+}
+
+function confidenceText(call) {
+  return call.confidence.toFixed(2);
+}
+
+// A call in the referee's words: "In, 0.94" when called; "Leans in, not called (0.72)"; "Can't tell" with no leaning.
+function callPhrase(call) {
+  if (call.decision !== "abstain") {
+    return `${DECISION_WORDS[call.decision] || capital(call.decision)}, ${confidenceText(call)}`;
+  }
+  return call.leaning ? `Leans ${LEAN_WORDS[call.leaning] || call.leaning}, not called (${confidenceText(call)})`
+    : "Can't tell";
+}
+
+// The short form for a summary card ("In, 0.94", "Leans fault", "Can't tell") and its note.
+function callShort(call) {
+  if (call.decision !== "abstain") {
+    return `${DECISION_WORDS[call.decision] || capital(call.decision)}, ${confidenceText(call)}`;
+  }
+  return call.leaning ? `Leans ${LEAN_WORDS[call.leaning] || call.leaning}` : "Can't tell";
+}
+
+function callNote(call) {
+  if (call.decision !== "abstain") {
+    return `called (${confidenceText(call)})`;
+  }
+  if (call.leaning) {
+    return `not called (${confidenceText(call)})`;
+  }
+  return call.text.startsWith("no call: ") ? call.text.slice("no call: ".length) : `no leaning (${confidenceText(call)})`;
+}
+
+// What a row's calls say: for the serve, its verdict (its checks are in its lines); for any other row, each call, named
+// by its check unless it is the row's own (a bounce's in or out, a point's winner).
+function rowCallText(row) {
+  const calls = row.event === "serve" ? row.calls.filter((call) => call.kind === "serve") : row.calls;
+  return calls.map((call) => (call.kind === "in_out" || (call.kind === "rally_outcome" && row.event === "outcome") ?
+    callPhrase(call) : `${CHECK_WORDS[call.kind] || call.kind}: ${callPhrase(call)}`)).join(" · ");
+}
+
+// How sure the pipeline is that a contact happened, for a row with no call: "Likely (0.64)".
+function sureText(row) {
+  if (row.event_p === null || row.event_p === undefined || !["contact", "server_bounce"].includes(row.event)) {
+    return "";
+  }
+  const word = row.event_p >= SURE_P ? "Sure" : row.event_p >= LIKELY_P ? "Likely" : "Unsure";
+  return `${word} it happened (${row.event_p.toFixed(2)})`;
+}
+
+function eventWhat(row) {
+  if (row.event === "contact") {
+    return SURFACE_WHAT[row.surface] || "Contact";
+  }
+  if (row.event === "server_bounce" && (row.badge || "").startsWith("Bounce (came over the net")) {
+    return "Bounce, came over the net";
+  }
+  return EVENT_WHAT[row.event] || capital(row.event.replace(/_/g, " "));
+}
+
+// Where on the court a point is: a wall by its face, else the side of the net and the third across.
+function placeWords(row) {
+  const [x, y] = row.court_m;
+  if (row.surface === "glass" || row.surface === "mesh") {
+    const wall = y >= 19.9 ? "far back wall" : y <= 0.1 ? "near back wall" : x <= 0.1 ? "left side wall" :
+      x >= 9.9 ? "right side wall" : null;
+    if (wall) {
+      return capital(wall);
+    }
+  }
+  const across = x < COURT.width / 3 ? "left" : x > 2 * COURT.width / 3 ? "right" : "middle";
+  return `${y < COURT.net ? "Near" : "Far"} side, ${across}`;
+}
+
+function eventWhere(row) {
+  if (row.event === "outcome") {
+    const parts = (row.badge || "").split(" · ");
+    return parts.length > 2 ? capital(parts.slice(2).join(" · ")) : "";
+  }
+  if (row.who) {
+    return personName(row.who);
+  }
+  if (row.slot) {
+    return slotName(row.slot);
+  }
+  if (row.court_m) {
+    return placeWords(row);
+  }
+  return row.side ? `${SIDE_WORDS[row.side]} side` : "";
+}
+
+function notInLog(row) {
+  return Boolean(row.before_log) || row.event === "found_serve" || row.event === "server_bounce";
+}
+
+// A serve line in plain words. The lines are the data's own (padel.viz.serve_block and before_log); a line that
+// matches none of these forms is shown as it is. The data's lines are also in Advanced's full event log.
+function plainServeLine(text) {
+  const check = (rest) => {
+    const called = rest.match(/^p ([\d.]+), called (\w+) \(([\d.]+) >= [\d.]+\)$/);
+    if (called) {
+      return `${capital(called[2].toLowerCase())}, ${called[3]}`;
+    }
+    const open = rest.match(/^p ([\d.]+), no call \(([\d.]+) < [\d.]+\)$/);
+    if (open) {
+      const p = Number(open[1]);
+      return p === 0.5 ? "can't tell" : `leans ${p > 0.5 ? "yes" : "no"}, not called (${open[2]})`;
+    }
+    return rest === "not seen" ? "can't tell (not seen)" : rest;
+  };
+  let match = text.match(/^Server: (\S+), (near|far) side$/);
+  if (match) {
+    return `Server: ${state.people.has(match[1]) ? personName(match[1]) : `${SIDE_WORDS[match[2]]} side`}`;
+  }
+  match = text.match(/^Server's bounce at ([\d.]+) s \(frame \d+\), behind the line: (.*)$/);
+  if (match) {
+    return `Server's bounce behind the line (at ${clock(Number(match[1]))}): ${check(match[2])}`;
+  }
+  match = text.match(/^(Server's bounce|Server behind the line|Hit below the waist|Lands in the box): (p .*|not seen)$/);
+  if (match) {
+    return `${match[1]}: ${check(match[2])}`;
+  }
+  match = text.match(/^Lands in the box: its first bounce, at ([\d.]+) s, is in the (.*) service box \(.*not a call\)$/);
+  if (match) {
+    return `Lands in the box: its first bounce, at ${clock(Number(match[1]))}, is in the ${match[2]} service box ` +
+      "(not a call)";
+  }
+  match = text.match(/^Verdict \(calls version [\d.]+\): (.*)$/);
+  if (match) {
+    return `Verdict: ${plainBadgeCall(match[1])}`;
+  }
+  return text;
+}
+
+// A call as the badges write it (padel.viz.events_data.badge_call_text), in the referee's words.
+function plainBadgeCall(text) {
+  let match = text.match(/^no call \((.*)\)$/);
+  if (match) {
+    return `can't tell (${match[1]})`;
+  }
+  match = text.match(/^abstained ([\d.]+), leans (.+)$/);
+  if (match) {
+    return `leans ${LEAN_WORDS[match[2].toLowerCase()] || match[2].toLowerCase()}, not called (${match[1]})`;
+  }
+  match = text.match(/^abstained ([\d.]+)$/);
+  if (match) {
+    return "can't tell";
+  }
+  match = text.match(/^([A-Z ]+) ([\d.]+)$/);
+  return match ? `${DECISION_WORDS[match[1].toLowerCase()] || capital(match[1].toLowerCase())}, ${match[2]}` : text;
+}
+
+// The rows of the event list and the timeline: those the tags show (every row with "all contacts").
+function listedRows() {
+  return state.events.rows.filter(tagShown);
+}
+
+function listItem(row) {
+  const item = element("li", `ev kind-${row.kind}`);
+  item.dataset.frame = String(row.frame);
+  item.dataset.event = row.event;
+  item.dataset.surface = row.surface || "";
+  const button = element("button", "ev-button");
+  button.type = "button";
+  const body = element("span", "ev-body");
+  body.append(element("span", "ev-what", eventWhat(row)));
+  const where = eventWhere(row);
+  if (where) {
+    body.append(element("span", "ev-where", where));
+  }
+  const said = row.calls.length ? rowCallText(row) : sureText(row);
+  if (said) {
+    body.append(element("span", row.calls.length ? "ev-call" : "ev-sure", said));
+  }
+  const block = serveBlockOf(row);
+  if (block) {
+    const lines = element("span", "ev-lines");
+    // The server is the item's own "who", and a found serve's verdict ("Not in the rally log, not scored") its tag.
+    lines.append(...block.lines.filter((line) => !line.text.startsWith("Server: "))
+      .map((line) => element("span", "ev-line", plainServeLine(line.text))));
+    body.append(lines);
+  }
+  if (notInLog(row)) {
+    body.append(element("span", "ev-tag", "Not in the rally log, not scored"));
+  }
+  button.append(element("span", "ev-time", clock(row.frame / state.clip.fps)), element("span", "ev-dot"), body);
+  button.addEventListener("click", () => seekToFrame(row.frame));
+  item.append(button);
+  return item;
+}
+
+// The event list beside the video, and the marks on the timeline under it: the same rows as the full event log.
+function renderEventList() {
+  const items = listedRows().map(listItem);
+  const beforeLog = state.events.before_log;
+  if (beforeLog) {
+    items.unshift(element("li", "ev-divider", `Until ${clock(beforeLog.until / state.clip.fps)} the rally log has ` +
+                          "not started: those events are shown here, not scored."));
+  }
+  byId("event-list").replaceChildren(...items);
+  const counts = state.events.tag_counts;
+  const repeats = counts && counts.merged ? ` and ${counts.merged} repeats` : "";
+  byId("event-list-note").textContent = counts && counts.mode === "typed" && !byId("show-all-tags").checked ?
+    `${counts.untyped_hidden} unclear contacts${repeats} are not listed; the scores count every contact. ` +
+    "Advanced → \"All contacts\" lists them." : "";
+  renderTimeline();
+}
+
+function renderTimeline() {
+  const last = Math.max(1, state.clip.n_frames - 1);
+  byId("timeline-marks").replaceChildren(...listedRows().filter((row) => row.badge).map((row) => {
+    const mark = element("button", `tl-mark kind-${row.kind}`);
+    mark.type = "button";
+    mark.style.left = `${(100 * row.frame) / last}%`;
+    mark.title = `${clock(row.frame / state.clip.fps)} ${eventWhat(row)}`;   // also its name for a screen reader
+    mark.addEventListener("click", () => seekToFrame(row.frame));
+    return mark;
+  }));
+}
+
+// The list's current event (the newest still in the video's panel) and the older ones still there, as the full event
+// log's rows (highlightRows); the list scrolls to keep the current one in view.
+function highlightList(frame) {
+  const list = byId("event-list");
+  const items = [...list.children].filter((item) => item.dataset.frame !== undefined);
+  const inPanel = (item) => Number(item.dataset.frame) <= frame && frame < Number(item.dataset.frame) + BADGE_FRAMES;
+  const live = items.filter(inPanel).map((item) => Number(item.dataset.frame));
+  const newest = live.length ? Math.max(...live) : null;
+  for (const item of items) {
+    const isNewest = Number(item.dataset.frame) === newest;
+    item.classList.toggle("current", isNewest);
+    item.classList.toggle("recent", !isNewest && inPanel(item));
+  }
+  if (newest !== null && newest !== state.listFrame) {
+    const current = items.find((item) => Number(item.dataset.frame) === newest);
+    list.scrollTop = current.offsetTop - list.clientHeight / 3;
+  }
+  state.listFrame = newest;
+}
+
+// ------------------------------------------------------------ the summary cards (session O)
+
+function setStat(name, value, note, side = null) {
+  byId(`sum-${name}-value`).textContent = value;
+  byId(`sum-${name}-note`).textContent = note;
+  const dot = byId(`sum-${name}-dot`);
+  const colour = side ? sideColour(side) : null;
+  dot.hidden = !colour;
+  if (colour) {
+    dot.style.background = colour;
+  }
+}
+
+// Why a call has no leaning, in a few words (the data's reason where no shorter form is known).
+const NO_CALL_WORDS = { "not seen: lands in box": "didn't see where it landed" };
+
+function serveSummary() {
+  const serve = logRows().find((row) => row.event === "serve");
+  const found = state.events.rows.find((row) => row.event === "found_serve");
+  const foundNote = found ? `the serve at ${clock(found.frame / state.clip.fps)} isn't in the rally log` : "";
+  if (!serve) {
+    return found ? ["Not called", `${slotName(found.slot)}; ${foundNote}, so it is not scored.`,
+                    found.slot.split("_")[0]] :
+      ["No serve", "The clip starts with the rally under way.", null];
+  }
+  const verdict = serve.calls.find((call) => call.kind === "serve");
+  const server = state.people.get(serve.who);
+  const parts = [`${personName(serve.who)}, ${clock(serve.frame / state.clip.fps)}`];
+  if (verdict) {
+    const why = callNote(verdict);
+    parts.push(NO_CALL_WORDS[why] || why);
+  }
+  if ((state.events.serve_block || { lines: [] }).lines.some((line) => line.text.includes("looks like a return"))) {
+    parts.push("looks like a return");
+  }
+  return [verdict ? callShort(verdict) : "No verdict", `${parts.join(" · ")}.`, server ? server.split("_")[0] : null];
+}
+
+function pointSummary() {
+  const outcome = logRows().find((row) => row.event === "outcome");
+  const call = outcome ? outcome.calls.find((c) => c.kind === "rally_outcome") : null;
+  if (!call) {
+    return ["Can't tell", "The rally log has no point call.", null];
+  }
+  const rule = eventWhere(outcome);
+  const side = call.decision !== "abstain" ? call.decision : call.leaning ? call.leaning.split(" ")[0] : null;
+  return [callShort(call), capital(callNote(call)) + (rule && call.leaning ? `: ${rule.toLowerCase()}` : "") + ".",
+          side];
+}
+
+// The rally log's counts at its last step (events.json's rally_stats, counted when the page data were built).
+function lastSteps() {
+  const rallies = (state.events.rally_stats || { rallies: [] }).rallies;
+  return rallies.filter((rally) => rally.steps.length).map((rally) => rally.steps[rally.steps.length - 1]);
+}
+
+function shotsSummary() {
+  const hits = { A: 0, B: 0, "?": 0 };
+  for (const step of lastSteps()) {
+    for (const key of Object.keys(hits)) {
+      hits[key] += step.hits[key] || 0;
+    }
+  }
+  const total = hits.A + hits.B + hits["?"];
+  const parts = ["A", "B"].filter((letter) => hits[letter]).map((letter) =>
+    `${teamSide(letter) ? `${teamSide(letter)} team` : `team ${letter}`} ${hits[letter]}`);
+  if (hits["?"]) {
+    parts.push(`unknown hitter ${hits["?"]}`);
+  }
+  return [`${total} ${total === 1 ? "hit" : "hits"}`, `${capital(parts.join(", ")) || "None"}.`];
+}
+
+function bouncesSummary() {
+  const total = lastSteps().reduce((sum, step) => sum + step.bounces.near + step.bounces.far, 0);
+  const calls = logRows().flatMap((row) => row.calls.filter((call) => call.kind === "in_out"));
+  const count = (test) => calls.filter(test).length;
+  const called = ["in", "out"].map((d) => [d, count((c) => c.decision === d)]).filter(([, n]) => n)
+    .map(([d, n]) => `${n} ${d}`);
+  const leans = ["in", "out"].map((d) => [d, count((c) => c.decision === "abstain" && c.leaning === d)])
+    .filter(([, n]) => n).map(([d, n]) => `${n} ${n === 1 ? "leans" : "lean"} ${d}`);
+  return [String(total), `${called.length ? `Called ${called.join(", ")}` : "None called"}` +
+    `${leans.length ? `; ${leans.join(", ")}` : ""}.`];
+}
+
+function lengthSummary() {
+  const rallies = (state.events.rally_stats || { rallies: [] }).rallies;
+  if (!rallies.length) {
+    return ["–", "No rally in the log."];
+  }
+  const fps = state.events.rally_stats.fps;
+  const seconds = rallies.reduce((sum, rally) => sum + (rally.end - rally.start) / fps, 0);
+  return [clock(seconds), rallies.length === 1 ? `Logged ${clock(rallies[0].start / fps)} to ` +
+    `${clock(rallies[0].end / fps)}.` : `${rallies.length} rallies in the log.`];
+}
+
+function renderSummary() {
+  if (state.events.status === "pending") {
+    for (const name of ["serve", "point", "shots", "bounces", "length"]) {
+      setStat(name, "–", "Pending: no rally log yet.");
+    }
+    return;
+  }
+  setStat("serve", ...serveSummary());
+  setStat("point", ...pointSummary());
+  setStat("shots", ...shotsSummary());
+  setStat("bounces", ...bouncesSummary());
+  setStat("length", ...lengthSummary());
+}
+
+// The legend under the video names each team by its side in this rally, in its colour.
+function renderLegend() {
+  for (const [id, side] of [["a", "near"], ["b", "far"]]) {
+    const colour = sideColour(side);
+    byId(`legend-team-${id}`).hidden = !colour;
+    if (colour) {
+      byId(`legend-team-${id}`).style.background = colour;
+    }
+    byId(`legend-team-${id}-text`).textContent = `${side} team`;
+  }
+}
+
+// Advanced: the version line, the clip's raw files and the players' ids.
+function renderAdvanced(base) {
+  const meta = state.events.meta || {};
+  const commit = ((meta.code || {}).commit || "").slice(0, 7);
+  byId("version-line").textContent = `${state.clip.title} · ${state.clip.split_label || state.clip.split} · calls ` +
+    `version ${state.events.calls_version || "1.0"} · page data built ${meta.created_utc || "?"}` +
+    `${commit ? ` from commit ${commit}` : ""} · scouting scope: ${(state.scouting || {}).scope || "this clip"}`;
+  byId("json-links").replaceChildren("Raw files: ", ...["overlay.json", "events.json", "scouting.json"].flatMap(
+    (name, k) => {
+      const link = element("a", "", name);
+      link.href = base + name;
+      return k ? [", ", link] : [link];
+    }));
+  byId("player-ids-body").replaceChildren(...[...state.people.entries()].map(([name, slot]) => {
+    const tr = document.createElement("tr");
+    tr.append(element("td", "", slotName(slot)), element("td", "mono", `${name} (slot ${slot})`));
+    return tr;
+  }));
 }
 
 async function init() {
   showLiveAppLink();
+  showFooterLinks();
   const { clips } = await loadJson("data/clips.json");
+  state.clips = clips;
   wireControls(clips);
-  await loadClip(clips[0]);
-  startFrameLoop();
+  wireNavigation();
+  renderClipCards();
+  await route();
 }
 
 function showLoadError(error) {

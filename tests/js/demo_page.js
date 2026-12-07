@@ -14,13 +14,15 @@ const assert = require("assert");
 
 const DEMO = path.join(__dirname, "..", "..", "demo");
 const drawnText = [];
+const drawnArcs = [];
 const elements = {};
 let pendingEvents = false;
 
 function context2d() {
   const noop = () => {};
   return {
-    clearRect: noop, beginPath: noop, moveTo: noop, lineTo: noop, stroke: noop, closePath: noop, arc: noop,
+    clearRect: noop, beginPath: noop, moveTo: noop, lineTo: noop, stroke: noop, closePath: noop,
+    arc(x, y, radius) { drawnArcs.push([x, y, radius]); },   // session O: the raw detections' check reads these
     fill: noop, fillRect: noop, strokeRect: noop, setLineDash: noop,
     fillText(text) { drawnText.push(text); },
     measureText(text) { return { width: 12 * String(text).length }; },
@@ -83,6 +85,10 @@ const sandbox = {
     body: makeElement("body"),
   },
   fetch: fakeFetch,
+  // Session O: the page opens on the front only at the demo site's root; under the web app's /samples/<clip>/ it
+  // opens on the clip, as here. It listens for the address's #clip=<id> (hashchange), which the test never changes.
+  location: { pathname: "/samples/demo/", hash: "" },
+  addEventListener() {},
 };
 vm.createContext(sandbox);
 // The page loads view3d.js (session I's 3D view) before app.js, which calls into it.
@@ -91,6 +97,87 @@ vm.runInContext(fs.readFileSync(path.join(DEMO, "view3d.js"), "utf8"), sandbox);
 vm.runInContext(fs.readFileSync(process.env.DEMO_APP_JS || path.join(DEMO, "app.js"), "utf8"), sandbox);
 const page = (expression) => vm.runInContext(expression, sandbox);
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+// Session O: the page in plain words. These read what the page put on screen and check it against the data directly.
+const SURFACE_WORDS = { floor: "Bounce", racket: "Hit", glass: "Off the glass", mesh: "Off the fence", net: "Net" };
+const clockOf = (seconds) => `${Math.floor(Math.floor(seconds) / 60)}:${String(Math.floor(seconds) % 60).padStart(2, "0")}`;
+const descendants = (el) => [el, ...el.children.filter((kid) => typeof kid === "object").flatMap(descendants)];
+const findClass = (el, name) => descendants(el).find((d) => (d.className || "").split(" ").includes(name));
+
+// A call in the referee's words: its confidence with the answer when called; "Leans ..., not called (p)" below 0.90;
+// "Can't tell" with no leaning. A list never shows a call the data did not make.
+function checkCallWords(call, text) {
+  const p = call.confidence.toFixed(2);
+  if (call.decision !== "abstain") {
+    assert.ok(text.includes(p) && !text.includes(`not called (${p})`), `called ${call.kind} ${p} in "${text}"`);
+  } else if (call.leaning) {
+    assert.ok(text.includes(`not called (${p})`) && /Leans /.test(text), `leaning ${call.kind} in "${text}"`);
+  } else {
+    assert.ok(text.includes("Can't tell"), `no leaning ${call.kind} in "${text}"`);
+  }
+}
+
+// The event list beside the video: one item per listed row, in order, with its event and surface, its time (m:ss)
+// and its calls (a serve shows its verdict; its checks are in its lines).
+function checkEventList(rows, fps) {
+  const items = element("event-list").children.filter((item) => item.dataset.event !== undefined);
+  assert.strictEqual(items.length, rows.length, "one list item per listed event row");
+  items.forEach((item, k) => {
+    const row = rows[k];
+    assert.strictEqual(item.dataset.event, row.event, `item ${k}: the row's event`);
+    assert.strictEqual(item.dataset.surface, row.surface || "", `item ${k}: the row's surface`);
+    assert.strictEqual(Number(item.dataset.frame), row.frame, `item ${k}: the row's frame`);
+    assert.strictEqual(findClass(item, "ev-time").textContent, clockOf(row.frame / fps), `item ${k}: its time`);
+    if (row.event === "contact" && SURFACE_WORDS[row.surface]) {
+      assert.strictEqual(findClass(item, "ev-what").textContent, SURFACE_WORDS[row.surface], `item ${k}: its type`);
+    }
+    const calls = row.event === "serve" ? row.calls.filter((call) => call.kind === "serve") : row.calls;
+    const said = findClass(item, "ev-call");
+    assert.strictEqual(Boolean(said), calls.length > 0, `item ${k}: calls shown only where the row has calls`);
+    calls.forEach((call) => checkCallWords(call, said.textContent));
+  });
+}
+
+// The summary cards against the rally log's own counts (events.json's rally_stats and rows) and its calls.
+function checkSummary() {
+  const events = page("state.events");
+  const log = events.rows.filter((row) => !row.before_log);
+  const steps = events.rally_stats.rallies.filter((r) => r.steps.length).map((r) => r.steps[r.steps.length - 1]);
+  const hits = steps.reduce((n, step) => n + step.hits.A + step.hits.B + (step.hits["?"] || 0), 0);
+  const bounces = steps.reduce((n, step) => n + step.bounces.near + step.bounces.far, 0);
+  assert.strictEqual(hits, log.filter((row) => row.event === "contact" && row.surface === "racket").length);
+  assert.strictEqual(bounces, log.filter((row) => row.event === "contact" && row.surface === "floor").length);
+  assert.strictEqual(element("sum-shots-value").textContent, `${hits} ${hits === 1 ? "hit" : "hits"}`);
+  assert.strictEqual(element("sum-bounces-value").textContent, String(bounces));
+  const seconds = events.rally_stats.rallies.reduce((n, r) => n + (r.end - r.start) / events.rally_stats.fps, 0);
+  assert.strictEqual(element("sum-length-value").textContent, clockOf(seconds));
+  const short = (call, text) => {
+    if (call.decision !== "abstain") {
+      assert.ok(text.endsWith(call.confidence.toFixed(2)) && !text.startsWith("Leans"), `called: "${text}"`);
+    } else {
+      assert.strictEqual(call.leaning ? text.startsWith("Leans ") : text === "Can't tell", true, `"${text}"`);
+    }
+  };
+  const outcome = log.find((row) => row.event === "outcome");
+  short(outcome.calls.find((call) => call.kind === "rally_outcome"), element("sum-point-value").textContent);
+  const serve = log.find((row) => row.event === "serve");
+  if (serve) {
+    short(serve.calls.find((call) => call.kind === "serve"), element("sum-serve-value").textContent);
+  } else {
+    assert.ok(["No serve", "Not called"].includes(element("sum-serve-value").textContent));
+  }
+}
+
+// "Raw detections" draws every detection: a ring of the newest point's size (11 px) on its frame.
+function checkRawDetections() {
+  element("show-raw").checked = true;
+  for (const [frame, x, y] of page("state.overlay.ball")) {
+    drawnArcs.length = 0;
+    page(`drawOverlay(${frame})`);
+    assert.ok(drawnArcs.some(([ax, ay, r]) => ax === x && ay === y && r === 11), `raw detection at frame ${frame}`);
+  }
+  element("show-raw").checked = false;
+}
 
 // Present a clip frame, as the browser does when it shows a new video frame.
 function present(frame) {
@@ -115,11 +202,14 @@ async function checkClip(index) {
   const header = beforeLog ? 1 : 0;
   assert.strictEqual(tbody.children.length, tagged.length + header, "one table row per shown event row");
   assert.match(element("tags-note").textContent, /^\d+ untyped contacts hidden; \d+ merged/);
+  checkEventList(tagged, clip.fps);                         // session O
   element("show-all-tags").checked = true;
   element("show-all-tags").listeners.change();
   assert.strictEqual(tbody.children.length, rows.length + header, "every event row with all contacts ticked");
+  checkEventList(rows, clip.fps);                           // session O: every row of events.json
   element("show-all-tags").checked = false;
   element("show-all-tags").listeners.change();
+  checkSummary();                                           // session O
   assert.match(element("frame-readout").textContent, /^clip frame 0 \/ \d+ · source frame \d+/);
 
   if (beforeLog) {
@@ -302,6 +392,7 @@ async function checkClip(index) {
   element("video").listeners.seeked();
   assert.strictEqual(page("state.frame"), frame);
   assert.strictEqual(element("events-status").hidden, true);
+  checkRawDetections();                                     // session O
   return clip.id;
 }
 

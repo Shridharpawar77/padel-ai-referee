@@ -3,6 +3,9 @@
 The page (demo/index.html) loads view3d.js (session I), app.js and style.css, then data/clips.json,
 then per clip data/<id>/{overlay,events,scouting}.json and the clip's video
 (media/<id>.mp4). Nothing else goes to the host: no reel, no QA stills.
+Session O: the page's look needs its two fonts (fonts/, with their licences) and its icon, and the clip cards a still
+per clip (media/<id>.jpg), cut here from the clip's own video with ffmpeg (a frame, so never committed: dist/ is
+gitignored).
 
 With --serve-check it serves dist/site/ with Python's http.server on a free
 local port (or --port) and fetches every file once, comparing the bytes.
@@ -27,10 +30,14 @@ from pathlib import Path
 
 DEMO = Path("demo")
 SITE = Path("dist/site")
-PAGE_FILES = ("index.html", "view3d.js", "app.js", "style.css")      # view3d.js: session I's 3D view
+PAGE_FILES = ("index.html", "view3d.js", "app.js", "style.css",      # view3d.js: session I's 3D view
+              "favicon.svg", "fonts/inter-latin-wght.woff2", "fonts/Inter-OFL.txt",           # session O's look
+              "fonts/space-grotesk-latin-wght.woff2", "fonts/SpaceGrotesk-OFL.txt")
 CLIP_FILES = ("overlay.json", "events.json", "scouting.json")
 MAX_FILE_BYTES = 25 * 1000 * 1000       # a free static host's per-file limit (Cloudflare Pages: 25 MiB)
 MAX_SITE_BYTES = 100 * 1000 * 1000
+POSTER_AT_SHARE = 0.3                   # a clip card's still: 30% into the clip, when the rally is under way
+POSTER_WIDTH_PX = 640                   # the cards are at most about 320 px wide; twice that for sharp screens
 
 
 def site_files() -> list[Path]:
@@ -58,6 +65,19 @@ def export(files: list[Path]) -> int:
     if total >= MAX_SITE_BYTES:
         raise RuntimeError(f"dist/site is {total} bytes, over the site limit")
     return total
+
+
+def make_posters() -> list[Path]:
+    """One still per clip for the clip cards, media/<id>.jpg, cut from the clip's video at POSTER_AT_SHARE of its
+    length; returns their paths relative to the site."""
+    posters = []
+    for clip in json.loads((DEMO / "data" / "clips.json").read_text())["clips"]:
+        rel = Path(clip["video"]).with_suffix(".jpg")
+        at = POSTER_AT_SHARE * clip["n_frames"] / clip["fps"]
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{at:.2f}", "-i", str(DEMO / clip["video"]), "-frames:v",
+                        "1", "-vf", f"scale={POSTER_WIDTH_PX}:-2", "-q:v", "4", str(SITE / rel)], check=True)
+        posters.append(rel)
+    return posters
 
 
 def free_port() -> int:
@@ -95,6 +115,11 @@ def main() -> None:
     SITE = args.out
     files = site_files()
     total = export(files)
+    posters = make_posters()
+    total += sum((SITE / poster).stat().st_size for poster in posters)
+    if total >= MAX_SITE_BYTES:
+        raise RuntimeError(f"{SITE} is {total} bytes with the stills, over the site limit")
+    files += posters
     print(f"{SITE}: {len(files)} files, {total / 1e6:.1f} MB; largest "
           f"{max((SITE / f).stat().st_size for f in files) / 1e6:.1f} MB")
     if args.serve_check:
