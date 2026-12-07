@@ -83,7 +83,9 @@ def check_first_frame(clip: Path, video: Path, start: int) -> dict:
     """
     first = read_frame(clip, 0)
     differences = {}
-    for offset in range(-NEIGHBOURS_CHECKED, NEIGHBOURS_CHECKED + 1):
+    # Only source frames that exist: a clip of an uploaded video starts at its frame 0 (session M), where frames
+    # -2 and -1 would be read as frame 0 again and win the tie as offset -2.
+    for offset in range(max(-NEIGHBOURS_CHECKED, -start), NEIGHBOURS_CHECKED + 1):
         source = cv2.resize(read_frame(video, start + offset), CLIP_SIZE_PX, interpolation=cv2.INTER_AREA)
         differences[offset] = round(mean_abs_difference(first, source), 3)
     return {"differences": differences, "best_offset": min(differences, key=differences.get)}

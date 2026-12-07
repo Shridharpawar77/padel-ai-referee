@@ -36,10 +36,10 @@ METHOD = ("version 2 preview: session I's whole-rally fit (scripts/v2_demo_fit.p
           "not scored")
 
 
-def load_fit(clip_id: str) -> tuple[dict, str]:
+def load_fit(clip_id: str, fits_dir: Path = FITS) -> tuple[dict, str]:
     """The clip's fit, preferring a later full run (<clip>.full.json) that solved at least as many chains."""
-    fit = json.loads((FITS / f"{clip_id}.json").read_text())
-    full_path = FITS / f"{clip_id}.full.json"
+    fit = json.loads((fits_dir / f"{clip_id}.json").read_text())
+    full_path = fits_dir / f"{clip_id}.full.json"
     if full_path.exists():
         full = json.loads(full_path.read_text())
         if len(full["chains"]) >= len(fit["chains"]):
@@ -113,13 +113,13 @@ def v2_counts(flights: list[dict], fill: list[dict], rally: tuple[int, int], fit
             "chains": f"{len(fit['chains'])} of {fit['chains_total']}"}
 
 
-def build_block(clip: dict, bound: float) -> tuple[dict, dict]:
-    """The clip's side_view_v2 block and its QA numbers."""
-    overlay = json.loads((DEMO_DATA / clip["id"] / "overlay.json").read_text())
-    events = json.loads((DEMO_DATA / clip["id"] / "events.json").read_text())
+def build_block(clip: dict, bound: float, data: Path = DEMO_DATA, fits_dir: Path = FITS) -> tuple[dict, dict]:
+    """The clip's side_view_v2 block and its QA numbers. data and fits_dir: an app run's folders (session M)."""
+    overlay = json.loads((data / clip["id"] / "overlay.json").read_text())
+    events = json.loads((data / clip["id"] / "events.json").read_text())
     rally = (min(r["start"] for r in events["rally_stats"]["rallies"]),
              max(r["end"] for r in events["rally_stats"]["rallies"]))
-    fit, source = load_fit(clip["id"])
+    fit, source = load_fit(clip["id"], fits_dir)
     obs = v2.observations(clip, overlay)
     flights, turns = [], []
     for chain in fit["chains"]:

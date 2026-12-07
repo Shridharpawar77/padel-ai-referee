@@ -25,7 +25,7 @@ from padel.events.decision import default_threshold
 from padel.io.derived import load_court_samples, set_derived_dir, shot_name
 from padel.io.labels import save_json_atomic
 from padel.viz.ball_track import display_ball
-from padel.viz.before_log import add_before_log
+from padel.viz.before_log import FITS, add_before_log
 from padel.viz.events_data import build_events, parse_logs
 from padel.viz.serve_block import before_first_tag, serve_block, server_bounce_row
 from padel.viz.tags import mark_tags
@@ -45,12 +45,14 @@ def derived_for(clip_id: str) -> Path:
 
 def refresh_calls(clip: dict, events: dict, derived: Path, names: dict[str, str]) -> list:
     """Session J: the clip's event rows rebuilt from its frozen rally log, with CALLS_VERSION's calls
-    (padel.events.calls_v1_1: "1.0" gives session I's rows back). Only the calls can differ. Returns the logs."""
+    (padel.events.calls_v1_1: "1.0" gives session I's rows back). Only the calls can differ. Returns the logs
+    (none for a shot without a rally file, which only another video's clip can be: session M's app)."""
     rally_file = derived / "events" / "rallies" / shot_name(clip["shot_id"], ".json")
-    logs = [apply_calls_version(log, CALLS_VERSION) for log in parse_logs(json.loads(rally_file.read_text()))]
-    events.update(build_events(logs, clip["source_start_frame"], clip["fps"], names))
+    raw = json.loads(rally_file.read_text()) if rally_file.exists() else None
+    logs = None if raw is None else [apply_calls_version(log, CALLS_VERSION) for log in parse_logs(raw)]
+    events.update(build_events(logs, clip["source_start_frame"], clip["fps"], names))   # None: as build_demo.py
     events["calls_version"] = CALLS_VERSION
-    return logs
+    return logs or []
 
 
 def add_serve_display(clip: dict, events: dict, logs: list, names: dict[str, str], overlay: dict) -> None:
@@ -65,13 +67,16 @@ def add_serve_display(clip: dict, events: dict, logs: list, names: dict[str, str
         events["rows"].sort(key=lambda r: r["frame"])      # stable: the log's rows of a frame keep their order
 
 
-def refresh_clip(clip: dict) -> dict:
-    """Rewrite one clip's ball_clean, side_view and view3d blocks in place; returns the first two blocks' counts."""
-    derived = derived_for(clip["id"])
+def refresh_clip(clip: dict, demo_data: Path = DEMO_DATA, derived: Path | None = None,
+                 fits_dir: Path = FITS) -> dict:
+    """Rewrite one clip's ball_clean, side_view and view3d blocks in place; returns the first two blocks' counts.
+    Session M's app runs the same steps on an uploaded video's clips: demo_data is its run's demo/data folder,
+    derived its run's derived folder, fits_dir its own session K fits (the defaults are the demo page's)."""
+    derived = derived or derived_for(clip["id"])
     set_derived_dir(derived)
-    path = DEMO_DATA / clip["id"] / "overlay.json"
+    path = demo_data / clip["id"] / "overlay.json"
     overlay = json.loads(path.read_text())
-    events = json.loads((DEMO_DATA / clip["id"] / "events.json").read_text())
+    events = json.loads((demo_data / clip["id"] / "events.json").read_text())
     names = read_names(derived / "events", clip["shot_id"], InputLog(derived.parent))
     logs = refresh_calls(clip, events, derived, names)
     overlay["ball_clean"] = display_ball(overlay, events["rows"], *load_court_samples(clip["shot_id"]))
@@ -82,9 +87,10 @@ def refresh_clip(clip: dict) -> dict:
     events["tag_counts"] = mark_tags(events["rows"])      # session H3: each row's tag (display only)
     events["before_first_tag"] = before_first_tag(clip["id"], events["rows"], clip["fps"])
     # Session L, after every block above has read the log's rows: the serve checked by its own bounce, the serves
-    # the log does not have, and the play before the log (rows marked before_log, with their own tags).
-    serve_check = add_before_log(clip, events, logs, names, overlay, derived)
-    save_json_atomic(DEMO_DATA / clip["id"] / "events.json", events)
+    # the log does not have, and the play before the log (rows marked before_log, with their own tags). It needs a
+    # rally log (every demo clip has one; another video's clip may not).
+    serve_check = add_before_log(clip, events, logs, names, overlay, derived, fits_dir) if logs else {}
+    save_json_atomic(demo_data / clip["id"] / "events.json", events)
     return {"ball_clean": overlay["ball_clean"]["counts"], "side_view": overlay["side_view"]["counts"],
             "tags": events["tag_counts"], "serve_check": {k: v for k, v in serve_check.items()
                                                           if k != "logged_serve_test"}}

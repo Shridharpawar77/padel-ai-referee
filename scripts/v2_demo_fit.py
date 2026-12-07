@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import multiprocessing
 import sys
 import time
 from pathlib import Path
@@ -32,13 +33,13 @@ from padel.viz.side_view import ClipContacts  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 OUT_DIR = REPO / "data" / "demo_v2"
+DEMO_DATA = REPO / "demo" / "data"
 # Each video's cameras sit in its own run's derived folder (scripts/camera_check.py); Rotterdam's is the default.
 KUWAIT_DERIVED = REPO / "data" / "runs" / "kuwait_2026" / "derived"
 
 
-def load_clip(clip_id: str) -> tuple[dict, dict, dict]:
-    """The clip's entry in clips.json, its overlay.json and its events.json (demo page data)."""
-    data = REPO / "demo" / "data"
+def load_clip(clip_id: str, data: Path = DEMO_DATA) -> tuple[dict, dict, dict]:
+    """The clip's entry in clips.json, its overlay.json and its events.json (demo page data, or an app run's)."""
     clip = next(c for c in json.loads((data / "clips.json").read_text())["clips"] if c["id"] == clip_id)
     return (clip, json.loads((data / clip_id / "overlay.json").read_text()),
             json.loads((data / clip_id / "events.json").read_text()))
@@ -65,11 +66,32 @@ def flight_record(flight: rf.Flight, obs: rf.Observations, contacts: ClipContact
             "points_m": np.round(flight.positions, 3).tolist()}
 
 
-def run(clip_id: str, path: Path) -> None:
-    """Fit every chain of the clip's rally in turn and rewrite the output file (path) after each."""
-    clip, overlay, events = load_clip(clip_id)
+def solve_one(job: tuple) -> tuple:
+    """One chain's solve (a worker's job): (chain index, flights, solver info, inserted frames, seconds)."""
+    index, chain, obs, guesses, candidates = job
+    started = time.time()
+    flights, info, inserted = rf.solve_chain(chain, obs, guesses, v2.CHAIN_MAX_EVALS, candidates)
+    return index, flights, info, inserted, round(time.time() - started, 1)
+
+
+def solved_chains(chains: list, obs, guesses: dict, candidates: list[int], workers: int):
+    """Each chain's solve as it finishes: in order with one worker (session K's run), in any order with more.
+    Chains share no unknown, so each is its own problem and the order changes no result."""
+    jobs = [(k, chain, obs, guesses, candidates) for k, chain in enumerate(chains)]
+    if workers <= 1:
+        yield from map(solve_one, jobs)
+        return
+    with multiprocessing.Pool(workers) as pool:
+        yield from pool.imap_unordered(solve_one, jobs)
+
+
+def run(clip_id: str, path: Path, data: Path = DEMO_DATA, workers: int = 1) -> None:
+    """Fit every chain of the clip's rally and rewrite the output file (path) after each, chains in frame order.
+    data: the demo data folder (an app run's, session M); workers: chains solved at once."""
+    clip, overlay, events = load_clip(clip_id, data)
     obs = v2.observations(clip, overlay)
-    rows = events["rows"]
+    # The rally log's rows only: session K's fits were made before session L added the play before the log.
+    rows = [r for r in events["rows"] if not r.get("before_log")]
     candidates = [r["frame"] for r in rows if r["event"] == "contact"]
     knots = [v2.contact_knot(r) for r in rows
              if r["event"] == "contact" and (r.get("event_p") or 0.0) >= v2.MIN_ANCHOR_P]
@@ -82,22 +104,22 @@ def run(clip_id: str, path: Path) -> None:
            "asserted": [k.frame for k in knots], "turns": turns, "chains_total": len(chains),
            "chains": [], "seconds": 0.0, "finished": False}
     start = time.time()
-    for chain in chains:                  # chains share no unknown, so each is its own problem
-        chain_start = time.time()
-        flights, info, inserted = rf.solve_chain(chain, obs, guesses, v2.CHAIN_MAX_EVALS, candidates)
+    for index, flights, info, inserted, seconds in solved_chains(chains, obs, guesses, candidates, workers):
+        chain = chains[index]
         final_knots = [flights[0].start] + [f.end for f in flights]
         out["chains"].append({
-            "first": chain[0].frame, "last": chain[-1].frame, "seconds": round(time.time() - chain_start, 1),
+            "first": chain[0].frame, "last": chain[-1].frame, "seconds": seconds,
             "rms_px": info["rms_px"], "evaluations": info["evaluations"], "status": info["status"],
             "worst_violation_m": info["worst_violation_m"], "inserted": sorted(inserted),
             "knots": [{"frame": k.frame, "kind": k.kind,
                        "source": knot_source(k, set(out["asserted"]), set(turns), set(inserted))}
                       for k in final_knots],
             "flights": [flight_record(f, obs, contacts) for f in flights]})
+        out["chains"].sort(key=lambda c: c["first"])
         out["seconds"] = round(time.time() - start, 1)
         out["finished"] = len(out["chains"]) == len(chains)
         path.write_text(json.dumps(out) + "\n")
-        print(f"{clip_id}: chain {len(out['chains'])} of {len(chains)} in {out['chains'][-1]['seconds']} s, "
+        print(f"{clip_id}: chain {index + 1} ({len(out['chains'])} of {len(chains)} done) in {seconds} s, "
               f"{len(flights)} flights, rms {info['rms_px']} px", flush=True)
     if not chains:
         out["finished"] = True
@@ -139,14 +161,20 @@ def main() -> None:
                         help="output file (default data/demo_v2/<clip>.json)")
     parser.add_argument("--reuse-session-i", action="store_true",
                         help="dev shot 32 only: write session I's stored fit in this script's format, no solve")
+    parser.add_argument("--data", type=Path, default=DEMO_DATA, help="demo data folder (an app run's: session M)")
+    parser.add_argument("--derived", type=Path, help="that run's derived folder (default: by the clip id)")
+    parser.add_argument("--workers", type=int, default=1, help="chains solved at once (session K: 1)")
     args = parser.parse_args()
-    if args.clip.startswith("kuwait_"):
+    if args.derived:
+        set_derived_dir(args.derived)
+    elif args.clip.startswith("kuwait_"):
         set_derived_dir(KUWAIT_DERIVED)
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out = args.out or OUT_DIR / f"{args.clip}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
     if args.reuse_session_i:
         reuse_session_i()
     else:
-        run(args.clip, args.out or OUT_DIR / f"{args.clip}.json")
+        run(args.clip, out, args.data, args.workers)
 
 
 if __name__ == "__main__":

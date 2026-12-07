@@ -41,9 +41,10 @@ FOUND_BY_LANDING = "Serve (found where it lands, its own bounce not seen; not in
 NOT_SCORED = "not in the rally log, not scored"
 
 
-def load_fit(clip_id: str) -> dict | None:
-    """Session K's fit of a demo clip (the later full run where it solved as many chains), else None."""
-    fits = [json.loads(p.read_text()) for p in (FITS / f"{clip_id}.full.json", FITS / f"{clip_id}.json")
+def load_fit(clip_id: str, fits_dir: Path = FITS) -> dict | None:
+    """Session K's fit of a demo clip (the later full run where it solved as many chains), else None.
+    fits_dir: where the fits are (an app run keeps its own, session M)."""
+    fits = [json.loads(p.read_text()) for p in (fits_dir / f"{clip_id}.full.json", fits_dir / f"{clip_id}.json")
             if p.exists()]
     return max(fits, key=lambda fit: len(fit["chains"])) if fits else None
 
@@ -63,12 +64,13 @@ def fit_points_and_floor(fit: dict | None, source_start: int) -> tuple[dict, lis
     return points, floor
 
 
-def load_shot(shot_id: int, derived: Path, clip_id: str | None, source_start: int, fps: float) -> dict:
+def load_shot(shot_id: int, derived: Path, clip_id: str | None, source_start: int, fps: float,
+              fits_dir: Path = FITS) -> dict:
     """Everything the serve test reads about one shot (source frames), from the derived folder (read only)."""
     set_derived_dir(derived)
     track = read_track(track_path(shot_id, ball_model_name()))
     court = load_court_samples(shot_id)
-    points, floor = fit_points_and_floor(load_fit(clip_id) if clip_id else None, source_start)
+    points, floor = fit_points_and_floor(load_fit(clip_id, fits_dir) if clip_id else None, source_start)
     seen = {int(f): xy for f, xy in zip(track["frame"], track["xy"]) if xy[0] == xy[0]}
     floor = [dict(k, ball_px=[float(v) for v in seen[k["frame"]]]) for k in floor if k["frame"] in seen]
     return {"track": track, "players": load_players(shot_id), "H_at": lambda f: nearest_sample(f, *court),
@@ -217,12 +219,13 @@ def landing_serve_rows(shot: dict, test: dict | None, clip: dict, names: dict, b
     return out
 
 
-def add_before_log(clip: dict, events: dict, logs: list, names: dict, overlay: dict, derived: Path) -> dict:
+def add_before_log(clip: dict, events: dict, logs: list, names: dict, overlay: dict, derived: Path,
+                   fits_dir: Path = FITS) -> dict:
     """Add session L's display data to a clip's events.json (in place): the serve block's new line, the server's
     bounce tag where the ball came over the net, the serves the log does not have, the rows before the log and
-    their header. Returns the serve check's numbers for the QA."""
+    their header. Returns the serve check's numbers for the QA. fits_dir: where session K's fits are."""
     start, fps = clip["source_start_frame"], clip["fps"]
-    shot = load_shot(clip["shot_id"], derived, clip["id"], start, fps)
+    shot = load_shot(clip["shot_id"], derived, clip["id"], start, fps, fits_dir)
     ctx = shot_context(clip["shot_id"], load_calibration())
     ball_px = {frame: [x, y] for frame, x, y, _kind in overlay["ball"]}
     first_log = min(logs, key=lambda lg: lg.start_frame)

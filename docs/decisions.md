@@ -1840,3 +1840,53 @@ compared pixel for pixel, the side view, the 3D view, the panel's lines and the 
   crop sheet (`demo/qa/l/rebuild_on_video_shot_080.jpg`) the solid parts stay on the ball, but where the ball
   reappears the dashed path meets it smoothly in about 6 of 10 crops and comes in from the wrong side or across the
   court in the rest, so **the video stays "tracked (as now)"** and the rebuilt trail sits behind its switch.
+
+## 2026-12-07, session M (the AI referee as a web app)
+
+Nothing in this session is tuned: the app runs the pipeline with the demo's code and settings. Every number below
+is about the app (limits, time limits, queue sizes), not about the results.
+
+### Item 1: one clip in, the demo's page out
+
+- **A thin wrapper, `scripts/run_clip.py`, not more stages in `scripts/run_video.py`.** run_video.py is what the
+  Kuwait run and the earlier app ran, with its timing on record; the court stop and the page data are the app's and
+  display only. The wrapper runs run_video.py's stages unchanged (its `stages` and `run_stage`), then the page data.
+- **The page data are the demo's own steps, pointed at the run's folders.** `refresh_display.refresh_clip`,
+  `v2_page_block.build_block`, `v2_demo_fit.run` and `padel.viz.before_log` take the data, derived and fits folders
+  as parameters whose defaults are the demo's. Proof that the demo is unchanged: run on a copy of demo/data with
+  the demo's folders, the steps give all 25 page data files back byte for byte (`data/scratch_m/check_refactor.py`).
+- **The whole-rally fit reads the rally log's rows only.** Session K's fits were made before session L added the
+  play before the log (rows marked `before_log`, typed contacts too), so `v2_demo_fit.py` now leaves those rows
+  out. Checked: on all 8 demo clips (10 fit files) the stored fits' logged candidates and asserted contacts equal
+  today's rows without the before-log rows; with them, 5 clips' inputs would differ.
+- **The fit's chains can be solved in parallel** (`--workers`, default 1, session K's run). Chains share no unknown
+  (each is its own least-squares problem), so solving several at once changes no result; the file is written in
+  frame order after each chain. The app uses 4 (below).
+- **No court, no guess:** the run stops right after `fit_court` when the court fit passes its own check on fewer
+  than half the live shots, or there is no live shot (the earlier app's calibration rule, session G, now applied
+  before the slow stages instead of after them), with "This app needs the broadcast camera behind one end of the
+  court. I couldn't find the court lines in this video."
+- **A clip without a rally log** (possible on another video, never on the demo's 8): `refresh_clip` keeps
+  build_demo.py's "pending" events and skips session L's serve check, which needs a log.
+- **A clip that starts at the video's first frame failed build_demo.py's cut check** (found on the first test run):
+  `padel.viz.media.check_first_frame` compared source frames start-2..start+2, and at frame 0 the negative offsets
+  read frame 0 again and won the tie as offset -2. An uploaded video's single shot always starts at frame 0; no
+  Rotterdam or Kuwait clip does. It now compares only frames that exist (tested on a synthetic video).
+- **The whole-rally fit's time limit: 15 minutes per clip, with 4 chains at once** (`scripts/run_fit.py`). On this
+  Mac, eval 20 (11 chains) finished in 592 s (session K: 3,365 s one chain at a time) and dev 80 finished 3 of 4
+  chains in 15 minutes (its long chain took 1,133 s in session K's run); the page then says "The fit covers part of
+  this rally." 15 minutes keeps a 60 s upload's fits within about half an hour on this Mac, and a server with more
+  cores can solve more chains at once. 4 workers leaves this Mac's other cores to a next upload's pipeline; the fit
+  runs at nice 10 so the pipeline goes first.
+- **No rebuilt view (session L) for uploads:** it solves the rally again with anchors and bridges after the fit, 6 to
+  40 minutes per clip in session L's runs, so it does not fit in the same limit.
+- **The serve check runs again when the fit is ready**, because it reads the fit's points (as the demo's did): on
+  eval 20 the own-bounce line went from "the ball arrived beside the server" (no fit) to the demo's "came over the
+  net" (with the fit). The results page says the fit is running, and a reload shows both.
+- **The overlay burned into the video is offered as a download:** the demo renderer's own drawing
+  (`padel.viz.render.draw_frame`) on the run's 1080p frames, one x264 pass at CRF 23 through ffmpeg's stdin: 4.0 s
+  for dev 80's 22.8 s on this Mac, so about 10 s for a 60 s clip, well under the brief's minute.
+- **Device:** `padel.device.accelerator()` gives CUDA, else MPS, else none; the ball and player detectors still
+  check the accelerator against the CPU on 10 frames before trusting it (unchanged on this Mac: MPS passes as
+  before). `PADEL_DEVICE=cpu` forces the CPU, for the timing of a server without a GPU. Shot boundaries, the shot
+  pre-labels and pose stay on the CPU, as before.

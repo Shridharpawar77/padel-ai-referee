@@ -29,12 +29,13 @@ import torch  # noqa: E402
 from padel.io.derived import add_data_argument, derived_dir, set_data_dir
 from padel.io.meta import make_meta, model_entry  # noqa: E402
 from padel.io.video import iter_frames  # noqa: E402
+from padel.device import accelerator  # noqa: E402
 from padel.players import detect  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LIVE_MIN_P = 0.3            # same candidate live shots as the ball runs
-CHECK_FRAMES = 10           # frames for the MPS-against-CPU check
-MPS_MAX_BOX_DIFF_PX = 1.0   # largest allowed box-corner difference between MPS and CPU
+CHECK_FRAMES = 10           # frames for the accelerator-against-CPU check (MPS on this Mac, CUDA on a server)
+GPU_MAX_BOX_DIFF_PX = 1.0   # largest allowed box-corner difference between the accelerator and the CPU
 torch.manual_seed(0)
 
 
@@ -58,17 +59,19 @@ def boxes_on(device: str, frames: list[np.ndarray]) -> list[np.ndarray]:
 
 
 def pick_device(video: Path, shot: dict) -> tuple[str, dict]:
-    """MPS if it is available and gives the same boxes as the CPU on CHECK_FRAMES frames."""
-    if not torch.backends.mps.is_available():
-        return "cpu", {"mps_available": False}
+    """The accelerator (padel.device: CUDA, else MPS) if there is one and it gives the same boxes as the CPU on
+    CHECK_FRAMES frames, otherwise the CPU."""
+    name = accelerator()
+    if name is None:
+        return "cpu", {"accelerator": None}
     frames = [f for _, f in iter_frames(video, shot["start_frame"], shot["start_frame"] + CHECK_FRAMES)]
-    on_cpu, on_mps = boxes_on("cpu", frames), boxes_on("mps", frames)
-    same_counts = all(len(a) == len(b) for a, b in zip(on_cpu, on_mps))
-    diff = max((float(np.abs(a - b).max()) for a, b in zip(on_cpu, on_mps) if len(a)), default=0.0) \
+    on_cpu, on_gpu = boxes_on("cpu", frames), boxes_on(name, frames)
+    same_counts = all(len(a) == len(b) for a, b in zip(on_cpu, on_gpu))
+    diff = max((float(np.abs(a - b).max()) for a, b in zip(on_cpu, on_gpu) if len(a)), default=0.0) \
         if same_counts else float("inf")
-    check = {"mps_available": True, "check_frames": CHECK_FRAMES, "same_counts": same_counts,
-             "max_box_diff_px": diff, "tolerance_px": MPS_MAX_BOX_DIFF_PX}
-    return ("mps" if diff <= MPS_MAX_BOX_DIFF_PX else "cpu"), check
+    check = {"accelerator": name, "check_frames": CHECK_FRAMES, "same_counts": same_counts,
+             "max_box_diff_px": diff, "tolerance_px": GPU_MAX_BOX_DIFF_PX}
+    return (name if diff <= GPU_MAX_BOX_DIFF_PX else "cpu"), check
 
 
 def main() -> None:

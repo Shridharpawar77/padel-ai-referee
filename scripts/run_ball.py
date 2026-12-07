@@ -37,6 +37,7 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
 from padel.ball import tracknetv3, wasb  # noqa: E402
+from padel.device import accelerator  # noqa: E402
 from padel.io.ball_candidates import candidate_rows, write_candidates  # noqa: E402
 from padel.io.derived import add_data_argument, derived_dir, set_data_dir
 from padel.io.meta import make_meta, model_entry  # noqa: E402
@@ -48,8 +49,8 @@ WEIGHTS = {"wasb_tennis": REPO_ROOT / "weights" / "wasb" / "wasb_tennis_best.pth
 VERSIONS = {"wasb_tennis": "WASB-SBDT 923462c, HRNet, tennis weights",
             "tracknetv3": "TrackNetV3 6eda442, TrackNet only (no InpaintNet), badminton weights"}
 LIVE_MIN_P = 0.3          # plan: candidate live shots have pre-label live or p_live >= 0.3
-CHECK_FRAMES = 10         # frames for the MPS-against-CPU check
-MPS_MAX_ABS_DIFF = 1e-3   # heatmap units (0 to 1): above this, MPS is not trusted and the CPU is used
+CHECK_FRAMES = 10         # frames for the accelerator-against-CPU check (MPS on this Mac, CUDA on a server)
+GPU_MAX_ABS_DIFF = 1e-3   # heatmap units (0 to 1): above this, the accelerator is not trusted and the CPU is used
 torch.manual_seed(0)
 
 
@@ -86,17 +87,19 @@ def check_heatmaps(model_name: str, loaded, frames: list[np.ndarray], device: to
 
 
 def pick_device(model_name: str, video: Path, shot: dict) -> tuple[torch.device, dict]:
-    """MPS if it is available and matches the CPU on CHECK_FRAMES frames, otherwise the CPU."""
-    if not torch.backends.mps.is_available():
-        return torch.device("cpu"), {"mps_available": False}
+    """The accelerator (padel.device: CUDA, else MPS) if there is one and it matches the CPU on CHECK_FRAMES
+    frames, otherwise the CPU."""
+    name = accelerator()
+    if name is None:
+        return torch.device("cpu"), {"accelerator": None}
     frames = [f for _, f in iter_frames(video, shot["start_frame"], shot["start_frame"] + CHECK_FRAMES)]
-    cpu, mps = torch.device("cpu"), torch.device("mps")
+    cpu, gpu = torch.device("cpu"), torch.device(name)
     on_cpu = check_heatmaps(model_name, load(model_name, cpu), frames, cpu)
-    on_mps = check_heatmaps(model_name, load(model_name, mps), frames, mps)
-    diff = float(np.abs(on_cpu - on_mps).max())
-    check = {"mps_available": True, "check_frames": CHECK_FRAMES, "max_abs_heatmap_diff": diff,
-             "tolerance": MPS_MAX_ABS_DIFF}
-    return (mps if diff <= MPS_MAX_ABS_DIFF else cpu), check
+    on_gpu = check_heatmaps(model_name, load(model_name, gpu), frames, gpu)
+    diff = float(np.abs(on_cpu - on_gpu).max())
+    check = {"accelerator": name, "check_frames": CHECK_FRAMES, "max_abs_heatmap_diff": diff,
+             "tolerance": GPU_MAX_ABS_DIFF}
+    return (gpu if diff <= GPU_MAX_ABS_DIFF else cpu), check
 
 
 def run_shot(model_name: str, loaded, video: Path, shot: dict, source_wh, device) -> list[dict]:
