@@ -3,16 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Padel AI referee: your clip</title>
+  <title>Padel AI Referee: your clip</title>
+  <link rel="icon" href="/upload/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/upload/style.css">
 </head>
 <body>
-  <p><a href="/">Padel AI referee</a></p>
-  <h1 id="run-title">Your clip</h1>
-  <p class="note">This page has its own link: you can close it and come back, or reload it, without losing the run.</p>
-  <p id="run-message" class="message"></p>
-  <button type="button" id="cancel" hidden>Cancel this run</button>
-  <ol id="stages"></ol>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Padel AI Referee</a>
+      <nav class="header-nav" aria-label="Main"><a href="/">Home</a></nav>
+    </div>
+  </header>
+  <main class="wrap run-page">
+    <section class="card run-card" aria-live="polite">
+      <div class="run-head">
+        <p class="eyebrow" id="run-kicker">Your clip</p>
+        <h1 id="run-title">Your clip</h1>
+      </div>
+      <div id="progress" class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+      <div class="run-status">
+        <p id="run-message" class="message"></p>
+        <p id="time-left" class="time-left"></p>
+      </div>
+      <ol id="stepper" class="stepper"></ol>
+      <div class="run-actions">
+        <button type="button" id="cancel" class="button danger" hidden>Cancel this run</button>
+        <a id="home-link" class="button secondary" href="/" hidden>Back to the home page</a>
+      </div>
+      <details class="stages">
+        <summary>Every stage of the pipeline</summary>
+        <ol id="stages"></ol>
+      </details>
+      <p class="note">This page has its own link: you can close it and come back, or reload it, without losing the run.</p>
+    </section>
+  </main>
   <script src="/upload/run.js"></script>
 </body>
 </html>

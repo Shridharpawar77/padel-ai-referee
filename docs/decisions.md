@@ -2154,3 +2154,22 @@ but not computer vision, without changing what the pipeline found. Display only,
 - **The page test** (tests/js/demo_page.js) gains `location` and a global `addEventListener` in its sandbox (the page
   now routes) and a recorder for drawn arcs, plus new checks (the event list, the summary cards, raw detections);
   none of its earlier assertions changed.
+
+### Item 3: the app's pages
+
+- **The home page** (upload/index.html, home.js) keeps every id the app's probes and scripts/go_live.py read
+  (`#samples li`, `#link-form`, `#hosted-youtube`, `#upload-message`, `sendFile`), session M's two lines (now the
+  hero's lead and its note) and session N's frame-rate line, word for word, in the limits before the upload and in
+  the static text before the script runs.
+- **The app's stylesheet repeats the viewer's colours, fonts and shared parts** (upload/style.css), and the fonts and
+  icon are copies in upload/: the app serves only upload/ on its home page, and its server may not change for the
+  look.
+- **A refusal is a card:** the server's message as it is (session N's court and time messages included), then one
+  line of what to do next, picked by the message's words on the page (home.js `NEXT_STEPS`) or by the run's state
+  (run.js). No server message changed.
+- **The progress page** shows the pipeline's 18 stages as six steps in plain words (run.js `STEPS`; the full list
+  stays under "Every stage of the pipeline"), a bar (the share of the estimated time spent, session H's estimate,
+  while the pipeline runs; the share of stages done when there is no estimate; a moving stripe while the run waits;
+  none once it stopped), the time left, Cancel, and the same states as before.
+- **The run page's fit line** (upload/run_view.js) says "a finer view of the ball's flight" for the whole-rally fit;
+  its meaning and timing are unchanged.

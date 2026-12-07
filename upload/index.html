@@ -3,54 +3,142 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Padel AI referee</title>
+  <title>Padel AI Referee</title>
+  <link rel="icon" href="/upload/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/upload/style.css">
 </head>
 <body>
-  <h1>Padel AI referee</h1>
-  <p class="lead">An AI referee for padel broadcast video. It tracks the ball and the players, logs every bounce and
-    hit, and makes the calls (in or out, double bounce, the serve, who won the point), each with its confidence, or
-    no call when it isn't sure.</p>
-  <p class="lead">Not an official referee.</p>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Padel AI Referee</a>
+      <nav class="header-nav" aria-label="Main">
+        <a href="#samples-heading">Samples</a>
+        <a href="#own-heading">Your clip</a>
+        <a class="optional" href="#how-heading">How it works</a>
+      </nav>
+    </div>
+  </header>
 
-  <section>
-    <h2>Try a sample</h2>
-    <p class="note">Eight rallies the pipeline has already run on (precomputed): each opens at once in the referee's
-      viewer.</p>
-    <ul id="samples" class="samples"></ul>
-  </section>
+  <main class="wrap home">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Computer vision for padel broadcasts</p>
+        <h1>An AI referee that shows its work</h1>
+        <p class="lead">An AI referee for padel broadcast video. It tracks the ball and the players, logs every bounce
+          and hit, and makes the calls (in or out, double bounce, the serve, who won the point), each with its
+          confidence, or no call when it isn't sure.</p>
+        <div class="hero-actions">
+          <a id="watch-sample" class="button primary" href="#samples-heading">Watch a sample</a>
+          <a class="button secondary" href="#own-heading">Try your own clip</a>
+        </div>
+        <p class="note">Not an official referee. A call is made only at 0.90 or above; below that it says how it
+          leans, or "Can't tell".</p>
+      </div>
+      <div class="hero-picture" id="hero-picture" aria-hidden="true"></div>
+    </section>
 
-  <section>
-    <h2>Your own clip</h2>
-    <p class="note" id="limits">mp4, mov or mkv. Broadcast footage at 30 or 60 frames per second (29.97 and 59.94
-      included). Other frame rates aren't supported yet.</p>
-    <p class="note">What works: a broadcast-style view from behind one end of the court, like the samples.</p>
-    <p id="closed" class="message error" hidden></p>
-    <div id="drop" class="drop" tabindex="0">Drop a video file here, or
-      <label class="pick">choose one<input type="file" id="file" accept=".mp4,.mov,.mkv,video/mp4,video/quicktime,video/x-matroska" hidden></label></div>
-    <p id="upload-message" class="message" hidden></p>
+    <section class="block" aria-labelledby="samples-heading">
+      <h2 id="samples-heading">Try a sample</h2>
+      <p class="section-lead">Eight rallies the pipeline has already run on: each opens at once in the referee's
+        viewer. "Held out" and "Another match" were never used to tune it; the tuning set was.</p>
+      <ul id="samples" class="clip-cards"></ul>
+    </section>
 
-    <form id="link-form" class="link" hidden>
-      <label>YouTube link <input type="url" id="link" placeholder="https://www.youtube.com/watch?v=..." size="44"
-        required></label>
-      <label>from <input type="text" id="start" placeholder="1:00" size="7" required></label>
-      <label>to <input type="text" id="end" placeholder="1:20" size="7" required></label>
-      <button type="submit">Download that part and run</button>
-    </form>
-    <p id="link-note" class="note" hidden>Write the times as minutes:seconds with a colon, for example 2:10 to 2:40.
-      Only the part between the two times is downloaded (at least 6 seconds, at most 10 minutes),
-      with yt-dlp on this computer. A link is only for videos you have the right to use: you are downloading it to
-      your own computer. The footage stays in <code>data/uploads/</code> and is never committed.</p>
-    <p id="hosted-youtube" class="note" hidden>YouTube links work in the version you run on your own computer.
-      Here, please upload the file.</p>
-    <p id="privacy" class="note" hidden>Clips up to 60 seconds. Your clip and its results are deleted 24 hours after
-      the run.</p>
-  </section>
+    <section class="block" aria-labelledby="own-heading">
+      <h2 id="own-heading">Your own clip</h2>
+      <p class="section-lead">What works: a broadcast-style view from behind one end of the court, like the samples.</p>
+      <p id="closed" class="message error closed" hidden></p>
+      <div class="own">
+        <div class="card upload-card">
+          <h3>Upload a video</h3>
+          <label id="drop" class="drop" tabindex="0" for="file">
+            <span class="drop-icon" aria-hidden="true">↑</span>
+            <span class="drop-title">Drop a video file here</span>
+            <span>or <span class="pick">choose one</span></span>
+            <input type="file" id="file" accept=".mp4,.mov,.mkv,video/mp4,video/quicktime,video/x-matroska" hidden>
+          </label>
+          <ul class="limits-list" aria-label="Limits">
+            <li id="limits">mp4, mov or mkv. Broadcast footage at 30 or 60 frames per second (29.97 and 59.94
+              included). Other frame rates aren't supported yet.</li>
+            <li>The main broadcast camera behind one end of the court, like the samples.</li>
+            <li id="privacy" hidden>Clips up to 60 seconds. Your clip and its results are deleted 24 hours after
+              the run.</li>
+          </ul>
+          <div id="upload-message" class="message" hidden></div>
+        </div>
 
-  <section id="earlier" hidden>
-    <h2>Earlier runs</h2>
-    <ul id="runs"></ul>
-  </section>
+        <div class="card link-card">
+          <h3>Or a YouTube link</h3>
+          <form id="link-form" class="link-form" hidden novalidate>
+            <div class="field">
+              <label for="link">YouTube link</label>
+              <input type="url" id="link" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" required>
+            </div>
+            <div class="times">
+              <div class="field">
+                <label for="start">Start (m:ss)</label>
+                <input type="text" id="start" placeholder="2:10" inputmode="numeric" autocomplete="off" required>
+              </div>
+              <div class="field">
+                <label for="end">End (m:ss)</label>
+                <input type="text" id="end" placeholder="2:40" inputmode="numeric" autocomplete="off" required>
+              </div>
+            </div>
+            <button type="submit" class="button primary" id="link-run">Download that part and run</button>
+          </form>
+          <p id="link-note" class="note" hidden>Write the times as minutes:seconds with a colon, for example 2:10 to
+            2:40. Only the part between the two times is downloaded (at least 6 seconds, at most 10 minutes),
+            with yt-dlp on this computer. A link is only for videos you have the right to use: you are downloading it
+            to your own computer. The footage stays in <code>data/uploads/</code> and is never committed.</p>
+          <p id="hosted-youtube" class="note" hidden>YouTube links work in the version you run on your own computer.
+            Here, please upload the file.</p>
+          <div id="link-message" class="message" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="earlier" class="block" aria-labelledby="earlier-heading" hidden>
+      <h2 id="earlier-heading">Earlier runs</h2>
+      <ul id="runs" class="runs"></ul>
+    </section>
+
+    <section class="block" aria-labelledby="how-heading">
+      <h2 id="how-heading">How it works</h2>
+      <ol class="steps">
+        <li><span class="step-number">1</span><h3>Finds the live play</h3><p>It cuts the broadcast into shots, keeps
+          the live rallies from the main camera behind one end, and fits the court lines in each.</p></li>
+        <li><span class="step-number">2</span><h3>Tracks the ball and the players</h3><p>It follows the ball frame by
+          frame and the four players on court, and rebuilds the ball's flight between contacts.</p></li>
+        <li><span class="step-number">3</span><h3>Logs and calls</h3><p>It logs every bounce, hit and wall, then
+          applies padel's rules, each call with its confidence, or "Can't tell".</p></li>
+      </ol>
+    </section>
+
+    <section class="block" aria-labelledby="limits-heading">
+      <h2 id="limits-heading">What it can't do yet</h2>
+      <ul class="limits">
+        <li><strong>One broadcast camera.</strong> It needs the main camera behind one end of the court; other angles
+          and replays are skipped.</li>
+        <li><strong>30 or 60 frames per second.</strong> Its timings are counted in frames at 29.97 fps, so other
+          frame rates are refused for now.</li>
+        <li><strong>Highlights cut rallies short.</strong> A clip that starts mid-rally has no serve to judge and may
+          miss the end of the point.</li>
+        <li><strong>Other venues.</strong> A grey court is refused, and a camera farther back than Rotterdam's
+          leaves most calls at "Can't tell".</li>
+        <li><strong>It says "Can't tell" rather than guess.</strong> Below 0.90 it makes no call; today that is most
+          close calls, so a person still decides them.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p>Sample footage: Premier Padel Rotterdam 2026, women's final highlights (beIN SPORTS USA), supplied by the client
+        for this assignment; and Premier Padel Kuwait 2026 highlights (beIN SPORTS USA). Uploads and links are run for
+        whoever sends them, only for videos they have the right to use.</p>
+      <p class="footer-links" id="footer-links"></p>
+    </div>
+  </footer>
   <script src="/upload/home.js"></script>
 </body>
 </html>
