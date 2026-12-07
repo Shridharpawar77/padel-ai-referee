@@ -13,10 +13,14 @@ function say(text, isError) {
   message.className = isError ? "message error" : "message";
 }
 
+// The pipeline counts its limits in frames at 29.97 fps, so other rates are refused (padel.app_rules.FRAME_RATES).
+const FRAME_RATES_NOTE = "Broadcast footage at 30 or 60 frames per second (29.97 and 59.94 included). " +
+  "Other frame rates aren't supported yet.";
+
 function describeLimits(config) {
   const length = config.max_seconds < 120 ? `${config.max_seconds} seconds` : `${config.max_seconds / 60} minutes`;
   const size = config.max_mb ? ` and ${config.max_mb} MB` : "";
-  return `mp4, mov or mkv; up to ${length}${size}.`;
+  return `mp4, mov or mkv; up to ${length}${size}. ${FRAME_RATES_NOTE}`;
 }
 
 function showSamples(clips) {

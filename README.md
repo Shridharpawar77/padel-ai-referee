@@ -150,15 +150,29 @@ no labels. Not an official referee.
 - **Time on the M4, upload to page:** about 2.5 minutes for a 20 s clip,
   8.5 minutes for 60 s ([final_report_M.md](docs/final_report_M.md)).
 - **Limits:** a broadcast-style view from behind one end of the court, like
-  the samples (if the court's lines are not found, it says so instead of
-  guessing; on a short clip that happens more often than it should:
-  LIMITATIONS.md, 2026-12-07); at most 10 minutes; 29.97, 30, 59.94 or
-  60 fps; a 16:9 picture. A clip may hold no shot long enough for the page
-  (6 s of live play).
+  the samples (if the court's lines are not found, it says so and what
+  failed, instead of guessing; on a short clip that happens more often than
+  it should: LIMITATIONS.md, 2026-12-07); at most 10 minutes; a 16:9
+  picture. A clip may hold no shot long enough for the page (6 s of live
+  play).
+- **Frame rates:** broadcast footage at 30 or 60 frames per second (29.97
+  and 59.94 included). Other frame rates (23.98, 24, 25, 50) aren't
+  supported yet and are refused before the run: every limit in the pipeline
+  is counted in frames at 29.97 fps (for example, two bounces on one side
+  count as a double bounce only within 75 frames, 2.5 s, of each other), and
+  nothing has been measured at other rates.
+- **Other venues:** in the app's runs only, a shot whose court the frozen
+  fit did not find gets a second try that learns the floor's colour from
+  the video and checks every painted line on its own, with the same 4 px
+  bound (`padel.court.fallback`; it found Premier Padel Madrid P1's court
+  and a World Padel Tour court, and refuses a grey court:
+  [final_report_N.md](docs/final_report_N.md)). The frozen pipeline never
+  uses it.
 - **YouTube links** are fetched with yt-dlp on your computer, only the part
-  between the start and the end (at most 10 minutes). Use them only for
-  videos you have the right to use: you are downloading the video to your
-  own machine.
+  between the start and the end (at least 6 seconds, at most 10 minutes;
+  times as minutes:seconds with a colon, 2:10, since "2.10" is refused).
+  Use them only for videos you have the right to use: you are downloading
+  the video to your own machine.
 - **Two modes:** `--mode local` (the default, above) and `--mode hosted`, a
   public page: uploads only (no YouTube box), 60 s and 300 MB per clip, one
   job at a time with 5 waiting, 3 jobs per address an hour, 2 hours of

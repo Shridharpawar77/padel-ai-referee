@@ -51,6 +51,17 @@ flights" switches show everything that was hidden.
 - **Status:** open; on the clips tried it found Madrid's and a WPT court's lines (every line on paint, checked by
   eye) and refused the grey court.
 
+### 2026-12-07 (session N): the app takes only 29.97, 30, 59.94 or 60 fps footage
+
+- **What:** the web app refuses 23.98, 24, 25 and 50 fps video, and says so on the upload page before anyone
+  uploads (and in the README). 59.94 and 60 fps footage keeps every other frame.
+- **Why:** every limit in the pipeline is counted in frames at 29.97 fps, for example two bounces on one side count
+  as a double bounce only within 75 frames (2.5 s) of each other (`padel.events.calls_v1_1.DOUBLE_BOUNCE_MAX_FRAMES`);
+  the contact, flight and serve windows are frames too. Nothing was measured at any other rate.
+- **Fix, later:** count the limits in seconds, then measure again on labelled footage at each rate before
+  accepting it.
+- **Status:** open (a known limit, stated up front; not a silent failure).
+
 ### 2026-12-07 (session N): the app's time box read "2.10" as 2.1 seconds (fixed)
 
 - **What:** the YouTube box's start and end accepted decimals, so "2.10" to "2.40" (meant as 2 min 10 s to 2 min

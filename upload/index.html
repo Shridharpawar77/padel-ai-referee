@@ -22,7 +22,8 @@
 
   <section>
     <h2>Your own clip</h2>
-    <p class="note" id="limits">mp4, mov or mkv.</p>
+    <p class="note" id="limits">mp4, mov or mkv. Broadcast footage at 30 or 60 frames per second (29.97 and 59.94
+      included). Other frame rates aren't supported yet.</p>
     <p class="note">What works: a broadcast-style view from behind one end of the court, like the samples.</p>
     <p id="closed" class="message error" hidden></p>
     <div id="drop" class="drop" tabindex="0">Drop a video file here, or
@@ -36,7 +37,8 @@
       <label>to <input type="text" id="end" placeholder="1:20" size="7" required></label>
       <button type="submit">Download that part and run</button>
     </form>
-    <p id="link-note" class="note" hidden>Only the part between the two times is downloaded (at most 10 minutes),
+    <p id="link-note" class="note" hidden>Write the times as minutes:seconds with a colon, for example 2:10 to 2:40.
+      Only the part between the two times is downloaded (at least 6 seconds, at most 10 minutes),
       with yt-dlp on this computer. A link is only for videos you have the right to use: you are downloading it to
       your own computer. The footage stays in <code>data/uploads/</code> and is never committed.</p>
     <p id="hosted-youtube" class="note" hidden>YouTube links work in the version you run on your own computer.
