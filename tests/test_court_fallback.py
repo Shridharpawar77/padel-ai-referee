@@ -86,8 +86,14 @@ def samples(ok: list[bool]) -> list[dict]:
             for i, good in enumerate(ok)]
 
 
+def every_frame(frame: np.ndarray):
+    """A stand-in for fit_court.iter_frames (the video's frames in order): the same frame at every index."""
+    return lambda video, start=0, end=None: ((index, frame) for index in range(start, end))
+
+
 def test_the_fallback_never_runs_when_the_frozen_fit_found_the_court(monkeypatch):
     fit_court = load_script("fit_court")
+    monkeypatch.setattr(fit_court, "iter_frames", every_frame(synthetic_court()))   # every line on paint
     monkeypatch.setattr(fit_court, "fallback_samples", lambda *args: pytest.fail("the fallback ran"))
     doc = {"method": "auto", "samples": samples([True] * 9 + [False])}           # 90%: the court is found
     assert fit_court.apply_fallback(None, {"shot_id": 0}, doc, []) is doc
@@ -95,6 +101,7 @@ def test_the_fallback_never_runs_when_the_frozen_fit_found_the_court(monkeypatch
 
 def test_the_fallback_is_kept_only_when_more_samples_pass(monkeypatch):
     fit_court = load_script("fit_court")
+    monkeypatch.setattr(fit_court, "iter_frames", every_frame(synthetic_court()))   # every line on paint
     doc = {"method": "auto", "samples": samples([True] * 8 + [False] * 2)}
     monkeypatch.setattr(fit_court, "fallback_samples", lambda *args: samples([True] * 10))
     better = fit_court.apply_fallback(None, {"shot_id": 0}, doc, [])
@@ -102,6 +109,67 @@ def test_the_fallback_is_kept_only_when_more_samples_pass(monkeypatch):
     monkeypatch.setattr(fit_court, "fallback_samples", lambda *args: samples([True] * 3 + [False] * 7))
     worse = fit_court.apply_fallback(None, {"shot_id": 0}, doc, [])
     assert not worse["fallback"]["used"] and worse["samples"] == doc["samples"]
+
+
+# Session P: the line check on every shot of the app's runs. Painting the far service line this many px below where
+# TRUE_H draws it (5 px wide) puts it about 6 px from the fitted line (5.8 px measured); 6 px puts it 2.8 px away.
+FAR_LINE_OFF_PAINT_SHIFT_PX = 9
+FAR_LINE_ON_PAINT_SHIFT_PX = 6
+
+
+def far_line_moved(shift_px: int) -> np.ndarray:
+    """synthetic_court with the far service line painted shift_px lower in the image than TRUE_H draws it."""
+    frame = synthetic_court(painted=("near_service_line", "centre_line"))
+    points = fit.court_to_image(TRUE_H, sample_segment(*model_lines(painted_only=True)["far_service_line"], 0.05))
+    points = (points + np.float32([0, shift_px])).round().astype(np.int32)
+    cv2.polylines(frame, [points.reshape(-1, 1, 2)], False, (255, 255, 255), 5)
+    return frame
+
+
+def far_line_distance_px(frame: np.ndarray) -> float:
+    """The far service line's median distance (px) from TRUE_H's drawing to the paint, as lines_on_paint measures."""
+    distance = fit.distance_to(cv2.bitwise_and(fit.line_mask(frame), fit.court_band(TRUE_H, frame.shape)))
+    points = fit.court_to_image(TRUE_H, sample_segment(*model_lines(painted_only=True)["far_service_line"],
+                                                       fit.LINE_SAMPLE_STEP_M))
+    return float(np.median(fit.sample_distance(distance, points)))
+
+
+def test_a_frozen_fit_with_one_line_6_px_off_paint_is_never_drawn(monkeypatch):
+    fit_court = load_script("fit_court")
+    frame = far_line_moved(FAR_LINE_OFF_PAINT_SHIFT_PX)
+    distance = fit.distance_to(cv2.bitwise_and(fit.line_mask(frame), fit.court_band(TRUE_H, frame.shape)))
+    assert 5 < far_line_distance_px(frame) < 7 and fit.line_error_px(TRUE_H, distance) < fit.OK_LINE_ERROR_PX
+    monkeypatch.setattr(fit_court, "iter_frames", every_frame(frame))
+    doc = {"method": "auto", "samples": samples([True] * 10)}       # the frozen fit passed every sample
+    # The fallback finds nothing better: the shot is refused (no sample ok), never drawn with the frozen fit.
+    monkeypatch.setattr(fit_court, "fallback_samples", lambda video, checked, references: checked)
+    refused = fit_court.apply_fallback(None, {"shot_id": 0}, doc, [])
+    assert not any(s["ok"] for s in refused["samples"]) and all(s["failed_line_check"] for s in refused["samples"])
+    assert refused["line_check"]["failed"] == 10 and not refused["fallback"]["used"]
+    assert fit_court.summary_row({"shot_id": 0, "main_camera": True}, refused["samples"],
+                                 refused["method"])["ok_share"] < fit_court.MIN_SELF_CHECK_OK_SHARE
+    # The fallback fits a court with every line on paint: its samples replace the frozen ones.
+    refitted = [dict(s, start="fallback_near_half") for s in samples([True] * 10)]
+    monkeypatch.setattr(fit_court, "fallback_samples", lambda video, checked, references: refitted)
+    redrawn = fit_court.apply_fallback(None, {"shot_id": 0}, doc, [])
+    assert redrawn["fallback"]["used"] and redrawn["samples"] == refitted
+
+
+def test_a_frozen_fit_within_4_px_on_every_line_is_unchanged(monkeypatch):
+    fit_court = load_script("fit_court")
+    frame = far_line_moved(FAR_LINE_ON_PAINT_SHIFT_PX)
+    assert 2 < far_line_distance_px(frame) < fit.OK_LINE_ERROR_PX
+    monkeypatch.setattr(fit_court, "iter_frames", every_frame(frame))
+    monkeypatch.setattr(fit_court, "fallback_samples", lambda *args: pytest.fail("the fallback ran"))
+    doc = {"method": "auto", "samples": samples([True] * 10)}
+    assert fit_court.apply_fallback(None, {"shot_id": 0}, doc, []) is doc
+
+
+def test_the_line_check_is_off_in_run_videos_stages(tmp_path):
+    # The line check runs only behind fit_court.py's --court-fallback, which run_video.py's stages leave off by
+    # default (the frozen pipeline's own command), and run_clip.py's (the app's) turn on.
+    frozen = dict(load_script("run_video").stages(tmp_path / "v.mp4", tmp_path / "run", "p_", 4))
+    assert frozen["fit_court"] == ["fit_court.py", "--no-click-references", "--data", str(tmp_path / "run")]
 
 
 def test_the_fallback_is_on_in_the_apps_runs_and_off_in_run_videos_default(tmp_path):

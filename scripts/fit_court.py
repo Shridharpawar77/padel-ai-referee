@@ -19,11 +19,15 @@ Outputs (gitignored):
 method is "auto" if the shot's first good sample started from an automatic
 guess, "ref" if from a clicked reference, "none" if no sample is good.
 
---court-fallback (the web app's runs only, session N; off by default, so the
-frozen run is unchanged): after the frozen fit, a shot whose fit passed its
-own check on fewer than MIN_SELF_CHECK_OK_SHARE of its samples is fitted
+--court-fallback (the web app's runs only, sessions N and P; off by default,
+so the frozen run is unchanged): after the frozen fit, every shot's passed
+samples are checked again line by line (recheck: each painted line on paint,
+not only their pooled median), and a sample that fails counts as not ok
+(session P: before, only the shots the frozen fit missed were checked). A
+shot whose samples then pass on fewer than MIN_SELF_CHECK_OK_SHARE is fitted
 again (fallback_samples); the result is kept only if more samples pass, under
-the same bound. The shot's file then has a "fallback" record.
+the same bound. The shot's file then has a "line_check" record when a sample
+failed the check, and a "fallback" record when the fallback ran.
 
 Usage:
     python scripts/fit_court.py [--court-fallback]
@@ -176,40 +180,61 @@ def refit_failed(video: Path, samples: list[dict], references: list[tuple[str, n
 def recheck(video: Path, samples: list[dict]) -> list[dict]:
     """The samples with each passed sample checked again by padel.court.fallback.lines_on_paint (each painted line
     on paint, not only their pooled median): one that fails is marked not ok ("failed_line_check"), so the fallback
-    neither keeps nor carries it."""
-    out = []
-    for s in samples:
-        if s["ok"] and not fallback.lines_on_paint(read_frame(video, s["frame"]), np.array(s["H"])):
-            s = dict(s, ok=False, failed_line_check=True)
-        out.append(s)
-    return out
+    neither keeps nor carries it; the others are returned as they were (the same objects). The shot's frames are read
+    once, in order (session P: it now runs on every shot, and one seek per sample decoded up to a keyframe's worth
+    of frames each)."""
+    passed = {s["frame"]: np.array(s["H"]) for s in samples if s["ok"]}
+    if not passed:
+        return list(samples)
+    failed = {index for index, frame in iter_frames(video, min(passed), max(passed) + 1)
+              if index in passed and not fallback.lines_on_paint(frame, passed[index])}
+    return [dict(s, ok=False, failed_line_check=True) if s["frame"] in failed else s for s in samples]
 
 
-def fallback_samples(video: Path, samples: list[dict], references: list[tuple[str, np.ndarray]]) -> list[dict]:
-    """The web app's second try on a shot (session N): the frozen samples checked again line by line, the failed
-    ones fitted again forward, then backward (so the samples before the shot's first good fit start from it), then
-    the jump check again."""
-    forward = refit_failed(video, recheck(video, samples), references, backwards=False)
+def fallback_samples(video: Path, checked: list[dict], references: list[tuple[str, np.ndarray]]) -> list[dict]:
+    """The web app's second try on a shot (session N), from its samples after recheck: the failed ones fitted
+    again forward, then backward (so the samples before the shot's first good fit start from it), then the jump
+    check again."""
+    forward = refit_failed(video, checked, references, backwards=False)
     return check_jumps(video, refit_failed(video, forward, references, backwards=True))
 
 
+def line_check_record(samples: list[dict], checked: list[dict]) -> dict:
+    """What recheck refused on a shot: how many passed samples failed it, and the shot's ok share before and after."""
+    return {"failed": sum(before["ok"] and not after["ok"] for before, after in zip(samples, checked)),
+            "ok_share_frozen": round(ok_share(samples), 3), "ok_share_checked": round(ok_share(checked), 3),
+            "min_line_points": fallback.MIN_LINE_POINTS}
+
+
 def apply_fallback(video: Path, shot: dict, doc: dict, references: list[tuple[str, np.ndarray]]) -> dict:
-    """The shot's court file with the fallback applied if the frozen fit needs it: its samples replaced only when
-    more of them pass, and a "fallback" record either way. A shot the frozen fit found is returned unchanged."""
-    if not needs_fallback(doc["samples"]) or "fallback" in doc:
+    """The shot's court file after the web app's line check and fallback. Every passed sample is checked line by
+    line (recheck, session P: on every shot, so a frozen fit that passes the pooled bound with one line off paint,
+    as on Madrid, is never drawn); one that fails counts as not ok. A shot still at MIN_SELF_CHECK_OK_SHARE keeps
+    its checked samples; one under it gets the fallback, whose samples replace the checked ones only when more of
+    them pass (else it stays under, and is refused). Records "line_check" when a sample failed the check and
+    "fallback" when the fallback ran. A shot whose every sample passes the check, with no fallback needed, is
+    returned unchanged (the same object, so its file is not rewritten)."""
+    if "fallback" in doc:
         return doc
-    samples = fallback_samples(video, doc["samples"], references)
-    used = ok_share(samples) > ok_share(doc["samples"])
+    checked = recheck(video, doc["samples"])
+    line_check = {} if checked == doc["samples"] else {"line_check": line_check_record(doc["samples"], checked)}
+    if not needs_fallback(checked):
+        if not line_check:
+            return doc
+        return doc | {"samples": checked, "method": shot_method(checked)} | line_check
+    samples = fallback_samples(video, checked, references)
+    used = ok_share(samples) > ok_share(checked)
     record = {"used": used, "ok_share_frozen": round(ok_share(doc["samples"]), 3),
+              "ok_share_line_check": round(ok_share(checked), 3),
               "ok_share_fallback": round(ok_share(samples), 3), "hue_half_width": fallback.HUE_HALF_WIDTH,
               "floor_box_rows": fallback.FLOOR_BOX_ROWS, "floor_box_columns": fallback.FLOOR_BOX_COLUMNS,
               "min_floor_share_in_box": fallback.MIN_FLOOR_SHARE_IN_BOX, "dim_value_share": fallback.DIM_VALUE_SHARE,
               "close_kernel_px": fallback.CLOSE_KERNEL_PX, "min_line_points": fallback.MIN_LINE_POINTS}
     print(f"shot {shot['shot_id']}: fallback {'used' if used else 'not used'}, ok {record['ok_share_frozen']:.0%} "
-          f"-> {record['ok_share_fallback']:.0%}", flush=True)
-    if not used:
-        return doc | {"fallback": record}
-    return doc | {"samples": samples, "method": shot_method(samples), "fallback": record}
+          f"-> {record['ok_share_line_check']:.0%} after the line check -> {record['ok_share_fallback']:.0%}",
+          flush=True)
+    kept = samples if used else checked
+    return doc | {"samples": kept, "method": shot_method(kept), "fallback": record} | line_check
 
 
 def draw_court(frame: np.ndarray, H: np.ndarray, caption: str) -> np.ndarray:
@@ -273,7 +298,7 @@ def summary_row(shot: dict, samples: list[dict], method: str) -> dict:
 
 def run_fallback(video: Path, shot: dict, references: list[tuple[str, np.ndarray]]) -> dict:
     """apply_fallback on one shot's court file, written back (with its QA image) when it changed; returns the shot's
-    summary row, its note saying whether the fallback was used."""
+    summary row, its note saying how many samples the line check refused and whether the fallback was used."""
     path = court_dir() / f"shot_{shot['shot_id']:03d}.json"
     doc = json.loads(path.read_text())
     after = apply_fallback(video, shot, doc, references)
@@ -281,9 +306,12 @@ def run_fallback(video: Path, shot: dict, references: list[tuple[str, np.ndarray
         path.write_text(json.dumps(after) + "\n")
         cv2.imwrite(str(qa_dir() / "court" / f"shot_{shot['shot_id']:03d}.jpg"), qa_image(video, shot, after["samples"]))
     row = summary_row(shot, after["samples"], after["method"])
+    notes = [row["note"]]
+    if "line_check" in after:
+        notes.append(f"line check refused {after['line_check']['failed']} samples")
     if "fallback" in after:
-        row["note"] = "; ".join(filter(None, [row["note"], "court fallback " + (
-            "used" if after["fallback"]["used"] else "tried, not used")]))
+        notes.append("court fallback " + ("used" if after["fallback"]["used"] else "tried, not used"))
+    row["note"] = "; ".join(filter(None, notes))
     return row
 
 

@@ -5,7 +5,8 @@ scripts/run_video.py.
    nobody labelled (its docstring says which), ending with build_demo.py's clips (overlay.json, events.json,
    scouting.json, and the 720p clip encoded for the web with its index at the front, padel.viz.media.cut_clip).
 2. No court, no guess: the court fit runs with its fallback on (fit_court.py --court-fallback, session N: a second
-   try only on shots the frozen fit found no court on, never with a looser bound); right after it, the run stops
+   try only on shots the frozen fit found no court on, never with a looser bound; session P: every frozen sample is
+   first checked line by line, and one with a painted line off paint counts as not ok); right after it, the run stops
    (exit code 3, <out>/stopped.json, a message saying what failed) if the fit passed its own check on fewer than
    half the live shots, or there were none.
 3. The page's display data for each clip, made the way the demo's 8 clips got theirs (refresh_display.refresh_clip:

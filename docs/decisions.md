@@ -2227,3 +2227,44 @@ but not computer vision, without changing what the pipeline found. Display only,
 - **Tests changed to the new rule:** tests/test_app.py's `test_hosted_mode_has_no_youtube_box_and_no_list_of_runs`
   (now `test_hosted_mode_has_the_youtube_box_and_no_list_of_runs`), and go_live.py's own dry-run checks
   (`check_routes`, `check_home` and its probe). Every other test is as it was; the new ones mock yt-dlp.
+
+## 2026-12-08, session P (the repo ready to go public)
+
+The brief: make the repo ready for a reviewer who opens it cold, without changing the pipeline, the calls, the
+labels, the scores or the page data, except the line check in the app's runs (item 2).
+
+### Item 1: safe to make public
+
+- **Report, don't rewrite.** The audit found nothing wrong (docs/final_report_P.md, item 1), so nothing needed you.
+  Had it found something, rewriting history would have needed you and is forbidden to the runner.
+- **The other local refs stay local.** `backup-before-rewrite`, `overnight-b` and `refs/original/refs/heads/main` hold
+  commits with attribution lines that are not on main; `git push origin main` pushes main only.
+
+### Item 2: the line check on every shot of the app's runs
+
+- **Plan, in plain words:** in the app's runs (fit_court.py `--court-fallback`, which only run_clip.py passes), every
+  frozen sample that passed is checked again line by line (`recheck`, session N's `lines_on_paint`: each painted
+  line's median distance to paint under the frozen 4 px, not only the pooled median). A sample that fails counts as
+  not ok. A shot that is still at 90% keeps its checked samples; one that drops under 90% goes to the fallback, as a
+  shot with no court does; the fallback's samples replace the checked ones only when more of them pass, so a shot
+  the fallback cannot fit stays under 90% and is refused. Why: session N found the frozen fit "passing" Madrid
+  with a court drawn too short (0.3 px pooled, the near service line 30 px from paint); until now only shots under
+  90% were checked, so such a fit on 90% of a shot's samples would have been drawn.
+- **When the fallback is not used, the checked samples are kept, not the frozen ones** (session N kept the frozen
+  ones): a frozen sample that fails the check counts as not ok wherever it is, so its court is never drawn and
+  later stages (players, cameras) do not use it. This moves only shots under 90%, which the page and the app never
+  draw anyway. Seen on the Kuwait run (never in the app): its shot 7 (36%, close-ups) would go to 0%.
+- **A shot whose samples all pass the check is returned as it was** (the same object), so its court file is not
+  rewritten: the reference run's court file stays byte for byte as it is.
+- **Records:** a shot where the check refused samples gets `"line_check": {failed, ok_share_frozen, ok_share_checked,
+  min_line_points}`; a refused sample keeps its fit with `"failed_line_check": true` (session N's flag); the
+  fallback record gains `ok_share_line_check`; summary.csv's note says "line check refused N samples".
+- **Not changed:** the 4 px bound, the 90% and 50% rules, `MIN_LINE_POINTS`, the fallback itself, run_video.py's
+  default (no flag) and the frozen pipeline.
+- **`recheck` reads the shot's frames once, in order** (`iter_frames`), instead of one seek per sample
+  (`read_frame`): now that it runs on every shot, one seek per sample decoded up to a keyframe's worth of frames
+  each (the go_live reference run's court stage took 38.6 s against 8.4 s). The frames are the same (OpenCV's seek is
+  exact on these files, tests/test_video.py): on Rotterdam shots 7, 30, 34, 20, 80 and the reference run it refuses
+  exactly the samples the measurement found, in 2 s for 69 samples. The reference run's court stage then took 16.5 s
+  through hosted mode (8.4 s in session M's run; this Mac was running tests at the time).
+
