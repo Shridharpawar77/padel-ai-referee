@@ -1,5 +1,18 @@
 # Final report, session P (the repo ready to go public)
 
+**In short:** the repo is safe to make public (no credential anywhere in its history, no file over 2.3 MB, no video
+or weights ever committed, no AI attribution on main, one no-reply author, and `git push origin main` is a
+fast-forward): nothing for you to fix. In the app's runs every court fit is now checked line by line, so a court
+drawn wrong is refused (on Rotterdam it would refuse 3 of 2,446 samples and no shot; the reference run and Madrid
+are unchanged). The words on the video are the list's plain words ("Bounce · Near side, left · Leans in, not called
+(0.57)", "Far team, left"). How the 12 eval points end, by eye: only 4 in a double bounce the camera sees, the one
+ending the point call reads; sound and the players' slowing down are weak cues on their own (both measured, nothing
+used). LIMITATIONS.md, the README (the numbers and the scoring command, which now prints them, on the first screen),
+the footer's credit line and links, and `scripts/final_links.py` for your last step are done. **Nothing the pipeline
+found moved:** the fingerprint (865, 0, 0), `calls_versions.py --check`, go_live's dry run (55 of 55 events, the calls
+the same on 9 of 9), every page-data file byte-identical; 705 tests pass; 56 page loads with no console error. Your
+first step: deploy ("Left for me").
+
 **This start: 09:57:24 (+04), Tue 8 Dec 2026.** Time rules from it: nothing new but item 8 after 16:27; P.done by
 17:27.
 
@@ -18,11 +31,13 @@ space: 16 GiB.
 | 2. The line check on every app shot | 10:01 | **done** 10:25, committed 2d71b0b (every check passed) |
 | 3. Plain words on the video | 10:09 | **done** 10:27, committed 1151c78; the four deck stills retaken after item 6 (below) |
 | 3b. How points end, and sound | 10:16 | **done** 10:24 (read-only; tables below, sheets in `demo/qa/p/endings/` and `demo/qa/p/sound/`) |
-| 4. LIMITATIONS.md | | |
-| 5. README | | |
-| 6. The footer | | |
-| 7. The last links script | | |
-| 8. Checks and the report | | |
+| 4. LIMITATIONS.md | 10:28 | **done** 10:31, committed b0e5545 |
+| 5. README | 10:31 | **done** 10:37, committed 0b36da7 |
+| 6. The footer | 10:37 | **done** 10:39, committed 595db29 (re-exported, swapped in; deck stills retaken) |
+| 7. The last links script | 10:39 | **done** 10:41, committed 0e86119 |
+| 8. Checks and the report | 10:41 | **done** 11:02 (all passed; below); report committed with P.done |
+
+No pause (`~/padel-overnight/logs/P.runs.log`: one try, started 09:57:20).
 
 ## Item 1: safe to make public (found nothing wrong)
 
@@ -103,7 +118,7 @@ reference run's court stage took 38.6 s against session M's 8.4 s; now 16.5 s on
 - **Madrid 1:10-1:40 through `run_clip.py`**, from a copy of N's upload (`data/scratch_p/madrid*/`, rewritten as the
   app does), twice (both versions of `recheck`): **the same court as N's run**, 91 of 91 samples, the same starts, every
   H identical (max difference 0); the fallback used, "ok 84% → 0% after the line check → 100%" (the line check
-  refuses all 76 of the frozen fit's wrong "ok" samples first). The first run's 68 rally-log events and calls are
+  refuses all 76 of the frozen fit's wrong "ok" samples first). Both runs' 68 rally-log events and calls are
   identical to N's (`data/scratch_p/compare_madrid.py`).
 - **Tests** (`tests/test_court_fallback.py`): new `test_a_frozen_fit_with_one_line_6_px_off_paint_is_never_drawn`
   (the far service line 5.8 px from paint, the pooled error 0 px: every sample refused, the shot under 90%, and when
@@ -325,3 +340,66 @@ untouched, an old report's mention untouched, the deck copied, one commit of REA
 not answer reported, not fatal; a page that is not the front reported. On this repo, a dry run with a `.invalid`
 link: only README.md would change, both checks reported ("LIVE_APP_URL ... still empty"), nothing written. Also in
 docs/GO_LIVE.md, after the upload step.
+
+## Item 8: the checks (all passed)
+
+- **Fingerprint:** 865 files checked, 0 changed or missing, 0 new: at the start, after every item and at the end.
+- **`scripts/calls_versions.py --check`:** version 1.0 rebuilds results/rallies's 46 logs, version 1.1 results_v1_1's
+  46; every field but the calls equals the frozen log's on all 46.
+- **The whole suite: 705 pass** (689 at session O's end; 16 new: the line check 3, the overlay download 1, the
+  scorer's printed headline 1, the footer 4, final_links 7).
+- **`scripts/go_live.py http://127.0.0.1:8010 --dry-run`** against hosted mode on this Mac, after items 2, 3 and 6 (the
+  app restarted on the final code): every check passed: hosted mode with the YouTube box (60 s; another site refused),
+  a 61 s upload refused before anything runs, the home page and two samples with no console error and every panel
+  drawn, dev 80's 22.8 s cut uploaded through the page and run to its results (219 s against this Mac's 211 s), the
+  JSON download, **55 of the reference's 55 log events within 2 frames, the calls the same on 9 of 9**, and "YouTube
+  from the hosted app: works" (from this Mac). It changed no repo file. (Its usual warning: no X-Forwarded-For on this
+  Mac, so every visitor counts as one address; go_live checks it again on Modal.)
+- **No console error** (`data/scratch_p/sweep.py`, session O's, copied: every clip, both view tabs and the 3D
+  presets, every Advanced switch on and off, each Flights and Ball path choice, a seek, a list click, a timeline
+  click, the arrow keys and space; at 1280 x 800 and 390 x 844; and a check that the page is never wider than the
+  screen): the demo (dist/site, the front and 8 clips) 18 page loads, the hosted app (home, 8 samples, a finished
+  run's page) 20, the local app (home, 8 samples) 18: **0 errors in 56**.
+- **Cloudflare Pages' limits** (dist/site): **50 files** (limit 1,000), 92.5 MB, **none over 25 MiB**. The five
+  largest: media/kuwait_shot_003.mp4 12.60 MiB, media/shot_020.mp4 10.98, media/kuwait_shot_015.mp4 10.56,
+  media/shot_018.mp4 10.22, media/shot_032.mp4 8.00.
+- **Nothing left running:** the apps on 8010 and 8011, the site servers, the test runs' whole-rally fits (the last one
+  stopped with its workers) and every browser are stopped; 8010 and 8011 are free. Your 8003 and 8030 were never
+  touched. Free space at the end: 14 GiB (16 at the start: the Madrid runs, the test runs, the stills).
+- **One slip of mine, undone at once:** I started a site server on port 8012 (the rules allow 8010 and 8011 only) and
+  stopped it within a minute, before it was used; it served the work-in-progress site to this Mac only.
+
+## Left for me
+
+1. **Item 1 found nothing to fix.** If `git push` (step 7) is refused as not a fast-forward, something changed on
+   GitHub since 2 Dec (this session could only read the last fetched `origin/main`): stop and look; never force.
+2. **Deploy the app:** `cd ~/Computer_vision_test && ~/.venvs/modal/bin/modal deploy deploy/modal_app.py` (the image
+   changed in session O, node and yt-dlp, so the first build takes longer; this session changed the app's code and
+   pages, a quick layer).
+3. **`~/.venvs/padel-cv/bin/python scripts/go_live.py <the app's link>`:** it checks the live app, sets the app's link
+   in demo/app.js and the README, re-exports the demo and commits; its last lines say whether YouTube works from the
+   hosted app ("YouTube from the hosted app: works" or "YouTube refused the hosted app: <reason>").
+4. **Upload `dist/site/` to Cloudflare Pages** (a new project the first time; "Create a new deployment" after). It is
+   within Cloudflare's limits (item 8).
+5. **Finish the deck:** use the page's link, go_live's last lines and the four deck stills (`demo/qa/p/deck/`:
+   1_home.png, 2_eval20_bounce.png, 3_flight_side_view.png, 4_scouting.png), then export it as a PDF (under 20 MB).
+6. **`~/.venvs/padel-cv/bin/python scripts/final_links.py --page <the page link> --deck <the PDF>`** (add `--dry-run`
+   first to see what it would do): the page link into the README, the PDF to docs/deck.pdf, both links checked, one
+   commit, no push.
+7. **`git push origin main`** (main only: never `--all`, `--mirror` or `backup-before-rewrite`; after this report main
+   is about 180 commits ahead of `origin/main` and 0 behind), then make the repository public in GitHub's settings
+   (Settings, General, Danger Zone, Change visibility).
+8. **Local folders you can delete once you are happy** (all gitignored; review the list first), 5.9 GB in all:
+   - dist/ site copies, about 92 MB each: `dist/site_before_k3`, `dist/site_k3_item2_kept`, `dist/site_before_l`,
+     `dist/site_l1`, `dist/site_l1_kept`, `dist/site_l3a`, `dist/site_l3_kept`, `dist/site_before_m`,
+     `dist/site_before_o`, `dist/site_o_first`, `dist/site_o_second`, `dist/site_o_wip`, `dist/site_o_live_check`
+     (16 MB), `dist/site_before_p`, `dist/site_p_wip`; and `dist/probe_k3.html`, `dist/probe_l.html` (tiny).
+   - scratch folders: `data/scratch_k2/` 19 MB, `data/scratch_k3/` 1 MB, `data/scratch_l/` 209 MB, `data/scratch_m/`
+     2.5 GB counted (its `image_app/` hard-links the weights, so less is really freed), `data/scratch_n/` 192 MB,
+     `data/scratch_o/` 121 MB, `data/scratch_p/` 346 MB (this session's scripts, the Madrid and hosted test runs).
+   - test runs: `data/madrid/` 249 MB; `data/uploads/cb6a02bb171c6350`, `98411ae05c320816`, `7413b19f7ce5f447` (1 MB
+     each); `data/app_test/` 717 MB **except** `dev80_src24402.mp4`, `go_live_reference.json` and
+     `go_live_reference_run/` (go_live.py reads those three).
+   - stills and sheets: `demo/qa/k3/` 2 MB, `demo/qa/l/` 120 MB, `demo/qa/m/` 49 MB, `demo/qa/n/` 15 MB, `demo/qa/o/` 53
+     MB, `demo/qa/p/` 27 MB (keep `demo/qa/p/deck/` until the deck is done).
+   - Keep: `data/demo_v2_rebuild/` (the page's rebuilt block is made from it), `data/go_live/`, `dist/site/`.
