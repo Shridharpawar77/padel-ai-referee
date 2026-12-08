@@ -19,6 +19,49 @@ flights" switches show everything that was hidden.
 
 ## Known failures
 
+### 2026-12-08 (session S): version 1.3's point call reads padel's rules, but not what the ball track never had
+
+- **What version 1.3 reads** (`padel.events.calls_v1_3`, beside version 1.1, which stays the page's and the app's
+  default): FIP's rules after the rally's last real hit: the hitter's own floor or fence (13(j)), the other side's
+  glass or fence before its floor (13(e), 13(f)), a player touched (13(h), 13(i)), the second bounce on one side with
+  no hit between (13(b)), walls and fence after a bounce in play (rule 12), and a bounce back on the hitter's side
+  read as a return the log does not have. It sets aside logged contacts where the ball's image path does not change
+  (turn at most 6 degrees, speed changing by less than half) and contacts at the picture's top edge (60 px of a
+  1080-px frame: **an assumption that the video is 1080-p broadcast**, as both matches are). Its confidence is
+  P(real), the contact finder's p calibrated on the 5 labelled dev rallies (60 contacts; at most 0.80), times P(side
+  or team): **so it can never reach 0.90 on this pipeline's contacts and never calls a point**; it leans or says
+  what it did not see.
+- **What it cannot read:** a ball that leaves the court after its bounce and is not returned (13(c)); a ball stuck in
+  the fence (15(a)); sound (the bounce and the hit are heard on the broadcast); players' reactions; and any deciding
+  contact the ball track never had (the track's gaps: Rotterdam 0:28's return and far bounces, Rotterdam 0:21's two
+  near bounces, dev 34's net, dev 7's return). A contact typed wrongly is read as typed: Kuwait 0:27's deciding
+  volley is in the log as "net" and "other" (the near left player's wrist 0.62 to 0.70 of his box height from the
+  ball, beyond the racket rule's 0.35), and after the point the near right player's touch and the ball's bounce at
+  the net beside him are in the log as his hits, so version 1.3 still says Can't tell there
+  (`docs/point_diagnosis_s.md`).
+- **The ball passing a player in the picture is often logged as that player's hit** (6 of the 19 logged hits in the
+  labelled dev rallies have no labelled hit); the path test sets aside only those where the ball's path does not
+  change (2 of the 6). The others (a ball turning near a player who did not touch it) are read as hits.
+- **Within about a metre of the net the side of a bounce can't be read from its pixel:** there 1 m of floor is about
+  15 px and 1 cm of height about 0.9 px, so a ball 7 cm up (a frame from its bounce) maps 0.4 m further (Kuwait
+  0:27's bounce at the net maps 0.49 m beyond it while it is in front of it). P(side) still comes from the in/out
+  call's sigma, which does not include this.
+- **Not a clean held-out test:** session P looked at the 12 eval endings by eye before version 1.3 was written; on
+  eval it leans right on 6 and wrong on 1, as version 1.1 does.
+- **Affects:** the point call shown nowhere by default; docs/point_calls_v1_3.md lists every rally.
+- **Status:** open; version 1.1 stays the default (docs/point_calls_v1_3.md says why).
+
+### 2026-12-08 (session S): an app run now cuts a page for every rally; the whole-rally fit may not reach them all
+
+- **What:** the web app's runs (scripts/run_clip.py) cut a clip page for every live shot with a rally log
+  (build_demo.py --every-rally), not only the 3 longest; the match view can open every rally and names its teams.
+  The background whole-rally fit (scripts/run_fit.py) keeps its 15-minute limit per rally and takes the longest
+  first, so on a long run some rallies show the usual view without the finer flights until it gets to them (or at
+  all, if the app stops first). Each page adds about 1 to 2 MB of page data and 5 to 8 MB of video to a run (and
+  the hosted mode's 24-hour clean-up deletes them with the run). run_video.py and the demo's 8 clips keep the rule
+  of the 3 longest.
+- **Status:** by design.
+
 ### 2026-12-08 (session P): the point call needs a double bounce the camera sees; 8 of the 12 eval points end otherwise
 
 - **What:** version 1.1's point call reads the contacts after the rally's last racket hit and calls the point only on

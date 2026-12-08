@@ -26,6 +26,7 @@ yet a referee: the numbers are below, and what fails is in [LIMITATIONS.md](LIMI
 | Every logged bounce candidate: precision, recall | 37% [30, 46] (64/174), 34% [27, 39] (64/191) | [eval.md](docs/results/eval.md) |
 | Calls made at the 0.90 threshold (it abstains below) | 0 of 8; answered by their leaning, 5 of 8 right | [eval.md](docs/results/eval.md) |
 | Who won the point, version 1.1 (a fix after the freeze, not a clean held-out test) | none called at 0.90; leans right on 6 of 12, no call on 5 | [eval_v1_1.md](docs/results/eval_v1_1.md) |
+| Who won the point, version 1.3 (padel's rules on the contacts that are real; session S, beside 1.1, which stays the default; not a clean held-out test: the eval endings were looked at by eye first) | none called at 0.90 (it cannot reach 0.90 on these contacts); leans right on 6 of 12, wrong on 1, no call on 5, as 1.1 (1.0: leans right on 4, wrong on 8) | [eval_v1_3.md](docs/results/eval_v1_3.md), [point_calls_v1_3.md](docs/point_calls_v1_3.md) |
 | The serve | 3 of the 6 logged serves on the demo clips are a later shot or the return, and the review labels share the mistake on both eval clips: the eval serve figures are softer than they look | [LIMITATIONS.md](LIMITATIONS.md), 2026-12-06 and 2026-12-08 |
 
 95% intervals bootstrap over rallies. 94 bounces the pipeline missed were added to the labels on a second look, so
@@ -308,6 +309,20 @@ the second look; 95% intervals bootstrap over rallies
 | Serves found and paired with a label | 2 of 14 | 3 of 5 |
 | Rally start error, median | 0 frames (n=14) | 0 (n=5) |
 | Live-play shot classification | 97% [85, 99.5] (34 shots) | 100% (in-sample) |
+
+Who won the point, on the 12 eval rallies with a labelled winner (the scorer counts calls made at 0.90; the
+leanings from `scripts/leaning_scores.py`):
+
+| Point call | Called right / wrong | Leans right / wrong | No call |
+| --- | --- | --- | --- |
+| Version 1.0, frozen | 0 / 0 | 4 / 8 (11 of the 12 the 0.00 default) | 0 |
+| Version 1.1, the page's (session J) | 0 / 0 | 6 / 1 | 5 |
+| Version 1.3, beside it (session S) | 0 / 0 | 6 / 1 | 5 |
+
+Versions 1.1 and 1.3 came after the freeze, so these are not a clean held-out test: session P looked at the 12 eval
+endings by eye before version 1.3 was written ([point_calls_v1_3.md](docs/point_calls_v1_3.md); none of the five
+clips its owner judged is an eval rally). Version 1.3 reads padel's rules (FIP's numbers) on the contacts that are
+real, with P(real) calibrated on dev, so it can never reach 0.90 on these contacts.
 
 First score, on labels with no missed bounce: asserted precision 72%
 (13/18), recall 13% (13/97) asserted and 58% (56/97) every candidate
