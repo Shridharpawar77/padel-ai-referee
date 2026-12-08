@@ -19,6 +19,87 @@ flights" switches show everything that was hidden.
 
 ## Known failures
 
+### 2026-12-08 (session P): the point call needs a double bounce the camera sees; 8 of the 12 eval points end otherwise
+
+- **What:** version 1.1's point call reads the contacts after the rally's last racket hit and calls the point only on
+  padel's double bounce (two bounces in a row on one side, no hit between, within 2.5 s). Every other ending is left
+  at "Can't tell" (a "no call" with its reason) or, where another rule fires, a leaning for a reason that is not the
+  real one. On the 12 eval points it was scored on, by eye from full-resolution close-ups of every labelled contact
+  after the last hit (`demo/qa/p/endings/`, docs/final_report_P.md, item 3b): **4 double bounces** (eval 18, 20, 41,
+  67), **3 straight into the glass or the fence before bouncing** (39, 43, 62), **1 likely out over the far glass after
+  a bounce** (63), **1 into the net** (86), **no player hit**, **3 can't tell** (45: the label ends the rally 0.2 s
+  after the last hit; 65: a scramble at the net; 84: which came first, the glass or the floor, is unclear). Version
+  1.1 gives the right reason on 3 of 12 (18, 20, 67), leans the right winner for another reason on 3 (41, 43, 86),
+  the wrong winner on 1 (62) and no call on 5.
+- **What a later version could read** (not built, nothing tuned): the ball's path standing in for a hidden bounce (a
+  ball that comes down steeply after crossing the net and then leaves over the receivers' glass must have bounced);
+  a ball that meets the glass or the fence before any bounce on the far side (3 of 12 here); the players slowing to a
+  walk as the rally's end. Measured for that last one, from the tracks (0.5 s displacement of each foot point): all
+  four players are under 1.5 m/s 2 s after the last labelled hit on 4 of the 11 points measured, but also 2 s after
+  16 of the 75 earlier labelled hits of the same rallies (21%): a weak sign on its own. The broadcast never cut
+  within 2 s of the last hit (0 of 12; 2.6 to 11.1 s, median 4.9 s).
+- **Affects:** the point call (version 1.1 calls no point at 0.90 on eval) and the scouting's winners and errors
+  (withheld, since no rally's winner is called).
+- **Status:** open.
+
+### 2026-12-08 (session P): the pipeline reads only the picture
+
+- **What:** sound is never used. A first look (`data/scratch_p/sound.py`, docs/final_report_P.md, item 3b): the
+  Rotterdam source carries its audio (AAC, commentary and the court); the 8 demo clips as the page serves them and the
+  Kuwait window as downloaded carry none. On the 5 labelled dev rallies, 13 of the 19 labelled racket hits have a
+  sharp onset (a "click", 1 to 8 kHz) within 2 frames, against 42 to 47% by chance at that many clicks (about 1.4 a
+  second); 218 of the 231 clicks have no labelled hit near them (24 of those are near a labelled bounce or wall
+  contact). On the spectrograms the court's impacts are audible under the commentary (broadband stripes to 8 kHz),
+  and the crowd and the commentator fill the last seconds of each clip looked at (3), from about the point's end.
+- **Affects:** nothing today. A later version could use the click's timing to place a hit the picture sees blurred,
+  and the crowd's noise as a sign the point has ended, if the broadcast's audio is kept with the video (the app's
+  rewrite drops it).
+- **Status:** open (not used).
+
+### 2026-12-08 (session P): players' reactions are not used
+
+- **What:** the pipeline does not read how players react after a point. Padel partners touch hands after most
+  points, won or lost (seen at the end of eval 18 and 20; at eval 86, the tournament point, the winners drop their
+  rackets and embrace), so a touch of hands says a point ended, not who won it; and broadcasts often cut to a close-up
+  right after the point, which the live-play filter drops with the rest of the non-live shots.
+- **Status:** open (not used).
+
+### 2026-12-08 (session P): YouTube links: whether YouTube lets the hosted app download is not known yet
+
+- **What:** both modes of the web app have the YouTube box since session O: on your own computer (local mode) a part
+  of up to 10 minutes, in the hosted app up to 60 seconds; with both times empty the whole video runs if it is within
+  the limit. YouTube often refuses downloads from cloud servers. Whether it answers the hosted app on Modal is the
+  line `scripts/go_live.py` prints on deploy day ("YouTube from the hosted app: works" or "YouTube refused the hosted
+  app: <reason>"): **not known yet**. From this Mac it answered (a compilation video, 8 Dec, both modes).
+- **Also:** some match videos are not downloadable from some countries: on 7 Dec both match videos this project uses
+  (the Rotterdam final and the Kuwait final, beIN SPORTS USA) were refused from this Mac's network in India ("The
+  uploader has not made this video available in your country").
+- **Never worked around:** no cookies, accounts or proxies. When YouTube refuses, the page gives its reason and
+  suggests downloading the part and uploading it.
+- **Status:** open until the deploy.
+
+### 2026-12-08 (session P): the pose weights state no licence of their own
+
+- **What:** RTMPose-m (body7, OpenMMLab's ONNX export that rtmlib 0.0.16 loads) states no licence for its weights;
+  MMPose's code is Apache-2.0, and four of the seven datasets it was trained on (AI Challenger, MPII, PoseTrack18,
+  sub-JHMDB) have research-only terms (SOURCES.md). No licence clearly grants a public server's use.
+- **Decided (7 Dec):** the hosted app is a free, non-commercial demo of this case study, with the models credited on
+  its pages (docs/GO_LIVE.md). Any commercial use would need pose weights with a stated licence: a new version,
+  scored again.
+- **Status:** accepted for the submission.
+
+### 2026-12-08 (session P): on other venues the calls beyond the court are weak (from session N)
+
+- **What:** on Premier Padel Madrid P1 (1:10 to 1:40 of the compilation, SOURCES.md) the app found the court on every
+  sample (session N's fallback), but **every call abstains**: 15 calls, 10 of them in/out, all leaning in (their
+  bounces' event p 0.15 to 0.61); most contacts typed "other"; the clip starts mid-rally, so the logged "serve" is a mid-rally hit (the serve block
+  says it looks like a return); one inferred arc climbs to about 7.5 m with no detections. The camera is about twice
+  as far as Rotterdam's (focal length 6,140 px against 2,730; 47 m behind the near baseline and 17 m up against 17.5 m
+  and 8.2 m), and the pipeline's pixel limits were set at Rotterdam's scale. On the World Padel Tour rally (2:10 to
+  2:40) one far player goes unboxed for stretches (4 players on 43% of frames).
+- **Affects:** the web app on other venues; nothing scored.
+- **Status:** open; nothing was tuned (docs/final_report_N.md, item 3).
+
 ### 2026-12-07 (session N): the frozen court fit draws a wrong court on Madrid P1 and passes its own check
 
 - **What:** on Premier Padel Madrid P1's broadcast (a compilation's Madrid point, SOURCES.md), the frozen court fit
@@ -40,6 +121,14 @@ flights" switches show everything that was hidden.
   pooled check refuses.
 - **Status:** open. A later version could apply the line-by-line check to every shot in the app's runs (at the
   cost of those few refusals).
+- **2026-12-08 (session P): done, in the app's runs only.** With `--court-fallback` (run_clip.py), every frozen
+  sample that passed is checked line by line; one with a painted line off paint counts as not ok, and a shot that
+  drops under 90% goes to the fallback and is refused if the fallback fails too. Measured on every stored ok sample
+  before the change: on the frozen Rotterdam run it refuses 3 of 2,446 (shots 7, 30 and 34 above, one sample each,
+  every shot still at 94% or more: **no Rotterdam shot is refused**, and no demo clip's shot falls under 90%); the
+  app's reference run keeps 69 of 69; on the Kuwait run, 10 of 340, all on a shot of close-ups already at 36%. The
+  frozen pipeline (`run_video.py`'s default) never runs it. Sheet: `demo/qa/p/line_check/failed_samples.jpg` (not
+  committed); docs/final_report_P.md, item 2.
 
 ### 2026-12-07 (session N): the app's court fallback assumes a single-colour floor below the net, seen from behind
 
@@ -84,6 +173,12 @@ flights" switches show everything that was hidden.
   0.65 grey levels on average, and the cold fit on frame 138 went from 0.70 px to no fit at all: the run stopped
   at the court. The app now rewrites losslessly (the upload's pixels unchanged; decisions.md, session M), and the
   same cut passes again, but only because frame 138 does.
+- **2026-12-08 (session P), what a re-encode costs (session M's item 1):** the same pixels reproduce the demo
+  exactly (dev 80's cut through the app: 49 of 49 log events at the same frame; eval 20: 59 of 59; the same calls).
+  A lossy re-encode of the same frames (x264 CRF 14) moved a quarter to a third of the events (33 of 49 and 45 of
+  59 matched within 2 frames) and flipped calls that sit near a threshold (eval 20's point call lost one of its two
+  floor bounces and became no call; dev 80's serve verdict changed), so the app's rewrite is lossless. An upload is
+  already some encoder's copy of a broadcast: two copies of the same moment can give different events.
 - **Also:** the reference is tried only on "dev" shots by frame index (`configs/splits.yaml`, made for the
   Rotterdam video's own timeline), so on an upload longer than 2 minutes the shots between 120 and 240 s (and
   every other 2-minute block) are never tried.
@@ -112,6 +207,11 @@ flights" switches show everything that was hidden.
   over the net ...", and the serve found where it lands is shown with the play before the log. A pipeline rule
   ("a rally starts at a serve that follows the server's own bounce") is written up for a later version in
   docs/decisions.md (session L).
+- **2026-12-08 (session P), in numbers:** on the 8 demo clips, 3 of the 6 logged serves are a later shot (eval 20)
+  or the return (eval 18, Kuwait 3); the page's test of the server's own bounce flags all 3 and passes the 3 real
+  ones (Kuwait 15, dev 80, dev 30). The review labels are wrong on both eval clips (eval 20's serve at 6126; eval
+  18's at 4041, between the serve and the return). Kept a finding for this submission: the labels and the scores
+  stay frozen, so the eval serve figures are softer than they look. The test is on the page, not in the calls.
 
 ### 2026-12-06 (session L): the rebuilt rally's filled-in path is often far from the ball
 
@@ -179,6 +279,11 @@ flights" switches show everything that was hidden.
   `demo/qa/k3/before_*` and `after_*`, and the QA table in `docs/final_report_K3.md`.
 - **Affects:** the page's side view, 3D view and its "ball now" label only; no score, call or log.
 - **Status:** open; the "Flights" switch shows the checked flights instead.
+- **2026-12-08 (session P), the 3D in numbers:** the whole-rally fit draws the side view and passes the physics
+  checks on 76 of 78 flights of eval 20 (session K), but it is display only; the rebuilt every-frame path (session
+  L) misses held-out detections on dev by a median 26 px against the 12 px bound a drawn flight must meet, so it is
+  a switch, not the default. **The calls use the single flights** (session C3's fit of each stretch of track), of
+  which 25 of 54 break a physics check on the demo clips (the side view hides them).
 
 ### 2026-12-05 (session K2): a point played before the serve in the same shot is not logged
 
@@ -563,6 +668,9 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
 - **What:** the page's script has been run in node with a fake DOM on the
   real data, never in a real browser; overlay alignment in Chrome and Safari
   is unchecked by the sessions (the user opens it before submitting).
+- **2026-12-08 (session P):** since session J the page also runs in headless Chrome (playback, stills, console
+  errors); sessions O and P loaded every clip and switch at three widths with no console error. Safari is still
+  unchecked.
 - **Status:** open.
 
 ### 2026-12-02 (session D, added by E): non-floor contacts used to carry a floor point
@@ -624,6 +732,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   losslessly (x264 `-qp 0`), and checks that the counts agree.
   `scripts/run_video.py` assumes any video it is given has been made the same
   way.
+- **2026-12-08 (session P):** the web app rewrites every upload the same way (lossless, 29.97 fps; session M).
 
 ### 2026-12-02 (session E1): the shot features need at least 5 main-camera shots in one cluster
 
@@ -1173,6 +1282,9 @@ Not built; the pipeline stays frozen. In order:
    adopted.
 7. **A hosted upload page** on a pay-per-use GPU, taking uploads only:
    YouTube blocks cloud servers, and its terms forbid downloading.
+   *2026-12-08 (session P):* built as the web app (sessions M to O; docs/DEPLOY.md), not deployed yet; its
+   hosted mode takes YouTube video links too (parts up to 60 s), and whether YouTube answers it is checked
+   on deploy day (the YouTube entry under Known failures).
 8. **Fresh labels from other matches** to score all of it: the Rotterdam
    eval rallies have now been looked at too often to judge a new version.
 

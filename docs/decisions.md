@@ -2292,3 +2292,17 @@ labels, the scores or the page data, except the line check in the app's runs (it
   checks against the data), plus the row's event word and its calls from the data directly, and that no internal
   player id is drawn on the video. Four mutants of app.js (the old badge, an id on a box, the serve lines raw, seconds
   not as m:ss) each fail it.
+
+### Item 4: LIMITATIONS.md, current
+
+- **Add only, dated:** new entries at the top of "Known failures" (how points end, sound, players' reactions,
+  YouTube, the pose weights' licence, other venues beyond the court) and dated lines inside the existing entries
+  they complete (the line check now on every app shot, what a re-encode costs, the serve finding's counts, the 3D in
+  numbers), plus three dated notes where an old line is now out of date (the page has run in Chrome since session J;
+  the app's rewrite is lossless; the Version 2 list's "hosted upload page, uploads only" is built and takes YouTube
+  links). No existing line was removed or reworded.
+- **Version 1.2 got nothing new:** session L's entry already says both rules stopped on dev, unscored, and why (no
+  labelled dev hit is a floor bounce; a same-side pair more often hides the other team's missed hit).
+- **How it was read:** lines 1 to 205 (sessions N to K2, where every topic's earlier entries are) by me, every line
+  of the rest by a read-only helper with the ten topics and the facts that changed, which reported no other overlap
+  and the three out-of-date lines above.
