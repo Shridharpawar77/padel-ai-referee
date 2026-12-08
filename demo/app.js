@@ -2059,7 +2059,7 @@ function serveSummary() {
   if (!serve) {
     return found ? ["Not called", `${slotName(found.slot)}; ${foundNote}, so it is not scored.`,
                     found.slot.split("_")[0]] :
-      ["No serve", "The clip starts with the rally under way.", null];
+      ["No serve", "None in the rally log; the clip may start with the rally under way.", null];
   }
   const verdict = serve.calls.find((call) => call.kind === "serve");
   const server = state.people.get(serve.who);
