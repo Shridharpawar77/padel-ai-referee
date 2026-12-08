@@ -105,11 +105,8 @@ a:hover { text-decoration-thickness: 2px; }
 .hero-picture img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .block { margin-top: 56px; }
 .block > h2 { margin-bottom: 8px; }
-.section-lead { color: var(--body); max-width: 60em; margin-bottom: 20px; }
 .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
 .steps li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; display: grid; gap: 8px; align-content: start; }
-.step-number { width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--on-ink);
-               display: inline-grid; place-items: center; font: 600 var(--fs-2)/1 var(--display); }
 .limits { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px 24px; }
 .limits li { padding: 14px 0 14px 18px; border-left: 3px solid var(--line); }
 .limits strong { color: var(--ink); display: block; }
@@ -191,19 +188,19 @@ select { font: inherit; font-size: var(--fs-1); color: var(--ink); background: v
 .swatch-ball { border: 3px solid var(--lime); }
 .swatch-team { background: linear-gradient(90deg, #FFB703 50%, #8ECAE6 50%); box-shadow: 0 0 0 1px rgba(15, 27, 45, 0.45); }
 .swatch-line { width: 16px; height: 3px; border-radius: 2px; background: var(--muted); }
-.legend-line { font-size: var(--fs-1); color: var(--body); flex: 1 1 320px; }
 .key { font-weight: 600; }
 .key.in { color: var(--in); }
 .key.out { color: var(--out); }
 .key.none { color: var(--muted); }
 
-/* Kinds: the same colours as the event panel's markers on the video (app.js KIND_COLOURS). */
-.kind-bounce .ev-dot, .tl-mark.kind-bounce { background: #FF6EC7; }
-.kind-hit .ev-dot, .tl-mark.kind-hit { background: #FFE600; }
-.kind-wall .ev-dot, .tl-mark.kind-wall { background: #00D4FF; }
-.kind-serve .ev-dot, .tl-mark.kind-serve { background: #B388FF; }
-.kind-point .ev-dot, .tl-mark.kind-point { background: #FFFFFF; }
-.kind-other .ev-dot, .tl-mark.kind-other { background: #9E9E9E; }
+/* Kinds: the timeline's marks in the event panel's colours (app.js KIND_COLOURS, which also colours the feed's
+   icons). */
+.tl-mark.kind-bounce { background: #FF6EC7; }
+.tl-mark.kind-hit { background: #FFE600; }
+.tl-mark.kind-wall { background: #00D4FF; }
+.tl-mark.kind-serve { background: #B388FF; }
+.tl-mark.kind-point { background: #FFFFFF; }
+.tl-mark.kind-other { background: #9E9E9E; }
 
 /* Session Q: a match's results (a run's page, a sample match, the front): the scoreboard (three numbers per match,
    never added), the rallies' strip (width by length; solid called, light leans, grey can't tell) and the totals. */
@@ -320,7 +317,6 @@ select { font: inherit; font-size: var(--fs-1); color: var(--ink); background: v
 .tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 14px 10px; margin-bottom: -1px;
        font: 600 var(--fs-2)/1 var(--sans); color: var(--muted); cursor: pointer; }
 .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
-.caption { color: var(--body); margin-bottom: 12px; max-width: 70em; }
 .side-row { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 20px; align-items: start; }
 #sideview, #view3d { width: 100%; height: auto; border-radius: 10px; display: block; }
 #view3d { cursor: grab; touch-action: none; }   /* dragging turns it, so the page must not scroll then */
@@ -366,14 +362,9 @@ select { font: inherit; font-size: var(--fs-1); color: var(--ink); background: v
 .trust.unreliable { background: #F7DEDB; color: #8A1C15; }
 
 /* Results */
-.table-card { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-size: var(--fs-1); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
-table.results td { color: var(--ink); }
-table.results td:first-child { width: 55%; color: var(--body); }
-table.results tr:last-child td { border-bottom: 0; }
-table.results td:last-child { white-space: nowrap; }
 
 /* Advanced: every switch the page had, the frame numbers, ids and raw files. */
 .advanced { margin-top: 56px; padding: 18px 20px; }
