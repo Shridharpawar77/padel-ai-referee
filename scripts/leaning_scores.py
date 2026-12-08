@@ -1,4 +1,4 @@
-"""Point and serve calls of versions 1.0 and 1.1 against the rally labels, leanings included (session J).
+"""Point and serve calls of versions 1.0, 1.1 and 1.3 against the rally labels, leanings included (sessions J, S).
 
 score_eval.py scores calls made (at 0.90); this adds what it does not count: each call's leaning, and how many
 of version 1.0's leanings were the 0.00 default (an outcome overruled because play went on, or a serve verdict
@@ -18,7 +18,8 @@ from padel.evaluation.events import serve_label_legality
 from padel.io.event_log import RallyLog
 
 REPO = Path(__file__).resolve().parents[1]
-FOLDERS = {"1.0": REPO / "results" / "rallies", "1.1": REPO / "results_v1_1" / "rallies"}
+FOLDERS = {"1.0": REPO / "results" / "rallies", "1.1": REPO / "results_v1_1" / "rallies",
+           "1.3": REPO / "results_v1_3" / "rallies"}
 
 
 def point_leaning(call) -> str | None:

@@ -20,7 +20,7 @@ import json
 from pathlib import Path
 
 from build_demo import build_side_view
-from padel.events.calls_v1_1 import CALLS_VERSION, apply_calls_version
+from padel.events.calls_v1_3 import DEFAULT_CALLS_VERSION, apply_calls
 from padel.events.decision import default_threshold
 from padel.io.derived import load_court_samples, set_derived_dir, shot_name
 from padel.io.labels import save_json_atomic
@@ -44,15 +44,23 @@ def derived_for(clip_id: str) -> Path:
 
 
 def refresh_calls(clip: dict, events: dict, derived: Path, names: dict[str, str]) -> list:
-    """Session J: the clip's event rows rebuilt from its frozen rally log, with CALLS_VERSION's calls
-    (padel.events.calls_v1_1: "1.0" gives session I's rows back). Only the calls can differ. Returns the logs
-    (none for a shot without a rally file, which only another video's clip can be: session M's app)."""
+    """Session J: the clip's event rows rebuilt from its frozen rally log, with the default calls version's calls
+    (padel.events.calls_v1_3.DEFAULT_CALLS_VERSION; "1.0" gives session I's rows back). Only the calls can differ.
+    Session S: version 1.3's point call also reads the shot's contact candidates (derived, read only). Returns the
+    logs (none for a shot without a rally file, which only another video's clip can be: session M's app)."""
     rally_file = derived / "events" / "rallies" / shot_name(clip["shot_id"], ".json")
     raw = json.loads(rally_file.read_text()) if rally_file.exists() else None
-    logs = None if raw is None else [apply_calls_version(log, CALLS_VERSION) for log in parse_logs(raw)]
+    candidates = shot_candidates(derived, clip["shot_id"]) if raw is not None else None
+    logs = None if raw is None else [apply_calls(log, DEFAULT_CALLS_VERSION, candidates) for log in parse_logs(raw)]
     events.update(build_events(logs, clip["source_start_frame"], clip["fps"], names))   # None: as build_demo.py
-    events["calls_version"] = CALLS_VERSION
+    events["calls_version"] = DEFAULT_CALLS_VERSION
     return logs or []
+
+
+def shot_candidates(derived: Path, shot_id: int) -> list[dict] | None:
+    """The shot's contact candidates as the contact stage wrote them (derived/events/contacts/), or None."""
+    path = derived / "events" / "contacts" / shot_name(shot_id, ".json")
+    return json.loads(path.read_text())["contacts"] if path.exists() else None
 
 
 def add_serve_display(clip: dict, events: dict, logs: list, names: dict[str, str], overlay: dict) -> None:

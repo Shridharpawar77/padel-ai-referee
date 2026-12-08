@@ -2625,3 +2625,12 @@ fingerprint 865 files with 0 changed, missing or new, 12 GiB free. No other over
 **The default, copied word for word from the brief before eval was scored:**
 
 > Version 1.3 becomes the page's and the app's point call if (1) on each of the four clear clips whose deciding contacts the pipeline saw, it calls or leans to the owner's verdict; (2) on the 5 labelled dev rallies it has at least as many right and no more wrong, called or leaning, than version 1.1; and (3) on eval, scored once after (1) and (2), it has no more wrong than version 1.1. Otherwise version 1.1 stays the default and 1.3 stays beside it.
+
+**The default decision (after eval was scored once): version 1.1 stays the default; version 1.3 stays beside it.**
+(1) fails: of the four clear clips, the deciding contacts were seen on Rotterdam 0:22 (1.3 leans near: right) and
+Kuwait 0:27 (1.3: Can't tell, not the far team); on Rotterdam 0:28 and 0:21 they were in track gaps (reported, not
+forced). (2) holds (both versions on the 5 labelled dev rallies: 1 right, 2 wrong leanings, 2 no calls). (3) holds
+(eval: both lean right on 6 and wrong on 1, no call on 5). The page, the app's runs and the sample match keep version
+1.1's point call (`DEFAULT_CALLS_VERSION = "1.1"`); nothing they show changes. Version 1.3 changes 6 of the 62
+rallies' answers (4 leanings become no calls, 2 switch side; no labelled rally among them):
+`docs/point_calls_v1_3.md`.

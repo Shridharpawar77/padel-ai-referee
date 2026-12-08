@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import time
 
-from padel.events.calls_v1_1 import CALLS_VERSION, apply_calls_version
+from padel.events.calls_v1_3 import DEFAULT_CALLS_VERSION, apply_calls
 from padel.events.decision import default_threshold, load_events_config
 from padel.events.hits_v1_2 import PIPELINE_VERSION, contacts_for
 from padel.events.rally_builder import build_rally_log
@@ -61,9 +61,10 @@ def remove_stale_logs(out_dir, written: list[int]) -> None:
 
 
 def build_one(shot_id: int, shot: dict, ball_model: str, calibration: dict, models: list[dict], calibrated: str,
-              calls_version: str = CALLS_VERSION, pipeline_version: str = PIPELINE_VERSION) -> tuple:
+              calls_version: str = DEFAULT_CALLS_VERSION, pipeline_version: str = PIPELINE_VERSION) -> tuple:
     """(one shot's rally log, the track's frame count), with its calls as calls_version makes them
-    (session J: "1.0" is the frozen pipeline's calls, "1.1" padel.events.calls_v1_1's) and its contacts as
+    (session J: "1.0" is the frozen pipeline's calls, "1.1" padel.events.calls_v1_1's; session S: "1.3"
+    padel.events.calls_v1_3's point call, which reads the contact candidates' paths) and its contacts as
     pipeline_version types them (session L: "1.1" as the type stage wrote them, "1.2" padel.events.hits_v1_2's;
     only a 1.2 log's meta says so). Writes nothing."""
     contacts = json.loads(contacts_path(shot_id).read_text())["contacts"]
@@ -75,7 +76,7 @@ def build_one(shot_id: int, shot: dict, ball_model: str, calibration: dict, mode
     log.meta["split"] = split_for_span(log.start_frame, log.end_frame)
     if pipeline_version != "1.1":
         log.meta["pipeline_version"] = pipeline_version
-    return apply_calls_version(log, calls_version), len(track["frame"])
+    return apply_calls(log, calls_version, contacts), len(track["frame"])
 
 
 def write_all(shot_ids: list[int], ball_model: str, calibration: dict, remove_stale: bool = True) -> dict:

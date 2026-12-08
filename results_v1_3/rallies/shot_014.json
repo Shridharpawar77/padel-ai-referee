@@ -1,0 +1,427 @@
+{
+ "meta": {
+  "code_commit": "e89f7c5c6872eb60ae87942ae4d1de8647685316",
+  "created_utc": "2026-12-03T11:31:10Z",
+  "models": [
+   {
+    "name": "TransNetV2 (transnetv2-pytorch port)",
+    "version": "1.0.5",
+    "weights": "transnetv2-pytorch-weights.pth",
+    "weights_sha256": "a313d0b3bebfa9a71914b375bfdf918a30b5c3b1e6be51972d35dd8078b442de"
+   },
+   {
+    "name": "open_clip ViT-B-32",
+    "version": "laion2b_s34b_b79k",
+    "weights": "open_clip_model.safetensors",
+    "weights_sha256": "ac4f8c4b88af6d963118cbf40ad93176d092abbedfcb752601ae1866352656e6"
+   },
+   {
+    "name": "RF-DETR Small (COCO)",
+    "version": "rfdetr 1.12.1",
+    "weights": "rf-detr-small.pth",
+    "weights_sha256": "d81979a9213a2109345158ce9232668df4c1ae52e9b8db3f2ec0a8cbad959b33"
+   },
+   {
+    "name": "RTMPose-m body7 (ONNX)",
+    "version": "rtmlib 0.0.16, onnxruntime 1.23.2 CPU",
+    "weights": "end2end.onnx",
+    "weights_sha256": "5c0a4bf67953e6d2ac43ce15e77dc9d5d354ae18430a47d2c5963a7bc5683e3c"
+   },
+   {
+    "name": "wasb_tennis",
+    "version": "WASB-SBDT 923462c, HRNet, tennis weights",
+    "weights": "wasb_tennis_best.pth.tar",
+    "weights_sha256": "9d391239ab10c733f8e5bfadf16ab72838e7a8ebc88e8ae2038501c03d42b4bb"
+   }
+  ],
+  "ball_model": "wasb_tennis",
+  "calibration": "fitted on dev rallies",
+  "starts_mid_rally": true,
+  "cut_before_end": true,
+  "serve": "not seen: the rally starts mid-point",
+  "not_serve_reasons": [
+   "2831: no bounce before the hit",
+   "2865: no bounce before the hit",
+   "2882: no bounce before the hit",
+   "2980: no bounce before the hit",
+   "3054: bounce not beside the server's feet"
+  ],
+  "split": "dev"
+ },
+ "rally_id": "r002817",
+ "shot_id": 14,
+ "start_frame": 2817,
+ "end_frame": 3061,
+ "start_s": 93.994,
+ "end_s": 102.135,
+ "events": [
+  {
+   "event_id": "r002817_start",
+   "type": "rally_start",
+   "frame": 2817,
+   "time_s": 93.994,
+   "p": 0.5,
+   "surface": null,
+   "side": null,
+   "position_px": null,
+   "court_m": null,
+   "calls": [],
+   "player_slot": null
+  },
+  {
+   "event_id": "r002817_c00",
+   "type": "contact",
+   "frame": 2826,
+   "time_s": 94.294,
+   "p": 0.5255,
+   "surface": "other",
+   "side": "near",
+   "position_px": [
+    807.4,
+    669.6
+   ],
+   "court_m": null,
+   "calls": [],
+   "player_slot": null
+  },
+  {
+   "event_id": "r002817_c01",
+   "type": "contact",
+   "frame": 2831,
+   "time_s": 94.461,
+   "p": 0.7801,
+   "surface": "racket",
+   "side": "near",
+   "position_px": [
+    806.5,
+    660.2
+   ],
+   "court_m": null,
+   "calls": [],
+   "player_slot": "near_left"
+  },
+  {
+   "event_id": "r002817_c02",
+   "type": "contact",
+   "frame": 2865,
+   "time_s": 95.596,
+   "p": 0.2069,
+   "surface": "racket",
+   "side": "near",
+   "position_px": [
+    1264.0,
+    443.2
+   ],
+   "court_m": null,
+   "calls": [],
+   "player_slot": "near_right"
+  },
+  {
+   "event_id": "r002817_c03",
+   "type": "contact",
+   "frame": 2869,
+   "time_s": 95.729,
+   "p": 0.3072,
+   "surface": "other",
+   "side": "far",
+   "position_px": [
+    1308.0,
+    292.1
+   ],
+   "court_m": null,
+   "calls": [],
+   "player_slot": null
+  },
+  {
+   "event_id": "r002817_c04",
+   "type": "contact",
+   "frame": 2875,
+   "time_s": 95.929,
+   "p": 0.24,
+   "surface": "other",
+   "side": "far",
+   "position_px": [
+    1262.0,
+    258.4
+   ],
+   "court_m": null,
+   "calls": [],
+   "player_slot": "far_right"
+  },
+  {
+   "event_id": "r002817_c05",
+   "type": "contact",
+   "frame": 2882,
+   "time_s": 96.163,
+   "p": 0.1515,
+   "surface": "racket",
+   "side": "far",
+   "position_px": [
+    1237.4,
+    126.1
+   ],
+   "court_m": null,
+   "calls": [],
+   "player_slot": "far_right"
+  },
+  {
+   "event_id": "r002817_c06",
+   "type": "contact",
+   "frame": 2892,
+   "time_s": 96.496,
+   "p": 0.0609,
+   "surface": "mesh",
+   "side": "far",
+   "position_px": [
+    1098.3,
+    59.8
+   ],
+   "court_m": [
+    6.864,
+    20.0,
+    3.343
+   ],
+   "calls": [],
+   "player_slot": null
+  },
+  {
+   "event_id": "r002817_c07",
+   "type": "contact",
+   "frame": 2973,
+   "time_s": 99.199,
+   "p": 0.3005,
+   "surface": "glass",
+   "side": "far",
+   "position_px": [
+    1226.1,
+    186.4
+   ],
+   "court_m": [
+    8.625,
+    20.0,
+    1.609
+   ],
+   "calls": [],
+   "player_slot": null
+  },
+  {
+   "event_id": "r002817_c08",
+   "type": "contact",
+   "frame": 2980,
+   "time_s": 99.433,
+   "p": 0.427,
+   "surface": "racket",
+   "side": "far",
+   "position_px": [
+    1332.4,
+    270.1
+   ],
+   "court_m": null,
+   "calls": [],
+   "player_slot": "far_right"
+  },
+  {
+   "event_id": "r002817_c09",
+   "type": "contact",
+   "frame": 3003,
+   "time_s": 100.2,
+   "p": 0.4025,
+   "surface": "net",
+   "side": null,
+   "position_px": [
+    491.9,
+    421.0
+   ],
+   "court_m": null,
+   "calls": [],
+   "player_slot": null
+  },
+  {
+   "event_id": "r002817_c10",
+   "type": "contact",
+   "frame": 3007,
+   "time_s": 100.334,
+   "p": 0.3521,
+   "surface": "mesh",
+   "side": "near",
+   "position_px": [
+    447.0,
+    422.0
+   ],
+   "court_m": [
+    0.0,
+    8.138,
+    1.389
+   ],
+   "calls": [],
+   "player_slot": null
+  },
+  {
+   "event_id": "r002817_c11",
+   "type": "contact",
+   "frame": 3021,
+   "time_s": 100.801,
+   "p": 0.3437,
+   "surface": "other",
+   "side": "far",
+   "position_px": [
+    684.8,
+    386.9
+   ],
+   "court_m": null,
+   "calls": [],
+   "player_slot": null
+  },
+  {
+   "event_id": "r002817_c12",
+   "type": "contact",
+   "frame": 3027,
+   "time_s": 101.001,
+   "p": 0.4151,
+   "surface": "other",
+   "side": "far",
+   "position_px": [
+    716.7,
+    389.0
+   ],
+   "court_m": null,
+   "calls": [],
+   "player_slot": null
+  },
+  {
+   "event_id": "r002817_c13",
+   "type": "contact",
+   "frame": 3035,
+   "time_s": 101.268,
+   "p": 0.5002,
+   "surface": "floor",
+   "side": "far",
+   "position_px": [
+    686.0,
+    378.8
+   ],
+   "court_m": [
+    1.554,
+    15.467,
+    0.0
+   ],
+   "calls": [
+    {
+     "kind": "in_out",
+     "decision": "abstain",
+     "p": 1.0,
+     "confidence": 0.5002,
+     "evidence": {
+      "frame": 3035,
+      "court_m": [
+       1.554,
+       15.467
+      ],
+      "sigma_m": [
+       0.057,
+       0.256
+      ],
+      "side": "far",
+      "point_source": "flight",
+      "contact_px": [
+       686.0,
+       378.8
+      ],
+      "type_source": "flight",
+      "confidence_if_event_real": 1.0,
+      "p_event": 0.5002
+     },
+     "reason": "leans in, but the event itself has p 0.50"
+    }
+   ],
+   "player_slot": null
+  },
+  {
+   "event_id": "r002817_c14",
+   "type": "contact",
+   "frame": 3038,
+   "time_s": 101.368,
+   "p": 0.482,
+   "surface": "other",
+   "side": "far",
+   "position_px": [
+    679.4,
+    392.9
+   ],
+   "court_m": null,
+   "calls": [],
+   "player_slot": null
+  },
+  {
+   "event_id": "r002817_c15",
+   "type": "contact",
+   "frame": 3054,
+   "time_s": 101.902,
+   "p": 0.403,
+   "surface": "racket",
+   "side": "far",
+   "position_px": [
+    656.0,
+    281.6
+   ],
+   "court_m": null,
+   "calls": [],
+   "player_slot": "far_left"
+  },
+  {
+   "event_id": "r002817_c16",
+   "type": "contact",
+   "frame": 3060,
+   "time_s": 102.102,
+   "p": 0.4372,
+   "surface": "glass",
+   "side": "far",
+   "position_px": [
+    568.1,
+    303.1
+   ],
+   "court_m": [
+    0.0,
+    16.742,
+    0.674
+   ],
+   "calls": [],
+   "player_slot": null
+  },
+  {
+   "event_id": "r002817_end",
+   "type": "rally_end",
+   "frame": 3060,
+   "time_s": 102.102,
+   "p": 0.5,
+   "surface": null,
+   "side": null,
+   "position_px": null,
+   "court_m": null,
+   "calls": [],
+   "player_slot": null
+  }
+ ],
+ "outcome": {
+  "kind": "rally_outcome",
+  "decision": "abstain",
+  "p": 0.0,
+  "confidence": 0.0,
+  "evidence": {
+   "no_call": true,
+   "contacts": 11,
+   "calls_version": "1.3",
+   "last_hit": {
+    "frame": 3054,
+    "kind": "racket",
+    "side": "far",
+    "who": "far_left",
+    "p": 0.403,
+    "p_real": 0.5,
+    "p_side": 0.9333
+   },
+   "set_aside": []
+  },
+  "reason": "no call: the ball's first bounce after the far team's last hit wasn't seen"
+ }
+}

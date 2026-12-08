@@ -1,14 +1,18 @@
-"""Calls version 1.1 beside the frozen version 1.0 (session J): write and check results_v1_1/rallies/.
+"""Calls versions 1.1 and 1.3 beside the frozen version 1.0 (sessions J and S): write and check their rally logs.
 
---write: every frozen rally log in results/rallies/ with version 1.1's calls (padel.events.calls_v1_1)
-         goes to results_v1_1/rallies/ (nothing in results/ is touched).
---check: (1) the pipeline's rally builder with CALLS_VERSION "1.0", run again from the derived inputs in
+--write [VERSION]: every frozen rally log in results/rallies/ with VERSION's calls goes to its folder ("1.1",
+         the default: padel.events.calls_v1_1, results_v1_1/rallies/; "1.3": padel.events.calls_v1_3's point call,
+         results_v1_3/rallies/, which reads the contact candidates in data/derived/events/contacts/, read only).
+         Nothing in results/ is touched.
+--check: (1) the pipeline's rally builder with calls version "1.0", run again from the derived inputs in
          data/derived/ (read only, nothing written there), gives the frozen logs, apart from the fields that
-         record when and with which commit a log was made; (2) with "1.1" it gives results_v1_1/'s logs, same
-         exceptions; (3) every field of results_v1_1/'s logs but the calls equals the frozen log's.
+         record when and with which commit a log was made; (2) with "1.1" it gives results_v1_1/'s logs and (3) with
+         "1.3" results_v1_3/'s, same exceptions; (4) every field of results_v1_1/'s logs but the calls equals the
+         frozen log's; (5) every field of results_v1_3/'s logs but the point's (the outcome and the double-bounce
+         call that restates it) equals results_v1_1/'s.
 
 Usage:
-    python scripts/calls_versions.py --write
+    python scripts/calls_versions.py --write 1.3
     python scripts/calls_versions.py --check
 """
 
@@ -18,7 +22,7 @@ import argparse
 import json
 from pathlib import Path
 
-from padel.events.calls_v1_1 import apply_calls_version
+from padel.events.calls_v1_3 import apply_calls
 from padel.events.shot_contacts import load_calibration
 from padel.events.write_rallies import build_one, pipeline_models
 from padel.io.derived import ball_model_name, load_shots, set_data_dir
@@ -26,7 +30,8 @@ from padel.io.event_log import RallyLog
 
 REPO = Path(__file__).resolve().parents[1]
 FROZEN = REPO / "results" / "rallies"
-V1_1 = REPO / "results_v1_1" / "rallies"
+FOLDERS = {"1.0": FROZEN, "1.1": REPO / "results_v1_1" / "rallies", "1.3": REPO / "results_v1_3" / "rallies"}
+CANDIDATES = REPO / "data" / "derived" / "events" / "contacts"
 # Fields that record when or with which commit a log was made, not what it says.
 RUN_FIELDS = ("created_utc", "code_commit", "code")
 
@@ -41,24 +46,32 @@ def without_calls(log: dict) -> dict:
     return {**log, "outcome": None, "events": [{**e, "calls": []} for e in log["events"]]}
 
 
-def write() -> None:
-    """results_v1_1/rallies/: the frozen logs with version 1.1's calls."""
-    V1_1.mkdir(parents=True, exist_ok=True)
+def without_point(log: dict) -> dict:
+    """The log as a dict without its point call: no outcome, and no double-bounce call (it restates the point)."""
+    return {**log, "outcome": None,
+            "events": [{**e, "calls": [c for c in e["calls"] if c["kind"] != "double_bounce"]} for e in log["events"]]}
+
+
+def write(version: str) -> None:
+    """The frozen logs with `version`'s calls, in that version's folder."""
+    folder = FOLDERS[version]
+    folder.mkdir(parents=True, exist_ok=True)
     for path in sorted(FROZEN.glob("shot_*.json")):
-        log = apply_calls_version(RallyLog.from_json(path.read_text()), "1.1")
+        candidates = json.loads((CANDIDATES / path.name).read_text())["contacts"] if version == "1.3" else None
+        log = apply_calls(RallyLog.from_json(path.read_text()), version, candidates)
         assert not log.validate(), (path.name, log.validate())
-        (V1_1 / path.name).write_text(log.to_json())
-    print(f"wrote {len(list(V1_1.glob('shot_*.json')))} logs to {V1_1}")
+        (folder / path.name).write_text(log.to_json())
+    print(f"wrote {len(list(folder.glob('shot_*.json')))} logs to {folder}")
 
 
 def check() -> None:
-    """The three checks of the module docstring; prints one line per check and raises on a difference."""
+    """The five checks of the module docstring; prints one line per check and raises on a difference."""
     set_data_dir(REPO / "data")
     shots, ball_model, calibration = load_shots(), ball_model_name(), load_calibration()
     models = pipeline_models(ball_model)
     calibrated = "fitted on dev rallies" if calibration else "not calibrated (no reviewed labels yet)"
     paths = sorted(FROZEN.glob("shot_*.json"))
-    for version, folder in (("1.0", FROZEN), ("1.1", V1_1)):
+    for version, folder in FOLDERS.items():
         for path in paths:
             shot_id = int(path.stem.split("_")[1])
             rebuilt, _ = build_one(shot_id, shots[shot_id], ball_model, calibration, models, calibrated, version)
@@ -67,18 +80,20 @@ def check() -> None:
             assert without_run_fields(got) == without_run_fields(want), f"{version} {path.name} differs"
         print(f"version {version}: the builder run again gives {folder.relative_to(REPO)}'s {len(paths)} logs")
     for path in paths:
-        frozen, revised = (json.loads((folder / path.name).read_text()) for folder in (FROZEN, V1_1))
-        assert without_calls(frozen) == without_calls(revised), f"{path.name}: a field other than the calls differs"
+        frozen, v11, v13 = (json.loads((FOLDERS[v] / path.name).read_text()) for v in ("1.0", "1.1", "1.3"))
+        assert without_calls(frozen) == without_calls(v11), f"{path.name}: a field other than the calls differs"
+        assert without_point(v11) == without_point(v13), f"{path.name}: a field other than the point's differs"
     print(f"results_v1_1: every field but the calls equals the frozen log's, on all {len(paths)} rallies")
+    print(f"results_v1_3: every field but the point's equals results_v1_1's, on all {len(paths)} rallies")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--write", nargs="?", const="1.1", choices=["1.1", "1.3"])
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     if args.write:
-        write()
+        write(args.write)
     if args.check:
         check()
 

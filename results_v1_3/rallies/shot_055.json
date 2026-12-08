@@ -1,0 +1,321 @@
+{
+ "meta": {
+  "code_commit": "e89f7c5c6872eb60ae87942ae4d1de8647685316",
+  "created_utc": "2026-12-03T11:31:11Z",
+  "models": [
+   {
+    "name": "TransNetV2 (transnetv2-pytorch port)",
+    "version": "1.0.5",
+    "weights": "transnetv2-pytorch-weights.pth",
+    "weights_sha256": "a313d0b3bebfa9a71914b375bfdf918a30b5c3b1e6be51972d35dd8078b442de"
+   },
+   {
+    "name": "open_clip ViT-B-32",
+    "version": "laion2b_s34b_b79k",
+    "weights": "open_clip_model.safetensors",
+    "weights_sha256": "ac4f8c4b88af6d963118cbf40ad93176d092abbedfcb752601ae1866352656e6"
+   },
+   {
+    "name": "RF-DETR Small (COCO)",
+    "version": "rfdetr 1.12.1",
+    "weights": "rf-detr-small.pth",
+    "weights_sha256": "d81979a9213a2109345158ce9232668df4c1ae52e9b8db3f2ec0a8cbad959b33"
+   },
+   {
+    "name": "RTMPose-m body7 (ONNX)",
+    "version": "rtmlib 0.0.16, onnxruntime 1.23.2 CPU",
+    "weights": "end2end.onnx",
+    "weights_sha256": "5c0a4bf67953e6d2ac43ce15e77dc9d5d354ae18430a47d2c5963a7bc5683e3c"
+   },
+   {
+    "name": "wasb_tennis",
+    "version": "WASB-SBDT 923462c, HRNet, tennis weights",
+    "weights": "wasb_tennis_best.pth.tar",
+    "weights_sha256": "9d391239ab10c733f8e5bfadf16ab72838e7a8ebc88e8ae2038501c03d42b4bb"
+   }
+  ],
+  "ball_model": "wasb_tennis",
+  "calibration": "fitted on dev rallies",
+  "starts_mid_rally": false,
+  "cut_before_end": false,
+  "serve": "proposed: self-bounce and a low hit behind the service line seen",
+  "not_serve_reasons": [],
+  "split": "dev"
+ },
+ "rally_id": "r016408",
+ "shot_id": 55,
+ "start_frame": 16408,
+ "end_frame": 16431,
+ "start_s": 547.48,
+ "end_s": 548.248,
+ "events": [
+  {
+   "event_id": "r016408_start",
+   "type": "rally_start",
+   "frame": 16408,
+   "time_s": 547.48,
+   "p": 0.3128,
+   "surface": null,
+   "side": null,
+   "position_px": null,
+   "court_m": null,
+   "calls": [],
+   "player_slot": null
+  },
+  {
+   "event_id": "r016408_serve",
+   "type": "serve",
+   "frame": 16408,
+   "time_s": 547.48,
+   "p": 0.3128,
+   "surface": null,
+   "side": null,
+   "position_px": [
+    399.1,
+    761.2
+   ],
+   "court_m": null,
+   "calls": [
+    {
+     "kind": "below_waist",
+     "decision": "abstain",
+     "p": 0.6445278770115966,
+     "confidence": 0.20160831992922745,
+     "evidence": {
+      "frame": 16408,
+      "contact_px": [
+       399.1,
+       761.2
+      ],
+      "ball_height_m": 0.726,
+      "hip_height_m": 0.789,
+      "sigma_m": 0.17,
+      "method": "3d",
+      "height_source": "camera_lift",
+      "flight_height_m": null,
+      "assumption": "one camera; the ball and the hips lifted onto the plane across the court through the server's feet",
+      "image_call": {
+       "decision": "abstain",
+       "p": 0.8152
+      },
+      "self_bounce_frame": 16392,
+      "confidence_if_event_real": 0.6445,
+      "p_event": 0.3128
+     },
+     "reason": "confidence 0.64 below 0.90"
+    },
+    {
+     "kind": "bounce_behind_line",
+     "decision": "abstain",
+     "p": 1.0,
+     "confidence": 0.3128,
+     "evidence": {
+      "frame": 16392,
+      "court_m": [
+       1.581,
+       0.93
+      ],
+      "sigma_m": 0.073,
+      "confidence_if_event_real": 1.0,
+      "p_event": 0.3128
+     },
+     "reason": "leans yes, but the event itself has p 0.31"
+    },
+    {
+     "kind": "server_behind_line",
+     "decision": "abstain",
+     "p": 1.0,
+     "confidence": 0.3128,
+     "evidence": {
+      "frame": 16408,
+      "ankles_m": [
+       [
+        1.517,
+        0.845
+       ],
+       [
+        1.485,
+        0.845
+       ]
+      ],
+      "front_ankle_m": [
+       1.517,
+       0.845
+      ],
+      "front_foot_y_m": 0.945,
+      "sigma_m": 0.12,
+      "method": "camera: front ankle",
+      "assumption": "the feet are on the floor; one camera",
+      "confidence_if_event_real": 1.0,
+      "p_event": 0.3128
+     },
+     "reason": "leans yes, but the event itself has p 0.31"
+    },
+    {
+     "kind": "lands_in_box",
+     "decision": "abstain",
+     "p": 0.5,
+     "confidence": 0.0,
+     "evidence": {
+      "frame": 16408,
+      "seen": false,
+      "confidence_if_event_real": 0.5,
+      "p_event": 0.3128,
+      "no_call": true,
+      "calls_version": "1.1"
+     },
+     "reason": "no call: serve bounce not seen"
+    },
+    {
+     "kind": "serve",
+     "decision": "abstain",
+     "p": 0.5,
+     "confidence": 0.0,
+     "evidence": {
+      "frame": 16408,
+      "checks": {
+       "below_waist": "abstain",
+       "bounce_behind_line": "yes",
+       "server_behind_line": "yes",
+       "lands_in_box": "abstain"
+      },
+      "not_seen": [
+       "lands_in_box"
+      ],
+      "touched_net": false,
+      "mesh_after_bounce": false,
+      "confidence_if_event_real": 0.0,
+      "p_event": 0.3128,
+      "no_call": true,
+      "calls_version": "1.1"
+     },
+     "reason": "no call: not seen: lands in box"
+    }
+   ],
+   "player_slot": "near_left"
+  },
+  {
+   "event_id": "r016408_c00",
+   "type": "contact",
+   "frame": 16408,
+   "time_s": 547.48,
+   "p": 0.3128,
+   "surface": "racket",
+   "side": "near",
+   "position_px": [
+    399.1,
+    761.2
+   ],
+   "court_m": null,
+   "calls": [],
+   "player_slot": "near_left"
+  },
+  {
+   "event_id": "r016408_c01",
+   "type": "contact",
+   "frame": 16412,
+   "time_s": 547.614,
+   "p": 0.2952,
+   "surface": "glass",
+   "side": "near",
+   "position_px": [
+    267.3,
+    748.4
+   ],
+   "court_m": [
+    0.0,
+    0.589,
+    0.989
+   ],
+   "calls": [],
+   "player_slot": null
+  },
+  {
+   "event_id": "r016408_c02",
+   "type": "contact",
+   "frame": 16417,
+   "time_s": 547.781,
+   "p": 0.4512,
+   "surface": "other",
+   "side": "near",
+   "position_px": [
+    378.6,
+    698.3
+   ],
+   "court_m": null,
+   "calls": [],
+   "player_slot": null
+  },
+  {
+   "event_id": "r016408_c03",
+   "type": "contact",
+   "frame": 16421,
+   "time_s": 547.914,
+   "p": 0.4787,
+   "surface": "other",
+   "side": "near",
+   "position_px": [
+    369.4,
+    673.3
+   ],
+   "court_m": null,
+   "calls": [],
+   "player_slot": "near_left"
+  },
+  {
+   "event_id": "r016408_c04",
+   "type": "contact",
+   "frame": 16430,
+   "time_s": 548.214,
+   "p": 0.6013,
+   "surface": "racket",
+   "side": "near",
+   "position_px": [
+    438.3,
+    653.0
+   ],
+   "court_m": [
+    1.23,
+    0.581,
+    1.731
+   ],
+   "calls": [],
+   "player_slot": "near_left"
+  },
+  {
+   "event_id": "r016408_end",
+   "type": "rally_end",
+   "frame": 16430,
+   "time_s": 548.214,
+   "p": 0.055523176128,
+   "surface": null,
+   "side": null,
+   "position_px": null,
+   "court_m": null,
+   "calls": [],
+   "player_slot": null
+  }
+ ],
+ "outcome": {
+  "kind": "rally_outcome",
+  "decision": "abstain",
+  "p": 0.0,
+  "confidence": 0.0,
+  "evidence": {
+   "no_call": true,
+   "contacts": 3,
+   "calls_version": "1.3",
+   "last_hit": {
+    "frame": 16430,
+    "kind": "racket",
+    "side": "near",
+    "who": "near_left",
+    "p": 0.6013,
+    "p_real": 0.8,
+    "p_side": 0.9333
+   },
+   "set_aside": []
+  },
+  "reason": "no call: nothing seen after the near team's last hit"
+ }
+}
