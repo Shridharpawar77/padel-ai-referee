@@ -1,18 +1,26 @@
 # Demo page
 
-A static page: pick a clip, watch it with the pipeline's overlay (court
-lines, ball trail, player boxes with names, event badges), follow the
-players and bounces on a court minimap, click any row of the event table to
-jump to its frame, and read the scouting panel with its trust flags.
-Plain HTML, CSS and JavaScript: no build step, no CDN, no framework.
+A static page: pick a match or a rally, watch it with the pipeline's overlay
+(court lines, ball trail, player boxes with names), follow its events in the
+live feed beside the video (session Q: each appears when the video reaches
+it; click one to jump there), see a match's results on top (a scoreboard per
+team with called, leans and Can't tell kept apart, and a strip of every
+rally), and read the players' charts with their trust flags. Plain HTML, CSS
+and JavaScript: no build step, no CDN, no framework.
 
 **Everything shown is precomputed output of the frozen pipeline (commit
 `e89f7c5`).** The clips are chosen by a fixed rule per split: three eval
 shots ("eval: never tuned on", listed first) and three dev shots. Calls
 carry confidences calibrated on dev rallies and abstain under 0.90, which
 on these clips is every call; the badge shows the logged confidence and the
-leaning ("abstained 0.42, leans IN"). The page's Results panel gives the
-eval scores; `docs/results/eval.md` has them all.
+leaning ("abstained 0.42, leans IN"); the page says it short ("Leans in ·
+0.42", "Called only at 0.90 or above"). The eval scores are in the README's
+results and `docs/results/eval.md`; the page's footer links to them.
+
+Sample matches (session Q): `matches/index.json` names each, and
+`matches/<id>/` holds an app run's files copied unchanged (`data/clips.json`,
+`data/<clip>/*.json`, `event_log.json` with every rally the run logged, and
+`media/<clip>.mp4`, gitignored); `scripts/export_site.py` copies them.
 
 ## Build and run it locally
 
@@ -107,7 +115,10 @@ pixels (1920 x 1080); the canvas is drawn at that size and scaled by CSS.
 On the video (page and demo video alike): the event panel on the left just
 above the sponsor boards, with the rally-stats line under its header inside
 a rally ("Rally 1 · 0:12 · hits A 4, B 3 · bounces 4 near, 2 far") and up
-to 4 event lines, newest on top, each for 2.5 s,
+to 4 event lines, newest on top, each for 2.5 s (session Q, the page only:
+the panel is off by default; switched on in Advanced it is a fixed box, 30%
+of the video's width and 20% of its height, with at most 3 lines, newest at
+the bottom, and the rally-stats line is at the top of the live feed),
 and a ring on each contact for 1 s. On the minimap: players as filled dots
 in team colours, floor bounces as small crosses (green in, red out, grey
 abstained) and C3's fitted landing points as rings; only the last 4

@@ -158,11 +158,12 @@ make sure). The app below does all of that for you.
 
 The AI referee as a web app. Upload a clip or give a YouTube link (with a
 start and an end, or none for a short video) and get the demo's referee page
-for it: the video with the ball's ring and the tags, the event list with every
-bounce and hit, the calls (in or out, double bounce, the serve, who won the
-point) each with its confidence or no call, the serve block, the side view
-and the 3D view, and the scouting panel. Nothing is scored: your video has
-no labels. Not an official referee.
+for it: the match on top (every rally the run found, a scoreboard per team
+with called, leans and Can't tell kept apart), each rally's video with the
+ball's ring, a live feed of every bounce and hit with the calls (in or out,
+double bounce, the serve, who won the point) each with its confidence or no
+call, the side view and the 3D view, and the players' charts. Nothing is
+scored: your video has no labels. Not an official referee.
 
 ```bash
 .venv/bin/python scripts/app.py        # then open http://localhost:8003
