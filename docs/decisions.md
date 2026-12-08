@@ -2687,3 +2687,13 @@ rallies' answers (4 leanings become no calls, 2 switch side; no labelled rally a
   `--every-rally` in the app's demo stage and not in run_video.py's; `test_every_sample_match_file_the_page_fetches_
   exists_and_parses` now requires a page for every rally of the log (before: a subset). The page test's match checks
   read every rally of the log and its clip, unchanged.
+
+### Item 6: export, checks, stills
+
+- **The site was exported twice:** once after the sample was rebuilt, for the checks and stills, and again after the
+  sample run's background fit had finished and its files were copied (only the sample's overlay files and rally
+  10's events differ between the two exports). The final one is dist/site; session Q's is dist/site_before_s.
+- **The sweeps** ran one at a time (as session Q advised), at the brief's two widths, on the demo site, the local
+  app, the hosted app and each of the sample's 9 rallies: 102 page loads, no console error.
+- **The point-call still (6)** is Kuwait 0:27 at its end as the page shows it ("Can't tell"): version 1.3 is not the
+  default and fixes none of the clear clips on the page.

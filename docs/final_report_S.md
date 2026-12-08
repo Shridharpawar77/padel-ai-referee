@@ -25,8 +25,8 @@ and 1.3 sits beside it. The point card now says who won plainly. Every rally of 
 | 2. The five clips, diagnosed | done 16:58 | efbe360 |
 | 3. The point, version 1.3 | done 17:00: beside 1.1, which stays the default | 9bc7f4a, bf04e7c |
 | 4. The page on the default (1.1), who won said plainly | done 17:05 | f78f4c5 |
-| 5. Every rally of a run opens | done 17:42 (the sample rebuilt); the fit's copy pending | c3679fe, dc85c89 |
-| 6. Export, checks, docs, stills, report | checks, stills and docs done 18:08; the final export after the fit | de285d3 |
+| 5. Every rally of a run opens | done 18:40 (the sample rebuilt 17:42; its fit copied 18:40) | c3679fe, dc85c89, ed583ec |
+| 6. Export, checks, docs, stills, report | done 18:47 | de285d3, this report |
 
 Every decision and its reason is in docs/decisions.md, "2026-12-08, session S".
 
@@ -157,8 +157,9 @@ the app's point call, and 1.3 stays beside it.** Across all 62 rallies (Rotterda
   **62 s more** in total. **Page data 10.4 MB (4.6), videos 102.5 MB (44.3)**: about 1 MB of page data and 6 to 15 MB
   of video (the clip plus its overlay download) per extra rally.
 - **The whole-rally fit** keeps its 15-minute limit per rally and goes longest first (`run_fit.fit_order`). On the 9:
-  at 18:08, rally 8 (the longest) had 3 of its 5 chains and rally 17 had 6 of 7 at the limit, both shown; the rest
-  were still to come (this line is updated when it ends).
+  **it reached all 9** in 3,641 s (17:38 to 18:38): 7 with every chain, 2 stopped at the limit (rally 8: 3 of 5
+  chains, rally 17: 6 of 7); all 9 show it. The sample was copied again with it (ed583ec): only each rally's fit
+  block changed, and rally 10's serve line, which reads the fit's points.
 - **Hosted mode** keeps its limits (60 s, 300 MB, the daily cap), and its 24-hour clean-up deletes a run's folder
   whole, so the new pages go with it. The no-clip message now names the rule it reads.
 - **The sample, rebuilt:** copied into `demo/matches/rotterdam_3min/` by `data/scratch_s/make_sample.py` (Q's,
@@ -174,8 +175,9 @@ the app's point call, and 1.3 stays beside it.** Across all 62 rallies (Rotterda
 ## Item 6: export, checks, docs and stills
 
 - **Export:** `scripts/export_site.py --out dist/site_s --serve-check --port 8011`, then swapped in as **dist/site**,
-  with session Q's site kept as **dist/site_before_s**. **98 files, 156.5 MB, the largest 13.2 MB** (all under
-  25 MiB; under 1,000 files); 99 URLs served and fetched. Against Q's site (`data/scratch_s/compare_sites.py`):
+  with session Q's site kept as **dist/site_before_s**. Exported again after the fit was copied into the sample; that
+  second export replaced the first, and only the sample's 9 overlay files and rally 10's events differ between them.
+  **98 files, 156.8 MB, the largest 13.2 MB** (all under 25 MiB; under 1,000 files); 99 URLs served and fetched. Against Q's site (`data/scratch_s/compare_sites.py`):
   **all 41 page-data files, videos and stills of the 8 samples are byte-identical**. Only app.js, index.html and
   style.css differ, plus the sample match: its clips.json, event log and index entry; its 3 old clips in meta (and
   Q's finished-fit block, see item 5); 6 new clips. Nothing under demo/data/ changed since 9468464.
@@ -183,7 +185,7 @@ the app's point call, and 1.3 stays beside it.** Across all 62 rallies (Rotterda
   - **Fingerprint:** 865 files, 0 changed or missing, 0 new, after every item.
   - **`scripts/calls_versions.py --check`:** versions 1.0, 1.1 and 1.3 each rebuild their 46 stored logs; 1.1 equals
     the frozen logs but for the calls; 1.3 equals 1.1 but for the point's fields.
-  - **The whole suite: 737 pass** (706 after session Q).
+  - **The whole suite: 737 pass** (706 after session Q), at the end too.
   - **`scripts/go_live.py http://127.0.0.1:8010 --dry-run`** against hosted mode **passed on the first try**:
     hosted mode with the YouTube box (another site refused), the 61 s upload refused before anything runs, the home
     page with no console error and 9 samples, samples 20 and 18 with every panel drawn, dev 80's cut uploaded and
@@ -192,7 +194,11 @@ the app's point call, and 1.3 stays beside it.** Across all 62 rallies (Rotterda
   - **No console error** (session Q's sweep, copied, at 1280 x 800 and 390 x 844): the demo (the front, the 8 clips,
     the sample match; a strip click opens another of its rallies) 20 page loads; the local app (home, the 8 samples,
     the sample match, the 9-rally run's page) 22; the hosted app (home, the 8 samples, the sample match, go_live's
-    run) 22: **64 page loads, 0 errors**. No progress-page load this time: no run was in progress during the sweep.
+    run) 22; each of the sample's 9 rallies, before and after its fit was copied, 18 and 20 (with the final site's
+    front): **102 page loads, 0 errors**. No progress-page load this time: no run was in progress during a sweep.
+  - **Nothing left running:** the local and hosted apps on 8010, every site server on 8011, both runs' fits
+    (finished) and every browser are stopped; 8010 and 8011 are free. Your 8003 app and 8030 demo were never
+    touched. Free space at the end: 11 GiB.
 - **Docs:** README section 7 has the point call's eval figures for versions 1.0, 1.1 and 1.3 side by side, with the
   note (and a line in the top table); LIMITATIONS gained two dated entries (what 1.3 reads and cannot; the app run's
   page for every rally); nothing removed. The demo's README and section 5 describe the point card and the players'
