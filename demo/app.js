@@ -1904,11 +1904,12 @@ function clipPlace(clip) {
   return /Kuwait/.test(clip.split_label || "") ? "Kuwait 2026, Coello/Tapia vs Tello/Arce" : "Your clip";
 }
 
-// Session Q: one short line: "Rotterdam 2026, women's final · 0:37" (the clip's length), or in a match "Rally 3 of 9"
-// (its length is on its strip block and its card).
+// Session Q: one short line: "Rotterdam 2026 · 0:37" (the place as on its card, the clip's length), or in a match
+// "Rally 3 of 9" (its length is on its strip block and its card).
 function clipTitle(clip) {
   const k = state.match ? state.match.rallies.findIndex((rally) => rally.clip && rally.clip.id === clip.id) : -1;
-  return k >= 0 ? `Rally ${k + 1} of ${state.match.rallies.length}` : `${clipPlace(clip)} · ${clock(clipSeconds(clip))}`;
+  return k >= 0 ? `Rally ${k + 1} of ${state.match.rallies.length}` :
+    `${clipPlace(clip).split(",")[0]} · ${clock(clipSeconds(clip))}`;
 }
 
 // The line above the title: how far the clip was from the tuning (the split), in plain words.
@@ -2788,8 +2789,9 @@ function lengthSummary() {
   }
   const fps = state.events.rally_stats.fps;
   const seconds = rallies.reduce((sum, rally) => sum + (rally.end - rally.start) / fps, 0);
-  return [clock(seconds), rallies.length === 1 ? `${clock(rallies[0].start / fps)} to ${clock(rallies[0].end / fps)}` :
-    `${rallies.length} rallies in the log`, null, "From the rally log's first event to its last."];
+  const span = rallies.length === 1 ? `Logged ${clock(rallies[0].start / fps)} to ${clock(rallies[0].end / fps)}: ` +
+    "from the rally log's first event to its last." : `${rallies.length} rallies in the log.`;
+  return [clock(seconds), "", null, span];
 }
 
 function renderSummary() {

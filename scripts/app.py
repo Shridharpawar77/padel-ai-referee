@@ -493,6 +493,10 @@ OVERLAY_DOWNLOADS = ('<h3>The video with the overlay drawn in</h3>\n      <p cla
                      "      ")
 
 
+# Session Q: the run's banner sits at the top of the viewer, above the run's match (the scoreboard and its rallies).
+MATCH_VIEW = '<section id="match-view"'
+
+
 def run_view_page(folder: Path) -> bytes:
     """The demo's viewer (demo/index.html) for a finished run, with a banner: whose clip, the downloads, the fit."""
     state = read_state(folder)
@@ -502,14 +506,13 @@ def run_view_page(folder: Path) -> bytes:
     videos = " ".join(f'<a href="media/{html.escape(c["id"])}_overlay.mp4" download>rally {k}</a>'
                       for k, c in enumerate(clips, start=1)
                       if (folder / "demo" / "media" / f"{c['id']}_overlay.mp4").exists())
-    banner = (f'<div class="banner app-run"><p>Your clip (<code>{html.escape(state.get("source") or "")}</code>), '
-              "run through the frozen pipeline. Nobody labelled it, so nothing here is scored; the Results panel "
-              f"further down is Rotterdam's eval, not this clip's.{privacy}</p>\n"
-              '<p><a href="event_log.json" download>Download the JSON event log</a> (the rally logs and their '
-              'calls, as the pipeline wrote them) · <a href="/">Home</a></p>\n'
+    # Session Q: shorter, and without the line about the results panel, which left the page.
+    banner = (f'<div class="banner app-run"><p>Your clip (<code>{html.escape(state.get("source") or "")}</code>): '
+              f"nobody labelled it, so nothing here is scored.{privacy} "
+              '<a href="event_log.json" download>Download the JSON event log</a> · <a href="/">Home</a></p>\n'
               f'<p id="fit-status" data-id="{folder.name}"></p></div>\n'
-              '<script src="/upload/run_view.js"></script>\n  ')
-    page = (REPO / "demo" / "index.html").read_text().replace('<p id="clip-label"', banner + '<p id="clip-label"', 1)
+              '<script src="/upload/run_view.js"></script>\n    ')
+    page = (REPO / "demo" / "index.html").read_text().replace(MATCH_VIEW, banner + MATCH_VIEW, 1)
     if videos:
         page = page.replace(FULL_LOG_HEADING, OVERLAY_DOWNLOADS.format(videos=videos) + FULL_LOG_HEADING, 1)
     return page.encode()

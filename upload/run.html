@@ -18,7 +18,11 @@
     <section class="card run-card" aria-live="polite">
       <div class="run-head">
         <p class="eyebrow" id="run-kicker">Your clip</p>
-        <h1 id="run-title">Your clip</h1>
+        <div class="run-title-row">
+          <h1 id="run-title">Your clip</h1>
+          <button type="button" class="info tip-left" aria-label="About this page">ⓘ<span class="tip">This page has its own
+            link: you can close it and come back, or reload it, without losing the run.</span></button>
+        </div>
       </div>
       <div id="progress" class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100">
         <div id="progress-bar" class="progress-bar"></div>
@@ -33,10 +37,9 @@
         <a id="home-link" class="button secondary" href="/" hidden>Back to the home page</a>
       </div>
       <details class="stages">
-        <summary>Every stage of the pipeline</summary>
+        <summary>All stages</summary>
         <ol id="stages"></ol>
       </details>
-      <p class="note">This page has its own link: you can close it and come back, or reload it, without losing the run.</p>
     </section>
   </main>
 

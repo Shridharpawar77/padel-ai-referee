@@ -22,31 +22,32 @@
   <main class="wrap home">
     <section class="hero">
       <div class="hero-text">
-        <p class="eyebrow">Computer vision for padel broadcasts</p>
         <h1>An AI referee that shows its work</h1>
-        <p class="lead">An AI referee for padel broadcast video. It tracks the ball and the players, logs every bounce
-          and hit, and makes the calls (in or out, double bounce, the serve, who won the point), each with its
-          confidence, or no call when it isn't sure.</p>
+        <p class="lead">Every bounce and hit logged; a call only at 0.90 or above.</p>
         <div class="hero-actions">
           <a id="watch-sample" class="button primary" href="#samples-heading">Watch a sample</a>
           <a class="button secondary" href="#own-heading">Try your own clip</a>
         </div>
-        <p class="note">Not an official referee. A call is made only at 0.90 or above; below that it says how it
-          leans, or "Can't tell".</p>
+        <p class="note">Not an official referee.</p>
       </div>
       <div class="hero-picture" id="hero-picture" aria-hidden="true"></div>
     </section>
 
     <section class="block" aria-labelledby="samples-heading">
-      <h2 id="samples-heading">Try a sample</h2>
-      <p class="section-lead">Eight rallies the pipeline has already run on: each opens at once in the referee's
-        viewer. "Held out" and "Another match" were never used to tune it; the tuning set was.</p>
+      <div class="section-head">
+        <h2 id="samples-heading">Try a sample</h2>
+        <button type="button" class="info tip-left" aria-label="About the samples">ⓘ<span class="tip">Precomputed:
+          each opens at once in the referee's viewer. "Held out" and "Another match" were never used to tune it; the
+          tuning set was.</span></button>
+      </div>
       <ul id="samples" class="clip-cards"></ul>
     </section>
 
     <section class="block" aria-labelledby="own-heading">
-      <h2 id="own-heading">Your own clip</h2>
-      <p class="section-lead">What works: a broadcast-style view from behind one end of the court, like the samples.</p>
+      <div class="section-head">
+        <h2 id="own-heading">Your own clip</h2>
+        <p class="section-note">Broadcast view from behind one end</p>
+      </div>
       <p id="closed" class="message error closed" hidden></p>
       <div class="own">
         <div class="card upload-card">
@@ -57,13 +58,24 @@
             <span>or <span class="pick">choose one</span></span>
             <input type="file" id="file" accept=".mp4,.mov,.mkv,video/mp4,video/quicktime,video/x-matroska" hidden>
           </label>
-          <ul class="limits-list" aria-label="Limits">
-            <li id="limits">mp4, mov or mkv. Broadcast footage at 30 or 60 frames per second (29.97 and 59.94
-              included). Other frame rates aren't supported yet.</li>
-            <li>The main broadcast camera behind one end of the court, like the samples.</li>
-            <li id="privacy" hidden>Clips up to 60 seconds. Your clip and its results are deleted 24 hours after
-              the run.</li>
+          <ul class="chips" aria-label="Limits in short">
+            <li>mp4, mov, mkv</li>
+            <li id="chip-length">Up to 10 minutes</li>
+            <li id="chip-size" hidden></li>
+            <li>30 or 60 fps</li>
+            <li id="chip-privacy" hidden></li>
           </ul>
+          <!-- Session Q: the full lines, as before (session N's frame-rate line word for word), in a disclosure. -->
+          <details class="limits-more">
+            <summary>Limits</summary>
+            <ul class="limits-list" aria-label="Limits">
+              <li id="limits">mp4, mov or mkv. Broadcast footage at 30 or 60 frames per second (29.97 and 59.94
+                included). Other frame rates aren't supported yet.</li>
+              <li>The main broadcast camera behind one end of the court, like the samples.</li>
+              <li id="privacy" hidden>Clips up to 60 seconds. Your clip and its results are deleted 24 hours after
+                the run.</li>
+            </ul>
+          </details>
           <div id="upload-message" class="message" hidden></div>
         </div>
 
@@ -106,29 +118,36 @@
 
     <section class="block" aria-labelledby="how-heading">
       <h2 id="how-heading">How it works</h2>
-      <ol class="steps">
-        <li><span class="step-number">1</span><h3>Finds the live play</h3><p>It cuts the broadcast into shots, keeps
-          the live rallies from the main camera behind one end, and fits the court lines in each.</p></li>
-        <li><span class="step-number">2</span><h3>Tracks the ball and the players</h3><p>It follows the ball frame by
-          frame and the four players on court, and rebuilds the ball's flight between contacts.</p></li>
-        <li><span class="step-number">3</span><h3>Logs and calls</h3><p>It logs every bounce, hit and wall, then
-          applies padel's rules, each call with its confidence, or "Can't tell".</p></li>
+      <ol class="steps icons">
+        <li><svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="7" width="26" height="18"
+          rx="3"/><path d="M13 12 L21 16 L13 20 Z"/></svg><h3>Finds live play</h3><button type="button"
+          class="info" aria-label="How it finds the live play">ⓘ<span class="tip">It cuts the broadcast into shots, keeps
+          the live rallies from the main camera behind one end, and fits the court lines in each.</span></button></li>
+        <li><svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><circle
+          cx="16" cy="16" r="4"/></svg><h3>Tracks ball, players</h3><button type="button" class="info"
+          aria-label="How it tracks the ball and the players">ⓘ<span class="tip">It follows the ball frame by frame and
+          the four players on court, and rebuilds the ball's flight between contacts.</span></button></li>
+        <li><svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4 V28 M8 5 H24 L20 11 L24 17 H8"/>
+          </svg><h3>Logs every call</h3><button type="button" class="info" aria-label="How it logs and calls">ⓘ<span
+          class="tip">It logs every bounce, hit and wall, then applies padel's rules, each call with its confidence,
+          or "Can't tell".</span></button></li>
       </ol>
     </section>
 
     <section class="block" aria-labelledby="limits-heading">
       <h2 id="limits-heading">What it can't do yet</h2>
-      <ul class="limits">
-        <li><strong>One broadcast camera.</strong> It needs the main camera behind one end of the court; other angles
-          and replays are skipped.</li>
-        <li><strong>30 or 60 frames per second.</strong> Its timings are counted in frames at 29.97 fps, so other
-          frame rates are refused for now.</li>
-        <li><strong>Highlights cut rallies short.</strong> A clip that starts mid-rally has no serve to judge and may
-          miss the end of the point.</li>
-        <li><strong>Other venues.</strong> A grey court is refused, and a camera farther back than Rotterdam's
-          leaves most calls at "Can't tell".</li>
-        <li><strong>It says "Can't tell" rather than guess.</strong> Below 0.90 it makes no call; today that is most
-          close calls, so a person still decides them.</li>
+      <ul class="limits short">
+        <li>One broadcast camera only<button type="button" class="info" aria-label="One broadcast camera">ⓘ<span
+          class="tip">It needs the main camera behind one end of the court; other angles and replays are
+          skipped.</span></button></li>
+        <li>30 or 60 fps footage<button type="button" class="info" aria-label="Frame rates">ⓘ<span class="tip">Its
+          timings are counted in frames at 29.97 fps, so other frame rates are refused for now.</span></button></li>
+        <li>Rallies cut by highlights<button type="button" class="info" aria-label="Highlights">ⓘ<span class="tip">A
+          clip that starts mid-rally has no serve to judge and may miss the end of the point.</span></button></li>
+        <li>Other venues: mostly "Can't tell"<button type="button" class="info tip-left" aria-label="Other venues">ⓘ<span
+          class="tip">A grey court is refused, and a camera farther back than Rotterdam's leaves most calls at "Can't
+          tell". Below 0.90 it makes no call; today that is most close calls, so a person still decides
+          them.</span></button></li>
       </ul>
     </section>
   </main>

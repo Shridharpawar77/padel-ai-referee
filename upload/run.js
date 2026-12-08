@@ -175,4 +175,17 @@ byId("cancel").addEventListener("click", async () => {
   follow();
 });
 
+// Session Q: the ⓘ beside the title opens on hover and focus (style.css) and toggles on a tap.
+document.addEventListener("click", (event) => {
+  const info = event.target.closest ? event.target.closest(".info") : null;
+  for (const open of document.querySelectorAll(".info.open")) {
+    if (open !== info) {
+      open.classList.remove("open");
+    }
+  }
+  if (info) {
+    info.classList.toggle("open");
+  }
+});
+
 follow();

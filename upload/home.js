@@ -403,6 +403,31 @@ function closeForToday(message) {
   byId("drop").hidden = true;
 }
 
+// Session Q: the limits in short, as chips (their full lines are under "Limits").
+function showChips(config) {
+  byId("chip-length").textContent = `Up to ${config.limit_text}`;
+  byId("chip-size").hidden = !config.max_mb;
+  byId("chip-size").textContent = config.max_mb ? `Up to ${config.max_mb} MB` : "";
+  byId("chip-privacy").hidden = !config.keep_hours;
+  byId("chip-privacy").textContent = config.keep_hours ? `Deleted after ${config.keep_hours} hours` : "";
+}
+
+// Session Q: an ⓘ opens its explanation on hover and focus (style.css) and on a tap: a tap toggles it, and a tap
+// anywhere else closes the open ones (as demo/app.js's wireTips).
+function wireTips() {
+  document.addEventListener("click", (event) => {
+    const info = event.target.closest ? event.target.closest(".info") : null;
+    for (const open of document.querySelectorAll(".info.open")) {
+      if (open !== info) {
+        open.classList.remove("open");
+      }
+    }
+    if (info) {
+      info.classList.toggle("open");
+    }
+  });
+}
+
 function showFooterLinks() {
   byId("footer-links").replaceChildren(...[["Code, labels and every result", CODE_URL], ["Method", METHOD_URL],
                                            ["Deck", DECK_URL]].filter(([, url]) => url).map(([words, url]) => {
@@ -414,9 +439,11 @@ function showFooterLinks() {
 
 async function init() {
   showFooterLinks();
+  wireTips();
   const config = await (await fetch("/api/config")).json();
   appMode = config.mode;
   byId("limits").textContent = describeLimits(config);
+  showChips(config);
   byId("link-form").hidden = !config.youtube;
   byId("link-note").hidden = !config.youtube;
   byId("privacy").hidden = !config.keep_hours;

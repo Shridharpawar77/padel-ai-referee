@@ -2463,6 +2463,27 @@ nothing under demo/data/, results/, labels/, configs/ or data/derived/events/ ch
   three icons with three-word labels, each sentence in an ⓘ; "What it can't do yet" as four short lines with an ⓘ
   each (the fifth, "Can't tell rather than guess", folded into the venues line's ⓘ and the hero's rule).
 
+### Item 6: the app's pages, and the rally's first screen within the budget
+
+- **The app's home:** the hero in one line (the same as the front's) and "Not an official referee."; the samples' and
+  your clip's explanations in an ⓘ and a short note; the upload's limits as chips ("mp4, mov, mkv", "Up to 10
+  minutes" from the mode, "30 or 60 fps", and in hosted mode the size and "Deleted after 24 hours"), with their full
+  lines unchanged inside a "Limits" disclosure: session N's frame-rate line word for word, in the static text and as
+  the script writes it. The YouTube box and its note are unchanged (session N's and O's words and checks). How it
+  works and What it can't do yet as on the front.
+- **The progress page:** the steps' names, the bar, the time left and Cancel; the note about the page's own link moved
+  into an ⓘ beside the title, and "Every stage of the pipeline" became "All stages" (still closed). The status line
+  stays: it is where session N's messages appear when they happen.
+- **The run page's banner** (scripts/app.py, the page's HTML only): one line, "Your clip (<name>): nobody labelled
+  it, so nothing here is scored." with the privacy sentence in hosted mode, the JSON download and Home; the clause
+  about the results panel went with the panel. It now sits above the run's match (the app inserts it before the
+  match's section). The finer-flight line is one short sentence, its detail in its tooltip.
+- **The rally's first screen at 1280 x 800**, counted in Chrome (data/scratch_q/stills_q.py: the DOM's visible words
+  outside the feed and the video's controls; closed disclosures and tooltips not counted): eval 20 81 → 44, Kuwait 15
+  48. To get there: the title "Rotterdam 2026 · 0:37" (the place as on its card), "Length" for "Rally length", and the
+  length card's span ("Logged 0:14 to 0:37") moved into its ⓘ. "About 40" is met within a few words; the rest is the
+  five cards' values and one line each, which the brief keeps.
+
 ### Item 5: the players as charts
 
 - **What scouting.json holds** (per player, across every live rally of the video): a 40 x 20 heat map of seconds per
