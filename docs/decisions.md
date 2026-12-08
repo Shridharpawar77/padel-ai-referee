@@ -2536,3 +2536,16 @@ fingerprint 865 files with 0 changed, missing or new, 12 GiB free. No other over
   scouting.json's value written as P's card writes it (the test formats it itself), the heat map, the flag and its
   why, "Winners and errors" and "Points won by court end" withheld with why. Four one-line mutants of the restored
   code (a value off, no "Withheld", a metric dropped, no heat map) each fail it (`data/scratch_s/mutants_cards.py`).
+
+### Item 2: the five clips, diagnosed (docs/point_diagnosis_s.md)
+
+- **"Kuwait 2026 · 0:26" is kuwait_shot_015,** whose title the page shows as "Kuwait 2026 · 0:27" (826 frames, 27.6 s;
+  the title floors the seconds): it is the only Kuwait clip besides 0:33, and its end is what the verdict describes.
+- **The span of each table** is the second-to-last logged hit to the shot's end, as the brief asks, except Kuwait
+  0:27, whose deciding contacts start earlier (from the far hit at 3993): its table starts there.
+- **Who hit and where it landed** are counted two ways: against the labels over the whole of the 5 labelled dev
+  rallies (13 of 13 matched hits with the right team and player, 9 of 9 matched floor contacts on the right side),
+  and by eye in the 8 tables. The labels are a person's confirmations of the proposed contacts plus the ones they
+  added; a logged contact with no label is counted as "no labelled contact", not as proven wrong.
+- **What a frame shows is read from full-resolution crops** (session P's ending_crops.py, copied and extended with
+  the ball track's point and plots), and for Kuwait 0:27 from every frame of its last 2 seconds.
