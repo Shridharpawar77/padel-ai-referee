@@ -238,3 +238,90 @@ the court is audible under the commentary: sharp broadband stripes to 8 kHz (imp
 harmonic stacks (0.3 to 5 kHz); many logged hits sit on a stripe, and many stripes fall between hits. On the three I
 looked at (eval 20, eval 67, dev 80) a loud broadband wash (the crowd and the commentator) fills the last seconds,
 starting at or a little before the point's end (eval 67: about 1.5 s before the final hit).
+
+## Item 4: LIMITATIONS.md, current
+
+Added only, each dated 2026-12-08 (session P); nothing removed or reworded (committed b0e5545). Lines 1 to 205 read by
+me; every line of the rest read by a read-only helper with the ten topics, which found no other overlap.
+
+| Topic | What was there | Added |
+| --- | --- | --- |
+| The serve (session L) | the logged serve is the return on eval 18, Kuwait 3, eval 20; the labels "may share the mistake" | the counts: 3 of the 6 logged serves on the demo clips are a later shot or the return; the page's own-bounce test flags all 3 and passes the 3 real ones; the labels are wrong on both eval clips (6126, 4041); kept a finding, so the eval serve figures are softer than they look; the test is on the page, not in the calls |
+| Version 1.2 (session L) | both rules stopped on dev, unscored, with the two reasons | nothing: already there |
+| The 3D | K3's and L's entries (the 12 px bound, the 26 px median) | 76 of 78 eval 20 flights pass physics but display only; 26 px against the 12 px bound, so a switch; the calls use the single flights, 25 of 54 of which break a check |
+| Re-encodes (session M) | the lossy rewrite tipped a clip's court fit into "no court" | the same pixels reproduce the demo exactly (49 of 49, 59 of 59); a lossy re-encode moved a quarter to a third of the events and flipped calls near a threshold |
+| Other venues (session N) | Madrid's wrong court, the fallback's assumptions, frame rates, the time box | item 2's change and what it refuses on Rotterdam (3 of 2,446 samples, no shot); a new entry from N's report: beyond the court every Madrid call abstains, the camera twice as far, a WPT far player unboxed |
+| The pose model's licence | nothing | RTMPose-m body7 states no licence, 4 of 7 training sets research-only; the hosted app is a free, non-commercial demo, credited |
+| How points end | nothing | item 3b's count (4 of 12 double bounces), what a later version could read, the walking cue's weakness (21% after earlier hits) |
+| Sound | nothing | not used; which files carry sound; 13 of 19 dev hits with a click within 2 frames against 42-47% chance |
+| Players' reactions | nothing | not used; hands touch after most points won or lost; broadcasts cut to a close-up |
+| YouTube | the time-box fix; old download notes | both modes since O; whether YouTube answers the hosted app is not known until deploy day; both match videos refused from India on 7 Dec |
+
+Three dated notes where an old line is now out of date: the page has run in headless Chrome since session J (the
+"only run in node" entry), the app's rewrite is lossless (the run_video assumption), and the Version 2 list's "hosted
+upload page, uploads only" is built and takes YouTube links.
+
+## Item 5: the README for a reviewer
+
+Committed 0b36da7. The first screen: a paragraph on what this is, the three links ("Live page:" with `LIVE_PAGE_URL`,
+the form item 7's script replaces; "Live app:" with `LIVE_APP_URL`, exactly as go_live.py's pattern matches, checked;
+"Deck (PDF): docs/deck.pdf"), the scoring command, the headline table with the file each number comes from
+(bounces on the 14 eval rallies, the 0.90 abstention, version 1.1's point call, the serve finding), and the brief's
+deliverables with where each is. Section 5 says both modes' limits (length, size, frame rates, the main camera),
+YouTube in both modes (times with a colon or none; 10 minutes locally, 60 seconds hosted; checked on deploy day from
+the hosted app), the daily cap, and other venues (another colour fitted by the fallback, a grey court refused, a
+camera farther back leaving most calls at "Can't tell", the line check on every shot). New: **Credits** (each model,
+dataset and video with its source and licence, matching SOURCES.md) and **Submitting** (the order, with item 7's
+command). Removed as out of date: the old "Start here" bullets (their facts are in the table), "About 480 tests",
+YouTube only on your own computer, the Version 2 list's "hosted page, uploads only".
+
+**Each command checked by running it:** the scoring command on the frozen logs writes a JSON identical to
+docs/results/eval.json in every field but meta, and **now prints the frozen numbers** (it printed only "wrote ...";
+scripts/score_eval.py prints scripts/headline.py's rows, the same cells as eval.md's headline table: 72.2% [52.4,
+91.7] (13/18), 6.8% [2.9, 10.9] (13/191), ... 0 calls at 0.90, 5 of 8 by their leaning; new test
+`test_score_eval_prints_the_headline_it_wrote`; `headline.at_threshold` answers "n/a" for a curve with no calls, which
+only the tests' tiny split has); `--write-md` gives the same tables as eval.md (only the title and the run line
+differ); `scripts/download.py --check` ("Everything is in place": the six weights and the video by SHA-256); the
+pipeline on a video through `scripts/run_clip.py` (item 2's Madrid runs) and `run_video.py --help`; the app in local
+mode on 8011 (home with the YouTube box, a sample: 200) and in hosted mode on 8010 (item 8); the tests (item 8). Not
+run: a fresh clone and `pip install` (no network installs in this session; session I's fresh-clone check is the
+last).
+
+## Item 6: the footer
+
+Committed 595db29. "Models: RF-DETR (Roboflow), RTMPose (OpenMMLab), WASB, TransNetV2, OpenCLIP. A free,
+non-commercial demo." with a link to the README's credits, in the footer of the demo page (and so of the app's
+samples and runs, which serve it), the app's home, and the app's progress page (which had no footer). `METHOD_URL` =
+the README, `DECK_URL` = docs/deck.pdf on GitHub, in demo/app.js and upload/home.js. docs/GO_LIVE.md's licence
+question: decided (7 Dec: hosted as a free, non-commercial demo, credited on its pages), its facts kept; docs/DEPLOY.md
+points to it. New test file `tests/test_footer.py` (all three footers; the same two links in both scripts).
+**Re-exported:** `scripts/export_site.py --out dist/site_p --serve-check` (50 files, 92.5 MB, 51 URLs fetched byte for
+byte); against the previous site (`data/scratch_p/compare_sites.py`, session O's, copied): **all 41 page-data files,
+videos and stills byte-identical**, only app.js and index.html differ, no file under demo/data/ changed since
+9c20e87; swapped in as dist/site, the previous kept as **dist/site_before_p**.
+
+**The four deck stills, retaken** with the new words, the same moments, 1920 x 1080, `demo/qa/p/deck/`:
+`1_home.png` (the app's home, hosted mode), `2_eval20_bounce.png` (eval 20 at 0:26: on the video "Bounce · Near side,
+left · Leans in, not called (0.57)", the players "Far team, left" and so on, the list beside it saying the same),
+`3_flight_side_view.png`, `4_scouting.png`. No console error while taking them.
+
+## Item 7: the last links script
+
+Committed 0e86119. `scripts/final_links.py --page <https://….pages.dev> --deck <the PDF> [--dry-run]`:
+
+- checks its inputs first (an https link; a PDF, by its first bytes, under 20 MB; the README's "Live page:" line) and
+  refuses with the reason, changing nothing;
+- writes the link into the README's "Live page:" line (its first word, so a second run updates it) and the exact
+  placeholder anywhere in docs/*.md or the pages' HTML (none today; old reports only mention its name);
+- copies the PDF to docs/deck.pdf;
+- checks that the page answers with the demo's front (its title and its front section) and that the app's link
+  (LIVE_APP_URL in demo/app.js) answers, one line each, never fatal;
+- commits the changed files by path ("Live page <link> and the deck (docs/deck.pdf), put in by
+  scripts/final_links.py"), never pushes; `--dry-run` writes and commits nothing.
+
+Tests (`tests/test_final_links.py`, network mocked, commit recorded): the README line replaced once (go_live's line
+untouched, an old report's mention untouched, the deck copied, one commit of README.md and deck.pdf); a non-PDF and a
+25 MB file refused with nothing changed; a link that is not https refused; a dry run writes nothing; a link that does
+not answer reported, not fatal; a page that is not the front reported. On this repo, a dry run with a `.invalid`
+link: only README.md would change, both checks reported ("LIVE_APP_URL ... still empty"), nothing written. Also in
+docs/GO_LIVE.md, after the upload step.
