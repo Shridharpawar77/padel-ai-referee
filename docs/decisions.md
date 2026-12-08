@@ -2513,3 +2513,26 @@ nothing under demo/data/, results/, labels/, configs/ or data/derived/events/ ch
   end draw no chart: a grey placeholder with the "Withheld" badge and session I's reason.
 - **Readable at the narrowest card:** the share bars sit beside the mini court, so their SVG is drawn at that column's
   width (an SVG scales its text with its width); a label that would run past the end goes on a second line.
+
+## 2026-12-08, session S (the players' cards back, and the point judged the way a referee does)
+
+Brief: `~/padel-overnight/overnight-S.md`. Started 16:19 (+04) on Tue 8 Dec on `main`, clean tree at 9468464,
+fingerprint 865 files with 0 changed, missing or new, 12 GiB free. No other overnight session running.
+
+### Item 1: the players' cards back
+
+- **Ported by hand from 9aecac7** (`data/scratch_s/port_players.py`): session P's `formatValue`, `commonTrust`,
+  `flagPill`, `heatmapCanvas`, `playerCard`, `metricTile`, `extraReasons`, `sidesCard` and `renderScouting`, and
+  its `HEATMAP_PX_PER_CELL`, word for word; session Q's chart code (`playerPanel`, `chartScales`, `barChart`,
+  `shareBar`, `miniCourt`, `withheldChart`, `trustBadge`, `groupBadge` and their constants) and CSS removed. The CSS
+  of the cards is P's block word for word, with `.section-lead` (removed by Q's CSS clean-up, c718882) put back in it.
+- **The section's lead line comes back with the cards**, in P's words ("Measured across every live rally in the
+  video, ..."), and Q's ⓘ beside the title goes: it held the same words, and the still must look like P's
+  4_scouting.png, which shows the line. Q's `.section-head` and `.section-note` stay (the front's matches use them).
+- **The tooltip tap handler** now looks for `.info` only: the trust badges were the only `.has-tip` elements.
+- **Tests:** P's page test had no assertions on the player cards (its only player lines check the minimap's status,
+  unchanged), so nothing came back from it; Q's `checkCharts` is gone, and a new `checkCards` checks on all 8 clips
+  one card per player of scouting.json in its order, named by where they play, a tile per metric with its label and
+  scouting.json's value written as P's card writes it (the test formats it itself), the heat map, the flag and its
+  why, "Winners and errors" and "Points won by court end" withheld with why. Four one-line mutants of the restored
+  code (a value off, no "Withheld", a metric dropped, no heat map) each fail it (`data/scratch_s/mutants_cards.py`).

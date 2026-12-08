@@ -35,7 +35,7 @@ function makeElement(tag, id = null) {
     style: {}, dataset: {}, children: [], listeners: {}, width: 0, height: 0,
     paused: true, playbackRate: 1, frameCallbacks: [], _time: 0, tagName: tag.toUpperCase(),
     classList: { toggle(name, on) { el.classes = el.classes || {}; el.classes[name] = on; } },
-    attributes: {},                       // session Q: SVG elements (the feed's icons, the players' charts)
+    attributes: {},                       // session Q: SVG elements (the feed's icons)
     setAttribute(name, value) { this.attributes[name] = String(value); },
     getAttribute(name) { return name in this.attributes ? this.attributes[name] : null; },
     append(...kids) { this.children.push(...kids); },
@@ -429,59 +429,54 @@ async function checkMatches() {
   }
 }
 
-// Session Q: the players as charts. On every clip, each player's panel draws scouting.json's numbers: the bars
-// (distance, sprints and accelerations per minute, the distance to the partner) with their values written at the
-// bar's end and their lengths on one scale shared by the four players; the 100% bars (time by zone, moving sideways)
-// with each part's share; the heat map with every cell that has time in it, once, and none that has none. A withheld
-// metric (winners and errors) draws no chart, only its placeholder with the "Withheld" badge.
-function checkCharts() {
+// Session S: session P's players' cards are back (session Q's charts are gone). On every clip, one card per player of
+// scouting.json, in its order, named by where they play: each metric a tile with its label and scouting.json's value
+// as the page formats it, the heat map, the flag with its why, and "Winners and errors" withheld with why; "Points won
+// by court end" withheld too. (Session P's page test had no player assertions; this one is new.)
+// A metric's value as session P's card writes it, written out here so the check does not read the page's own formatter.
+function cardValue(metric, value) {
+  const pct = (v) => `${(100 * v).toFixed(0)}%`;
+  if (metric === "zone_share") return ["net", "transition", "back"].map((zone) => pct(value[zone])).join(" / ");
+  if (metric === "lateral_share") return pct(value);
+  if (metric.endsWith("_m")) return `${value.toFixed(1)} m`;
+  if (metric === "distance_m_per_min") return `${value.toFixed(0)} m`;
+  return Number.isInteger(value) ? String(value) : value.toFixed(2);
+}
+
+function checkCards() {
   const scouting = page("state.scouting");
   const names = Object.keys(scouting.players);
-  const attr = (el, name) => (el.attributes || {})[name];
-  const metricOf = (panel, name) => panel.positioning[name] || panel.movement[name];
-  const max = (name) => Math.max(...names.map((n) => metricOf(scouting.players[n], name).value));
-  const written = { distance_m_per_min: (v) => `${v.toFixed(0)} m`, sprints_per_min: (v) => v.toFixed(1),
-                    accelerations_per_min: (v) => v.toFixed(0), partner_distance_m: (v) => `${v.toFixed(1)} m` };
-  const panels = element("scouting").children.filter((el) => el.dataset.player);
-  assert.strictEqual(JSON.stringify(panels.map((el) => el.dataset.player)), JSON.stringify(names), "a panel per player");
-  for (const el of panels) {
-    const panel = scouting.players[el.dataset.player];
-    const all = descendants(el);
-    for (const [name, text] of Object.entries(written)) {
-      const value = metricOf(panel, name).value;
-      const bars = all.filter((d) => d.tag === "rect" && attr(d, "data-metric") === name);
-      const labels = all.filter((d) => d.tag === "text" && attr(d, "data-metric") === name);
-      assert.strictEqual(bars.length, 1, `${el.dataset.player} ${name}: one bar`);
-      assert.strictEqual(attr(bars[0], "data-value"), String(value), `${name}: scouting.json's value`);
-      assert.ok(Math.abs(Number(attr(bars[0], "width")) - page("BAR.length") * value / max(name)) < 1e-9, `${name}: one scale`);
-      assert.strictEqual(labels.length === 1 && labels[0].textContent, text(value), `${name}: its value at the bar's end`);
-    }
-    const shares = { zone_share: [["net", "Net", panel.positioning.zone_share.value.net],
-                                  ["transition", "Mid", panel.positioning.zone_share.value.transition],
-                                  ["back", "Back", panel.positioning.zone_share.value.back]],
-                     lateral_share: [["sideways", "Sideways", panel.movement.lateral_share.value],
-                                     ["forward_back", "Forward, back", 1 - panel.movement.lateral_share.value]] };
-    for (const [name, parts] of Object.entries(shares)) {
-      for (const [part, label, value] of parts) {
-        const rect = all.find((d) => d.tag === "rect" && attr(d, "data-metric") === name && attr(d, "data-part") === part);
-        const text = all.find((d) => d.tag === "text" && attr(d, "data-metric") === name && attr(d, "data-part") === part);
-        assert.strictEqual(attr(rect, "data-value"), String(value), `${name} ${part}: its share`);
-        assert.strictEqual(text.textContent, `${label} ${(100 * value).toFixed(0)}%`, `${name} ${part}: labelled`);
-      }
-    }
-    const heat = panel.positioning.heatmap_seconds.value;
-    const cells = all.filter((d) => attr(d, "data-cell") !== undefined);
-    const busy = heat.flatMap((row, r) => row.map((seconds, c) => [`${r},${c}`, seconds])).filter(([, s]) => s > 0);
-    assert.strictEqual(cells.length, busy.length, "one cell drawn per 0.5 m cell with time in it");
-    for (const [key, seconds] of busy) {
-      assert.strictEqual(attr(cells.find((d) => attr(d, "data-cell") === key), "data-seconds"), String(seconds));
-    }
-    const withheld = all.filter((d) => (d.className || "").split(" ").includes("withheld"));
-    assert.strictEqual(withheld.length, 1, "winners and errors: one placeholder");
-    assert.ok(descendants(withheld[0]).every((d) => d.tag !== "svg"), "a withheld metric draws no chart");
-    assert.ok(descendants(withheld[0]).some((d) => d.textContent === "Withheld" ||
-      (d.children || []).includes("Withheld")), "the Withheld badge");
-    assert.ok(all.every((d) => !["winners", "errors", "forced_vs_unforced"].includes(attr(d, "data-metric"))));
+  const cards = element("scouting").children.filter((el) => (el.className || "").split(" ").includes("scout") &&
+                                                      !(el.className || "").includes("sides"));
+  assert.strictEqual(cards.length, names.length, "one card per player");
+  cards.forEach((card, k) => {
+    const panel = scouting.players[names[k]];
+    const all = descendants(card);
+    assert.ok(all.some((d) => d.tag === "h3" && d.textContent === page(`personName(${JSON.stringify(names[k])})`)),
+              `${names[k]}: named by where they play`);
+    const tiles = all.filter((d) => (d.className || "").split(" ").includes("metric") && !d.className.includes("heat"));
+    const metrics = ["positioning", "movement"].flatMap((group) => Object.entries(panel[group]))
+      .filter(([metric]) => metric !== "heatmap_seconds");
+    assert.strictEqual(tiles.length, metrics.length, `${names[k]}: a tile per metric`);
+    metrics.forEach(([metric, value], j) => {
+      const label = findClass(tiles[j], "metric-label").textContent;
+      const shown = findClass(tiles[j], "metric-value").textContent;
+      assert.strictEqual(label, page(`METRIC_LABELS[${JSON.stringify(metric)}]`) || metric, `${metric}: its label`);
+      assert.strictEqual(shown, cardValue(metric, value.value), `${metric}: scouting.json's value`);
+    });
+    assert.ok(all.some((d) => d.className === "heatmap"), `${names[k]}: where they stood`);
+    const flag = all.find((d) => (d.className || "").startsWith("trust "));
+    assert.ok(flag && ["Reliable", "Indicative", "Unreliable"].includes(flag.textContent), `${names[k]}: the flag`);
+    const why = findClass(card, "scout-why");
+    assert.ok(why.children.length >= 1 && why.children[0].textContent.startsWith(`${flag.textContent}: `), "its why");
+    const withheld = findClass(card, "withheld");
+    assert.ok(withheld && descendants(withheld).some((d) => d.textContent === "Withheld"), "winners and errors withheld");
+    assert.ok(descendants(withheld).some((d) => d.textContent.startsWith("Why: ")), "with why");
+  });
+  if (scouting.sides) {
+    const sides = element("scouting").children.find((el) => (el.className || "").includes("sides"));
+    assert.ok(descendants(sides).some((d) => d.textContent === "Points won by court end"), "points by court end");
+    assert.ok(descendants(sides).some((d) => d.textContent === "Withheld"), "points by court end withheld");
   }
 }
 
@@ -519,7 +514,7 @@ async function checkClip(index) {
   element("show-all-tags").listeners.change();
   page(`showFrame(${clip.n_frames - 1}, true)`);            // the feed with every listed event, for the checks below
   checkSummary();                                           // session O
-  checkCharts();                                            // session Q
+  checkCards();                                             // session S: P's cards back
 
   if (beforeLog) {
     // Session L: the header line is drawn from the first frame until the log's start, and the side view never

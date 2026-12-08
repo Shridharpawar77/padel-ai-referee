@@ -44,6 +44,7 @@ const LANDING_RING_PX = 5;            // a fitted landing point's ring (radius)
 const MAX_BOUNCES_SHOWN = 4;          // the minimap shows the last 4 bounces...
 const BOUNCE_KEEP_FRAMES = 180;       // ...of the last 6 s (29.97 fps)...
 const BOUNCE_FADE_FRAMES = 90;        // ...fading out over the last 3 s of that
+const HEATMAP_PX_PER_CELL = 4;
 // Session G's clean ball (padel.viz.ball_pieces; the video draws the same, src/padel/viz/render.py): one fitted
 // trail per confirmed piece over the last 0.35 s, fading and tapering from about 6 px to 1 px; one ring where a
 // detection sits on the trail; a floor ellipse at each floor bounce for about 1 s. Sizes in source pixels.
@@ -1335,6 +1336,25 @@ const OUTCOMES_WITHHELD = {
     "rallies); forced against unforced is a judgement call, not computed",
 };
 
+function formatValue(name, value) {
+  if (value === null || value === undefined) {
+    return "n/a";
+  }
+  if (name === "zone_share") {
+    return ["net", "transition", "back"].map((zone) => `${(100 * value[zone]).toFixed(0)}%`).join(" / ");
+  }
+  if (name === "lateral_share") {
+    return `${(100 * value).toFixed(0)}%`;
+  }
+  if (name.endsWith("_m")) {
+    return `${value.toFixed(1)} m`;
+  }
+  if (name === "distance_m_per_min") {
+    return `${value.toFixed(0)} m`;
+  }
+  return typeof value === "number" && !Number.isInteger(value) ? value.toFixed(2) : String(value);
+}
+
 function element(tag, className, text) {
   const el = document.createElement(tag);
   el.className = className;
@@ -1344,203 +1364,94 @@ function element(tag, className, text) {
   return el;
 }
 
-// ------------------------------------------------------------ the players as charts (session Q)
-// One panel per player in the team's colour, the four on the same scales so they compare at a glance: where they stood
-// (a mini court with a light heat map), how they moved (bars, each value written at its bar's end), the distance to
-// the partner, and 100% bars for the shares (time at the net, mid-court and back; movement sideways against forward
-// and back). Each chart carries its trust badge ("Indicative", the reason on hover, focus or tap); a withheld metric
-// draws no chart, only a grey placeholder with its badge. The values are scouting.json's, only rounded for display.
-
-const CHART_W = 260;                  // a chart's width in its own units (the SVG scales to its panel)
-const BAR = { label: 92, length: 120, height: 13, row: 22, valueGap: 5 };   // a bar row: label, bar, value at its end
-const HEAT_CELL_PX = 3;               // the mini court: one heat-map cell (0.5 m) is 3 px, so the court is 60 x 120
-const COURT_PAD_PX = 4;
-const SHARE_ALPHAS = [1, 0.6, 0.3];   // a 100% bar's parts: the team's colour, strong to light
-const SHARE_BAR_H = 14;
-// The share bars sit beside the mini court: their own width is that column's at the narrowest card (290 px), so their
-// labels are drawn at about their real size (an SVG scales its text with its width).
-const SHARE_W = 170;
-const SHARE_CHAR_W = 6.2;             // about one character's width at the labels' 11 px
-const MOVEMENT_BARS = [               // [metric, label, value as written]
-  ["distance_m_per_min", "Distance", (v) => `${v.toFixed(0)} m`],
-  ["sprints_per_min", "Sprints", (v) => v.toFixed(1)],
-  ["accelerations_per_min", "Accelerations", (v) => v.toFixed(0)],
-];
-const percent = (v) => `${(100 * v).toFixed(0)}%`;
-
-// A metric of a player's panel, from its positioning or movement group.
-function playerMetric(panel, name) {
-  return panel.positioning[name] || panel.movement[name];
-}
-
-// The scale shared by the four players: each bar metric's largest value, and the heat map's busiest cell (s).
-function chartScales(players) {
-  const panels = Object.values(players);
-  const max = (name) => Math.max(1e-9, ...panels.map((panel) => playerMetric(panel, name).value || 0));
-  const scales = { heat: Math.max(1e-9, ...panels.flatMap((panel) => panel.positioning.heatmap_seconds.value.flat())) };
-  for (const name of [...MOVEMENT_BARS.map(([metric]) => metric), "partner_distance_m"]) {
-    scales[name] = max(name);
+// The flag a card carries: the trust and reason most of its metrics share.
+function commonTrust(metrics) {
+  const counts = new Map();
+  for (const metric of metrics) {
+    const key = `${metric.trust}\n${metric.reason}`;
+    counts.set(key, (counts.get(key) || 0) + 1);
   }
-  return scales;
+  const [trust, reason] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0].split("\n");
+  return { trust, reason };
 }
 
-// A small trust badge with its reason in a tooltip: "Indicative", "Withheld".
-function trustBadge(trust, reason, words = null) {
-  const badge = element("button", `trust ${trust} has-tip`);
-  badge.type = "button";
-  badge.append(words || TRUST_WORDS[trust] || trust, element("span", "tip", capital(reason)));
-  return badge;
+function flagPill(trust, words) {
+  return element("span", `trust ${trust}`, words || TRUST_WORDS[trust] || trust);
 }
 
-// A chart's card: its one-line title, its badge, and the chart.
-function chartCard(title, badge, chart) {
-  const card = element("div", "chart");
-  const head = element("div", "chart-head");
-  head.append(element("h4", "chart-title", title), badge);
-  card.append(head, chart);
-  return card;
-}
-
-// The badge for metrics drawn together: their shared trust (the least trusted), every reason they give, once.
-function groupBadge(metrics) {
-  const order = ["unreliable", "indicative", "reliable"];
-  const trust = order.find((level) => metrics.some((metric) => metric.trust === level)) || metrics[0].trust;
-  const reasons = [...new Set(metrics.flatMap((metric) => metric.reason.split("; ")))];
-  return trustBadge(trust, reasons.join("; "));
-}
-
-function svgText(x, y, text, attributes = {}) {
-  const el = svgElement("text", { x, y, ...attributes });
-  el.textContent = text;
-  return el;
-}
-
-// Bars on the shared scales, one row each: the label, the bar in the team's colour, the value at its end.
-// rows: [{ metric, label, value, text }].
-function barChart(rows, colour, scales) {
-  const height = rows.length * BAR.row;
-  const svg = svgElement("svg", { class: "bars", viewBox: `0 0 ${CHART_W} ${height}`, role: "img" });
-  rows.forEach((row, k) => {
-    const y = k * BAR.row + (BAR.row - BAR.height) / 2;
-    const length = (BAR.length * row.value) / scales[row.metric];
-    svg.append(svgText(0, y + BAR.height - 2, row.label, { class: "bar-label" }),
-               svgElement("rect", { x: BAR.label, y, width: length, height: BAR.height, rx: 3, fill: colour,
-                                    "data-metric": row.metric, "data-value": row.value }),
-               svgText(BAR.label + length + BAR.valueGap, y + BAR.height - 2, row.text,
-                       { class: "bar-value", "data-metric": row.metric }));
-  });
-  svg.setAttribute("aria-label", rows.map((row) => `${row.label} ${row.text}`).join(", "));
-  return svg;
-}
-
-// A 100% bar: its parts in the team's colour, strong to light, each labelled under its start with its share; a label
-// that would run past the chart's end goes on a second line, ending at the chart's end.
-// parts: [{ key, label, value }] with values that add up to 1.
-function shareBar(metric, parts, colour) {
-  const svg = svgElement("svg", { class: "share", viewBox: `0 0 ${SHARE_W} ${SHARE_BAR_H + 30}`, role: "img" });
-  let x = 0;
-  let labelEnd = -Infinity;
-  parts.forEach((part, k) => {
-    const width = SHARE_W * part.value;
-    svg.append(svgElement("rect", { x, y: 0, width, height: SHARE_BAR_H, fill: tint(colour, SHARE_ALPHAS[k]),
-                                    "data-metric": metric, "data-part": part.key, "data-value": part.value }));
-    const text = `${part.label} ${percent(part.value)}`;
-    const at = Math.max(x, labelEnd + 5);           // a label never runs into the one before it
-    const fits = at + SHARE_CHAR_W * text.length <= SHARE_W;
-    svg.append(svgText(fits ? at : SHARE_W, SHARE_BAR_H + (fits ? 13 : 27), text, { class: "share-label",
-                       "text-anchor": fits ? "start" : "end", "data-metric": metric, "data-part": part.key }));
-    labelEnd = fits ? at + SHARE_CHAR_W * text.length : labelEnd;
-    x += width;
-  });
-  svg.setAttribute("aria-label", parts.map((part) => `${part.label} ${percent(part.value)}`).join(", "));
-  return svg;
-}
-
-// Where they stood: the court from above (near end at the bottom, as the camera sees it), each 0.5 m cell shaded in
-// the team's colour by the seconds spent there, on the four players' one scale (the busiest cell of any of them). The
-// shade is the square root of the share of that peak, so the cells a player passes through still show.
-function miniCourt(heatmap, colour, peak) {
+function heatmapCanvas(heatmap) {
+  // Rows run from y = 0 (near end) upwards; draw the near end at the bottom.
   const rows = heatmap.value.length;
   const cols = heatmap.value[0].length;
-  const [w, h] = [cols * HEAT_CELL_PX, rows * HEAT_CELL_PX];
-  const svg = svgElement("svg", { class: "mini-court", viewBox: `0 0 ${w + 2 * COURT_PAD_PX} ${h + 2 * COURT_PAD_PX}`,
-                                  role: "img", "aria-label": "Where they stood on the court" });
-  svg.append(svgElement("rect", { x: COURT_PAD_PX, y: COURT_PAD_PX, width: w, height: h, class: "court-floor" }));
+  const canvas = document.createElement("canvas");
+  canvas.width = cols * HEATMAP_PX_PER_CELL;
+  canvas.height = rows * HEATMAP_PX_PER_CELL;
+  canvas.className = "heatmap";
+  canvas.title = `Heatmap (${heatmap.trust}): ${heatmap.reason}`;
+  const ctx = canvas.getContext("2d");
+  const peak = Math.max(...heatmap.value.flat(), 1e-9);
   heatmap.value.forEach((row, r) => row.forEach((seconds, c) => {
-    if (seconds > 0) {
-      svg.append(svgElement("rect", { x: COURT_PAD_PX + c * HEAT_CELL_PX, y: COURT_PAD_PX + (rows - 1 - r) * HEAT_CELL_PX,
-                                      width: HEAT_CELL_PX, height: HEAT_CELL_PX, fill: colour,
-                                      "fill-opacity": Math.sqrt(Math.min(1, seconds / peak)).toFixed(3),
-                                      "data-seconds": seconds,
-                                      "data-cell": `${r},${c}` }));
-    }
+    ctx.fillStyle = `rgba(214, 40, 40, ${seconds / peak})`;
+    ctx.fillRect(c * HEATMAP_PX_PER_CELL, (rows - 1 - r) * HEATMAP_PX_PER_CELL, HEATMAP_PX_PER_CELL, HEATMAP_PX_PER_CELL);
   }));
-  const toY = (m) => COURT_PAD_PX + h - (m / COURT.length) * h;
-  const lines = [[0, COURT.serviceNear, COURT.width, COURT.serviceNear], [0, COURT.serviceFar, COURT.width, COURT.serviceFar],
-                 [COURT.width / 2, COURT.serviceNear, COURT.width / 2, COURT.serviceFar]];
-  for (const [x1, y1, x2, y2] of lines) {
-    svg.append(svgElement("line", { x1: COURT_PAD_PX + (x1 / COURT.width) * w, y1: toY(y1),
-                                    x2: COURT_PAD_PX + (x2 / COURT.width) * w, y2: toY(y2), class: "court-line" }));
-  }
-  svg.append(svgElement("rect", { x: COURT_PAD_PX, y: COURT_PAD_PX, width: w, height: h, class: "court-edge" }),
-             svgElement("line", { x1: COURT_PAD_PX - 2, y1: toY(COURT.net), x2: COURT_PAD_PX + w + 2, y2: toY(COURT.net),
-                                  class: "court-net" }));
-  return svg;
+  return canvas;
 }
 
-// A withheld metric: no chart, a grey placeholder with the "Withheld" badge and its reason in the tooltip.
-function withheldChart(title, reason) {
-  const card = element("div", "chart withheld");
-  const head = element("div", "chart-head");
-  head.append(element("h4", "chart-title", title), trustBadge("unreliable", reason, "Withheld"));
-  card.append(head, element("div", "chart-placeholder", "Not shown"));
-  return card;
-}
-
-// One player's panel: name and team colour, then their charts.
-function playerPanel(name, panel, scales) {
-  const colour = playerColour({ name });
+// Session O: one card per player, named by where they play in this rally: the metrics as tiles, the trust flag and
+// its why once (with any reason a metric adds), and the winners and errors "Withheld", with why (session I).
+function playerCard(name, panel) {
   const card = element("article", "card scout");
-  card.dataset.player = name;
   const head = element("div", "scout-head");
   const dot = element("span", "team-dot");
-  dot.style.background = colour;
-  head.append(dot, element("h3", "", personName(name)),
-              element("span", "scout-sub", `${clock(panel.tracked_seconds)} tracked`));
-  const heat = panel.positioning.heatmap_seconds;
-  const zones = panel.positioning.zone_share;
-  const lateral = panel.movement.lateral_share;
-  const moves = MOVEMENT_BARS.map(([metric, label, text]) => ({ metric, label, value: playerMetric(panel, metric).value,
-                                                                text: text(playerMetric(panel, metric).value) }));
-  const partner = panel.positioning.partner_distance_m;
-  const charts = element("div", "charts");
-  charts.append(
-    chartCard("Where they stood", trustBadge(heat.trust, heat.reason), miniCourt(heat, colour, scales.heat)),
-    chartCard("Time by zone", trustBadge(zones.trust, zones.reason), shareBar("zone_share",
-      [["net", "Net"], ["transition", "Mid"], ["back", "Back"]].map(([key, label]) => ({ key, label,
-                                                                                       value: zones.value[key] })), colour)),
-    chartCard("Moving sideways", trustBadge(lateral.trust, lateral.reason), shareBar("lateral_share",
-      [{ key: "sideways", label: "Sideways", value: lateral.value },
-       { key: "forward_back", label: "Forward, back", value: 1 - lateral.value }], colour)),
-    chartCard("Per minute", groupBadge(MOVEMENT_BARS.map(([metric]) => playerMetric(panel, metric))),
-              barChart(moves, colour, scales)),
-    chartCard("Distance to partner", trustBadge(partner.trust, partner.reason), barChart([{ metric: "partner_distance_m",
-      label: "Average", value: partner.value, text: `${partner.value.toFixed(1)} m` }], colour, scales)),
-    withheldChart(METRIC_LABELS.outcomes, OUTCOMES_WITHHELD.reason));
-  card.append(head, charts);
+  dot.style.background = playerColour({ name });
+  const metrics = ["positioning", "movement"].flatMap((group) => Object.entries(panel[group]))
+    .filter(([metric]) => metric !== "heatmap_seconds");
+  const flag = commonTrust(metrics.map(([, value]) => value));
+  head.append(dot, element("h3", "", personName(name)), flagPill(flag.trust));
+  const tiles = element("div", "metrics");
+  tiles.append(...metrics.map(([metric, value]) => metricTile(metric, value)));
+  const where = element("div", "metric heat");
+  where.append(element("span", "metric-label", "Where they stood"), heatmapCanvas(panel.positioning.heatmap_seconds));
+  tiles.append(where);
+  const why = element("div", "scout-why");
+  why.append(element("p", "", `${TRUST_WORDS[flag.trust] || flag.trust}: ${flag.reason}.`),
+             ...extraReasons(metrics, flag).map((text) => element("p", "", text)));
+  const withheld = element("div", "withheld");
+  withheld.append(element("span", "metric-label", METRIC_LABELS.outcomes), flagPill("unreliable", "Withheld"),
+                  element("p", "scout-why", `Why: ${OUTCOMES_WITHHELD.reason}.`));
+  card.append(head, element("p", "scout-sub", `${panel.tracked_seconds.toFixed(0)} s tracked across the video`),
+              tiles, why, withheld);
   return card;
 }
 
-// Points won by court end: a 100% bar when the referee has called points, else withheld (it calls none today).
-function sidesPanel(sides) {
+function metricTile(name, metric) {
+  const tile = element("div", name === "zone_share" ? "metric wide" : "metric");
+  tile.append(element("span", "metric-label", METRIC_LABELS[name] || name),
+              element("span", "metric-value", formatValue(name, metric.value)));
+  return tile;
+}
+
+// What a metric's reason adds to the card's (its other clauses), or its own flag where that differs.
+function extraReasons(metrics, flag) {
+  const shared = flag.reason.split("; ");
+  return metrics.filter(([, value]) => value.reason !== flag.reason || value.trust !== flag.trust)
+    .map(([metric, value]) => {
+      const extra = value.reason.split("; ").filter((clause) => !shared.includes(clause)).join("; ");
+      const trust = value.trust !== flag.trust ? `${TRUST_WORDS[value.trust] || value.trust}: ` : "also ";
+      return `${METRIC_LABELS[metric] || metric}: ${trust}${extra || value.reason}.`;
+    });
+}
+
+function sidesCard(sides) {
   const card = element("article", "card scout sides");
-  if (!sides.value.points) {
-    card.append(withheldChart("Points won by court end", OUTCOMES_WITHHELD.reason));
-    return card;
-  }
-  const parts = ["near", "far"].map((key) => ({ key, label: capital(key), value: sides.value[key] / sides.value.points }));
-  card.append(chartCard("Points won by court end", trustBadge(sides.trust, sides.reason),
-                        shareBar("sides", parts, CANT_TELL_COLOUR)));
+  const head = element("div", "scout-head");
+  const value = sides.value;
+  const called = value.points ? { ...sides, value: `near ${value.near} / far ${value.far} of ${value.points}` }
+    : OUTCOMES_WITHHELD;
+  head.append(element("h3", "", "Points won by court end"),
+              called === OUTCOMES_WITHHELD ? flagPill("unreliable", "Withheld") : flagPill(called.trust));
+  card.append(head, element("p", "metric-value big", called === OUTCOMES_WITHHELD ? "Withheld" : called.value),
+              element("p", "scout-why", `Why: ${called.reason}`));
   return card;
 }
 
@@ -1548,16 +1459,17 @@ function renderScouting() {
   const container = byId("scouting");
   container.replaceChildren();
   if (state.scouting.status === "pending") {
-    byId("scouting-scope").textContent = "Pending: no scouting file yet.";
+    byId("scouting-scope").textContent = "Scouting pending: the pipeline has not written its scouting file yet.";
     return;
   }
-  byId("scouting-scope").textContent = "Across every live rally of the video";
-  const scales = chartScales(state.scouting.players);
+  byId("scouting-scope").textContent = "Measured across every live rally in the video, not only this one " +
+    "(highlights show a selection of points, not the whole match). Each player is named by where they play in this " +
+    "rally; every number carries a flag for how far it can be trusted.";
   for (const [name, panel] of Object.entries(state.scouting.players)) {
-    container.append(playerPanel(name, panel, scales));
+    container.append(playerCard(name, panel));
   }
   if (state.scouting.sides) {
-    container.append(sidesPanel(state.scouting.sides));
+    container.append(sidesCard(state.scouting.sides));
   }
 }
 
@@ -2858,8 +2770,8 @@ function renderAdvanced(base) {
 // anywhere else closes the open ones.
 function wireTips() {
   document.addEventListener("click", (event) => {
-    const info = event.target.closest ? event.target.closest(".info, .has-tip") : null;
-    for (const open of document.querySelectorAll(".info.open, .has-tip.open")) {
+    const info = event.target.closest ? event.target.closest(".info") : null;
+    for (const open of document.querySelectorAll(".info.open")) {
       if (open !== info) {
         open.classList.remove("open");
       }
