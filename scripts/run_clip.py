@@ -1,9 +1,10 @@
 """One video in, the demo page's files out (session M): the web app's entry point, a thin wrapper around
 scripts/run_video.py.
 
-1. scripts/run_video.py's stages, unchanged and in its order: the frozen pipeline with its rules for a video
-   nobody labelled (its docstring says which), ending with build_demo.py's clips (overlay.json, events.json,
-   scouting.json, and the 720p clip encoded for the web with its index at the front, padel.viz.media.cut_clip).
+1. scripts/run_video.py's stages, in its order: the frozen pipeline with its rules for a video nobody labelled (its
+   docstring says which), ending with build_demo.py's clips (overlay.json, events.json, scouting.json, and the 720p
+   clip encoded for the web with its index at the front, padel.viz.media.cut_clip). Session S: a clip for every
+   rally with a log (build_demo.py --every-rally), where run_video.py keeps the demo's rule (the 3 longest).
 2. No court, no guess: the court fit runs with its fallback on (fit_court.py --court-fallback, session N: a second
    try only on shots the frozen fit found no court on, never with a looser bound; session P: every frozen sample is
    first checked line by line, and one with a painted line off paint counts as not ok); right after it, the run stops
@@ -56,6 +57,7 @@ NOT_CLOSE_ENOUGH = ("I found court lines, but couldn't match them to a padel cou
 PAGE_STAGE = "page_data"
 OVERLAY_STAGE = "overlay_video"
 COURT_STAGE = "fit_court"          # the stage after which the court check runs
+DEMO_STAGE = "demo"                # run_video.py's page builder (build_demo.py)
 OVERLAY_CRF = 23                   # x264's default quality: the download is for watching, not for measuring
 
 
@@ -65,9 +67,12 @@ def stage_names() -> list[str]:
 
 
 def clip_stages(video: Path, out: Path, prefix: str, workers: int) -> list[tuple[str, list[str]]]:
-    """The run's stages: run_video.py's with the court fallback on (the app's runs only), then the page data and
-    the overlay video (run here, no script)."""
-    return stages(video, out, prefix, workers, court_fallback=True) + [(PAGE_STAGE, []), (OVERLAY_STAGE, [])]
+    """The run's stages: run_video.py's with the court fallback on (the app's runs only) and, session S, a clip page
+    for every rally (build_demo.py --every-rally: before, the 3 longest), then the page data and the overlay video
+    (run here, no script)."""
+    runs = [(name, command + ["--every-rally"] if name == DEMO_STAGE else command)
+            for name, command in stages(video, out, prefix, workers, court_fallback=True)]
+    return runs + [(PAGE_STAGE, []), (OVERLAY_STAGE, [])]
 
 
 def calibrated_share(summary_csv: Path) -> tuple[int, int]:

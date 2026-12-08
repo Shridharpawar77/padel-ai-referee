@@ -108,3 +108,21 @@ def eligible_shots(shots: list[dict], live_ids: set[int], verdicts: dict[int, st
 def choose_clips(eligible: list[dict]) -> tuple[list[dict], list[dict]]:
     """(the MAIN_CLIPS demo clips, the next SPARE_CLIPS spares) from eligible_shots' list."""
     return eligible[:MAIN_CLIPS], eligible[MAIN_CLIPS:MAIN_CLIPS + SPARE_CLIPS]
+
+
+# Session S: the web app's runs cut a clip page for every rally, so a run's match view can open each one and name the
+# team on each side (before, only the 3 longest had a page). The demo's and run_video.py's rule above is unchanged.
+EVERY_RALLY_TEXT = ("the web app's run: every live shot with a rally log is a clip, in time order (session S); "
+                    "no length or court rule, since the match view lists every rally anyway")
+
+
+def every_rally_shots(shots: list[dict], rally_ids: set[int], verdicts: dict[int, str], fps: Fraction) -> list[dict]:
+    """Every shot with a rally log, in time order, as eligible_shots' dicts (split "unseen": another video).
+
+    shots: shots.json entries (start_frame, end_frame exclusive); rally_ids: the shot ids with a rally log
+    (derived/events/rallies/shot_NNN.json); verdicts: the court fits' own verdicts, kept in the entry for the page."""
+    chosen = [{"shot_id": shot["shot_id"], "start_frame": shot["start_frame"], "end_frame": shot["end_frame"],
+               "seconds": round(float((shot["end_frame"] - shot["start_frame"]) / fps), 2), "split": "unseen",
+               "court_verdict": verdicts.get(shot["shot_id"])}
+              for shot in shots if shot["shot_id"] in rally_ids]
+    return sorted(chosen, key=lambda s: s["start_frame"])

@@ -173,12 +173,13 @@ def test_the_line_check_is_off_in_run_videos_stages(tmp_path):
 
 
 def test_the_fallback_is_on_in_the_apps_runs_and_off_in_run_videos_default(tmp_path):
+    # Session S: the app's demo stage also cuts a page for every rally (--every-rally); run_video.py's does not.
     frozen = dict(load_script("run_video").stages(tmp_path / "v.mp4", tmp_path / "run", "p_", 4))
     app = dict(load_script("run_clip").clip_stages(tmp_path / "v.mp4", tmp_path / "run", "p_", 4))
     assert "--court-fallback" not in frozen["fit_court"] and "--court-fallback" in app["fit_court"]
-    assert {k: v for k, v in app.items() if k != "fit_court"} == {**{k: v for k, v in frozen.items()
-                                                                     if k != "fit_court"},
-                                                                  "page_data": [], "overlay_video": []}
+    assert "--every-rally" not in frozen["demo"] and app["demo"] == frozen["demo"] + ["--every-rally"]
+    assert {k: v for k, v in app.items() if k not in ("fit_court", "demo")} == {
+        **{k: v for k, v in frozen.items() if k not in ("fit_court", "demo")}, "page_data": [], "overlay_video": []}
 
 
 def write_court(run, rows: list[tuple[int, float]], made_a_court: bool) -> None:

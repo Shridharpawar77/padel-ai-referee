@@ -37,6 +37,14 @@ def test_without_a_court_the_run_stops_with_the_plain_message(tmp_path):
     assert stopped["calibrated"] == "0 of 2 live shots"
 
 
+def test_the_fit_works_on_the_longest_rallies_first():
+    # Session S: an app run has a clip for every rally; the whole-rally fit takes the longest first.
+    run_fit = load_script("run_fit")
+    clips = [{"id": "a", "n_frames": 300}, {"id": "b", "n_frames": 900}, {"id": "c", "n_frames": 300},
+             {"id": "d", "n_frames": 600}]
+    assert [c["id"] for c in run_fit.fit_order(clips)] == ["b", "d", "a", "c"]
+
+
 def test_the_stages_end_with_the_page_data_and_the_overlay_video():
     names = run_clip.stage_names()
     assert names[0] == "detect_shots" and names[-3:] == ["demo", "page_data", "overlay_video"]

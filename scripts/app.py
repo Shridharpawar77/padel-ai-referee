@@ -344,7 +344,7 @@ def finish(folder: Path, code: int) -> None:
     clips = json.loads((folder / "demo" / "data" / "clips.json").read_text())["clips"]
     if not clips:
         write_state(folder, state="no_clip", ended=time.time(), message=(
-            "No shot met the page's rule: live play from the broadcast camera, its court found, at least 6 s."))
+            "No shot had a rally log for the page: live play from the broadcast camera, its court found."))
         return
     write_state(folder, state="done", ended=time.time(), clips=len(clips), fit="running")
     start_fit(folder)

@@ -39,8 +39,8 @@ from padel.viz.ball_track import display_ball
 from padel.viz.tags import mark_tags
 from padel.viz.side_view import hit_heights, side_view
 from padel.viz.view3d import view3d_block
-from padel.viz.clips import (RULE_TEXT, SPLIT_LABELS, choose_clips, eligible_shots, not_a_point,
-                             read_court_verdicts, self_check_verdicts)
+from padel.viz.clips import (EVERY_RALLY_TEXT, RULE_TEXT, SPLIT_LABELS, choose_clips, eligible_shots,
+                             every_rally_shots, not_a_point, read_court_verdicts, self_check_verdicts)
 from padel.viz.events_data import build_events, parse_logs
 from padel.viz.inputs import InputLog, read_ball, read_json, read_names
 from padel.viz.media import check_first_frame, cut_clip, probe_clip
@@ -179,6 +179,11 @@ def build_clip(clip: dict, derived: Path, with_c3: bool, demo: Path = DEMO) -> d
     return log.files
 
 
+def rally_shot_ids(derived: Path) -> set[int]:
+    """The shot ids with a rally log (derived/events/rallies/shot_NNN.json)."""
+    return {int(path.stem.split("_")[1]) for path in (derived / "events" / "rallies").glob("shot_*.json")}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--data", type=Path, default=REPO / "data", help="the pipeline's data folder (read only)")
@@ -190,6 +195,8 @@ def main() -> None:
                         help="another match: no split rule, court fits judged by their own check")
     parser.add_argument("--label", help="how another match's clips are named, e.g. 'Kuwait 2026: another match, "
                                         "never tuned on'")
+    parser.add_argument("--every-rally", action="store_true",
+                        help="with --unseen: a clip for every shot with a rally log (the web app's runs, session S)")
     args = parser.parse_args()
     derived = args.data / "derived"
     set_derived_dir(derived)
@@ -206,6 +213,8 @@ def main() -> None:
         found = eligible_shots(shots_file()["shots"], set(candidate_live_shot_ids()), verdicts, fps, args.unseen,
                                split, left_out)
         chosen, spare = choose_clips(found)
+        if args.every_rally:          # session S: every rally of an app run gets its page (no spares)
+            chosen, spare = every_rally_shots(shots_file()["shots"], rally_shot_ids(derived), verdicts, fps), []
         main_clips, spares, eligible = main_clips + chosen, spares + spare, eligible + found
         clips += [clip_entry(shot, rank, fps, args.prefix, args.label) for rank, shot in enumerate(chosen, start=1)]
     inputs = {}
@@ -214,7 +223,7 @@ def main() -> None:
         inputs[clip["id"]] = build_clip(clip, derived, args.with_c3, args.demo_out)
         print(f"{clip['id']}: {clip['media_check']['ffprobe']['size_bytes'] / 1e6:.1f} MB, "
               f"first frame offset {clip['media_check']['first_frame']['best_offset']}")
-    meta = make_meta(rule=RULE_TEXT, chosen=main_clips, spares=spares, eligible_count=len(eligible),
+    meta = make_meta(rule=EVERY_RALLY_TEXT if args.every_rally else RULE_TEXT, chosen=main_clips, spares=spares, eligible_count=len(eligible),
                      left_out_not_a_point=sorted(left_out), with_c3=args.with_c3, inputs=inputs)
     save_json_atomic(args.demo_out / "data" / "clips.json", {"meta": meta, "clips": clips})
     print("clips:", [c["id"] for c in clips], "spares:", [s["shot_id"] for s in spares])

@@ -1,6 +1,7 @@
 """The whole-rally fit for an app run's clips, after its results are already open (session M; display only).
 
-For each clip of <run>/demo/data/clips.json, in order:
+For each clip of <run>/demo/data/clips.json, the longest first (session S: a run has a clip for every rally now,
+and the longest rallies gain most from the fit):
 1. session K's fit (scripts/v2_demo_fit.py, its maths unchanged) into <run>/fits/<clip>.json, with up to
    FIT_WORKERS of its chains solved at once, stopped at FIT_LIMIT_S; v2_demo_fit.py writes the file after every
    chain, so a fit stopped at its limit keeps the chains it finished ("finished": false), and the page's caption
@@ -100,6 +101,11 @@ def show_fit(run: Path, clip: dict) -> None:
     save_json_atomic(data / clip["id"] / "overlay.json", overlay)
 
 
+def fit_order(clips: list[dict]) -> list[dict]:
+    """The clips the fit works on, the longest first (equal lengths keep clips.json's order)."""
+    return sorted(clips, key=lambda clip: -clip["n_frames"])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--run", type=Path, required=True, help="the app run's folder")
@@ -110,7 +116,7 @@ def main() -> None:
     run = args.run.resolve()
     clips = json.loads((run / "demo" / "data" / "clips.json").read_text())["clips"]
     state = {"state": "running", "limit_s": args.limit_s, "clips": {c["id"]: {"state": "waiting"} for c in clips}}
-    for clip in clips:
+    for clip in fit_order(clips):
         state["clips"][clip["id"]] = {"state": "fitting", "started": time.time()}
         write_state(run, state)
         result = fit_clip(run, clip["id"], args.limit_s, args.workers)

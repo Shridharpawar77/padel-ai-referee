@@ -46,3 +46,13 @@ def test_shots_the_reviewer_marked_as_not_a_point_are_left_out():
     eligible = eligible_shots(shots, {1, 2, 8}, {1: "ok", 2: "ok", 8: "ok"}, FPS, left_out=left_out)
     assert [s["shot_id"] for s in eligible] == [1]
     assert not_a_point({}, []) == set()            # a video nobody reviewed: nothing left out
+
+
+def test_an_app_run_has_a_clip_for_every_shot_with_a_rally_log_in_time_order():
+    # Session S (build_demo.py --every-rally, the web app's runs): no length, court or live rule beyond the log.
+    from padel.viz.clips import every_rally_shots
+    shots = [shot(1, 900, 3.0), shot(2, 0, 20.0), shot(3, 400, 10.0), shot(4, 1500, 8.0)]
+    chosen = every_rally_shots(shots, rally_ids={1, 2, 3}, verdicts={2: "ok (self-check)"}, fps=FPS)
+    assert [s["shot_id"] for s in chosen] == [2, 3, 1]                  # every rally log, by time; 4 has no log
+    assert chosen[0]["split"] == "unseen" and chosen[0]["court_verdict"] == "ok (self-check)"
+    assert chosen[2]["seconds"] == 3.0 and chosen[1]["court_verdict"] is None
