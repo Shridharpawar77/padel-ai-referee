@@ -2399,3 +2399,44 @@ nothing under demo/data/, results/, labels/, configs/ or data/derived/events/ ch
   first tag where the clip has no play before the log.
 - **The rally-stats line** moved from the video's panel to the feed's head, updating with the video (the function and
   its test unchanged).
+
+### Item 4: match results on top
+
+- **A rally of a match is a rally log** of one of its clips (events.json's `rally_stats`); its length, hits and bounces
+  are that log's own counts, and its point is the `rally_outcome` call of the outcome row inside its frames, the same
+  call the rally's Point card reads. Verdict: "called" only when the call is decided (the pipeline decides at 0.90 or
+  above), "leans" when it abstains with a leaning, "Can't tell" otherwise. Nothing is recomputed or re-thresholded.
+- **Teams across rallies:** a point is called for a side (near or far), and teams change ends, so the scoreboard needs
+  the team on that side in that rally. padel.scouting.identity names the darker shirts team_A and the lighter team_B,
+  the same in every rally of one video, so the scoreboard says "Dark shirts" and "Light shirts" in the overlay's two
+  team colours. The side's team is read from the rally log's racket hits (each named hitter on its side is a vote: one
+  number, A's lead near minus its lead far); the page test reads it independently from each clip's overlay players
+  (their usual slot) and the two agree on all 8 demo clips. With no named hit the rally counts as "Can't tell".
+- **The scoreboard keeps three numbers apart** (called, leans, Can't tell) and never adds them; the columns' swatches
+  are the strip's colours, so the strip needs no legend; the ⓘ says "Called only at 0.90 or above" and that a leaning
+  is not a point.
+- **The strip:** one block per rally in time order, flex-grown by its length (at least 44 px so its number and length
+  fit), solid team colour when called, the team colour at 35% when it leans, grey for Can't tell; its tooltip says the
+  call ("Rally 3 · 0:17 · Leans dark shirts · 0.17"). A click opens that rally below (on the front: its page).
+- **Where:** a run's page opens on its match (its video's name and length from the app's own status route, the rallies
+  from its clips); the demo's front shows the Rotterdam final (its 6 clips, by source time) and Kuwait (its 2) above
+  the rally cards, under "Highlights, not whole matches"; a sample match (`#match=<id>`) opens like a run.
+- **The rally's own cards stay above its video, smaller:** a value and one short line; the rest (why a call has no
+  leaning, "looks like a return", the 0.90 rule) moved into each card's ⓘ.
+
+### Item 5: the players as charts
+
+- **What scouting.json holds** (per player, across every live rally of the video): a 40 x 20 heat map of seconds per
+  0.5 m cell, zone shares (net, mid-court, back), the distance to the partner, distance, sprints and accelerations per
+  minute, the share of movement sideways, the seconds tracked; winners and errors (withheld since session I); points
+  won by court end (withheld while no point is called).
+- **Picked per metric:** a mini court with a light heat map in the team's colour (the shade is the square root of the
+  share of the busiest cell of the four players, so cells a player only passes through still show; the scale is one
+  for all four); bars for distance, sprints and accelerations per minute and for the distance to the partner, each
+  value written at its bar's end, each metric on one scale shared by the four players; 100% bars for time by zone and
+  for moving sideways against forward and back, each part labelled with its share. No pies, no 3D, no legend.
+- **Badges:** each chart carries its metric's trust ("Indicative", the reason in a tooltip that opens on hover, focus
+  or tap); the three movement bars share one badge with every reason they give. Winners and errors and points by court
+  end draw no chart: a grey placeholder with the "Withheld" badge and session I's reason.
+- **Readable at the narrowest card:** the share bars sit beside the mini court, so their SVG is drawn at that column's
+  width (an SVG scales its text with its width); a label that would run past the end goes on a second line.

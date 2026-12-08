@@ -295,6 +295,159 @@ function checkRawDetections() {
   element("show-raw").checked = false;
 }
 
+// Session Q: the match view against the rallies' own data. Each rally's expected verdict is read here from its clip's
+// events.json (the point's call inside the rally's frames) and the team on that side from its overlay.json's players
+// (the slot each named player has on most frames), independently of the page, which reads the side's team from the
+// hits; then the strip's blocks (one per rally, in order, coloured by the verdict), the scoreboard's numbers (kept
+// apart: called, leans, can't tell) and the totals row. A leaning is never shown as a called point.
+const readDemo = (rel) => JSON.parse(fs.readFileSync(path.join(DEMO, rel), "utf8"));
+
+function overlayTeams(overlay) {
+  const counts = new Map();
+  for (const entry of overlay.players) {
+    for (const player of entry.players) {
+      if (player.name && player.slot) {
+        const slots = counts.get(player.name) || new Map();
+        slots.set(player.slot, (slots.get(player.slot) || 0) + 1);
+        counts.set(player.name, slots);
+      }
+    }
+  }
+  const sideOf = (letter) => {
+    const name = [...counts.keys()].find((n) => n.startsWith(`team_${letter}`));
+    return name ? [...counts.get(name).entries()].sort((a, b) => b[1] - a[1])[0][0].split("_")[0] : null;
+  };
+  return { near: ["A", "B"].find((l) => sideOf(l) === "near") || null, far: ["A", "B"].find((l) => sideOf(l) === "far") || null };
+}
+
+function expectedRallies(clips) {
+  return clips.flatMap((clip) => {
+    const base = clip.base || "";
+    const events = readDemo(`${base}data/${clip.id}/events.json`);
+    const teams = overlayTeams(readDemo(`${base}data/${clip.id}/overlay.json`));
+    return events.rally_stats.rallies.map((rally) => {
+      const outcome = events.rows.find((row) => row.event === "outcome" && rally.start <= row.frame && row.frame <= rally.end);
+      const call = outcome ? outcome.calls.find((c) => c.kind === "rally_outcome") : null;
+      const side = !call ? null : call.decision !== "abstain" ? call.decision : (call.leaning || "").split(" ")[0] || null;
+      const team = side ? teams[side] : null;
+      const last = rally.steps[rally.steps.length - 1];
+      return { team, verdict: !team ? "cant" : call.decision !== "abstain" ? "called" : "leans", decision: call && call.decision,
+               seconds: (rally.end - rally.start) / events.rally_stats.fps,
+               hits: last ? last.hits.A + last.hits.B + (last.hits["?"] || 0) : 0,
+               bounces: last ? last.bounces.near + last.bounces.far : 0 };
+    });
+  });
+}
+
+async function checkMatch(title, clips) {
+  sandbox.testClips = clips;
+  const rallies = await page("loadMatchRallies(testClips)");
+  const expected = expectedRallies(clips);
+  assert.strictEqual(rallies.length, expected.length, `${title}: one rally per rally log`);
+  rallies.forEach((rally, k) => {
+    const want = expected[k];
+    assert.strictEqual(rally.team, want.team, `${title} rally ${k + 1}: the side's team`);
+    assert.strictEqual(rally.verdict, want.verdict, `${title} rally ${k + 1}: called, leans or can't tell`);
+    assert.ok(rally.verdict !== "called" || want.decision !== "abstain", `${title} rally ${k + 1}: a leaning is not a call`);
+    assert.ok(Math.abs(rally.seconds - want.seconds) < 1e-9 && rally.hits === want.hits && rally.bounces === want.bounces);
+  });
+  sandbox.testMatch = { title, facts: "", rallies };
+  const block = page("matchBlock(testMatch, () => {})");
+  const strip = descendants(block).filter((d) => (d.className || "").split(" ").includes("strip-block"));
+  const colours = page("TEAM_COLOURS");
+  const rgba = (hex) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")}, 0.35)`;
+  assert.strictEqual(strip.length, expected.length, `${title}: one block per rally`);
+  strip.forEach((el, k) => {
+    const want = expected[k];
+    const colour = want.verdict === "cant" ? page("CANT_TELL_COLOUR") : want.verdict === "called" ?
+      colours[`team_${want.team}`] : rgba(colours[`team_${want.team}`]);
+    assert.strictEqual(el.style.background, colour, `${title} block ${k + 1}: its colour`);
+    assert.strictEqual(el.dataset.verdict, want.verdict);
+    assert.strictEqual(el.style.flexGrow, String(want.seconds), `${title} block ${k + 1}: as wide as the rally is long`);
+    assert.strictEqual(findClass(el, "strip-number").textContent, String(k + 1));
+  });
+  const count = (team, verdict) => expected.filter((r) => r.team === team && r.verdict === verdict).length;
+  const numbers = descendants(block).filter((d) => (d.className || "").split(" ").includes("sb-num")).map((d) => d.textContent);
+  assert.strictEqual(JSON.stringify(numbers), JSON.stringify([count("A", "called"), count("A", "leans"), count("B", "called"),
+    count("B", "leans"), expected.filter((r) => r.verdict === "cant").length].map(String)), `${title}: the scoreboard`);
+  const sum = (key) => expected.reduce((n, r) => n + r[key], 0);
+  assert.ok(findClass(block, "match-totals").textContent.startsWith(`Shots ${sum("hits")} · Bounces ${sum("bounces")} ·`));
+  return expected;
+}
+
+async function checkMatches() {
+  const groups = page("demoMatches(state.demoClips)");
+  assert.strictEqual(JSON.stringify(groups.map((g) => g.clips.length)), "[6,2]", "Rotterdam's 6 rallies and Kuwait's 2");
+  for (const group of groups) {
+    const ids = group.clips.map((clip) => clip.id).join(", ");
+    const expected = await checkMatch(group.title, group.clips);
+    console.log(`match ok: ${group.title} (${ids}): ${expected.map((r) => r.verdict + (r.team || "")).join(" ")}`);
+  }
+  const samples = fs.existsSync(path.join(DEMO, "matches", "index.json")) ? readDemo("matches/index.json").matches : [];
+  for (const entry of samples) {
+    const base = `matches/${entry.id}/`;
+    const clips = readDemo(`${base}data/clips.json`).clips.map((clip) => ({ ...clip, base }));
+    const expected = await checkMatch(entry.title, clips);
+    console.log(`match ok: ${entry.title}: ${expected.map((r) => r.verdict + (r.team || "")).join(" ")}`);
+  }
+}
+
+// Session Q: the players as charts. On every clip, each player's panel draws scouting.json's numbers: the bars
+// (distance, sprints and accelerations per minute, the distance to the partner) with their values written at the
+// bar's end and their lengths on one scale shared by the four players; the 100% bars (time by zone, moving sideways)
+// with each part's share; the heat map with every cell that has time in it, once, and none that has none. A withheld
+// metric (winners and errors) draws no chart, only its placeholder with the "Withheld" badge.
+function checkCharts() {
+  const scouting = page("state.scouting");
+  const names = Object.keys(scouting.players);
+  const attr = (el, name) => (el.attributes || {})[name];
+  const metricOf = (panel, name) => panel.positioning[name] || panel.movement[name];
+  const max = (name) => Math.max(...names.map((n) => metricOf(scouting.players[n], name).value));
+  const written = { distance_m_per_min: (v) => `${v.toFixed(0)} m`, sprints_per_min: (v) => v.toFixed(1),
+                    accelerations_per_min: (v) => v.toFixed(0), partner_distance_m: (v) => `${v.toFixed(1)} m` };
+  const panels = element("scouting").children.filter((el) => el.dataset.player);
+  assert.strictEqual(JSON.stringify(panels.map((el) => el.dataset.player)), JSON.stringify(names), "a panel per player");
+  for (const el of panels) {
+    const panel = scouting.players[el.dataset.player];
+    const all = descendants(el);
+    for (const [name, text] of Object.entries(written)) {
+      const value = metricOf(panel, name).value;
+      const bars = all.filter((d) => d.tag === "rect" && attr(d, "data-metric") === name);
+      const labels = all.filter((d) => d.tag === "text" && attr(d, "data-metric") === name);
+      assert.strictEqual(bars.length, 1, `${el.dataset.player} ${name}: one bar`);
+      assert.strictEqual(attr(bars[0], "data-value"), String(value), `${name}: scouting.json's value`);
+      assert.ok(Math.abs(Number(attr(bars[0], "width")) - page("BAR.length") * value / max(name)) < 1e-9, `${name}: one scale`);
+      assert.strictEqual(labels.length === 1 && labels[0].textContent, text(value), `${name}: its value at the bar's end`);
+    }
+    const shares = { zone_share: [["net", "Net", panel.positioning.zone_share.value.net],
+                                  ["transition", "Mid", panel.positioning.zone_share.value.transition],
+                                  ["back", "Back", panel.positioning.zone_share.value.back]],
+                     lateral_share: [["sideways", "Sideways", panel.movement.lateral_share.value],
+                                     ["forward_back", "Forward, back", 1 - panel.movement.lateral_share.value]] };
+    for (const [name, parts] of Object.entries(shares)) {
+      for (const [part, label, value] of parts) {
+        const rect = all.find((d) => d.tag === "rect" && attr(d, "data-metric") === name && attr(d, "data-part") === part);
+        const text = all.find((d) => d.tag === "text" && attr(d, "data-metric") === name && attr(d, "data-part") === part);
+        assert.strictEqual(attr(rect, "data-value"), String(value), `${name} ${part}: its share`);
+        assert.strictEqual(text.textContent, `${label} ${(100 * value).toFixed(0)}%`, `${name} ${part}: labelled`);
+      }
+    }
+    const heat = panel.positioning.heatmap_seconds.value;
+    const cells = all.filter((d) => attr(d, "data-cell") !== undefined);
+    const busy = heat.flatMap((row, r) => row.map((seconds, c) => [`${r},${c}`, seconds])).filter(([, s]) => s > 0);
+    assert.strictEqual(cells.length, busy.length, "one cell drawn per 0.5 m cell with time in it");
+    for (const [key, seconds] of busy) {
+      assert.strictEqual(attr(cells.find((d) => attr(d, "data-cell") === key), "data-seconds"), String(seconds));
+    }
+    const withheld = all.filter((d) => (d.className || "").split(" ").includes("withheld"));
+    assert.strictEqual(withheld.length, 1, "winners and errors: one placeholder");
+    assert.ok(descendants(withheld[0]).every((d) => d.tag !== "svg"), "a withheld metric draws no chart");
+    assert.ok(descendants(withheld[0]).some((d) => d.textContent === "Withheld" ||
+      (d.children || []).includes("Withheld")), "the Withheld badge");
+    assert.ok(all.every((d) => !["winners", "errors", "forced_vs_unforced"].includes(attr(d, "data-metric"))));
+  }
+}
+
 // Present a clip frame, as the browser does when it shows a new video frame.
 function present(frame) {
   const video = element("video");
@@ -329,6 +482,7 @@ async function checkClip(index) {
   element("show-all-tags").listeners.change();
   page(`showFrame(${clip.n_frames - 1}, true)`);            // the feed with every listed event, for the checks below
   checkSummary();                                           // session O
+  checkCharts();                                            // session Q
 
   if (beforeLog) {
     // Session L: the header line is drawn from the first frame until the log's start, and the side view never
@@ -543,6 +697,7 @@ async function checkClip(index) {
     seen.push(await checkClip(i));
   }
   assert.deepStrictEqual(seen, clips.map((clip) => clip.id));
+  await checkMatches();                                     // session Q
 
   // The minimap's marker window, as in tests/test_viz_render.py: the last 4 of 6 s, fading over the last 3 s.
   // (Arrays made inside the vm sandbox have its own prototypes, so compare them as JSON.)

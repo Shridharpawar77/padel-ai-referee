@@ -38,6 +38,12 @@
       <div class="hero-picture" id="hero-picture" aria-hidden="true"></div>
     </section>
 
+    <section class="block" aria-labelledby="matches-heading">
+      <h2 id="matches-heading">Matches</h2>
+      <p class="section-lead">Highlights, not whole matches: the rallies each broadcast showed.</p>
+      <div id="front-matches" class="matches"></div>
+    </section>
+
     <section class="block" aria-labelledby="clips-heading">
       <h2 id="clips-heading">Sample rallies</h2>
       <p class="section-lead">Eight rallies from two professional matches. Pick one to see the calls, the ball's flight
@@ -76,7 +82,9 @@
   </main>
 
   <main id="viewer" class="wrap viewer">
-    <div class="clip-head">
+    <!-- Session Q: a run's (or a sample match's) results on top: the scoreboard, the rallies' strip, the totals. -->
+    <section id="match-view" class="match-view" aria-label="The match" hidden></section>
+    <div class="clip-head" id="clip-head">
       <div class="clip-titles">
         <p id="clip-label" class="eyebrow clip-label"></p>
         <h1 id="clip-title" class="clip-title">Loading the rally…</h1>
@@ -88,15 +96,15 @@
     </p>
 
     <section id="summary" class="summary" aria-label="The rally at a glance">
-      <div class="stat" id="sum-serve"><p class="stat-label">Serve</p><p class="stat-main"><span class="team-dot" id="sum-serve-dot" hidden></span><span class="stat-value" id="sum-serve-value">–</span></p>
+      <div class="stat" id="sum-serve"><p class="stat-label">Serve<button type="button" class="info tip-left" id="sum-serve-info" aria-label="About: serve" hidden>ⓘ<span class="tip" id="sum-serve-tip"></span></button></p><p class="stat-main"><span class="team-dot" id="sum-serve-dot" hidden></span><span class="stat-value" id="sum-serve-value">–</span></p>
         <p class="stat-note" id="sum-serve-note"></p></div>
-      <div class="stat" id="sum-point"><p class="stat-label">Point</p><p class="stat-main"><span class="team-dot" id="sum-point-dot" hidden></span><span class="stat-value" id="sum-point-value">–</span></p>
+      <div class="stat" id="sum-point"><p class="stat-label">Point<button type="button" class="info tip-left" id="sum-point-info" aria-label="About: point" hidden>ⓘ<span class="tip" id="sum-point-tip"></span></button></p><p class="stat-main"><span class="team-dot" id="sum-point-dot" hidden></span><span class="stat-value" id="sum-point-value">–</span></p>
         <p class="stat-note" id="sum-point-note"></p></div>
-      <div class="stat" id="sum-shots"><p class="stat-label">Shots</p><p class="stat-main"><span class="team-dot" id="sum-shots-dot" hidden></span><span class="stat-value" id="sum-shots-value">–</span></p>
+      <div class="stat" id="sum-shots"><p class="stat-label">Shots<button type="button" class="info tip-left" id="sum-shots-info" aria-label="About: shots" hidden>ⓘ<span class="tip" id="sum-shots-tip"></span></button></p><p class="stat-main"><span class="team-dot" id="sum-shots-dot" hidden></span><span class="stat-value" id="sum-shots-value">–</span></p>
         <p class="stat-note" id="sum-shots-note"></p></div>
-      <div class="stat" id="sum-bounces"><p class="stat-label">Bounces</p>
+      <div class="stat" id="sum-bounces"><p class="stat-label">Bounces<button type="button" class="info tip-left" id="sum-bounces-info" aria-label="About: bounces" hidden>ⓘ<span class="tip" id="sum-bounces-tip"></span></button></p>
         <p class="stat-main"><span class="team-dot" id="sum-bounces-dot" hidden></span><span class="stat-value" id="sum-bounces-value">–</span></p><p class="stat-note" id="sum-bounces-note"></p></div>
-      <div class="stat" id="sum-length"><p class="stat-label">Rally length</p>
+      <div class="stat" id="sum-length"><p class="stat-label">Rally length<button type="button" class="info" id="sum-length-info" aria-label="About: rally length" hidden>ⓘ<span class="tip" id="sum-length-tip"></span></button></p>
         <p class="stat-main"><span class="team-dot" id="sum-length-dot" hidden></span><span class="stat-value" id="sum-length-value">–</span></p><p class="stat-note" id="sum-length-note"></p></div>
     </section>
 
@@ -186,8 +194,13 @@
     </section>
 
     <section class="block" aria-labelledby="scouting-heading">
-      <h2 id="scouting-heading">The players</h2>
-      <p id="scouting-scope" class="section-lead"></p>
+      <div class="section-head">
+        <h2 id="scouting-heading">The players</h2>
+        <p id="scouting-scope" class="section-note"></p>
+        <button type="button" class="info tip-left" aria-label="About the players' numbers">ⓘ<span class="tip">Measured
+          across every live rally of the video, not only this one; highlights show a selection of points, not the
+          whole match. Each player is named by where they play in this rally, in their team's colour.</span></button>
+      </div>
       <div id="scouting" class="scouting"></div>
     </section>
 

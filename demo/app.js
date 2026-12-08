@@ -44,7 +44,6 @@ const LANDING_RING_PX = 5;            // a fitted landing point's ring (radius)
 const MAX_BOUNCES_SHOWN = 4;          // the minimap shows the last 4 bounces...
 const BOUNCE_KEEP_FRAMES = 180;       // ...of the last 6 s (29.97 fps)...
 const BOUNCE_FADE_FRAMES = 90;        // ...fading out over the last 3 s of that
-const HEATMAP_PX_PER_CELL = 4;
 // Session G's clean ball (padel.viz.ball_pieces; the video draws the same, src/padel/viz/render.py): one fitted
 // trail per confirmed piece over the last 0.35 s, fading and tapering from about 6 px to 1 px; one ring where a
 // detection sits on the trail; a floor ellipse at each floor bounce for about 1 s. Sizes in source pixels.
@@ -112,7 +111,10 @@ const state = { clip: null, overlay: null, events: null, scouting: null, frame: 
                 people: new Map(), loopStarted: false, listFrame: null,
                 // Session Q: the live feed's messages ({ frame, el }), how many are shown, whether it follows the
                 // video, "Show all", and where the feed last scrolled itself (px).
-                feed: { items: [], count: -1, follow: true, all: false, top: 0 } };
+                feed: { items: [], count: -1, follow: true, all: false, top: 0 },
+                // Session Q: the page's own clips, the match shown on top ({ id, sample, title, facts, rallies,
+                // clips }, or null), and whether the front's matches are built.
+                demoClips: [], match: null, frontMatches: false };
 
 function byId(id) {
   return document.getElementById(id);
@@ -1333,25 +1335,6 @@ const OUTCOMES_WITHHELD = {
     "rallies); forced against unforced is a judgement call, not computed",
 };
 
-function formatValue(name, value) {
-  if (value === null || value === undefined) {
-    return "n/a";
-  }
-  if (name === "zone_share") {
-    return ["net", "transition", "back"].map((zone) => `${(100 * value[zone]).toFixed(0)}%`).join(" / ");
-  }
-  if (name === "lateral_share") {
-    return `${(100 * value).toFixed(0)}%`;
-  }
-  if (name.endsWith("_m")) {
-    return `${value.toFixed(1)} m`;
-  }
-  if (name === "distance_m_per_min") {
-    return `${value.toFixed(0)} m`;
-  }
-  return typeof value === "number" && !Number.isInteger(value) ? value.toFixed(2) : String(value);
-}
-
 function element(tag, className, text) {
   const el = document.createElement(tag);
   el.className = className;
@@ -1361,94 +1344,203 @@ function element(tag, className, text) {
   return el;
 }
 
-// The flag a card carries: the trust and reason most of its metrics share.
-function commonTrust(metrics) {
-  const counts = new Map();
-  for (const metric of metrics) {
-    const key = `${metric.trust}\n${metric.reason}`;
-    counts.set(key, (counts.get(key) || 0) + 1);
+// ------------------------------------------------------------ the players as charts (session Q)
+// One panel per player in the team's colour, the four on the same scales so they compare at a glance: where they stood
+// (a mini court with a light heat map), how they moved (bars, each value written at its bar's end), the distance to
+// the partner, and 100% bars for the shares (time at the net, mid-court and back; movement sideways against forward
+// and back). Each chart carries its trust badge ("Indicative", the reason on hover, focus or tap); a withheld metric
+// draws no chart, only a grey placeholder with its badge. The values are scouting.json's, only rounded for display.
+
+const CHART_W = 260;                  // a chart's width in its own units (the SVG scales to its panel)
+const BAR = { label: 92, length: 120, height: 13, row: 22, valueGap: 5 };   // a bar row: label, bar, value at its end
+const HEAT_CELL_PX = 3;               // the mini court: one heat-map cell (0.5 m) is 3 px, so the court is 60 x 120
+const COURT_PAD_PX = 4;
+const SHARE_ALPHAS = [1, 0.6, 0.3];   // a 100% bar's parts: the team's colour, strong to light
+const SHARE_BAR_H = 14;
+// The share bars sit beside the mini court: their own width is that column's at the narrowest card (290 px), so their
+// labels are drawn at about their real size (an SVG scales its text with its width).
+const SHARE_W = 170;
+const SHARE_CHAR_W = 6.2;             // about one character's width at the labels' 11 px
+const MOVEMENT_BARS = [               // [metric, label, value as written]
+  ["distance_m_per_min", "Distance", (v) => `${v.toFixed(0)} m`],
+  ["sprints_per_min", "Sprints", (v) => v.toFixed(1)],
+  ["accelerations_per_min", "Accelerations", (v) => v.toFixed(0)],
+];
+const percent = (v) => `${(100 * v).toFixed(0)}%`;
+
+// A metric of a player's panel, from its positioning or movement group.
+function playerMetric(panel, name) {
+  return panel.positioning[name] || panel.movement[name];
+}
+
+// The scale shared by the four players: each bar metric's largest value, and the heat map's busiest cell (s).
+function chartScales(players) {
+  const panels = Object.values(players);
+  const max = (name) => Math.max(1e-9, ...panels.map((panel) => playerMetric(panel, name).value || 0));
+  const scales = { heat: Math.max(1e-9, ...panels.flatMap((panel) => panel.positioning.heatmap_seconds.value.flat())) };
+  for (const name of [...MOVEMENT_BARS.map(([metric]) => metric), "partner_distance_m"]) {
+    scales[name] = max(name);
   }
-  const [trust, reason] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0].split("\n");
-  return { trust, reason };
+  return scales;
 }
 
-function flagPill(trust, words) {
-  return element("span", `trust ${trust}`, words || TRUST_WORDS[trust] || trust);
+// A small trust badge with its reason in a tooltip: "Indicative", "Withheld".
+function trustBadge(trust, reason, words = null) {
+  const badge = element("button", `trust ${trust} has-tip`);
+  badge.type = "button";
+  badge.append(words || TRUST_WORDS[trust] || trust, element("span", "tip", capital(reason)));
+  return badge;
 }
 
-function heatmapCanvas(heatmap) {
-  // Rows run from y = 0 (near end) upwards; draw the near end at the bottom.
-  const rows = heatmap.value.length;
-  const cols = heatmap.value[0].length;
-  const canvas = document.createElement("canvas");
-  canvas.width = cols * HEATMAP_PX_PER_CELL;
-  canvas.height = rows * HEATMAP_PX_PER_CELL;
-  canvas.className = "heatmap";
-  canvas.title = `Heatmap (${heatmap.trust}): ${heatmap.reason}`;
-  const ctx = canvas.getContext("2d");
-  const peak = Math.max(...heatmap.value.flat(), 1e-9);
-  heatmap.value.forEach((row, r) => row.forEach((seconds, c) => {
-    ctx.fillStyle = `rgba(214, 40, 40, ${seconds / peak})`;
-    ctx.fillRect(c * HEATMAP_PX_PER_CELL, (rows - 1 - r) * HEATMAP_PX_PER_CELL, HEATMAP_PX_PER_CELL, HEATMAP_PX_PER_CELL);
-  }));
-  return canvas;
-}
-
-// Session O: one card per player, named by where they play in this rally: the metrics as tiles, the trust flag and
-// its why once (with any reason a metric adds), and the winners and errors "Withheld", with why (session I).
-function playerCard(name, panel) {
-  const card = element("article", "card scout");
-  const head = element("div", "scout-head");
-  const dot = element("span", "team-dot");
-  dot.style.background = playerColour({ name });
-  const metrics = ["positioning", "movement"].flatMap((group) => Object.entries(panel[group]))
-    .filter(([metric]) => metric !== "heatmap_seconds");
-  const flag = commonTrust(metrics.map(([, value]) => value));
-  head.append(dot, element("h3", "", personName(name)), flagPill(flag.trust));
-  const tiles = element("div", "metrics");
-  tiles.append(...metrics.map(([metric, value]) => metricTile(metric, value)));
-  const where = element("div", "metric heat");
-  where.append(element("span", "metric-label", "Where they stood"), heatmapCanvas(panel.positioning.heatmap_seconds));
-  tiles.append(where);
-  const why = element("div", "scout-why");
-  why.append(element("p", "", `${TRUST_WORDS[flag.trust] || flag.trust}: ${flag.reason}.`),
-             ...extraReasons(metrics, flag).map((text) => element("p", "", text)));
-  const withheld = element("div", "withheld");
-  withheld.append(element("span", "metric-label", METRIC_LABELS.outcomes), flagPill("unreliable", "Withheld"),
-                  element("p", "scout-why", `Why: ${OUTCOMES_WITHHELD.reason}.`));
-  card.append(head, element("p", "scout-sub", `${panel.tracked_seconds.toFixed(0)} s tracked across the video`),
-              tiles, why, withheld);
+// A chart's card: its one-line title, its badge, and the chart.
+function chartCard(title, badge, chart) {
+  const card = element("div", "chart");
+  const head = element("div", "chart-head");
+  head.append(element("h4", "chart-title", title), badge);
+  card.append(head, chart);
   return card;
 }
 
-function metricTile(name, metric) {
-  const tile = element("div", name === "zone_share" ? "metric wide" : "metric");
-  tile.append(element("span", "metric-label", METRIC_LABELS[name] || name),
-              element("span", "metric-value", formatValue(name, metric.value)));
-  return tile;
+// The badge for metrics drawn together: their shared trust (the least trusted), every reason they give, once.
+function groupBadge(metrics) {
+  const order = ["unreliable", "indicative", "reliable"];
+  const trust = order.find((level) => metrics.some((metric) => metric.trust === level)) || metrics[0].trust;
+  const reasons = [...new Set(metrics.flatMap((metric) => metric.reason.split("; ")))];
+  return trustBadge(trust, reasons.join("; "));
 }
 
-// What a metric's reason adds to the card's (its other clauses), or its own flag where that differs.
-function extraReasons(metrics, flag) {
-  const shared = flag.reason.split("; ");
-  return metrics.filter(([, value]) => value.reason !== flag.reason || value.trust !== flag.trust)
-    .map(([metric, value]) => {
-      const extra = value.reason.split("; ").filter((clause) => !shared.includes(clause)).join("; ");
-      const trust = value.trust !== flag.trust ? `${TRUST_WORDS[value.trust] || value.trust}: ` : "also ";
-      return `${METRIC_LABELS[metric] || metric}: ${trust}${extra || value.reason}.`;
-    });
+function svgText(x, y, text, attributes = {}) {
+  const el = svgElement("text", { x, y, ...attributes });
+  el.textContent = text;
+  return el;
 }
 
-function sidesCard(sides) {
-  const card = element("article", "card scout sides");
+// Bars on the shared scales, one row each: the label, the bar in the team's colour, the value at its end.
+// rows: [{ metric, label, value, text }].
+function barChart(rows, colour, scales) {
+  const height = rows.length * BAR.row;
+  const svg = svgElement("svg", { class: "bars", viewBox: `0 0 ${CHART_W} ${height}`, role: "img" });
+  rows.forEach((row, k) => {
+    const y = k * BAR.row + (BAR.row - BAR.height) / 2;
+    const length = (BAR.length * row.value) / scales[row.metric];
+    svg.append(svgText(0, y + BAR.height - 2, row.label, { class: "bar-label" }),
+               svgElement("rect", { x: BAR.label, y, width: length, height: BAR.height, rx: 3, fill: colour,
+                                    "data-metric": row.metric, "data-value": row.value }),
+               svgText(BAR.label + length + BAR.valueGap, y + BAR.height - 2, row.text,
+                       { class: "bar-value", "data-metric": row.metric }));
+  });
+  svg.setAttribute("aria-label", rows.map((row) => `${row.label} ${row.text}`).join(", "));
+  return svg;
+}
+
+// A 100% bar: its parts in the team's colour, strong to light, each labelled under its start with its share; a label
+// that would run past the chart's end goes on a second line, ending at the chart's end.
+// parts: [{ key, label, value }] with values that add up to 1.
+function shareBar(metric, parts, colour) {
+  const svg = svgElement("svg", { class: "share", viewBox: `0 0 ${SHARE_W} ${SHARE_BAR_H + 30}`, role: "img" });
+  let x = 0;
+  let labelEnd = -Infinity;
+  parts.forEach((part, k) => {
+    const width = SHARE_W * part.value;
+    svg.append(svgElement("rect", { x, y: 0, width, height: SHARE_BAR_H, fill: tint(colour, SHARE_ALPHAS[k]),
+                                    "data-metric": metric, "data-part": part.key, "data-value": part.value }));
+    const text = `${part.label} ${percent(part.value)}`;
+    const at = Math.max(x, labelEnd + 5);           // a label never runs into the one before it
+    const fits = at + SHARE_CHAR_W * text.length <= SHARE_W;
+    svg.append(svgText(fits ? at : SHARE_W, SHARE_BAR_H + (fits ? 13 : 27), text, { class: "share-label",
+                       "text-anchor": fits ? "start" : "end", "data-metric": metric, "data-part": part.key }));
+    labelEnd = fits ? at + SHARE_CHAR_W * text.length : labelEnd;
+    x += width;
+  });
+  svg.setAttribute("aria-label", parts.map((part) => `${part.label} ${percent(part.value)}`).join(", "));
+  return svg;
+}
+
+// Where they stood: the court from above (near end at the bottom, as the camera sees it), each 0.5 m cell shaded in
+// the team's colour by the seconds spent there, on the four players' one scale (the busiest cell of any of them). The
+// shade is the square root of the share of that peak, so the cells a player passes through still show.
+function miniCourt(heatmap, colour, peak) {
+  const rows = heatmap.value.length;
+  const cols = heatmap.value[0].length;
+  const [w, h] = [cols * HEAT_CELL_PX, rows * HEAT_CELL_PX];
+  const svg = svgElement("svg", { class: "mini-court", viewBox: `0 0 ${w + 2 * COURT_PAD_PX} ${h + 2 * COURT_PAD_PX}`,
+                                  role: "img", "aria-label": "Where they stood on the court" });
+  svg.append(svgElement("rect", { x: COURT_PAD_PX, y: COURT_PAD_PX, width: w, height: h, class: "court-floor" }));
+  heatmap.value.forEach((row, r) => row.forEach((seconds, c) => {
+    if (seconds > 0) {
+      svg.append(svgElement("rect", { x: COURT_PAD_PX + c * HEAT_CELL_PX, y: COURT_PAD_PX + (rows - 1 - r) * HEAT_CELL_PX,
+                                      width: HEAT_CELL_PX, height: HEAT_CELL_PX, fill: colour,
+                                      "fill-opacity": Math.sqrt(Math.min(1, seconds / peak)).toFixed(3),
+                                      "data-seconds": seconds,
+                                      "data-cell": `${r},${c}` }));
+    }
+  }));
+  const toY = (m) => COURT_PAD_PX + h - (m / COURT.length) * h;
+  const lines = [[0, COURT.serviceNear, COURT.width, COURT.serviceNear], [0, COURT.serviceFar, COURT.width, COURT.serviceFar],
+                 [COURT.width / 2, COURT.serviceNear, COURT.width / 2, COURT.serviceFar]];
+  for (const [x1, y1, x2, y2] of lines) {
+    svg.append(svgElement("line", { x1: COURT_PAD_PX + (x1 / COURT.width) * w, y1: toY(y1),
+                                    x2: COURT_PAD_PX + (x2 / COURT.width) * w, y2: toY(y2), class: "court-line" }));
+  }
+  svg.append(svgElement("rect", { x: COURT_PAD_PX, y: COURT_PAD_PX, width: w, height: h, class: "court-edge" }),
+             svgElement("line", { x1: COURT_PAD_PX - 2, y1: toY(COURT.net), x2: COURT_PAD_PX + w + 2, y2: toY(COURT.net),
+                                  class: "court-net" }));
+  return svg;
+}
+
+// A withheld metric: no chart, a grey placeholder with the "Withheld" badge and its reason in the tooltip.
+function withheldChart(title, reason) {
+  const card = element("div", "chart withheld");
+  const head = element("div", "chart-head");
+  head.append(element("h4", "chart-title", title), trustBadge("unreliable", reason, "Withheld"));
+  card.append(head, element("div", "chart-placeholder", "Not shown"));
+  return card;
+}
+
+// One player's panel: name and team colour, then their charts.
+function playerPanel(name, panel, scales) {
+  const colour = playerColour({ name });
+  const card = element("article", "card scout");
+  card.dataset.player = name;
   const head = element("div", "scout-head");
-  const value = sides.value;
-  const called = value.points ? { ...sides, value: `near ${value.near} / far ${value.far} of ${value.points}` }
-    : OUTCOMES_WITHHELD;
-  head.append(element("h3", "", "Points won by court end"),
-              called === OUTCOMES_WITHHELD ? flagPill("unreliable", "Withheld") : flagPill(called.trust));
-  card.append(head, element("p", "metric-value big", called === OUTCOMES_WITHHELD ? "Withheld" : called.value),
-              element("p", "scout-why", `Why: ${called.reason}`));
+  const dot = element("span", "team-dot");
+  dot.style.background = colour;
+  head.append(dot, element("h3", "", personName(name)),
+              element("span", "scout-sub", `${clock(panel.tracked_seconds)} tracked`));
+  const heat = panel.positioning.heatmap_seconds;
+  const zones = panel.positioning.zone_share;
+  const lateral = panel.movement.lateral_share;
+  const moves = MOVEMENT_BARS.map(([metric, label, text]) => ({ metric, label, value: playerMetric(panel, metric).value,
+                                                                text: text(playerMetric(panel, metric).value) }));
+  const partner = panel.positioning.partner_distance_m;
+  const charts = element("div", "charts");
+  charts.append(
+    chartCard("Where they stood", trustBadge(heat.trust, heat.reason), miniCourt(heat, colour, scales.heat)),
+    chartCard("Time by zone", trustBadge(zones.trust, zones.reason), shareBar("zone_share",
+      [["net", "Net"], ["transition", "Mid"], ["back", "Back"]].map(([key, label]) => ({ key, label,
+                                                                                       value: zones.value[key] })), colour)),
+    chartCard("Moving sideways", trustBadge(lateral.trust, lateral.reason), shareBar("lateral_share",
+      [{ key: "sideways", label: "Sideways", value: lateral.value },
+       { key: "forward_back", label: "Forward, back", value: 1 - lateral.value }], colour)),
+    chartCard("Per minute", groupBadge(MOVEMENT_BARS.map(([metric]) => playerMetric(panel, metric))),
+              barChart(moves, colour, scales)),
+    chartCard("Distance to partner", trustBadge(partner.trust, partner.reason), barChart([{ metric: "partner_distance_m",
+      label: "Average", value: partner.value, text: `${partner.value.toFixed(1)} m` }], colour, scales)),
+    withheldChart(METRIC_LABELS.outcomes, OUTCOMES_WITHHELD.reason));
+  card.append(head, charts);
+  return card;
+}
+
+// Points won by court end: a 100% bar when the referee has called points, else withheld (it calls none today).
+function sidesPanel(sides) {
+  const card = element("article", "card scout sides");
+  if (!sides.value.points) {
+    card.append(withheldChart("Points won by court end", OUTCOMES_WITHHELD.reason));
+    return card;
+  }
+  const parts = ["near", "far"].map((key) => ({ key, label: capital(key), value: sides.value[key] / sides.value.points }));
+  card.append(chartCard("Points won by court end", trustBadge(sides.trust, sides.reason),
+                        shareBar("sides", parts, CANT_TELL_COLOUR)));
   return card;
 }
 
@@ -1456,17 +1548,16 @@ function renderScouting() {
   const container = byId("scouting");
   container.replaceChildren();
   if (state.scouting.status === "pending") {
-    byId("scouting-scope").textContent = "Scouting pending: the pipeline has not written its scouting file yet.";
+    byId("scouting-scope").textContent = "Pending: no scouting file yet.";
     return;
   }
-  byId("scouting-scope").textContent = "Measured across every live rally in the video, not only this one " +
-    "(highlights show a selection of points, not the whole match). Each player is named by where they play in this " +
-    "rally; every number carries a flag for how far it can be trusted.";
+  byId("scouting-scope").textContent = "Across every live rally of the video";
+  const scales = chartScales(state.scouting.players);
   for (const [name, panel] of Object.entries(state.scouting.players)) {
-    container.append(playerCard(name, panel));
+    container.append(playerPanel(name, panel, scales));
   }
   if (state.scouting.sides) {
-    container.append(sidesCard(state.scouting.sides));
+    container.append(sidesPanel(state.scouting.sides));
   }
 }
 
@@ -1502,7 +1593,7 @@ function ballNote(overlay) {
 }
 
 async function loadClip(clip) {
-  const base = `data/${clip.id}/`;
+  const base = `${clip.base || ""}data/${clip.id}/`;     // session Q: a sample match's clips sit in its folder
   const [overlay, events, scouting] = await Promise.all(
     ["overlay.json", "events.json", "scouting.json"].map((name) => loadJson(base + name)));
   state.clip = clip;
@@ -1530,7 +1621,7 @@ async function loadClip(clip) {
   if (!overlay.view3d) {
     byId("side-panel").hidden = false;   // session O: the side view's tab, when the 3D tab cannot show
   }
-  byId("video").src = clip.video;
+  byId("video").src = `${clip.base || ""}${clip.video}`;
   byId("video").playbackRate = Number(byId("speed").value);
   renderEventTable();
   renderEventList();
@@ -1565,14 +1656,8 @@ function onKey(event) {
   }
 }
 
-function wireControls(clips) {
-  const picker = byId("clip-picker");
-  clips.forEach((clip, i) => {
-    const option = document.createElement("option");
-    option.value = String(i);
-    option.textContent = clip.title;
-    picker.append(option);
-  });
+function wireControls() {
+  const picker = byId("clip-picker");        // its options: setClips
   picker.addEventListener("change", () => showClip(Number(picker.value)).catch(showLoadError));
   for (const id of ["show-court", "show-walls", "show-ball", "show-players", "show-badges", "show-uncertainty",
                     "show-rejected"]) {
@@ -1648,13 +1733,64 @@ function inApp() {
   return /\/(samples|run|runs)\//.test(location.pathname);
 }
 
-function clipFromHash() {
-  return location.hash.startsWith("#clip=") ? decodeURIComponent(location.hash.slice("#clip=".length)) : null;
+// Session Q: an app run's own page (/run/<id>/), which opens on its match.
+function inRun() {
+  return /\/(run|runs)\//.test(location.pathname);
 }
 
-// The front shows only on the demo site with no clip asked for.
+// A value in the address's fragment ("#clip=<id>", "#match=<id>", "#match=<id>&clip=<id>"); null when absent.
+function hashValue(name) {
+  const found = new RegExp(`(?:^#|&)${name}=([^&]*)`).exec(location.hash);
+  return found ? decodeURIComponent(found[1]) : null;
+}
+
+function clipFromHash() {
+  return hashValue("clip");
+}
+
+// The front shows only on the demo site with no clip or match asked for.
 function wantsFront() {
-  return !inApp() && clipFromHash() === null;
+  return !inApp() && clipFromHash() === null && hashValue("match") === null;
+}
+
+// Session Q: the clips the viewer can open (the demo's, an app run's, or a sample match's); Advanced's picker and "More
+// rallies" list them.
+function setClips(clips) {
+  state.clips = clips;
+  byId("clip-picker").replaceChildren(...clips.map((clip, i) => {
+    const option = document.createElement("option");
+    option.value = String(i);
+    option.textContent = clip.title;
+    return option;
+  }));
+  byId("clip-strip").replaceChildren(...clips.map(clipCard));
+  byId("more-rallies").hidden = clips.length < 2;     // an app run of one rally has nothing to switch to
+}
+
+// Session Q: the sample matches the site has (matches/index.json, from scripts/export_site.py); none without it.
+async function sampleMatchList() {
+  const response = await fetch(MATCHES_INDEX);
+  return response.ok ? (await response.json()).matches : [];
+}
+
+// Session Q: a sample match: an app run's precomputed page data in matches/<id>/, its clips read from there.
+async function sampleMatch(entry) {
+  const base = `matches/${entry.id}/`;
+  const { clips } = await loadJson(`${base}data/clips.json`);
+  const withBase = clips.map((clip) => ({ ...clip, base }));
+  const rallies = await loadMatchRallies(withBase);
+  return { id: entry.id, sample: true, title: entry.title, facts: runFacts(entry.seconds, rallies), rallies,
+           clips: withBase };
+}
+
+// Session Q: an app run's match: its video's name and length from the app (/api/status/<id>, the id on the run's
+// banner), its rallies from its own clips.
+async function runMatch() {
+  const line = document.getElementById("fit-status");
+  const status = line && line.dataset.id ? await loadJson(`/api/status/${line.dataset.id}`) : {};
+  const rallies = await loadMatchRallies(state.clips);
+  return { id: "run", sample: false, title: status.source || "Your video", rallies, clips: state.clips,
+           facts: runFacts(status.facts ? status.facts.duration_s : null, rallies) };
 }
 
 async function route() {
@@ -1662,17 +1798,61 @@ async function route() {
     showFront();
     return;
   }
+  const matchId = hashValue("match");
+  if (matchId && (!state.match || state.match.id !== matchId)) {
+    const entry = (await sampleMatchList()).find((match) => match.id === matchId);
+    if (!entry) {
+      throw new Error(`no sample match "${matchId}"`);
+    }
+    state.match = await sampleMatch(entry);
+    setClips(state.match.clips);
+  } else if (!matchId && state.match && state.match.sample) {
+    leaveSampleMatch();
+  }
   const index = Math.max(0, state.clips.findIndex((clip) => clip.id === clipFromHash()));
-  if (!state.clip || state.clip.id !== state.clips[index].id || byId("viewer").hidden) {
+  if (!state.clip || state.clip !== state.clips[index] || byId("viewer").hidden) {
     await showClip(index);
   }
 }
 
+// Back from a sample match to the demo's own clips.
+function leaveSampleMatch() {
+  state.match = null;
+  setClips(state.demoClips);
+}
+
 function showFront() {
   byId("video").pause();
+  if (state.match && state.match.sample) {
+    leaveSampleMatch();
+  }
   byId("viewer").hidden = true;
   byId("front").hidden = false;
   document.title = "Padel AI Referee";
+  renderFrontMatches().catch(showLoadError);
+}
+
+// Session Q: the front's matches, above the rally cards: the sample matches first, then the demo's own clips as their
+// matches (Rotterdam's 6, Kuwait's 2). Built once; a block opens its rally.
+async function renderFrontMatches() {
+  if (state.frontMatches) {
+    return;
+  }
+  state.frontMatches = true;
+  const blocks = [];
+  for (const entry of await sampleMatchList()) {
+    const match = await sampleMatch(entry);
+    blocks.push(matchBlock(match, (rally) => {
+      location.hash = `#match=${encodeURIComponent(match.id)}&clip=${encodeURIComponent(rally.clip.id)}`;
+      scrollTo(0, 0);
+    }));
+  }
+  for (const group of demoMatches(state.demoClips)) {
+    const rallies = await loadMatchRallies(group.clips);
+    blocks.push(matchBlock({ title: group.title, facts: clipsFacts(group.clips, rallies), rallies },
+                           (rally) => openClip(state.demoClips.indexOf(rally.clip))));
+  }
+  byId("front-matches").replaceChildren(...blocks);
 }
 
 async function showClip(index) {
@@ -1680,6 +1860,7 @@ async function showClip(index) {
   byId("viewer").hidden = false;
   byId("clip-picker").value = String(index);
   await loadClip(state.clips[index]);
+  renderMatchView();
   document.title = `${clipTitle(state.clip)} · Padel AI Referee`;
   if (!state.loopStarted) {
     startFrameLoop();
@@ -1687,15 +1868,21 @@ async function showClip(index) {
   }
 }
 
-// A card's click: the demo site keeps the clip in the address (#clip=<id>), so a reload or a shared link opens it.
-function openClip(index) {
-  const hash = `#clip=${encodeURIComponent(state.clips[index].id)}`;
+// A card's or a strip block's click: the address keeps the clip (#clip=<id>; #match=<id>&clip=<id> in a sample
+// match), so a reload or a shared link opens it. From a match's strip the page goes to the rally, else to the top.
+function openClip(index, toRally = false) {
+  const match = state.match && state.match.sample ? `match=${encodeURIComponent(state.match.id)}&` : "";
+  const hash = `#${match}clip=${encodeURIComponent(state.clips[index].id)}`;
   if (location.hash === hash) {
     showClip(index).catch(showLoadError);
   } else {
     location.hash = hash;
   }
-  scrollTo(0, 0);
+  if (toRally) {
+    byId("clip-head").scrollIntoView();
+  } else {
+    scrollTo(0, 0);
+  }
 }
 
 function clipSeconds(clip) {
@@ -1738,12 +1925,12 @@ function shortTag(clip) {
 }
 
 function posterOf(clip) {
-  return clip.video.replace(/\.mp4$/, POSTER_SUFFIX);
+  return `${clip.base || ""}${clip.video.replace(/\.mp4$/, POSTER_SUFFIX)}`;
 }
 
 // An app run (/run/<id>/) has no stills: its cards show the court pattern, and no request is made for one.
 function posterImage(clip) {
-  if (/\/(run|runs)\//.test(location.pathname)) {
+  if (inRun()) {
     return element("span", "no-poster");
   }
   const img = document.createElement("img");
@@ -1765,12 +1952,11 @@ function clipCard(clip, index) {
   return card;
 }
 
+// The front's rally cards and its picture: the demo's own clips (the viewer's "More rallies" is setClips's).
 function renderClipCards() {
-  byId("clip-cards").replaceChildren(...state.clips.map(clipCard));
-  byId("clip-strip").replaceChildren(...state.clips.map(clipCard));
-  byId("more-rallies").hidden = state.clips.length < 2;     // an app run of one rally has nothing to switch to
-  if (state.clips.length) {
-    byId("hero-picture").replaceChildren(posterImage(state.clips[0]));
+  byId("clip-cards").replaceChildren(...state.demoClips.map(clipCard));
+  if (state.demoClips.length) {
+    byId("hero-picture").replaceChildren(posterImage(state.demoClips[0]));
   }
 }
 
@@ -2233,11 +2419,226 @@ function highlightList(frame) {
   return changed && newest !== null ? messages.find((item) => Number(item.dataset.frame) === newest) : null;
 }
 
-// ------------------------------------------------------------ the summary cards (session O)
+// ------------------------------------------------------------ the match (session Q)
+// A run's page, a sample match and the demo's front show a match's results on top: a scoreboard per team with three
+// numbers kept apart and never added into one score (points called at 0.90 or above, points it only leans to, and
+// "Can't tell"), a strip of the rallies in time order (width by length, colour by the point's call), and one totals
+// row. Every value comes from each rally's own events.json: its rally_stats (length, hits, bounces) and its point's call,
+// as the rally's own cards read them.
 
-function setStat(name, value, note, side = null) {
+// padel.scouting.identity names the darker shirts team_A and the lighter team_B, the same in every rally of a video.
+const TEAM_WORDS = { A: "Dark shirts", B: "Light shirts" };
+const LEAN_TINT_ALPHA = 0.35;         // a rally the referee only leans on: its team's colour, light
+const CANT_TELL_COLOUR = "#D9D4C7";   // grey: no call and no leaning (or no team on that side)
+const STRIP_MIN_PX = 44;              // a short rally's block still holds its number and length
+const MATCHES_INDEX = "matches/index.json";   // the sample matches (scripts/export_site.py copies demo/matches/)
+
+// "A" or "B" on each side of the net in a clip's rally log, from its racket hits: each hit by a named player
+// (team_A_left...) is a vote for that team on the hit's side. One number decides both sides: A's lead on the near side
+// minus its lead on the far side (positive: A near). null for both when the hits do not say.
+function sideTeams(events) {
+  let nearA = 0;
+  for (const row of events.rows) {
+    const team = /^team_([AB])_/.exec(row.who || "");
+    if (team && row.event === "contact" && row.surface === "racket" && (row.side === "near" || row.side === "far")) {
+      nearA += (team[1] === "A" ? 1 : -1) * (row.side === "near" ? 1 : -1);
+    }
+  }
+  if (nearA === 0) {
+    return { near: null, far: null };
+  }
+  return nearA > 0 ? { near: "A", far: "B" } : { near: "B", far: "A" };
+}
+
+// The point's call of one rally of the log: the outcome row inside its frames, and its rally_outcome call.
+function rallyPointCall(events, rally) {
+  const outcome = events.rows.find((row) => row.event === "outcome" && rally.start <= row.frame && row.frame <= rally.end);
+  return outcome ? outcome.calls.find((call) => call.kind === "rally_outcome") || null : null;
+}
+
+// One entry per rally of a clip's log: its clip, start (clip frame), length (s), hits, bounces, the point's call, the
+// side it is called for or leans to, that side's team, and the verdict: "called" (decided, so 0.90 or above), "leans"
+// (not called, with a leaning) or "cant" (no leaning, no call, or no team known on that side).
+function matchRallies(clip, clipIndex, events) {
+  const stats = events.rally_stats || { fps: clip.fps, rallies: [] };
+  const teams = sideTeams(events);
+  return stats.rallies.map((rally) => {
+    const last = rally.steps.length ? rally.steps[rally.steps.length - 1] : null;
+    const call = rallyPointCall(events, rally);
+    const side = !call ? null : call.decision !== "abstain" ? call.decision : (call.leaning || "").split(" ")[0] || null;
+    const team = side ? teams[side] : null;
+    const verdict = !team ? "cant" : call.decision !== "abstain" ? "called" : "leans";
+    return { clip, clipIndex, start: rally.start, seconds: (rally.end - rally.start) / stats.fps,
+             hits: last ? last.hits.A + last.hits.B + (last.hits["?"] || 0) : 0,
+             bounces: last ? last.bounces.near + last.bounces.far : 0, call, side, team, verdict };
+  });
+}
+
+// Every rally of the clips, in their order (each clip's events.json fetched once).
+async function loadMatchRallies(clips) {
+  const events = await Promise.all(clips.map((clip) => loadJson(`${clip.base || ""}data/${clip.id}/events.json`)));
+  return clips.flatMap((clip, k) => matchRallies(clip, k, events[k]));
+}
+
+// The scoreboard's numbers and the totals row's: kept apart, never added.
+function matchSummary(rallies) {
+  const score = { A: { called: 0, leans: 0 }, B: { called: 0, leans: 0 }, cant: 0 };
+  for (const rally of rallies) {
+    if (rally.verdict === "cant") {
+      score.cant += 1;
+    } else {
+      score[rally.team][rally.verdict] += 1;
+    }
+  }
+  const lengths = rallies.map((rally) => rally.seconds);
+  return { score, rallies: rallies.length, shots: rallies.reduce((n, rally) => n + rally.hits, 0),
+           bounces: rallies.reduce((n, rally) => n + rally.bounces, 0), longest: lengths.length ? Math.max(...lengths) : 0,
+           average: lengths.length ? lengths.reduce((a, b) => a + b, 0) / lengths.length : 0 };
+}
+
+// "#ffb703" at an alpha, as rgba().
+function tint(hex, alpha) {
+  const [r, g, b] = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+// A rally block's fill: its team's colour when called, light when it only leans, grey otherwise.
+function rallyColour(rally) {
+  if (rally.verdict === "cant") {
+    return CANT_TELL_COLOUR;
+  }
+  const colour = TEAM_COLOURS[`team_${rally.team}`];
+  return rally.verdict === "called" ? colour : tint(colour, LEAN_TINT_ALPHA);
+}
+
+// The block's tooltip: "Rally 3 · 0:17 · Leans dark shirts · 0.17".
+function rallyWords(rally, number) {
+  const call = rally.verdict === "cant" ? "Can't tell" : `${rally.verdict === "called" ? "Called for" : "Leans"} ` +
+    `${TEAM_WORDS[rally.team].toLowerCase()} · ${confidenceText(rally.call)}`;
+  return `Rally ${number} · ${clock(rally.seconds)} · ${call}`;
+}
+
+function teamName(letter) {
+  const name = element("span", "sb-team");
+  const dot = element("span", "team-dot");
+  dot.style.background = TEAM_COLOURS[`team_${letter}`];
+  name.append(dot, TEAM_WORDS[letter]);
+  return name;
+}
+
+// The scoreboard: one row per team (called, leans), "Can't tell" under them; each column's swatch is the strip's colour
+// for it, so the strip needs no legend.
+function scoreboard(summary) {
+  const board = element("div", "scoreboard");
+  const head = (words, kind) => {
+    const cell = element("span", `sb-head ${kind}`);
+    cell.append(element("span", `sb-key ${kind}`), words);
+    return cell;
+  };
+  board.append(element("span", "sb-corner"), head("Called", "called"), head("Leans", "leans"));
+  for (const letter of ["A", "B"]) {
+    board.append(teamName(letter), element("span", "sb-num called", String(summary.score[letter].called)),
+                 element("span", "sb-num leans", String(summary.score[letter].leans)));
+  }
+  const cant = element("p", "sb-cant");
+  cant.append(element("span", "sb-key cant"), "Can't tell ", element("strong", "sb-num cant", String(summary.score.cant)));
+  const info = infoTip(`${CALLED_RULE}. A leaning is not a point, so the numbers are never added into one score.`);
+  cant.append(info);
+  board.append(cant);
+  return board;
+}
+
+// The strip: one block per rally in time order, as wide as the rally is long, numbered, its length under the number.
+function rallyStrip(rallies, onPick, current) {
+  const strip = element("div", "strip");
+  rallies.forEach((rally, k) => {
+    const block = element("button", `strip-block ${rally.verdict}${rally === current ? " current" : ""}`);
+    block.type = "button";
+    block.style.flexGrow = String(rally.seconds);
+    block.style.minWidth = `${STRIP_MIN_PX}px`;
+    block.style.background = rallyColour(rally);
+    block.dataset.verdict = rally.verdict;
+    block.dataset.team = rally.team || "";
+    block.title = rallyWords(rally, k + 1);
+    block.setAttribute("aria-label", block.title);
+    block.append(element("span", "strip-number", String(k + 1)), element("span", "strip-length", clock(rally.seconds)));
+    block.addEventListener("click", () => onPick(rally));
+    strip.append(block);
+  });
+  return strip;
+}
+
+function totalsText(summary) {
+  return `Shots ${summary.shots} · Bounces ${summary.bounces} · Longest ${clock(summary.longest)} · ` +
+    `Average ${clock(summary.average)}`;
+}
+
+// A match's summary: its title and facts, the scoreboard, the strip and the totals. match: { title, facts, rallies }.
+function matchBlock(match, onPick, current = null) {
+  const block = element("section", "match card");
+  const head = element("div", "match-head");
+  head.append(element("h2", "match-title", match.title), element("p", "match-facts", match.facts));
+  const summary = matchSummary(match.rallies);
+  const body = element("div", "match-body");
+  body.append(scoreboard(summary), rallyStrip(match.rallies, onPick, current));
+  block.append(head, body, element("p", "match-totals", totalsText(summary)));
+  return block;
+}
+
+// An ⓘ with its explanation (opens on hover, focus and tap: wireTips).
+function infoTip(text) {
+  const info = element("button", "info");
+  info.type = "button";
+  info.setAttribute("aria-label", text);
+  info.append("ⓘ", element("span", "tip", text));
+  return info;
+}
+
+// "3 rallies · 2:51 of video": the facts line of a match of demo clips.
+function clipsFacts(clips, rallies) {
+  const seconds = clips.reduce((n, clip) => n + clipSeconds(clip), 0);
+  return `${rallies.length} ${rallies.length === 1 ? "rally" : "rallies"} · ${clock(seconds)} of video`;
+}
+
+// "3:02 analysed · 9 rallies": a whole upload's facts line.
+function runFacts(seconds, rallies) {
+  const analysed = seconds ? `${clock(seconds)} analysed · ` : "";
+  return `${analysed}${rallies.length} ${rallies.length === 1 ? "rally" : "rallies"} found`;
+}
+
+// The demo's own clips as matches, each in time order: Rotterdam's (dev and eval) and Kuwait's.
+function demoMatches(clips) {
+  const groups = new Map();
+  clips.forEach((clip) => {
+    if (!clip.synthetic) {
+      const place = clipPlace(clip);
+      groups.set(place, [...(groups.get(place) || []), clip]);
+    }
+  });
+  return [...groups.entries()].map(([place, group]) => ({
+    title: place, clips: group.sort((a, b) => a.source_start_frame - b.source_start_frame) }));
+}
+
+// The viewer's match on top (a run, or a sample match): the current rally's block outlined; a block opens its rally.
+function renderMatchView() {
+  const view = byId("match-view");
+  view.hidden = !state.match;
+  if (!state.match) {
+    return;
+  }
+  const current = state.match.rallies.find((rally) => rally.clip.id === state.clip.id) || null;
+  view.replaceChildren(matchBlock(state.match, (rally) => openClip(rally.clipIndex, true), current));
+}
+
+// ------------------------------------------------------------ the summary cards (session O)
+// Session Q: smaller cards: a value, one short line under it, and the explanation in the card's ⓘ (hidden when there
+// is none). Each summary returns [value, line, side (for the team's dot) or null, explanation or ""].
+
+function setStat(name, value, note, side = null, tip = "") {
   byId(`sum-${name}-value`).textContent = value;
   byId(`sum-${name}-note`).textContent = note;
+  byId(`sum-${name}-tip`).textContent = tip;
+  byId(`sum-${name}-info`).hidden = !tip;
   const dot = byId(`sum-${name}-dot`);
   const colour = side ? sideColour(side) : null;
   dot.hidden = !colour;
@@ -2247,40 +2648,40 @@ function setStat(name, value, note, side = null) {
 }
 
 // Why a call has no leaning, in a few words (the data's reason where no shorter form is known).
-const NO_CALL_WORDS = { "not seen: lands in box": "didn't see where it landed" };
+const NO_CALL_WORDS = { "not seen: lands in box": "Didn't see where it landed" };
+
+// Why a call says what it says, for the card's ⓘ: the reason it has no leaning, then the rule.
+function callTip(call, extra = []) {
+  const reason = call.decision === "abstain" && !call.leaning ? capital(callNote(call)) : "";
+  return [NO_CALL_WORDS[reason.toLowerCase()] || reason, ...extra, `${CALLED_RULE}.`].filter(Boolean).join(". ");
+}
 
 function serveSummary() {
   const serve = logRows().find((row) => row.event === "serve");
   const found = state.events.rows.find((row) => row.event === "found_serve");
-  const foundNote = found ? `the serve at ${clock(found.frame / state.clip.fps)} isn't in the rally log` : "";
   if (!serve) {
-    return found ? ["Not called", `${slotName(found.slot)}; ${foundNote}, so it is not scored.`,
-                    found.slot.split("_")[0]] :
-      ["No serve", "None in the rally log; the clip may start with the rally under way.", null];
+    return found ? ["Not called", `${slotName(found.slot)} · not in the rally log`, found.slot.split("_")[0],
+                    `The serve at ${clock(found.frame / state.clip.fps)} isn't in the rally log, so it is not scored.`] :
+      ["No serve", "None in the rally log", null, "The clip may start with the rally under way."];
   }
   const verdict = serve.calls.find((call) => call.kind === "serve");
   const server = state.people.get(serve.who);
-  const parts = [`${personName(serve.who)}, ${clock(serve.frame / state.clip.fps)}`];
-  if (verdict) {
-    const why = callNote(verdict);
-    parts.push(NO_CALL_WORDS[why] || why);
-  }
-  if ((state.events.serve_block || { lines: [] }).lines.some((line) => line.text.includes("looks like a return"))) {
-    parts.push("looks like a return");
-  }
-  return [verdict ? callPhrase(verdict) : "No verdict", `${parts.join(" · ")}.`, server ? server.split("_")[0] : null];
+  const lines = (state.events.serve_block || { lines: [] }).lines;
+  const looksReturn = lines.some((line) => line.text.includes("looks like a return")) ? ["It looks like a return"] : [];
+  return [verdict ? callPhrase(verdict) : "No verdict", `${personName(serve.who)} · ${clock(serve.frame / state.clip.fps)}`,
+          server ? server.split("_")[0] : null, verdict ? callTip(verdict, looksReturn) : looksReturn.join("")];
 }
 
 function pointSummary() {
   const outcome = logRows().find((row) => row.event === "outcome");
   const call = outcome ? outcome.calls.find((c) => c.kind === "rally_outcome") : null;
   if (!call) {
-    return ["Can't tell", "The rally log has no point call.", null];
+    return ["Can't tell", "No point call in the log", null, ""];
   }
   const rule = eventWhere(outcome);
   const side = call.decision !== "abstain" ? call.decision : call.leaning ? call.leaning.split(" ")[0] : null;
-  return [callPhrase(call), capital(callNote(call)) + (rule && call.leaning ? `: ${rule.toLowerCase()}` : "") + ".",
-          side];
+  const line = call.decision !== "abstain" || call.leaning ? rule : capital(callNote(call));
+  return [callPhrase(call), line, side, `${CALLED_RULE}.`];
 }
 
 // The rally log's counts at its last step (events.json's rally_stats, counted when the page data were built).
@@ -2298,11 +2699,12 @@ function shotsSummary() {
   }
   const total = hits.A + hits.B + hits["?"];
   const parts = ["A", "B"].filter((letter) => hits[letter]).map((letter) =>
-    `${teamSide(letter) ? `${teamSide(letter)} team` : `team ${letter}`} ${hits[letter]}`);
+    `${teamSide(letter) ? capital(teamSide(letter)) : `Team ${letter}`} ${hits[letter]}`);
   if (hits["?"]) {
-    parts.push(`unknown hitter ${hits["?"]}`);
+    parts.push(`unknown ${hits["?"]}`);
   }
-  return [`${total} ${total === 1 ? "hit" : "hits"}`, `${capital(parts.join(", ")) || "None"}.`];
+  return [`${total} ${total === 1 ? "hit" : "hits"}`, parts.join(" · ") || "None", null,
+          hits["?"] ? "" : "Racket hits by the team on each side of the net."];
 }
 
 function bouncesSummary() {
@@ -2313,25 +2715,25 @@ function bouncesSummary() {
     .map(([d, n]) => `${n} ${d}`);
   const leans = ["in", "out"].map((d) => [d, count((c) => c.decision === "abstain" && c.leaning === d)])
     .filter(([, n]) => n).map(([d, n]) => `${n} ${n === 1 ? "leans" : "lean"} ${d}`);
-  return [String(total), `${called.length ? `Called ${called.join(", ")}` : "None called"}` +
-    `${leans.length ? `; ${leans.join(", ")}` : ""}.`];
+  return [String(total), [called.length ? `Called ${called.join(", ")}` : "None called", ...leans].join(" · "), null,
+          `Floor bounces. ${CALLED_RULE}.`];
 }
 
 function lengthSummary() {
   const rallies = (state.events.rally_stats || { rallies: [] }).rallies;
   if (!rallies.length) {
-    return ["–", "No rally in the log."];
+    return ["–", "No rally in the log", null, ""];
   }
   const fps = state.events.rally_stats.fps;
   const seconds = rallies.reduce((sum, rally) => sum + (rally.end - rally.start) / fps, 0);
-  return [clock(seconds), rallies.length === 1 ? `Logged ${clock(rallies[0].start / fps)} to ` +
-    `${clock(rallies[0].end / fps)}.` : `${rallies.length} rallies in the log.`];
+  return [clock(seconds), rallies.length === 1 ? `${clock(rallies[0].start / fps)} to ${clock(rallies[0].end / fps)}` :
+    `${rallies.length} rallies in the log`, null, "From the rally log's first event to its last."];
 }
 
 function renderSummary() {
   if (state.events.status === "pending") {
     for (const name of ["serve", "point", "shots", "bounces", "length"]) {
-      setStat(name, "–", "Pending: no rally log yet.");
+      setStat(name, "–", "Pending", null, "The pipeline has not written a rally log for this clip yet.");
     }
     return;
   }
@@ -2378,8 +2780,8 @@ function renderAdvanced(base) {
 // anywhere else closes the open ones.
 function wireTips() {
   document.addEventListener("click", (event) => {
-    const info = event.target.closest ? event.target.closest(".info") : null;
-    for (const open of document.querySelectorAll(".info.open")) {
+    const info = event.target.closest ? event.target.closest(".info, .has-tip") : null;
+    for (const open of document.querySelectorAll(".info.open, .has-tip.open")) {
       if (open !== info) {
         open.classList.remove("open");
       }
@@ -2395,10 +2797,14 @@ async function init() {
   showFooterLinks();
   wireTips();
   const { clips } = await loadJson("data/clips.json");
-  state.clips = clips;
-  wireControls(clips);
+  state.demoClips = clips;          // session Q: the page's own clips (a sample match brings its own)
+  wireControls();
+  setClips(clips);
   wireNavigation();
   renderClipCards();
+  if (inRun()) {
+    state.match = await runMatch();   // session Q: a run's page opens on its match
+  }
   await route();
 }
 
