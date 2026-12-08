@@ -254,6 +254,8 @@ select { font: inherit; font-size: var(--fs-1); color: var(--ink); background: v
 .events-panel .notice { margin: 12px; }
 .event-list { position: relative; list-style: none; margin: 0; padding: 6px 0 10px; overflow-y: auto; flex: 1 1 0;
               min-height: 240px; }
+.event-list:empty::before { content: "Events appear here as the video plays."; display: block; padding: 14px 16px;
+                            color: var(--muted); font-size: var(--fs-1); }
 .ev-note { margin: 4px 14px; padding: 4px 8px; border-radius: 8px; background: var(--panel); color: var(--body);
            font-size: var(--fs-1); }
 .ev-button { width: 100%; display: grid; grid-template-columns: 34px 16px 10px minmax(0, 1fr); gap: 8px;
@@ -454,6 +456,7 @@ pre { max-height: 320px; overflow: auto; background: var(--card); border: 1px so
   .scout.sides { grid-template-columns: minmax(0, 1fr); }
   .match-body { grid-template-columns: minmax(0, 1fr); }
   .match { padding: 14px; }
+  .strip { flex-wrap: wrap; overflow-x: visible; }      /* every rally in view on a phone, in rows */
   .scout-head { flex-wrap: wrap; }
   .views { padding: 4px 12px 16px; }
 }

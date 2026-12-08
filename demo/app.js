@@ -2197,10 +2197,20 @@ function plainServeLine(text) {
   if (match) {
     return `${match[1]}: ${check(match[2])}`;
   }
+  // Session Q: the long forms said short (the data's whole line is the feed line's tooltip and in Advanced's log).
   match = text.match(/^Lands in the box: its first bounce, at ([\d.]+) s, is in the (.*) service box \(.*not a call\)$/);
   if (match) {
-    return `Lands in the box: its first bounce, at ${clock(Number(match[1]))}, is in the ${match[2]} service box ` +
-      "(not a call)";
+    return `First bounce in the ${match[2]} box at ${clock(Number(match[1]))} (not a call)`;
+  }
+  match = text.match(/^Server's own bounce: (seen) \(dropped about ([\d.]+ m) beside their feet, .*\)$/);
+  if (match) {
+    return `Server's own bounce: seen, ${match[2]} from their feet`;
+  }
+  if (/^Server's own bounce: not seen: the ball came over the net just before this hit/.test(text)) {
+    return "Server's own bounce: not seen; looks like a return";
+  }
+  if (text === "Server's own bounce: not tracked (before the clip's first frame)") {
+    return "Server's own bounce: before the clip starts";
   }
   match = text.match(/^Verdict \(calls version [\d.]+\): (.*)$/);
   if (match) {
@@ -2302,7 +2312,11 @@ function feedItem(row) {
     const lines = element("span", "ev-lines");
     // The server is the item's own "who".
     lines.append(...block.lines.filter((line) => !line.text.startsWith("Server: "))
-      .map((line) => element("span", "ev-line", plainServeLine(line.text))));
+      .map((line) => {
+        const said = element("span", "ev-line", plainServeLine(line.text));
+        said.title = line.text;               // session Q: the data's whole line
+        return said;
+      }));
     body.append(lines);
   }
   const colour = rowTeamColour(row);
