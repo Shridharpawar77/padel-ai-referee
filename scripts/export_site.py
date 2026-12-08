@@ -74,7 +74,8 @@ def match_files() -> list[Path]:
     if not (DEMO / MATCHES / "index.json").exists():
         return []
     bases = sorted({base for base, _ in match_clips()})
-    files = [MATCHES / "index.json"] + [base / "data" / "clips.json" for base in bases]
+    # the run's event log: every rally the match view lists, those without a clip page too
+    files = [MATCHES / "index.json"] + [base / name for base in bases for name in ("data/clips.json", "event_log.json")]
     for base, clip in match_clips():
         files += [base / "data" / clip["id"] / name for name in CLIP_FILES] + [base / clip["video"]]
     return files
