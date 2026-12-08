@@ -10,9 +10,10 @@
 // Session M: the web app's public link, set by scripts/go_live.py once every check of the live app passes. While it
 // is empty the page shows nothing about the app; once set, the first screen has one line, "Try it on your own clip".
 const LIVE_APP_URL = "";
-// Session O: the footer's links to the method write-up and the deck; each is hidden while it is empty.
-const METHOD_URL = "";
-const DECK_URL = "";
+// Session O: the footer's links to the method write-up and the deck; each is hidden while it is empty. Session P: the
+// repository's README and docs/deck.pdf (scripts/final_links.py puts the deck there before the repository goes public).
+const METHOD_URL = "https://github.com/Shridharpawar77/padel-ai-referee#readme";
+const DECK_URL = "https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/deck.pdf";
 
 // Same rules and layout as the demo video (src/padel/viz/render.py); sizes here are source pixels,
 // 1.5 x the video's 720p pixels.

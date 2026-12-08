@@ -2322,3 +2322,15 @@ labels, the scores or the page data, except the line check in the app's runs (it
   script puts in place.
 - **Out of date and removed:** the old "Start here" bullets (their facts moved into the table), "About 480 tests",
   "YouTube only on your own computer" and the Version 2 list's hosted page "taking uploads only".
+
+### Item 6: the footer's credit line and links
+
+- **The credit line on every page a visitor sees:** the demo page (and through it the app's samples and runs, which
+  serve the same page), the app's home, and the app's progress page, which had no footer (`upload/run.html` gets one
+  with the line only). It links to the README's "Credits" section, where each model has its source and licence.
+  tests/test_footer.py checks all three pages and that the demo and the app link to the same method and deck.
+- **`METHOD_URL` and `DECK_URL`** are the repository's README and `docs/deck.pdf` on GitHub (the user's links); the
+  deck link answers once scripts/final_links.py has put the PDF there and the repository is public.
+- **The site was exported again** into a new folder, checked by serving it (51 URLs byte for byte), compared with the
+  previous site (all 41 page-data files, videos and stills byte-identical; only app.js and index.html differ), and
+  swapped in as dist/site, the previous kept as dist/site_before_p.

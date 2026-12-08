@@ -2,10 +2,11 @@
 // The home page of scripts/app.py: the samples, the upload box and the YouTube box (both modes since session O).
 // Every text from a user or a server (a video's title too) goes in with textContent, never as HTML.
 
-// Session O: the footer's links; each shows only once it is set.
+// Session O: the footer's links; each shows only once it is set. Session P: the README and docs/deck.pdf (put there by
+// scripts/final_links.py).
 const CODE_URL = "https://github.com/Shridharpawar77/padel-ai-referee";
-const METHOD_URL = "";
-const DECK_URL = "";
+const METHOD_URL = "https://github.com/Shridharpawar77/padel-ai-referee#readme";
+const DECK_URL = "https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/deck.pdf";
 
 function byId(id) {
   return document.getElementById(id);

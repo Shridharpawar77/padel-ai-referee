@@ -1,11 +1,12 @@
 # Going live: your steps
 
-> **Decide one licence question before you deploy.** The pose weights the pipeline loads (RTMPose-m body7, from
-> OpenMMLab) state no licence of their own, and four of the seven datasets they were trained on (AI Challenger,
-> MPII, PoseTrack18, sub-JHMDB) have research-only terms (SOURCES.md). So **no licence clearly lets a public
-> server use them.** A free, non-commercial demo of this case study is the use most likely to be acceptable, but
-> nothing grants it. You said you won't deploy until this is solved; the ways to solve it are below the table.
-> The other four weights files are MIT or Apache-2.0 and allow it.
+> **The licence question: decided.** 7 Dec: hosted as a free, non-commercial demo, credited on its pages (the
+> footer of every page names the models and links to the README's credits). The facts behind it: the pose weights
+> the pipeline loads (RTMPose-m body7, from OpenMMLab) state no licence of their own, and four of the seven datasets
+> they were trained on (AI Challenger, MPII, PoseTrack18, sub-JHMDB) have research-only terms (SOURCES.md), so no
+> licence clearly lets a public server use them; a free, non-commercial demo of this case study is the use most
+> likely to be acceptable, but nothing grants it. The other four weights files are MIT or Apache-2.0 and allow it.
+> The other ways it could have been solved are below the table (LIMITATIONS.md, 2026-12-08).
 
 Written on 7 Dec 2026 (session M) without an account anywhere: nothing has been deployed yet. Each command below is
 one line: copy it, paste it into Terminal, press Return, and wait for it to finish before the next one.

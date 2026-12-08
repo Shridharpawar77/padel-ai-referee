@@ -10,7 +10,8 @@ one line whether it answers the hosted app; when it does not, the page says why 
 
 Written on 7 Dec 2026 (session M) without an account anywhere: **nothing here has been deployed, and the image has
 never been built** (no Docker on the Mac it was written on). "What was tested" at the end says what was checked.
-**Read the licence question at the top of docs/GO_LIVE.md before deploying anywhere.**
+**Read the licence question at the top of docs/GO_LIVE.md before deploying anywhere** (decided on 7 Dec: a free,
+non-commercial demo, credited on its pages).
 
 ## How long a 60 s clip takes
 
