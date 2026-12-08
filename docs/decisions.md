@@ -2484,6 +2484,19 @@ nothing under demo/data/, results/, labels/, configs/ or data/derived/events/ ch
   length card's span ("Logged 0:14 to 0:37") moved into its ⓘ. "About 40" is met within a few words; the rest is the
   five cards' values and one line each, which the brief keeps.
 
+### Item 7: export and checks
+
+- **The sample copied again after its fit:** the run's background whole-rally fit (display only) finished after the
+  first export and rewrote its 3 clips' overlay files; the sample took them (only those files changed) and the site
+  was exported again, so the sample's side view has the fit like the 8 samples.
+- **go_live's dry run, three times:** the first stopped on a black video frame on the uploaded run's results page
+  (the overlay drew; opened directly, the same page's video was ready at once and seekable); the second and third
+  passed every check (55 of 55 events within 2 frames, the calls the same on 9 of 9). Taken as a timing one-off of
+  go_live's probe, not changed (go_live.py is not this session's to change); the report tells you to run it again if
+  it stops there on deploy day.
+- **The sweeps run one at a time:** run together with each other and the stills, the simple local servers dropped a
+  few still requests (socket errors); one at a time, none.
+
 ### Item 5: the players as charts
 
 - **What scouting.json holds** (per player, across every live rally of the video): a 40 x 20 heat map of seconds per
