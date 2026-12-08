@@ -2549,3 +2549,79 @@ fingerprint 865 files with 0 changed, missing or new, 12 GiB free. No other over
   added; a logged contact with no label is counted as "no labelled contact", not as proven wrong.
 - **What a frame shows is read from full-resolution crops** (session P's ending_crops.py, copied and extended with
   the ball track's point and plots), and for Kuwait 0:27 from every frame of its last 2 seconds.
+
+### Item 3: the point, version 1.3 (`padel.events.calls_v1_3`, `results_v1_3/rallies/`)
+
+- **The rules' numbers are FIP's Regulations of the Padel Game, revision 1 January 2017, as the LTA publishes them**
+  (the PDF at the brief's link; its text read from its compressed streams with `data/scratch_s/pdf_text.py`). They
+  differ from the brief's in three places, and the code cites the PDF's: the second bounce is **13(b)** ("The ball
+  bounces for a second time before being returned"; the brief: 12); the walls and the fence after the bounce are in
+  play by **rule 12** ("If the ball in play hits any part of the court after having bounced ... the insides of the
+  walls, the metallic mesh fence"; the brief: 14(c)); the hitter's own glass is allowed by **13(e)**'s words "either
+  directly or hitting it off the walls of their court" (the brief: 14(b); the PDF's 14(c) text is cut in the
+  extraction). The others match: 13(j) (own floor or fence), 13(e) and 13(f) (the other side's walls or fence before
+  its floor, after the net for 13(f)), 13(h) and 13(i) (a player touched), 15(a) (stuck in the fence), 13(c) (out
+  after the bounce).
+- **What differs from version 1.1's rules:** the fence after a legal bounce is in play (rule 12; versions 1.0 and 1.1
+  ended the point there, the brief's rule in configs/events.yaml, which is not changed); after the first bounce on
+  T's side, a bounce on S's side means T returned the ball with a hit the log does not have (rule 12, "hit
+  alternately"), and the rules read on with T as the hitters (version 1.1 got the same effect by pairing any two
+  bounces in a row on one side). Version 1.1's other rules were padel's already. The double bounce keeps version
+  1.1's 75-frame limit (session J, chosen on dev).
+- **Who hit and where it landed are not changed** (the diagnosis: 13 of 13 matched dev hits with the right team and
+  player, 9 of 9 matched floor contacts on the right side, and by eye every real hit and bounce in the 8 tables). So
+  no racket contact's player, team or side differs between versions 1.1 and 1.3 (calls_versions --check).
+- **Which contacts are real: the path test.** A logged contact where the ball's image path turns by at most 6
+  degrees and its speed changes by less than half (ratio within [2/3, 3/2]) is set aside. Dev table (the 5 labelled
+  rallies, every logged contact sorted by its turn; `data/scratch_s/path_check.py`):
+
+  | Logged contacts with a turn of at most 6 degrees | Speed ratio within [2/3, 3/2] | Outside it |
+  | --- | --- | --- |
+  | with a labelled contact of their kind within 2 frames | 0 | 5 (24848 racket 0.49; 15142 glass 0.11; 24804 glass 0.27; 8570 and 24563 serves and hits from rest, 18.7 and 22.1) |
+  | with none | 10 (15098, 24869 hits; 8676 mesh; 24613 floor; 6 "other") | 9 |
+
+  The cut sits between the labelled contacts' ratios (0.49 or lower, 18 or higher) and the unlabelled cluster (0.68
+  to 1.21); 6 degrees is just above the cluster's largest turn (5.4). On the demo's clips it also sets aside Rotterdam
+  0:28's phantom hit (9859: turn 1.0, ratio 0.74) and Kuwait 0:27's phantom bounce (4001: 0.1, 0.75).
+- **The picture's top edge:** a contact within 60 px of the top of a 1080-px frame is set aside. Dev: the 3 logged
+  contacts there (10264 at 44 px, 15092 at 49, 24697 at 27: fences at 3.5 to 4 m) have no label; the highest
+  labelled contact is at 146 px. It sets aside Rotterdam 0:28's lob top read as the far fence (9828 at 12 px, 9832 at
+  23). The band is in source pixels of a 1080-px frame (both matches); LIMITATIONS says so.
+- **P(real) from p, calibrated on dev (the diagnosis showed the right team only at small confidences, 0.13 on dev
+  80):** every logged contact the rules read (rule types, the path test passed) inside the 5 labelled dev rallies'
+  spans, matched to a labelled contact of the same family (racket; floor; glass or mesh; net; player) within 2
+  frames; the share real fitted non-decreasing in p (pool adjacent violators), the end steps of 1 and 2 contacts
+  merged into their neighbours so that every step has at least 5 contacts (`data/scratch_s/calibrate_p.py`). 60
+  contacts, 28 real:
+
+  | p from | P(real) | contacts | real |
+  | --- | ---: | ---: | ---: |
+  | 0 | 0.143 | 7 | 1 |
+  | 0.258 | 0.200 | 15 | 3 |
+  | 0.311 | 0.333 | 6 | 2 |
+  | 0.358 | 0.500 | 12 | 6 |
+  | 0.461 | 0.800 | 20 | 16 |
+
+  So the most a contact can carry is 0.80, and a rule that reads two contacts at most 0.64: **version 1.3 cannot call
+  a point at 0.90 on this pipeline's contacts**; it leans, or says why not. That is what the dev labels say.
+- **P(a hit's team is right) = 14/15 = 0.933:** 13 of 13 matched dev hits had the right team; the rule of succession
+  keeps one possible error in sight. A floor contact's P(side) is version 1.1's (its court point and sigma).
+- **Not done, with why:** contacts after the log's end (none in the 8 diagnosed rallies); a tap after the point
+  (Kuwait 0:27 and 0:33 have one, but nothing measured on dev separates a touch after the point from a hit); a
+  bounce finder for Vs in the track (the missed bounces in the diagnosis are in track gaps, not Vs; it would change
+  none of these calls). **Kuwait 0:27 is left as Can't tell:** its deciding hit, the near left player's volley, is
+  typed "net" and "other" (his wrist 0.62 to 0.70 box heights from the ball, beyond the 0.07 to 0.55 of every
+  labelled dev hit), and after the point the log has two "hits" by the near right player (4024, and 4042, the ball
+  bouncing at the net beside him). Reading 4042 as a bounce would need a measurement that separates it from a hit:
+  its floor-like down-to-up flip does not (3 of the 4 dev racket contacts with that flip are labelled hits), nor
+  does how fast the ball leaves it (0.029 box heights per frame; the slowest labelled dev hit 0.031). Without either,
+  it would be a rule for this clip.
+- **A gap rule, measured and not taken:** a rule that reads "the first contact after the hit" or "no hit between"
+  could require the ball tracked in between (a gap of a few frames can hide a bounce: Rotterdam 0:21's first near
+  bounce is in a 10-frame gap, and its wrong leaning comes from that). On the labelled dev rallies it turns dev 30
+  and 50's wrong leanings into no calls, but also dev 80's right one (its two far bounces have a 26-frame gap
+  between them): 0 right, 0 wrong. It is left for you to weigh.
+
+**The default, copied word for word from the brief before eval was scored:**
+
+> Version 1.3 becomes the page's and the app's point call if (1) on each of the four clear clips whose deciding contacts the pipeline saw, it calls or leans to the owner's verdict; (2) on the 5 labelled dev rallies it has at least as many right and no more wrong, called or leaning, than version 1.1; and (3) on eval, scored once after (1) and (2), it has no more wrong than version 1.1. Otherwise version 1.1 stays the default and 1.3 stays beside it.
