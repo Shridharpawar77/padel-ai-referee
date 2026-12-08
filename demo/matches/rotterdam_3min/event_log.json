@@ -3,8 +3,8 @@
  "shots": {
   "shot_001": {
    "meta": {
-    "code_commit": "5f9d14706f18fd9222689b880b649d311848c687+dirty",
-    "created_utc": "2026-12-08T09:52:12Z",
+    "code_commit": "de285d35375814393c41e1a4890b3fd1bc67ed37",
+    "created_utc": "2026-12-08T13:35:28Z",
     "models": [
      {
       "name": "TransNetV2 (transnetv2-pytorch port)",
@@ -1089,8 +1089,8 @@
   },
   "shot_003": {
    "meta": {
-    "code_commit": "5f9d14706f18fd9222689b880b649d311848c687+dirty",
-    "created_utc": "2026-12-08T09:52:12Z",
+    "code_commit": "de285d35375814393c41e1a4890b3fd1bc67ed37",
+    "created_utc": "2026-12-08T13:35:28Z",
     "models": [
      {
       "name": "TransNetV2 (transnetv2-pytorch port)",
@@ -1416,8 +1416,8 @@
   },
   "shot_006": {
    "meta": {
-    "code_commit": "5f9d14706f18fd9222689b880b649d311848c687+dirty",
-    "created_utc": "2026-12-08T09:52:12Z",
+    "code_commit": "de285d35375814393c41e1a4890b3fd1bc67ed37",
+    "created_utc": "2026-12-08T13:35:28Z",
     "models": [
      {
       "name": "TransNetV2 (transnetv2-pytorch port)",
@@ -2174,8 +2174,8 @@
   },
   "shot_008": {
    "meta": {
-    "code_commit": "5f9d14706f18fd9222689b880b649d311848c687+dirty",
-    "created_utc": "2026-12-08T09:52:12Z",
+    "code_commit": "de285d35375814393c41e1a4890b3fd1bc67ed37",
+    "created_utc": "2026-12-08T13:35:28Z",
     "models": [
      {
       "name": "TransNetV2 (transnetv2-pytorch port)",
@@ -3109,8 +3109,8 @@
   },
   "shot_010": {
    "meta": {
-    "code_commit": "5f9d14706f18fd9222689b880b649d311848c687+dirty",
-    "created_utc": "2026-12-08T09:52:12Z",
+    "code_commit": "de285d35375814393c41e1a4890b3fd1bc67ed37",
+    "created_utc": "2026-12-08T13:35:28Z",
     "models": [
      {
       "name": "TransNetV2 (transnetv2-pytorch port)",
@@ -3643,8 +3643,8 @@
   },
   "shot_013": {
    "meta": {
-    "code_commit": "5f9d14706f18fd9222689b880b649d311848c687+dirty",
-    "created_utc": "2026-12-08T09:52:12Z",
+    "code_commit": "de285d35375814393c41e1a4890b3fd1bc67ed37",
+    "created_utc": "2026-12-08T13:35:28Z",
     "models": [
      {
       "name": "TransNetV2 (transnetv2-pytorch port)",
@@ -4153,8 +4153,8 @@
   },
   "shot_015": {
    "meta": {
-    "code_commit": "5f9d14706f18fd9222689b880b649d311848c687+dirty",
-    "created_utc": "2026-12-08T09:52:12Z",
+    "code_commit": "de285d35375814393c41e1a4890b3fd1bc67ed37",
+    "created_utc": "2026-12-08T13:35:28Z",
     "models": [
      {
       "name": "TransNetV2 (transnetv2-pytorch port)",
@@ -4960,8 +4960,8 @@
   },
   "shot_017": {
    "meta": {
-    "code_commit": "5f9d14706f18fd9222689b880b649d311848c687+dirty",
-    "created_utc": "2026-12-08T09:52:12Z",
+    "code_commit": "de285d35375814393c41e1a4890b3fd1bc67ed37",
+    "created_utc": "2026-12-08T13:35:28Z",
     "models": [
      {
       "name": "TransNetV2 (transnetv2-pytorch port)",
@@ -6337,8 +6337,8 @@
   },
   "shot_019": {
    "meta": {
-    "code_commit": "5f9d14706f18fd9222689b880b649d311848c687+dirty",
-    "created_utc": "2026-12-08T09:52:12Z",
+    "code_commit": "de285d35375814393c41e1a4890b3fd1bc67ed37",
+    "created_utc": "2026-12-08T13:35:28Z",
     "models": [
      {
       "name": "TransNetV2 (transnetv2-pytorch port)",

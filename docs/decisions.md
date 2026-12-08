@@ -2663,3 +2663,27 @@ rallies' answers (4 leanings become no calls, 2 switch side; no labelled rally a
   events.json; the point at its deciding contact's frame; a leaning never as called; the chain in the ⓘ). Four
   one-line mutants (a leaning shown as called, the other team named, the point left at the log's end, the double
   bounce named by the winner's side) each fail it (`data/scratch_s/mutants_point_page.py`).
+
+### Item 5: every rally of a run opens
+
+- **The rule, for the app's runs only:** `build_demo.py --every-rally` cuts a clip page for every shot with a rally
+  log (`padel.viz.clips.every_rally_shots`, in time order, ids `upload_shot_<n>` as before, no spares), and
+  `run_clip.py` adds the flag to run_video.py's demo stage; run_video.py's own stages, the demo's rule (the 3
+  longest) and the 8 samples are unchanged. No length or court rule: a rally the match view lists needs its page to
+  name its teams, whatever its length.
+- **The whole-rally fit** keeps its 15-minute limit per clip and works on the longest first (`run_fit.fit_order`);
+  a rally it has not reached shows the usual view. Hosted mode's limits are unchanged, and its 24-hour clean-up
+  deletes a run's folder whole, so it covers the new pages.
+- **The app's no-clip message** now says the rule it reads ("No shot had a rally log for the page: live play from
+  the broadcast camera, its court found."); no test reads it.
+- **The sample, rebuilt:** session Q's lossless cut (read in place under data/scratch_q/) uploaded through the local
+  app on 8010 (run 767f0f725cd7f030, `data/scratch_s/runs_local/`, 1,677 s): 9 live shots, 9 rally logs, 9 clip
+  pages. Its event log equals Q's run's in every field but meta (the commit and the time; its meta says "dirty":
+  the run started a minute before item 5's commit, with the same code uncommitted). Copied into
+  `demo/matches/rotterdam_3min/` with `data/scratch_s/make_sample.py` (Q's, copied), every file under 25 MiB.
+  "Team not named": 0 of 9 (3 before). Cost on the run: the demo stage 57.5 s (22.5 before), page data 2.6 s (1.6),
+  overlay videos 44.6 s (18.5): 62 s more; page data 10.4 MB (4.6), videos 102.5 MB (44.3).
+- **Tests:** `every_rally_shots` and the fit's order (new); `test_court_fallback`'s stage comparison now expects
+  `--every-rally` in the app's demo stage and not in run_video.py's; `test_every_sample_match_file_the_page_fetches_
+  exists_and_parses` now requires a page for every rally of the log (before: a subset). The page test's match checks
+  read every rally of the log and its clip, unchanged.

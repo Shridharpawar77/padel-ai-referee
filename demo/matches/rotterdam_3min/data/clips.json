@@ -1,26 +1,26 @@
 {
  "meta": {
   "code": {
-   "commit": "5f9d14706f18fd9222689b880b649d311848c687",
-   "dirty": true
+   "commit": "de285d35375814393c41e1a4890b3fd1bc67ed37",
+   "dirty": false
   },
-  "created_utc": "2026-12-08T09:52:52Z",
+  "created_utc": "2026-12-08T13:36:44Z",
   "models": [],
-  "rule": "per split (dev, and eval after the freeze), live shots (pre-label live, or p_live >= 0.3), with a court fit whose visual verdict in data/derived/court/summary.csv starts with 'ok', at least 6 s long, not straddling a dev/eval block edge, and not marked by the reviewer as not a live point (rally skipped, or shot label not live); the 3 longest are the clips, the next 3 are spares. Chosen without looking at the ball track, contacts or calls.",
+  "rule": "the web app's run: every live shot with a rally log is a clip, in time order (session S); no length or court rule, since the match view lists every rally anyway",
   "chosen": [
    {
-    "shot_id": 8,
-    "start_frame": 1710,
-    "end_frame": 2563,
-    "seconds": 28.46,
+    "shot_id": 1,
+    "start_frame": 20,
+    "end_frame": 523,
+    "seconds": 16.78,
     "split": "unseen",
     "court_verdict": "ok (self-check)"
    },
    {
-    "shot_id": 17,
-    "start_frame": 4046,
-    "end_frame": 4802,
-    "seconds": 25.23,
+    "shot_id": 3,
+    "start_frame": 547,
+    "end_frame": 993,
+    "seconds": 14.88,
     "split": "unseen",
     "court_verdict": "ok (self-check)"
    },
@@ -31,14 +31,28 @@
     "seconds": 21.32,
     "split": "unseen",
     "court_verdict": "ok (self-check)"
-   }
-  ],
-  "spares": [
+   },
    {
-    "shot_id": 19,
-    "start_frame": 4831,
-    "end_frame": 5468,
-    "seconds": 21.25,
+    "shot_id": 8,
+    "start_frame": 1710,
+    "end_frame": 2563,
+    "seconds": 28.46,
+    "split": "unseen",
+    "court_verdict": "ok (self-check)"
+   },
+   {
+    "shot_id": 10,
+    "start_frame": 2594,
+    "end_frame": 2972,
+    "seconds": 12.61,
+    "split": "unseen",
+    "court_verdict": "ok (self-check)"
+   },
+   {
+    "shot_id": 13,
+    "start_frame": 3003,
+    "end_frame": 3346,
+    "seconds": 11.44,
     "split": "unseen",
     "court_verdict": "ok (self-check)"
    },
@@ -51,65 +65,134 @@
     "court_verdict": "ok (self-check)"
    },
    {
-    "shot_id": 1,
-    "start_frame": 20,
-    "end_frame": 523,
-    "seconds": 16.78,
+    "shot_id": 17,
+    "start_frame": 4046,
+    "end_frame": 4802,
+    "seconds": 25.23,
+    "split": "unseen",
+    "court_verdict": "ok (self-check)"
+   },
+   {
+    "shot_id": 19,
+    "start_frame": 4831,
+    "end_frame": 5468,
+    "seconds": 21.25,
     "split": "unseen",
     "court_verdict": "ok (self-check)"
    }
   ],
+  "spares": [],
   "eligible_count": 9,
   "left_out_not_a_point": [],
   "with_c3": true,
   "inputs": {
-   "upload_shot_008": {
-    "derived/events/identities.json": "2026-12-08T09:52:29Z",
-    "derived/events/flight_tracks/wasb_tennis/shot_008.csv": "2026-12-08T09:51:50Z",
-    "derived/events/flights/shot_008.json": "2026-12-08T09:51:50Z",
-    "derived/court/shot_008.json": "2026-12-08T09:27:21Z",
-    "derived/events/camera/shot_008.json": "2026-12-08T09:50:50Z",
-    "derived/players/shot_008.jsonl": "2026-12-08T09:45:05Z",
-    "derived/events/rallies/shot_008.json": "2026-12-08T09:52:12Z",
-    "derived/events/scouting.json": "2026-12-08T09:52:30Z"
+   "upload_shot_001": {
+    "derived/events/identities.json": "2026-12-08T13:35:45Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_001.csv": "2026-12-08T13:34:36Z",
+    "derived/events/flights/shot_001.json": "2026-12-08T13:34:36Z",
+    "derived/court/shot_001.json": "2026-12-08T13:11:26Z",
+    "derived/events/camera/shot_001.json": "2026-12-08T13:33:55Z",
+    "derived/players/shot_001.jsonl": "2026-12-08T13:24:00Z",
+    "derived/events/rallies/shot_001.json": "2026-12-08T13:35:28Z",
+    "derived/events/scouting.json": "2026-12-08T13:35:46Z"
    },
-   "upload_shot_017": {
-    "derived/events/identities.json": "2026-12-08T09:52:29Z",
-    "derived/events/flight_tracks/wasb_tennis/shot_017.csv": "2026-12-08T09:52:10Z",
-    "derived/events/flights/shot_017.json": "2026-12-08T09:52:10Z",
-    "derived/court/shot_017.json": "2026-12-08T09:27:29Z",
-    "derived/events/camera/shot_017.json": "2026-12-08T09:50:52Z",
-    "derived/players/shot_017.jsonl": "2026-12-08T09:49:27Z",
-    "derived/events/rallies/shot_017.json": "2026-12-08T09:52:12Z",
-    "derived/events/scouting.json": "2026-12-08T09:52:30Z"
+   "upload_shot_003": {
+    "derived/events/identities.json": "2026-12-08T13:35:45Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_003.csv": "2026-12-08T13:34:23Z",
+    "derived/events/flights/shot_003.json": "2026-12-08T13:34:23Z",
+    "derived/court/shot_003.json": "2026-12-08T13:12:20Z",
+    "derived/events/camera/shot_003.json": "2026-12-08T13:33:55Z",
+    "derived/players/shot_003.jsonl": "2026-12-08T13:24:57Z",
+    "derived/events/rallies/shot_003.json": "2026-12-08T13:35:28Z",
+    "derived/events/scouting.json": "2026-12-08T13:35:46Z"
    },
    "upload_shot_006": {
-    "derived/events/identities.json": "2026-12-08T09:52:29Z",
-    "derived/events/flight_tracks/wasb_tennis/shot_006.csv": "2026-12-08T09:51:21Z",
-    "derived/events/flights/shot_006.json": "2026-12-08T09:51:21Z",
-    "derived/court/shot_006.json": "2026-12-08T09:28:44Z",
-    "derived/events/camera/shot_006.json": "2026-12-08T09:50:50Z",
-    "derived/players/shot_006.jsonl": "2026-12-08T09:43:15Z",
-    "derived/events/rallies/shot_006.json": "2026-12-08T09:52:12Z",
-    "derived/events/scouting.json": "2026-12-08T09:52:30Z"
+    "derived/events/identities.json": "2026-12-08T13:35:45Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_006.csv": "2026-12-08T13:34:32Z",
+    "derived/events/flights/shot_006.json": "2026-12-08T13:34:32Z",
+    "derived/court/shot_006.json": "2026-12-08T13:12:49Z",
+    "derived/events/camera/shot_006.json": "2026-12-08T13:33:56Z",
+    "derived/players/shot_006.jsonl": "2026-12-08T13:26:18Z",
+    "derived/events/rallies/shot_006.json": "2026-12-08T13:35:28Z",
+    "derived/events/scouting.json": "2026-12-08T13:35:46Z"
+   },
+   "upload_shot_008": {
+    "derived/events/identities.json": "2026-12-08T13:35:45Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_008.csv": "2026-12-08T13:35:05Z",
+    "derived/events/flights/shot_008.json": "2026-12-08T13:35:05Z",
+    "derived/court/shot_008.json": "2026-12-08T13:11:35Z",
+    "derived/events/camera/shot_008.json": "2026-12-08T13:33:56Z",
+    "derived/players/shot_008.jsonl": "2026-12-08T13:28:07Z",
+    "derived/events/rallies/shot_008.json": "2026-12-08T13:35:28Z",
+    "derived/events/scouting.json": "2026-12-08T13:35:46Z"
+   },
+   "upload_shot_010": {
+    "derived/events/identities.json": "2026-12-08T13:35:45Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_010.csv": "2026-12-08T13:34:45Z",
+    "derived/events/flights/shot_010.json": "2026-12-08T13:34:45Z",
+    "derived/court/shot_010.json": "2026-12-08T13:12:30Z",
+    "derived/events/camera/shot_010.json": "2026-12-08T13:33:57Z",
+    "derived/players/shot_010.jsonl": "2026-12-08T13:28:55Z",
+    "derived/events/rallies/shot_010.json": "2026-12-08T13:35:28Z",
+    "derived/events/scouting.json": "2026-12-08T13:35:46Z"
+   },
+   "upload_shot_013": {
+    "derived/events/identities.json": "2026-12-08T13:35:45Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_013.csv": "2026-12-08T13:34:53Z",
+    "derived/events/flights/shot_013.json": "2026-12-08T13:34:53Z",
+    "derived/court/shot_013.json": "2026-12-08T13:12:00Z",
+    "derived/events/camera/shot_013.json": "2026-12-08T13:33:57Z",
+    "derived/players/shot_013.jsonl": "2026-12-08T13:29:32Z",
+    "derived/events/rallies/shot_013.json": "2026-12-08T13:35:28Z",
+    "derived/events/scouting.json": "2026-12-08T13:35:46Z"
+   },
+   "upload_shot_015": {
+    "derived/events/identities.json": "2026-12-08T13:35:45Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_015.csv": "2026-12-08T13:35:09Z",
+    "derived/events/flights/shot_015.json": "2026-12-08T13:35:09Z",
+    "derived/court/shot_015.json": "2026-12-08T13:12:14Z",
+    "derived/events/camera/shot_015.json": "2026-12-08T13:33:58Z",
+    "derived/players/shot_015.jsonl": "2026-12-08T13:30:52Z",
+    "derived/events/rallies/shot_015.json": "2026-12-08T13:35:28Z",
+    "derived/events/scouting.json": "2026-12-08T13:35:46Z"
+   },
+   "upload_shot_017": {
+    "derived/events/identities.json": "2026-12-08T13:35:45Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_017.csv": "2026-12-08T13:35:25Z",
+    "derived/events/flights/shot_017.json": "2026-12-08T13:35:25Z",
+    "derived/court/shot_017.json": "2026-12-08T13:11:45Z",
+    "derived/events/camera/shot_017.json": "2026-12-08T13:33:58Z",
+    "derived/players/shot_017.jsonl": "2026-12-08T13:32:30Z",
+    "derived/events/rallies/shot_017.json": "2026-12-08T13:35:28Z",
+    "derived/events/scouting.json": "2026-12-08T13:35:46Z"
+   },
+   "upload_shot_019": {
+    "derived/events/identities.json": "2026-12-08T13:35:45Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_019.csv": "2026-12-08T13:35:22Z",
+    "derived/events/flights/shot_019.json": "2026-12-08T13:35:22Z",
+    "derived/court/shot_019.json": "2026-12-08T13:11:52Z",
+    "derived/events/camera/shot_019.json": "2026-12-08T13:33:59Z",
+    "derived/players/shot_019.jsonl": "2026-12-08T13:33:54Z",
+    "derived/events/rallies/shot_019.json": "2026-12-08T13:35:28Z",
+    "derived/events/scouting.json": "2026-12-08T13:35:46Z"
    }
   }
  },
  "clips": [
   {
-   "id": "upload_shot_008",
-   "title": "another match, never tuned on \u00b7 rally 1 \u00b7 shot 008 (28.5 s)",
+   "id": "upload_shot_001",
+   "title": "another match, never tuned on \u00b7 rally 1 \u00b7 shot 001 (16.8 s)",
    "split_label": "another match, never tuned on",
-   "video": "media/upload_shot_008.mp4",
+   "video": "media/upload_shot_001.mp4",
    "fps": 29.97002997002997,
    "fps_fraction": "30000/1001",
    "width": 1920,
    "height": 1080,
    "video_width": 1280,
    "video_height": 720,
-   "source_start_frame": 1710,
-   "n_frames": 853,
-   "shot_id": 8,
+   "source_start_frame": 20,
+   "n_frames": 503,
+   "shot_id": 1,
    "split": "unseen",
    "synthetic": false,
    "media_check": {
@@ -118,38 +201,38 @@
      "pix_fmt": "yuv420p",
      "r_frame_rate": "30000/1001",
      "avg_frame_rate": "30000/1001",
-     "frames": 853,
+     "frames": 503,
      "start_time_s": 0.0,
      "width": 1280,
      "height": 720,
-     "size_bytes": 8388148
+     "size_bytes": 4894248
     },
     "first_frame": {
      "differences": {
-      "-2": 59.191,
-      "-1": 58.987,
-      "0": 2.025,
-      "1": 2.25,
-      "2": 2.519
+      "-2": 62.509,
+      "-1": 62.271,
+      "0": 2.298,
+      "1": 2.76,
+      "2": 3.06
      },
      "best_offset": 0
     }
    }
   },
   {
-   "id": "upload_shot_017",
-   "title": "another match, never tuned on \u00b7 rally 2 \u00b7 shot 017 (25.2 s)",
+   "id": "upload_shot_003",
+   "title": "another match, never tuned on \u00b7 rally 2 \u00b7 shot 003 (14.9 s)",
    "split_label": "another match, never tuned on",
-   "video": "media/upload_shot_017.mp4",
+   "video": "media/upload_shot_003.mp4",
    "fps": 29.97002997002997,
    "fps_fraction": "30000/1001",
    "width": 1920,
    "height": 1080,
    "video_width": 1280,
    "video_height": 720,
-   "source_start_frame": 4046,
-   "n_frames": 756,
-   "shot_id": 17,
+   "source_start_frame": 547,
+   "n_frames": 446,
+   "shot_id": 3,
    "split": "unseen",
    "synthetic": false,
    "media_check": {
@@ -158,19 +241,19 @@
      "pix_fmt": "yuv420p",
      "r_frame_rate": "30000/1001",
      "avg_frame_rate": "30000/1001",
-     "frames": 756,
+     "frames": 446,
      "start_time_s": 0.0,
      "width": 1280,
      "height": 720,
-     "size_bytes": 7824921
+     "size_bytes": 4605313
     },
     "first_frame": {
      "differences": {
-      "-2": 60.608,
-      "-1": 60.398,
-      "0": 2.211,
-      "1": 2.422,
-      "2": 2.755
+      "-2": 63.641,
+      "-1": 63.529,
+      "0": 2.217,
+      "1": 2.332,
+      "2": 2.474
      },
      "best_offset": 0
     }
@@ -211,6 +294,246 @@
       "0": 3.248,
       "1": 12.215,
       "2": 12.479
+     },
+     "best_offset": 0
+    }
+   }
+  },
+  {
+   "id": "upload_shot_008",
+   "title": "another match, never tuned on \u00b7 rally 4 \u00b7 shot 008 (28.5 s)",
+   "split_label": "another match, never tuned on",
+   "video": "media/upload_shot_008.mp4",
+   "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
+   "width": 1920,
+   "height": 1080,
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 1710,
+   "n_frames": 853,
+   "shot_id": 8,
+   "split": "unseen",
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 853,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 8388148
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 59.191,
+      "-1": 58.987,
+      "0": 2.025,
+      "1": 2.25,
+      "2": 2.519
+     },
+     "best_offset": 0
+    }
+   }
+  },
+  {
+   "id": "upload_shot_010",
+   "title": "another match, never tuned on \u00b7 rally 5 \u00b7 shot 010 (12.6 s)",
+   "split_label": "another match, never tuned on",
+   "video": "media/upload_shot_010.mp4",
+   "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
+   "width": 1920,
+   "height": 1080,
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 2594,
+   "n_frames": 378,
+   "shot_id": 10,
+   "split": "unseen",
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 378,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 3836509
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 63.336,
+      "-1": 63.75,
+      "0": 2.262,
+      "1": 2.332,
+      "2": 2.418
+     },
+     "best_offset": 0
+    }
+   }
+  },
+  {
+   "id": "upload_shot_013",
+   "title": "another match, never tuned on \u00b7 rally 6 \u00b7 shot 013 (11.4 s)",
+   "split_label": "another match, never tuned on",
+   "video": "media/upload_shot_013.mp4",
+   "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
+   "width": 1920,
+   "height": 1080,
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 3003,
+   "n_frames": 343,
+   "shot_id": 13,
+   "split": "unseen",
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 343,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 3529314
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 58.616,
+      "-1": 58.903,
+      "0": 2.307,
+      "1": 2.506,
+      "2": 2.772
+     },
+     "best_offset": 0
+    }
+   }
+  },
+  {
+   "id": "upload_shot_015",
+   "title": "another match, never tuned on \u00b7 rally 7 \u00b7 shot 015 (20.8 s)",
+   "split_label": "another match, never tuned on",
+   "video": "media/upload_shot_015.mp4",
+   "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
+   "width": 1920,
+   "height": 1080,
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 3402,
+   "n_frames": 622,
+   "shot_id": 15,
+   "split": "unseen",
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 622,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 6542213
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 60.416,
+      "-1": 60.791,
+      "0": 2.335,
+      "1": 2.549,
+      "2": 2.773
+     },
+     "best_offset": 0
+    }
+   }
+  },
+  {
+   "id": "upload_shot_017",
+   "title": "another match, never tuned on \u00b7 rally 8 \u00b7 shot 017 (25.2 s)",
+   "split_label": "another match, never tuned on",
+   "video": "media/upload_shot_017.mp4",
+   "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
+   "width": 1920,
+   "height": 1080,
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 4046,
+   "n_frames": 756,
+   "shot_id": 17,
+   "split": "unseen",
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 756,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 7824921
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 60.608,
+      "-1": 60.398,
+      "0": 2.211,
+      "1": 2.422,
+      "2": 2.755
+     },
+     "best_offset": 0
+    }
+   }
+  },
+  {
+   "id": "upload_shot_019",
+   "title": "another match, never tuned on \u00b7 rally 9 \u00b7 shot 019 (21.2 s)",
+   "split_label": "another match, never tuned on",
+   "video": "media/upload_shot_019.mp4",
+   "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
+   "width": 1920,
+   "height": 1080,
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 4831,
+   "n_frames": 637,
+   "shot_id": 19,
+   "split": "unseen",
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 637,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 6724619
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 66.216,
+      "-1": 66.324,
+      "0": 2.34,
+      "1": 2.646,
+      "2": 3.023
      },
      "best_offset": 0
     }

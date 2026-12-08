@@ -58,7 +58,8 @@ def test_every_sample_match_file_the_page_fetches_exists_and_parses():
         log = json.loads((base / "event_log.json").read_text())
         for rally in log["shots"].values():
             assert RallyLog.from_json(json.dumps(rally)).validate() == []
-        assert {clip["shot_id"] for clip in clips} <= {rally["shot_id"] for rally in log["shots"].values()}
+        # Session S: an app run cuts a page for every rally it logged (before, the 3 longest: a subset).
+        assert {clip["shot_id"] for clip in clips} == {rally["shot_id"] for rally in log["shots"].values()}
         for clip in clips:
             for name in PAGE_FILES:
                 assert isinstance(json.loads((base / "data" / clip["id"] / name).read_text()), dict)

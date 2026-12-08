@@ -1,10 +1,10 @@
 {
  "meta": {
   "code": {
-   "commit": "5f9d14706f18fd9222689b880b649d311848c687",
-   "dirty": true
+   "commit": "de285d35375814393c41e1a4890b3fd1bc67ed37",
+   "dirty": false
   },
-  "created_utc": "2026-12-08T09:52:30Z",
+  "created_utc": "2026-12-08T13:35:46Z",
   "models": [],
   "identity_min_confidence": 0.8,
   "note": "identities are team_A/team_B x left/right; map them to names by hand. Outcome counts are empty until rally outcomes stop abstaining (after the review).",

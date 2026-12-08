@@ -1,20 +1,20 @@
 {
  "meta": {
   "code": {
-   "commit": "5f9d14706f18fd9222689b880b649d311848c687",
-   "dirty": true
+   "commit": "de285d35375814393c41e1a4890b3fd1bc67ed37",
+   "dirty": false
   },
-  "created_utc": "2026-12-08T09:52:52Z",
+  "created_utc": "2026-12-08T13:36:04Z",
   "models": [],
   "inputs": {
-   "derived/events/identities.json": "2026-12-08T09:52:29Z",
-   "derived/events/flight_tracks/wasb_tennis/shot_006.csv": "2026-12-08T09:51:21Z",
-   "derived/events/flights/shot_006.json": "2026-12-08T09:51:21Z",
-   "derived/court/shot_006.json": "2026-12-08T09:28:44Z",
-   "derived/events/camera/shot_006.json": "2026-12-08T09:50:50Z",
-   "derived/players/shot_006.jsonl": "2026-12-08T09:43:15Z",
-   "derived/events/rallies/shot_006.json": "2026-12-08T09:52:12Z",
-   "derived/events/scouting.json": "2026-12-08T09:52:30Z"
+   "derived/events/identities.json": "2026-12-08T13:35:45Z",
+   "derived/events/flight_tracks/wasb_tennis/shot_006.csv": "2026-12-08T13:34:32Z",
+   "derived/events/flights/shot_006.json": "2026-12-08T13:34:32Z",
+   "derived/court/shot_006.json": "2026-12-08T13:12:49Z",
+   "derived/events/camera/shot_006.json": "2026-12-08T13:33:56Z",
+   "derived/players/shot_006.jsonl": "2026-12-08T13:26:18Z",
+   "derived/events/rallies/shot_006.json": "2026-12-08T13:35:28Z",
+   "derived/events/scouting.json": "2026-12-08T13:35:46Z"
   },
   "with_c3": true
  },
@@ -25,8 +25,8 @@
  "rallies": [
   {
    "meta": {
-    "code_commit": "5f9d14706f18fd9222689b880b649d311848c687+dirty",
-    "created_utc": "2026-12-08T09:52:12Z",
+    "code_commit": "de285d35375814393c41e1a4890b3fd1bc67ed37",
+    "created_utc": "2026-12-08T13:35:28Z",
     "models": [
      {
       "name": "TransNetV2 (transnetv2-pytorch port)",
