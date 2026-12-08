@@ -2376,3 +2376,26 @@ nothing under demo/data/, results/, labels/, configs/ or data/derived/events/ ch
 - **Which 3 lines:** the newest tags' own lines first (a serve and a hit can share a frame: eval 20's serve at 0:14
   has five detail lines and a hit on the same frame), then the newest detail lines in order, then older tags, newest
   first; shown in their order. Session P's rule (each tag is drawn on its own frame) still holds.
+
+### Item 3: "What happened" as a live feed
+
+- **Like a stream's chat:** a message appears when the video reaches its frame, newest at the bottom, and the feed
+  scrolls to it. The set of messages is rebuilt only when it changes (a seek back removes the later ones). The reader
+  scrolling (any scroll the feed did not make itself) stops the following; "Jump to now" brings it back, as does
+  scrolling back to the end. "Show all" lists the whole rally and scrolls to the current message instead.
+- **The calls said short, everywhere** (the brief's words): "In · 0.94" only at 0.90 or above, "Leans in · 0.57"
+  below it, "Can't tell" with no leaning; the feed's head says "Called only at 0.90 or above" once. The same in the
+  serve's lines ("leans yes · 0.43"), the cards and the video's panel. The page test's call check was changed to these
+  words with the same values: a call shows its answer and confidence with no "Leans"; a leaning shows "Leans" and its
+  confidence; no leaning, "Can't tell".
+- **One short line per message:** time, a 16 px icon for the event's type (the kind colours the timeline already
+  uses, a glyph in ink), the team's colour dot (the player's team, the server's side, or the side a point leans to;
+  none for a bounce or a wall) and "what · who or where · call". How sure a contact with no call is ("Likely it
+  happened (0.56)") moved into the message's tooltip, and "Not in the rally log, not scored" became the small tag "Not
+  in the rally log" with "Not scored" in the tooltip.
+- **The serve's lines** stay under the serve's message (they appear with it, at its time). **The rally log's start**
+  is its own "Rally log starts" row (every clip has one at the log's first frame); the long divider at the top
+  became one short message at 0:00 ("Until 0:14: play before the rally log, not scored"), or K2's line before the
+  first tag where the clip has no play before the log.
+- **The rally-stats line** moved from the video's panel to the feed's head, updating with the video (the function and
+  its test unchanged).

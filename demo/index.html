@@ -135,15 +135,21 @@
         </div>
       </section>
 
+      <!-- Session Q: "What happened" as a live feed, like a stream's chat (app.js, "the live feed"). -->
       <aside class="events-panel card" aria-labelledby="events-heading">
         <div class="panel-head">
           <h2 id="events-heading">What happened</h2>
-          <p class="panel-sub">Click an event to jump to it.</p>
+          <label class="feed-all"><input type="checkbox" id="feed-all"> Show all</label>
+          <button type="button" class="info" aria-label="About the feed">ⓘ<span class="tip" role="tooltip">Each event
+            appears when the video reaches it; click one to jump there. Called only at 0.90 or above; below that it
+            says how it leans, or "Can't tell". <span id="event-list-note"></span></span></button>
         </div>
+        <p class="feed-rule">Called only at 0.90 or above</p>
+        <p id="feed-stats" class="feed-stats" aria-live="off"></p>
         <p id="events-status" class="notice" hidden>Calls pending: the pipeline has not written a rally log for this
           clip yet.</p>
-        <ol id="event-list" class="event-list"></ol>
-        <p id="event-list-note" class="panel-foot"></p>
+        <ol id="event-list" class="event-list feed"></ol>
+        <button type="button" id="feed-now" class="feed-now" hidden>Jump to now ↓</button>
       </aside>
     </div>
 

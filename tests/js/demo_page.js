@@ -35,6 +35,9 @@ function makeElement(tag, id = null) {
     style: {}, dataset: {}, children: [], listeners: {}, width: 0, height: 0,
     paused: true, playbackRate: 1, frameCallbacks: [], _time: 0, tagName: tag.toUpperCase(),
     classList: { toggle(name, on) { el.classes = el.classes || {}; el.classes[name] = on; } },
+    attributes: {},                       // session Q: SVG elements (the feed's icons, the players' charts)
+    setAttribute(name, value) { this.attributes[name] = String(value); },
+    getAttribute(name) { return name in this.attributes ? this.attributes[name] : null; },
     append(...kids) { this.children.push(...kids); },
     prepend(...kids) { this.children.unshift(...kids); },
     replaceChildren(...kids) { this.children = kids; },
@@ -82,6 +85,8 @@ const sandbox = {
   document: {
     getElementById: element,
     createElement: (tag) => makeElement(tag),
+    createElementNS: (namespace, tag) => makeElement(tag),
+    querySelectorAll: () => [],
     addEventListener() {},
     body: makeElement("body"),
   },
@@ -105,14 +110,16 @@ const clockOf = (seconds) => `${Math.floor(Math.floor(seconds) / 60)}:${String(M
 const descendants = (el) => [el, ...el.children.filter((kid) => typeof kid === "object").flatMap(descendants)];
 const findClass = (el, name) => descendants(el).find((d) => (d.className || "").split(" ").includes(name));
 
-// A call in the referee's words: its confidence with the answer when called; "Leans ..., not called (p)" below 0.90;
-// "Can't tell" with no leaning. A list never shows a call the data did not make.
+// A call in the referee's words: its confidence with the answer when called; below 0.90 its leaning with the
+// confidence; "Can't tell" with no leaning. A list never shows a call the data did not make. Session Q: said short,
+// "In · 0.94" and "Leans in · 0.57" (before: "In, 0.94" and "Leans in, not called (0.57)"); the same values checked.
 function checkCallWords(call, text) {
   const p = call.confidence.toFixed(2);
+  const leans = new RegExp(`Leans [^·:]+ · ${p.replace(".", "\\.")}`, "i");
   if (call.decision !== "abstain") {
-    assert.ok(text.includes(p) && !text.includes(`not called (${p})`), `called ${call.kind} ${p} in "${text}"`);
+    assert.ok(text.includes(` · ${p}`) && !leans.test(text), `called ${call.kind} ${p} in "${text}"`);
   } else if (call.leaning) {
-    assert.ok(text.includes(`not called (${p})`) && /Leans /.test(text), `leaning ${call.kind} in "${text}"`);
+    assert.ok(leans.test(text), `leaning ${call.kind} in "${text}"`);
   } else {
     assert.ok(text.includes("Can't tell"), `no leaning ${call.kind} in "${text}"`);
   }
@@ -137,6 +144,36 @@ function checkEventList(rows, fps) {
     assert.strictEqual(Boolean(said), calls.length > 0, `item ${k}: calls shown only where the row has calls`);
     calls.forEach((call) => checkCallWords(call, said.textContent));
   });
+}
+
+// Session Q: "What happened" is a live feed. At the clip's last frame it lists every listed event once, in order, with
+// the type, time and call of events.json (checkEventList); after a seek back to the middle, only the events up to that
+// moment; at frame 0, only those at 0; with "Show all", every one again, and without it, back to the moment. Clicking a
+// message seeks the video to the middle of its frame.
+function checkFeed(clip, rows) {
+  const upTo = (frame) => rows.filter((row) => row.frame <= frame);
+  const last = clip.n_frames - 1;
+  const mid = Math.floor(clip.n_frames / 2);
+  for (const frame of [last, mid, 0]) {
+    page(`showFrame(${frame}, true)`);
+    checkEventList(upTo(frame), clip.fps);
+  }
+  assert.ok(upTo(mid).length < rows.length, "the mid-point shows fewer events than the end");
+  element("feed-all").checked = true;
+  element("feed-all").listeners.change();
+  checkEventList(rows, clip.fps);
+  element("feed-all").checked = false;
+  element("feed-all").listeners.change();
+  checkEventList(upTo(0), clip.fps);
+  page(`showFrame(${last}, true)`);
+  const messages = element("event-list").children.filter((item) => item.dataset.event !== undefined);
+  const pick = messages[Math.floor(messages.length / 2)];
+  pick.children[0].listeners.click();
+  const frame = Number(pick.dataset.frame);
+  assert.ok(Math.abs(element("video").currentTime - (frame + 0.5) / clip.fps) < 1e-9, "a message seeks to its frame");
+  element("video").listeners.seeked();
+  assert.strictEqual(page("state.frame"), frame);
+  checkEventList(upTo(frame), clip.fps);
 }
 
 // Session P: the words drawn on the video for a row are the event list's for the same row (which checkEventList checks
@@ -281,15 +318,17 @@ async function checkClip(index) {
   const header = beforeLog ? 1 : 0;
   assert.strictEqual(tbody.children.length, tagged.length + header, "one table row per shown event row");
   assert.match(element("tags-note").textContent, /^\d+ untyped contacts hidden; \d+ merged/);
-  checkEventList(tagged, clip.fps);                         // session O
+  assert.match(element("frame-readout").textContent, /^clip frame 0 \/ \d+ · source frame \d+/);   // as loaded
+  checkFeed(clip, tagged);                                  // session O's list check, run against session Q's feed
   element("show-all-tags").checked = true;
   element("show-all-tags").listeners.change();
   assert.strictEqual(tbody.children.length, rows.length + header, "every event row with all contacts ticked");
+  page(`showFrame(${clip.n_frames - 1}, true)`);
   checkEventList(rows, clip.fps);                           // session O: every row of events.json
   element("show-all-tags").checked = false;
   element("show-all-tags").listeners.change();
+  page(`showFrame(${clip.n_frames - 1}, true)`);            // the feed with every listed event, for the checks below
   checkSummary();                                           // session O
-  assert.match(element("frame-readout").textContent, /^clip frame 0 \/ \d+ · source frame \d+/);
 
   if (beforeLog) {
     // Session L: the header line is drawn from the first frame until the log's start, and the side view never

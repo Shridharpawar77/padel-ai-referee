@@ -109,7 +109,10 @@ const LIKELY_P = 0.5;
 const POSTER_SUFFIX = ".jpg";          // scripts/export_site.py writes media/<clip>.jpg beside each clip's video
 
 const state = { clip: null, overlay: null, events: null, scouting: null, frame: null, index: null, clips: [],
-                people: new Map(), loopStarted: false, listFrame: null };
+                people: new Map(), loopStarted: false, listFrame: null,
+                // Session Q: the live feed's messages ({ frame, el }), how many are shown, whether it follows the
+                // video, "Show all", and where the feed last scrolled itself (px).
+                feed: { items: [], count: -1, follow: true, all: false, top: 0 } };
 
 function byId(id) {
   return document.getElementById(id);
@@ -187,7 +190,7 @@ function showFrame(frame, force = false) {
   drawSideView(frame);
   drawView3d(frame);              // demo/view3d.js (session I); draws nothing while its panel is closed
   highlightRows(frame);
-  highlightList(frame);
+  updateFeed(frame);                // session Q: the live feed
 }
 
 function redraw() {
@@ -456,7 +459,8 @@ function panelHeader() {
   return state.events.calibrated ? "Event log" : "Event log · leanings uncalibrated";
 }
 
-// The line at the top of the event panel: "Rally 1 · 0:12 · hits: far team 4, near team 3 · bounces: 4 near, 2 far",
+// The live stats line at the top of the feed (session Q; before, at the top of the video's event panel):
+// "Rally 1 · 0:12 · hits: far team 4, near team 3 · bounces: 4 near, 2 far",
 // or null outside every rally. The counts come from events.json's rally_stats (counted at build time from the same
 // rally log as the rows); only the clock is here. Session P: the teams by where they play in this rally, as the event
 // list names them (the rendered reels keep padel.viz.events_data.stats_line's "hits A 4, B 3").
@@ -1509,6 +1513,8 @@ async function loadClip(clip) {
   state.people = playerPlaces(overlay);
   state.frame = null;
   state.listFrame = null;
+  state.feed.follow = true;       // session Q: a new clip's feed follows its video
+  byId("feed-now").hidden = true;
   byId("synthetic-banner").hidden = !clip.synthetic;
   byId("clip-label").textContent = clipTag(clip);
   byId("clip-title").textContent = clipTitle(clip);
@@ -1595,6 +1601,7 @@ function wireControls(clips) {
   byId("step-forward").addEventListener("click", () => seekToFrame(state.frame + 1));
   byId("scrub").addEventListener("input", () => seekToFrame(Number(byId("scrub").value)));
   wireView3d();                   // demo/view3d.js (session I)
+  wireFeed();                     // session Q
   byId("tab-side").addEventListener("click", () => showViewTab("side"));
   byId("view3d-toggle").addEventListener("click", () => showViewTab("3d"));
   document.addEventListener("keydown", onKey);
@@ -1860,21 +1867,16 @@ function confidenceText(call) {
   return call.confidence.toFixed(2);
 }
 
-// A call in the referee's words: "In, 0.94" when called; "Leans in, not called (0.72)"; "Can't tell" with no leaning.
+// A call in the referee's words, said short (session Q): "In · 0.94" when called (0.90 or above); "Leans in · 0.72"
+// below that; "Can't tell" with no leaning. The page says once, beside the feed and on the cards, "Called only at 0.90
+// or above" (CALLED_RULE).
+const CALLED_RULE = "Called only at 0.90 or above";
+
 function callPhrase(call) {
   if (call.decision !== "abstain") {
-    return `${DECISION_WORDS[call.decision] || capital(call.decision)}, ${confidenceText(call)}`;
+    return `${DECISION_WORDS[call.decision] || capital(call.decision)} · ${confidenceText(call)}`;
   }
-  return call.leaning ? `Leans ${LEAN_WORDS[call.leaning] || call.leaning}, not called (${confidenceText(call)})`
-    : "Can't tell";
-}
-
-// The short form for a summary card ("In, 0.94", "Leans fault", "Can't tell") and its note.
-function callShort(call) {
-  if (call.decision !== "abstain") {
-    return `${DECISION_WORDS[call.decision] || capital(call.decision)}, ${confidenceText(call)}`;
-  }
-  return call.leaning ? `Leans ${LEAN_WORDS[call.leaning] || call.leaning}` : "Can't tell";
+  return call.leaning ? `Leans ${LEAN_WORDS[call.leaning] || call.leaning} · ${confidenceText(call)}` : "Can't tell";
 }
 
 function callNote(call) {
@@ -1982,12 +1984,12 @@ function plainServeLine(text) {
   const check = (rest) => {
     const called = rest.match(/^p ([\d.]+), called (\w+) \(([\d.]+) >= [\d.]+\)$/);
     if (called) {
-      return `${capital(called[2].toLowerCase())}, ${called[3]}`;
+      return `${capital(called[2].toLowerCase())} · ${called[3]}`;
     }
     const open = rest.match(/^p ([\d.]+), no call \(([\d.]+) < [\d.]+\)$/);
     if (open) {
       const p = Number(open[1]);
-      return p === 0.5 ? "can't tell" : `leans ${p > 0.5 ? "yes" : "no"}, not called (${open[2]})`;
+      return p === 0.5 ? "can't tell" : `leans ${p > 0.5 ? "yes" : "no"} · ${open[2]}`;
     }
     return rest === "not seen" ? "can't tell (not seen)" : rest;
   };
@@ -2023,14 +2025,14 @@ function plainBadgeCall(text) {
   }
   match = text.match(/^abstained ([\d.]+), leans (.+)$/);
   if (match) {
-    return `leans ${LEAN_WORDS[match[2].toLowerCase()] || match[2].toLowerCase()}, not called (${match[1]})`;
+    return `leans ${LEAN_WORDS[match[2].toLowerCase()] || match[2].toLowerCase()} · ${match[1]}`;
   }
   match = text.match(/^abstained ([\d.]+)$/);
   if (match) {
     return "can't tell";
   }
   match = text.match(/^([A-Z ]+) ([\d.]+)$/);
-  return match ? `${DECISION_WORDS[match[1].toLowerCase()] || capital(match[1].toLowerCase())}, ${match[2]}` : text;
+  return match ? `${DECISION_WORDS[match[1].toLowerCase()] || capital(match[1].toLowerCase())} · ${match[2]}` : text;
 }
 
 // The rows of the event list and the timeline: those the tags show (every row with "all contacts").
@@ -2038,55 +2040,110 @@ function listedRows() {
   return state.events.rows.filter(tagShown);
 }
 
-function listItem(row) {
+// ------------------------------------------------------------ the live feed (session Q)
+// "What happened" works like a stream's live chat: each event appears when the video reaches it, newest at the bottom,
+// and the feed follows the video. A seek rebuilds it up to that moment; scrolling up stops the following and shows
+// "Jump to now"; clicking a message seeks the video there; "Show all" lists the whole rally at once. Each message is
+// one short line: the time, an icon for the event's type, the team's colour and the plain words.
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const FEED_FOLLOW_SLACK_PX = 24;      // the feed counts as "at the newest" within this many pixels of its end
+// Each event type's icon: a glyph drawn in ink on a square of the type's colour (KIND_COLOURS), 16 x 16 px.
+const KIND_GLYPHS = {
+  bounce: [["polyline", { points: "4,4 8,12 12,4" }]],                                    // the ball's V
+  hit: [["circle", { cx: 7, cy: 7, r: 3.5 }], ["line", { x1: 9.5, y1: 9.5, x2: 13, y2: 13 }]],   // a racket
+  wall: [["line", { x1: 8, y1: 3, x2: 8, y2: 13 }]],                                     // a wall
+  serve: [["polyline", { points: "4,12 12,4" }], ["polyline", { points: "7,4 12,4 12,9" }]],     // the ball going up
+  point: [["polygon", { points: "5,13 5,3 12,6 5,9" }]],                                 // a flag
+  other: [["circle", { cx: 8, cy: 8, r: 2 }]],
+};
+
+function svgElement(tag, attributes = {}) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    el.setAttribute(name, String(value));
+  }
+  return el;
+}
+
+function kindIcon(kind) {
+  const svg = svgElement("svg", { class: "ev-icon", viewBox: "0 0 16 16", width: 16, height: 16, "aria-hidden": "true" });
+  svg.append(svgElement("rect", { width: 16, height: 16, rx: 4, fill: KIND_COLOURS[kind] || KIND_COLOURS.other }),
+             ...(KIND_GLYPHS[kind] || KIND_GLYPHS.other).map(([tag, attributes]) => svgElement(tag, attributes)));
+  return svg;
+}
+
+// The colour of the team a message is about: the player's (a hit, a serve), the server's side (a serve the log does not
+// have), the side a point is called for or leans to; null for a bounce, a wall or the net.
+function rowTeamColour(row) {
+  if (row.who) {
+    return playerColour({ name: row.who });
+  }
+  if (row.event === "found_serve" && row.slot) {
+    return sideColour(row.slot.split("_")[0]);
+  }
+  const call = row.event === "outcome" ? row.calls.find((c) => c.kind === "rally_outcome") : null;
+  const side = call ? (call.decision !== "abstain" ? call.decision : (call.leaning || "").split(" ")[0]) : null;
+  return side === "near" || side === "far" ? sideColour(side) : null;
+}
+
+// One message: time, type icon, team dot, then "what · who or where · call" (session P's words, said short), a serve's
+// lines under it, "Not in the rally log" as a small tag. How sure a contact with no call is lives in its tooltip.
+function feedItem(row) {
   const item = element("li", `ev kind-${row.kind}`);
   item.dataset.frame = String(row.frame);
   item.dataset.event = row.event;
   item.dataset.surface = row.surface || "";
   const button = element("button", "ev-button");
   button.type = "button";
+  button.title = [row.calls.length ? "" : sureText(row), notInLog(row) ? "Not scored" : ""].filter(Boolean).join(" · ");
   const body = element("span", "ev-body");
-  body.append(element("span", "ev-what", eventWhat(row)));
-  const where = eventWhere(row);
-  if (where) {
-    body.append(element("span", "ev-where", where));
-  }
-  const said = row.calls.length ? rowCallText(row) : sureText(row);
-  if (said) {
-    body.append(element("span", row.calls.length ? "ev-call" : "ev-sure", said));
+  const parts = [["ev-what", eventWhat(row)], ["ev-where", eventWhere(row)],
+                 ["ev-call", row.calls.length ? rowCallText(row) : ""]].filter(([, text]) => text);
+  parts.forEach(([name, text], k) => body.append(...(k ? [element("span", "ev-sep", " · ")] : []),
+                                                 element("span", name, text)));
+  if (notInLog(row)) {
+    body.append(element("span", "ev-tag", "Not in the rally log"));
   }
   const block = serveBlockOf(row);
   if (block) {
     const lines = element("span", "ev-lines");
-    // The server is the item's own "who", and a found serve's verdict ("Not in the rally log, not scored") its tag.
+    // The server is the item's own "who".
     lines.append(...block.lines.filter((line) => !line.text.startsWith("Server: "))
       .map((line) => element("span", "ev-line", plainServeLine(line.text))));
     body.append(lines);
   }
-  if (notInLog(row)) {
-    body.append(element("span", "ev-tag", "Not in the rally log, not scored"));
-  }
-  button.append(element("span", "ev-time", clock(row.frame / state.clip.fps)), element("span", "ev-dot"), body);
+  const colour = rowTeamColour(row);
+  const team = element("span", colour ? "team-dot ev-team" : "team-dot ev-team none");
+  team.style.background = colour || "transparent";
+  button.append(element("span", "ev-time", clock(row.frame / state.clip.fps)), kindIcon(row.kind), team, body);
   button.addEventListener("click", () => seekToFrame(row.frame));
   item.append(button);
   return item;
 }
 
-// The event list beside the video, and the marks on the timeline under it: the same rows as the full event log.
-function renderEventList() {
-  const items = listedRows().map(listItem);
+// The feed's first message, at 0:00: the play before the rally log (session L), or K2's line before the first tag.
+function openingItem() {
   const beforeLog = state.events.before_log;
-  if (beforeLog) {
-    items.unshift(element("li", "ev-divider", `Until ${clock(beforeLog.until / state.clip.fps)} the rally log has ` +
-                          "not started: those events are shown here, not scored."));
-  }
-  byId("event-list").replaceChildren(...items);
+  const before = state.events.before_first_tag;
+  const text = beforeLog ? `Until ${clock(beforeLog.until / state.clip.fps)}: play before the rally log, not scored`
+    : before && before.until > 0 ? plainTimes(before.text) : null;
+  return text ? { frame: 0, el: element("li", "ev-note", text) } : null;
+}
+
+// The feed's messages for this clip, in the list's order: { frame, el }.
+function renderEventList() {
+  const opening = openingItem();
+  const rows = listedRows().map((row) => ({ frame: row.frame, el: feedItem(row) }));
+  state.feed.items = opening ? [opening, ...rows] : rows;
+  state.feed.count = -1;
   const counts = state.events.tag_counts;
   const repeats = counts && counts.merged ? ` and ${counts.merged} repeats` : "";
   byId("event-list-note").textContent = counts && counts.mode === "typed" && !byId("show-all-tags").checked ?
     `${counts.untyped_hidden} unclear contacts${repeats} are not listed; the scores count every contact. ` +
     "Advanced → \"All contacts\" lists them." : "";
   renderTimeline();
+  updateFeed(state.frame === null ? 0 : state.frame);
 }
 
 function renderTimeline() {
@@ -2101,24 +2158,79 @@ function renderTimeline() {
   }));
 }
 
-// The list's current event (the newest still in the video's panel) and the older ones still there, as the full event
-// log's rows (highlightRows); the list scrolls to keep the current one in view.
-function highlightList(frame) {
+// The messages up to the frame (every one with "Show all"), rebuilt only when that set changes; then the highlight,
+// the live stats line, and the scroll: to the newest message while the feed follows the video.
+function updateFeed(frame) {
+  const feed = state.feed;
+  const shown = feed.all ? feed.items : feed.items.filter((item) => item.frame <= frame);
+  if (shown.length !== feed.count) {
+    const more = feed.count >= 0 && shown.length > feed.count;
+    byId("event-list").replaceChildren(...shown.map((item) => item.el));
+    feed.count = shown.length;
+    if (more && !feed.follow) {
+      byId("feed-now").hidden = false;     // new messages arrived below while the reader is scrolled up
+    }
+  }
+  byId("feed-stats").textContent = statsLine(frame) || "";
+  const current = highlightList(frame);
+  if (feed.follow && (!feed.all || current)) {
+    scrollFeed(feed.all ? current : null);
+  }
+}
+
+// Scroll the feed to a message (a third from the top), or to its end; remember where, so a scroll event that moves it
+// elsewhere is the reader's.
+function scrollFeed(target) {
   const list = byId("event-list");
-  const items = [...list.children].filter((item) => item.dataset.frame !== undefined);
+  list.scrollTop = target ? target.offsetTop - list.clientHeight / 3 : list.scrollHeight;
+  state.feed.top = list.scrollTop;
+}
+
+// The reader scrolled: the feed stops following the video until it is back at its end (live) or "Jump to now".
+function onFeedScroll() {
+  const list = byId("event-list");
+  if (Math.abs(list.scrollTop - state.feed.top) <= 2) {
+    return;                                 // the feed's own scroll
+  }
+  const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight <= FEED_FOLLOW_SLACK_PX;
+  state.feed.follow = atEnd && !state.feed.all;
+  state.feed.top = list.scrollTop;
+  byId("feed-now").hidden = state.feed.follow;
+}
+
+function jumpToNow() {
+  state.feed.follow = true;
+  byId("feed-now").hidden = true;
+  state.listFrame = null;                   // so "Show all" scrolls to the current message again
+  updateFeed(state.frame === null ? 0 : state.frame);
+}
+
+function wireFeed() {
+  byId("feed-all").checked = false;         // the feed opens live
+  byId("feed-all").addEventListener("change", () => {
+    state.feed.all = byId("feed-all").checked;
+    state.feed.count = -1;
+    jumpToNow();
+  });
+  byId("event-list").addEventListener("scroll", onFeedScroll);
+  byId("feed-now").addEventListener("click", jumpToNow);
+}
+
+// The feed's current message (the newest whose line would be on the video's panel) and the older ones still there, as
+// the full event log's rows (highlightRows); returns the current message's element when it changed, else null.
+function highlightList(frame) {
+  const messages = [...byId("event-list").children].filter((item) => item.dataset.frame !== undefined);
   const inPanel = (item) => Number(item.dataset.frame) <= frame && frame < Number(item.dataset.frame) + BADGE_FRAMES;
-  const live = items.filter(inPanel).map((item) => Number(item.dataset.frame));
+  const live = messages.filter(inPanel).map((item) => Number(item.dataset.frame));
   const newest = live.length ? Math.max(...live) : null;
-  for (const item of items) {
+  for (const item of messages) {
     const isNewest = Number(item.dataset.frame) === newest;
     item.classList.toggle("current", isNewest);
     item.classList.toggle("recent", !isNewest && inPanel(item));
   }
-  if (newest !== null && newest !== state.listFrame) {
-    const current = items.find((item) => Number(item.dataset.frame) === newest);
-    list.scrollTop = current.offsetTop - list.clientHeight / 3;
-  }
+  const changed = newest !== state.listFrame;
   state.listFrame = newest;
+  return changed && newest !== null ? messages.find((item) => Number(item.dataset.frame) === newest) : null;
 }
 
 // ------------------------------------------------------------ the summary cards (session O)
@@ -2156,7 +2268,7 @@ function serveSummary() {
   if ((state.events.serve_block || { lines: [] }).lines.some((line) => line.text.includes("looks like a return"))) {
     parts.push("looks like a return");
   }
-  return [verdict ? callShort(verdict) : "No verdict", `${parts.join(" · ")}.`, server ? server.split("_")[0] : null];
+  return [verdict ? callPhrase(verdict) : "No verdict", `${parts.join(" · ")}.`, server ? server.split("_")[0] : null];
 }
 
 function pointSummary() {
@@ -2167,7 +2279,7 @@ function pointSummary() {
   }
   const rule = eventWhere(outcome);
   const side = call.decision !== "abstain" ? call.decision : call.leaning ? call.leaning.split(" ")[0] : null;
-  return [callShort(call), capital(callNote(call)) + (rule && call.leaning ? `: ${rule.toLowerCase()}` : "") + ".",
+  return [callPhrase(call), capital(callNote(call)) + (rule && call.leaning ? `: ${rule.toLowerCase()}` : "") + ".",
           side];
 }
 
@@ -2262,9 +2374,26 @@ function renderAdvanced(base) {
   }));
 }
 
+// Session Q: an ⓘ opens its explanation on hover and focus (style.css) and on a tap: a tap toggles it, and a tap
+// anywhere else closes the open ones.
+function wireTips() {
+  document.addEventListener("click", (event) => {
+    const info = event.target.closest ? event.target.closest(".info") : null;
+    for (const open of document.querySelectorAll(".info.open")) {
+      if (open !== info) {
+        open.classList.remove("open");
+      }
+    }
+    if (info) {
+      info.classList.toggle("open");
+    }
+  });
+}
+
 async function init() {
   showLiveAppLink();
   showFooterLinks();
+  wireTips();
   const { clips } = await loadJson("data/clips.json");
   state.clips = clips;
   wireControls(clips);

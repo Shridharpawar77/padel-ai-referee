@@ -202,33 +202,58 @@ select { font: inherit; font-size: var(--fs-1); color: var(--ink); background: v
 .kind-point .ev-dot, .tl-mark.kind-point { background: #FFFFFF; }
 .kind-other .ev-dot, .tl-mark.kind-other { background: #9E9E9E; }
 
-/* The event list beside the video, as tall as the video's card. */
-.events-panel { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.panel-head { padding: 16px 18px 10px; border-bottom: 1px solid var(--line); }
-.panel-head h2 { font-size: var(--fs-3); }
-.panel-sub { font-size: var(--fs-1); color: var(--muted); }
+/* Session Q: "What happened" as a live feed beside the video, as tall as the video's card: newest at the bottom. */
+.events-panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.panel-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 4px; }
+.panel-head h2 { font-size: var(--fs-3); flex: 1; }
+.feed-all { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-1); color: var(--ink); cursor: pointer; }
+.feed-all input { accent-color: var(--blue); margin: 0; }
+.feed-rule { font-size: var(--fs-1); color: var(--muted); padding: 0 16px; }
+/* Two lines' height whether or not the stats line is shown, so the feed under it never jumps. */
+.feed-stats { font-size: var(--fs-1); line-height: 1.45; color: var(--ink); font-variant-numeric: tabular-nums;
+              padding: 4px 16px 10px; border-bottom: 1px solid var(--line); height: 2.9em; box-sizing: content-box;
+              overflow: hidden; }
 .events-panel .notice { margin: 12px; }
-.event-list { position: relative; list-style: none; margin: 0; padding: 6px 0; overflow-y: auto; flex: 1 1 0; min-height: 240px; }
-.ev-divider { margin: 6px 14px; padding: 8px 10px; border-radius: 8px; background: var(--panel); color: var(--ink);
-              font-size: var(--fs-1); }
-.ev-button { width: 100%; display: grid; grid-template-columns: 38px 12px minmax(0, 1fr); gap: 10px; align-items: start;
-             text-align: left; background: none; border: 0; border-left: 3px solid transparent; padding: 9px 16px 9px 13px;
-             font: inherit; color: inherit; cursor: pointer; }
+.event-list { position: relative; list-style: none; margin: 0; padding: 6px 0 10px; overflow-y: auto; flex: 1 1 0;
+              min-height: 240px; }
+.ev-note { margin: 4px 14px; padding: 4px 8px; border-radius: 8px; background: var(--panel); color: var(--body);
+           font-size: var(--fs-1); }
+.ev-button { width: 100%; display: grid; grid-template-columns: 34px 16px 10px minmax(0, 1fr); gap: 8px;
+             align-items: start; text-align: left; background: none; border: 0; border-left: 3px solid transparent;
+             padding: 5px 14px 5px 11px; font: inherit; font-size: var(--fs-1); line-height: 1.45; color: inherit;
+             cursor: pointer; }
 .ev-button:hover { background: rgba(15, 27, 45, 0.04); }
 .ev.current .ev-button { background: var(--blue-soft); border-left-color: var(--blue); }
 .ev.recent .ev-button { background: rgba(26, 95, 180, 0.035); }
-.ev-time { font-variant-numeric: tabular-nums; font-size: var(--fs-1); color: var(--muted); padding-top: 2px; }
-.ev-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; box-shadow: 0 0 0 1px rgba(15, 27, 45, 0.35); }
-.ev-body { display: grid; gap: 1px; }
+.ev-time { font-variant-numeric: tabular-nums; color: var(--muted); }
+.ev-icon { display: block; margin-top: 1px; }
+.ev-icon polyline, .ev-icon line, .ev-icon circle, .ev-icon polygon { fill: none; stroke: var(--ink); stroke-width: 1.8;
+                                                                       stroke-linecap: round; stroke-linejoin: round; }
+.ev-team { width: 10px; height: 10px; margin-top: 4px; }
+.ev-team.none { box-shadow: none; }
+.ev-body { display: block; min-width: 0; color: var(--body); }
 .ev-what { font-weight: 600; color: var(--ink); }
-.ev-where, .ev-sure { font-size: var(--fs-1); color: var(--body); }
-.ev-call { font-size: var(--fs-1); color: var(--ink); font-weight: 500; }
-.ev-lines { display: grid; gap: 2px; margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--line); }
-.ev-line { font-size: var(--fs-1); color: var(--body); }
-.ev-tag { justify-self: start; margin-top: 3px; font-size: var(--fs-1); color: var(--ink); background: var(--panel);
-          border-radius: 999px; padding: 0 8px; }
-.panel-foot { font-size: var(--fs-1); color: var(--muted); padding: 10px 18px 14px; border-top: 1px solid var(--line); }
-.panel-foot:empty { display: none; }
+.ev-sep { color: var(--muted); }
+.ev-call { color: var(--ink); font-weight: 500; }
+.ev-lines { display: grid; gap: 1px; margin-top: 2px; padding-left: 8px; border-left: 2px solid var(--line); }
+.ev-line { color: var(--body); }
+.ev-tag { display: inline-block; margin-left: 6px; color: var(--ink); background: var(--panel); border-radius: 999px;
+          padding: 0 7px; font-size: 12px; white-space: nowrap; }
+.feed-now { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); border: 0; border-radius: 999px;
+            background: var(--ink); color: var(--on-ink); font: 600 var(--fs-1)/1 var(--sans); padding: 9px 16px;
+            cursor: pointer; box-shadow: 0 2px 8px rgba(15, 27, 45, 0.25); }
+
+/* Session Q: an ⓘ that opens a short explanation on hover, focus and tap (app.js toggles "open" on a tap). */
+.info { position: relative; display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none;
+        border: 0; border-radius: 50%; background: none; color: var(--muted); font: 600 15px/1 var(--sans); cursor: help;
+        padding: 0; vertical-align: middle; }
+.info:hover, .info:focus-visible, .info.open { color: var(--blue); }
+.tip { display: none; position: absolute; z-index: 20; top: calc(100% + 6px); right: -8px; width: max-content;
+       max-width: 280px; padding: 9px 12px; border-radius: 10px; background: var(--ink); color: var(--on-ink);
+       font: 400 var(--fs-1)/1.45 var(--sans); text-align: left; white-space: normal; letter-spacing: 0;
+       text-transform: none; box-shadow: 0 4px 14px rgba(15, 27, 45, 0.25); }
+.info.tip-left .tip { right: auto; left: -8px; }
+.info:hover .tip, .info:focus .tip, .info.open .tip { display: block; }
 
 /* The ball's flight and the court: two tabs. */
 .views { margin-top: 20px; padding: 6px 20px 20px; }
@@ -338,7 +363,7 @@ pre { max-height: 320px; overflow: auto; background: var(--card); border: 1px so
   .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .summary .stat:first-child { grid-column: 1 / -1; }
   .stage { grid-template-columns: minmax(0, 1fr); }
-  .event-list { flex: none; max-height: 460px; }
+  .events-panel { height: 420px; }        /* under the video: a fixed height, so the feed scrolls like a chat */
   .advanced-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
 /* A phone (390 px wide): everything stacked, the type a size smaller at the top. */
