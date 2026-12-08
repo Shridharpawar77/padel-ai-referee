@@ -82,6 +82,13 @@ To run the checks without changing anything, add `--dry-run` at the end.
 Upload the new `dist/site/` folder to Cloudflare Pages as before (your project, "Create deployment", drag the
 folder in), so the demo page's "Try it on your own clip" line links to the app.
 
+Then, once the deck is exported as a PDF, put the page's link and the deck in the repo (it checks both links,
+commits, and never pushes; add `--dry-run` to see what it would do first):
+
+```
+~/.venvs/padel-cv/bin/python scripts/final_links.py --page https://<your-project>.pages.dev --deck <the deck.pdf>
+```
+
 ## 5. After a change to the app
 
 Run step 2's command again. The link stays the same.

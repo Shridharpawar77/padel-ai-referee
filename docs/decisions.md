@@ -2334,3 +2334,17 @@ labels, the scores or the page data, except the line check in the app's runs (it
 - **The site was exported again** into a new folder, checked by serving it (51 URLs byte for byte), compared with the
   previous site (all 41 page-data files, videos and stills byte-identical; only app.js and index.html differ), and
   swapped in as dist/site, the previous kept as dist/site_before_p.
+
+### Item 7: scripts/final_links.py
+
+- **Inputs are checked before anything changes:** an https page link, a deck that starts with `%PDF-` and is under 20
+  MB (decimal, the brief's number), and a README with its "Live page:" line. Any one refused: it says why and stops
+  with nothing changed. **The network checks only report** (the page answering with the demo's front, by its title
+  and its front section; the app's link from demo/app.js answering): a page can take a minute to appear after an
+  upload, and an app asleep on Modal can time out, so neither should block the commit.
+- **Where the link goes:** the README's "Live page:" line, its first word (the placeholder or an earlier link, so a
+  second run updates it, as go_live.py does for "Live app:"), and the exact placeholder form anywhere in docs/*.md
+  and the pages' HTML (none today). Old reports that mention the placeholder's name in passing are not that form
+  and stay as written.
+- **It commits by path, never pushes;** the tests replace the commit and the network (a dry run on this repo with a
+  `.invalid` link: only README.md would change, both checks reported, nothing written).
