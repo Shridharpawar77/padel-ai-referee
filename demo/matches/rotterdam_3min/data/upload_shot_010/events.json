@@ -598,7 +598,7 @@
     17.488
    ],
    "event_p": 0.474,
-   "badge": "Server's bounce \u00b7 behind the line, p 0.99",
+   "badge": "Bounce (came over the net, not the server's own)",
    "kind": "serve",
    "minimap": null,
    "calls": [
@@ -1195,7 +1195,7 @@
     "called": false
    },
    {
-    "text": "Server's own bounce: seen (dropped about 0.8 m beside their feet, 24 cm sideways)",
+    "text": "Server's own bounce: not seen: the ball came over the net just before this hit, so it looks like a return, not a serve",
     "called": false
    }
   ],
