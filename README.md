@@ -1,19 +1,48 @@
 # Padel AI referee and scouting
 
+A computer-vision system that watches padel broadcast footage (the Premier Padel Rotterdam 2026 women's final
+highlights) and produces **officiating calls** (in or out, double bounce, the serve, who won the point), each with a
+confidence calibrated on the dev rallies, no call below 0.90 and the frame it rests on, and **per-player scouting
+metrics**, each flagged for how far it can be trusted. It finds the live play among the broadcast's cuts and replays,
+fits the court for every shot, tracks the four players and the ball, logs every bounce and hit, and makes the calls.
+Measured on hand-labelled rallies it never tuned on, it is a contact proposer with an honest abstain, not
+yet a referee: the numbers are below, and what fails is in [LIMITATIONS.md](LIMITATIONS.md). Not an official referee.
+
 ## Start here
 
-- **Live page:** LIVE_PAGE_URL (precomputed results played back over the clips) · **Deck:** DECK_URL · **What fails:** [LIMITATIONS.md](LIMITATIONS.md)
-- **Live app:** LIVE_APP_URL (run the AI referee on your own clip, up to 60 s; [section 5](#5-try-it-on-your-own-video), [GO_LIVE.md](docs/GO_LIVE.md))
-- **Labelled eval set:** `labels/eval/` (14 rallies of the Rotterdam final, from alternate 2-minute blocks never tuned on): every proposal confirmed or corrected by hand against a lead-up video, then the 94 bounces the pipeline missed added on a second look ([section 6](#6-how-the-labelled-set-was-made)).
-- **Reproduce the eval scores** (no video or weights needed): `.venv/bin/python scripts/score_eval.py --split eval --rallies results/rallies --out /tmp/eval.json`
-- **Headline, eval after the second look** ([eval.md](docs/results/eval.md)): asserted bounces 72% precision [52, 92], 7% recall [3, 11]; every candidate 37% / 34% [27, 39]; 0 of 8 serve calls made at the 0.90 threshold (5 of 8 right by their leaning): a contact proposer with an honest abstain, not yet a referee.
-- **Point calls, version 1.1 (a fix after the freeze):** the frozen point call abstained at 0.00 with an overruled verdict's winner as its leaning; version 1.1 judges the rally's end with padel's double bounce and leans right on 6 of 12 eval rallies (no call on 5, none called at 0.90; not a clean held-out test, [eval_v1_1.md](docs/results/eval_v1_1.md)); the page's tags show version 1.1, every other number is the frozen pipeline's.
-- **Labelling time:** about 4 hours for the labels in the repo, by my own timing ([section 6](#6-how-the-labelled-set-was-made)).
+- **Live page:** LIVE_PAGE_URL (the demo: 8 rallies with the overlay, the event log and the scouting; precomputed, no login)
+- **Live app:** LIVE_APP_URL (run the AI referee on your own clip or a YouTube link, up to 60 s; [section 5](#5-try-it-on-your-own-video))
+- **Deck (PDF):** [docs/deck.pdf](docs/deck.pdf)
 
-A computer-vision pipeline that watches padel broadcast footage (Premier
-Padel Rotterdam 2026, women's final highlights) and produces officiating
-calls that carry a confidence and can abstain, plus per-player scouting
-metrics flagged for how far each can be trusted.
+**Score the frozen rally logs yourself** (no video and no weights needed; a few seconds; it prints the eval table):
+
+```bash
+.venv/bin/python scripts/score_eval.py --split eval --rallies results/rallies --out /tmp/eval.json
+```
+
+| Eval: 14 held-out rallies, the frozen pipeline (commit `e89f7c5`) | Result | Where it comes from |
+| --- | --- | --- |
+| Bounces it asserts (P(real) at least 0.5): precision, recall | 72% [52, 92] (13/18), 7% [3, 11] (13/191) | [eval.md](docs/results/eval.md) |
+| Every logged bounce candidate: precision, recall | 37% [30, 46] (64/174), 34% [27, 39] (64/191) | [eval.md](docs/results/eval.md) |
+| Calls made at the 0.90 threshold (it abstains below) | 0 of 8; answered by their leaning, 5 of 8 right | [eval.md](docs/results/eval.md) |
+| Who won the point, version 1.1 (a fix after the freeze, not a clean held-out test) | none called at 0.90; leans right on 6 of 12, no call on 5 | [eval_v1_1.md](docs/results/eval_v1_1.md) |
+| The serve | 3 of the 6 logged serves on the demo clips are a later shot or the return, and the review labels share the mistake on both eval clips: the eval serve figures are softer than they look | [LIMITATIONS.md](LIMITATIONS.md), 2026-12-06 and 2026-12-08 |
+
+95% intervals bootstrap over rallies. 94 bounces the pipeline missed were added to the labels on a second look, so
+recall counts them ([section 6](#6-how-the-labelled-set-was-made)). The page's tags show version 1.1's calls; every
+other number is the frozen pipeline's. More in [section 7](#7-results-in-short).
+
+| The brief asked for | Where it is |
+| --- | --- |
+| A live page, no login | **Live page** above (precomputed results, as the page says) |
+| The code | `src/padel/` (the pipeline), `scripts/` (one entry point per stage), `demo/` (the page), `upload/` and `scripts/app.py` (the app) |
+| A README from clone to running in under 10 minutes | sections 1 to 5 below |
+| The hand-labelled eval set | `labels/eval/` (14 rallies from alternate 2-minute blocks, never tuned on); dev in `labels/dev/` (5); how they were made: [section 6](#6-how-the-labelled-set-was-made), about 4 hours of labelling |
+| The script that scores against it | `scripts/score_eval.py` (the command above; [section 2](#2-reproduce-the-numbers-in-a-minute)) |
+| Weights, or a download step | `scripts/download.py` ([section 1](#1-set-up-about-10-minutes)); no weights in git |
+| LIMITATIONS.md | [LIMITATIONS.md](LIMITATIONS.md): every known failure and assumption, dated |
+| The deck | [docs/deck.pdf](docs/deck.pdf) |
+| Sources and licences | [SOURCES.md](SOURCES.md) and [Credits](#credits) below |
 
 ## 1. Set up (about 10 minutes)
 
@@ -51,6 +80,10 @@ python3.10 -m venv .venv
 
 The full hashes, links and licences are in `scripts/download.py` and
 [SOURCES.md](SOURCES.md). The video and the weights are never committed.
+`--app` fetches only the weights the app loads; `--skip-video` everything
+but the video. The video comes from YouTube with yt-dlp, and YouTube does not
+offer it in every country (refused from India on 7 Dec; LIMITATIONS.md): the
+scorer, the tests and the app's samples need no video.
 
 ## 2. Reproduce the numbers in a minute
 
@@ -77,11 +110,11 @@ labels beside it). The scorer reads only committed files:
 .venv/bin/python -m pytest -q
 ```
 
-About 480 tests, 10 to 15 s on the M4, all on synthetic data (rules, court
-and camera maths, tracking, contacts, flights, the scorers, the review page,
-the demo page's JavaScript through node, the clean ball, the side view's
-physics checks, the app's checks). The check of the demo videos
-skips itself until `scripts/build_demo.py` has cut them.
+About 700 tests, about 2 minutes on the M4, all on synthetic data (rules,
+court and camera maths, tracking, contacts, flights, the scorers, the review
+page, the demo page's JavaScript through node, the clean ball, the side
+view's physics checks, the app's checks and its court fallback). The check of
+the demo videos skips itself until `scripts/build_demo.py` has cut them.
 
 ## 4. Run the whole pipeline
 
@@ -123,9 +156,9 @@ make sure). The app below does all of that for you.
 
 ## 5. Try it on your own video
 
-The AI referee as a web app. Upload a clip (or, on your own computer, give
-a YouTube link with a start and an end) and get the demo's referee page for
-it: the video with the ball's ring and the tags, the event list with every
+The AI referee as a web app. Upload a clip or give a YouTube link (with a
+start and an end, or none for a short video) and get the demo's referee page
+for it: the video with the ball's ring and the tags, the event list with every
 bounce and hit, the calls (in or out, double bounce, the serve, who won the
 point) each with its confidence or no call, the serve block, the side view
 and the 3D view, and the scouting panel. Nothing is scored: your video has
@@ -149,10 +182,11 @@ no labels. Not an official referee.
   the overlay burned in.
 - **Time on the M4, upload to page:** about 2.5 minutes for a 20 s clip,
   8.5 minutes for 60 s ([final_report_M.md](docs/final_report_M.md)).
-- **Limits:** a broadcast-style view from behind one end of the court, like
-  the samples (if the court's lines are not found, it says so and what
-  failed, instead of guessing; on a short clip that happens more often than
-  it should: LIMITATIONS.md, 2026-12-07); at most 10 minutes; a 16:9
+- **Limits:** a broadcast-style view from the main camera behind one end of
+  the court, like the samples (if the court's lines are not found, it says so
+  and what failed, instead of guessing; on a short clip that happens more
+  often than it should: LIMITATIONS.md, 2026-12-07); at most 10 minutes on
+  your own computer, 60 seconds and 300 MB in the hosted app; a 16:9
   picture. A clip may hold no shot long enough for the page (6 s of live
   play).
 - **Frame rates:** broadcast footage at 30 or 60 frames per second (29.97
@@ -161,28 +195,38 @@ no labels. Not an official referee.
   is counted in frames at 29.97 fps (for example, two bounces on one side
   count as a double bounce only within 75 frames, 2.5 s, of each other), and
   nothing has been measured at other rates.
-- **Other venues:** in the app's runs only, a shot whose court the frozen
-  fit did not find gets a second try that learns the floor's colour from
-  the video and checks every painted line on its own, with the same 4 px
-  bound (`padel.court.fallback`; it found Premier Padel Madrid P1's court
-  and a World Padel Tour court, and refuses a grey court:
-  [final_report_N.md](docs/final_report_N.md)). The frozen pipeline never
-  uses it.
-- **YouTube links** are fetched with yt-dlp, only the part between the
-  start and the end (at least 6 seconds, at most 10 minutes; times as
+- **Other venues:** in the app's runs only, every painted line of every
+  court fit is checked on its own (each within the same 4 px bound, not only
+  their pooled median), so a court drawn wrong is refused rather than shown;
+  a shot left without a court gets a second try that learns the floor's
+  colour from the video (`padel.court.fallback`). A court in another colour
+  is fitted that way (Premier Padel Madrid P1, a World Padel Tour court); a
+  grey court is refused; a camera farther back than Rotterdam's (Madrid's,
+  about twice as far) leaves most calls at "Can't tell"
+  ([final_report_N.md](docs/final_report_N.md), LIMITATIONS.md). On the
+  Rotterdam run the line check refuses 3 of 2,446 samples and no shot. The
+  frozen pipeline never uses either.
+- **YouTube links** in both modes, fetched with yt-dlp, only the part
+  between the start and the end (at least 6 seconds; times as
   minutes:seconds with a colon, 2:10, or h:mm:ss past an hour, since "2.10"
-  is refused). Leave both times empty to run the whole video, up to 10
-  minutes; 60 seconds in the hosted app. The page shows the video's title
-  and length first, and asks for a part when it is longer. Use them only for
-  videos you have the right to use.
+  is refused). Leave both times empty to run the whole video: up to 10
+  minutes on your own computer, 60 seconds in the hosted app. The page shows
+  the video's title and length first, and asks for a part when it is
+  longer. Use them only for videos you have the right to use. YouTube often
+  refuses cloud servers: whether it lets the hosted app download is checked
+  on deploy day (`scripts/go_live.py` says so in one line); when it refuses,
+  the page says why and suggests uploading the part. Some match videos are
+  not offered in every country.
 - **Two modes:** `--mode local` (the default, above) and `--mode hosted`, a
   public page: uploads and YouTube video links (no playlists, channels or
   other sites), 60 s per clip or part and 300 MB per upload, one
-  job at a time with 5 waiting, 3 jobs per address an hour, 2 hours of
-  processing per UTC day, every clip and result deleted 24 hours after its
-  run; port `$PORT`, or 7860.
+  job at a time with 5 waiting, 3 jobs per address an hour, **2 hours of
+  processing per UTC day across everyone** (then "The app has done its share
+  of work for today"; the samples keep working), every clip and result
+  deleted 24 hours after its run; port `$PORT`, or 7860.
 - **Online:** the same app on Modal, an NVIDIA L4 per job
-  (`deploy/modal_app.py`, built from the `Dockerfile`).
+  (`deploy/modal_app.py`, built from the `Dockerfile`), a free,
+  non-commercial demo (the pose weights' licence: LIMITATIONS.md).
   [docs/GO_LIVE.md](docs/GO_LIVE.md) has the steps, one command at a time;
   [docs/DEPLOY.md](docs/DEPLOY.md) the costs, the timings and two other
   hosts. The link is under "Start here" once it is live.
@@ -348,9 +392,11 @@ pipeline missed, but runs at 5.6 fps against WASB's 34.5); lighter models,
 since pose and player detection take 78% of the run time (pose every other
 frame on the GPU would save about 45 of 116 minutes, by session E's
 estimate, and smaller models such as RTMPose-t and RF-DETR Nano could save
-more; each measured on dev before it is adopted); a hosted upload page on a
-pay-per-use GPU, taking uploads only (YouTube blocks cloud servers, and its
-terms forbid downloading); and fresh labels from other matches to score it.
+more; each measured on dev before it is adopted); and fresh labels from
+other matches to score it. (The hosted app this list once planned is built:
+section 5.) How points end without a double bounce, sound and the players'
+reactions are later ideas too, measured but not used (LIMITATIONS.md,
+2026-12-08).
 
 **Ball models** ([docs/results/ball_models.md](docs/results/ball_models.md)):
 on 100 random eval frames, TrackNetV3's raw rank 1 is within 15 px of the
@@ -378,7 +424,9 @@ labels/eval/      reviewed eval rallies (scored once, never tuned on)
 src/padel/        shots/, court/, players/, ball/, events/, scouting/, evaluation/, viz/, review/, io/
 scripts/          one entry point per stage, the scorers, the review and demo builders
 tests/            pytest, synthetic data only
-demo/             the static live page
+demo/             the static live page (scripts/export_site.py makes dist/site/ for the host)
+upload/           the web app's own pages (scripts/app.py serves them)
+deploy/           the app on Modal (modal_app.py, built from the Dockerfile)
 results/          frozen rally logs and the small files the scorer needs (committed)
 docs/             decisions log (docs/decisions.md), session reports, results
 third_party/      TrackNetV3 and WASB-SBDT, pinned submodules
@@ -386,3 +434,37 @@ third_party/      TrackNetV3 and WASB-SBDT, pinned submodules
 
 More: [LIMITATIONS.md](LIMITATIONS.md), [SOURCES.md](SOURCES.md),
 [docs/results/](docs/results/), [docs/decisions.md](docs/decisions.md).
+
+## Credits
+
+Every model, dataset and video this project uses, with its source and licence (the full list, with versions and
+hashes: [SOURCES.md](SOURCES.md)). The hosted app is a free, non-commercial demo.
+
+| What | Used for | Source | Licence |
+| --- | --- | --- | --- |
+| RF-DETR Small (Roboflow), COCO weights | player detection | [roboflow/rf-detr](https://github.com/roboflow/rf-detr), rfdetr 1.12.1 | Apache-2.0 (Nano to Large weights) |
+| ByteTrack in Roboflow's `trackers` 2.6.1, with `supervision` | player tracking | [roboflow/trackers](https://github.com/roboflow/trackers) | Apache-2.0; supervision MIT |
+| RTMPose-m, body7 (OpenMMLab), through rtmlib 0.0.16 | player keypoints | [open-mmlab/mmpose](https://github.com/open-mmlab/mmpose) (RTMPose), ONNX export from download.openmmlab.com | no licence stated for the weights; MMPose's code Apache-2.0; 4 of its 7 training sets research-only, so used for this non-commercial case study and demo only |
+| WASB-SBDT, tennis weights (NTT) | the ball | [nttcom/WASB-SBDT](https://github.com/nttcom/WASB-SBDT) | MIT |
+| TransNetV2 (Souček), PyTorch port with converted weights | camera cuts | [soCzech/TransNetV2](https://github.com/soCzech/TransNetV2), transnetv2-pytorch 1.0.5 | MIT |
+| OpenCLIP ViT-B/32, LAION-2B | shot types (live, replay, close-up, graphic) | [laion/CLIP-ViT-B-32-laion2B-s34B-b79K](https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K), open_clip_torch | MIT |
+| TrackNetV3 | compared with WASB, not in the pipeline | [qaz812345/TrackNetV3](https://github.com/qaz812345/TrackNetV3) | MIT |
+| PadelTracker100 v2 | audited, not used for training ([docs/data_audit_padeltracker100.md](docs/data_audit_padeltracker100.md)) | [Zenodo 17020011](https://zenodo.org/records/17020011) | CC BY 4.0 (Bada-Nerín et al., 2025) |
+| Premier Padel Rotterdam 2026, women's final highlights (beIN SPORTS USA) | the footage, labels and live page | [YouTube](https://www.youtube.com/watch?v=MO6ZyevAtdU); supplied by the client for this assignment | standard YouTube licence; never committed |
+| Premier Padel Kuwait 2026, men's final highlights (beIN SPORTS USA) | another match, never tuned on (two demo clips) | [YouTube](https://www.youtube.com/watch?v=FqOTXaY-i_w) | standard YouTube licence; never committed |
+| Inter, Space Grotesk | the pages' fonts | [rsms/inter](https://github.com/rsms/inter), [floriankarsten/space-grotesk](https://github.com/floriankarsten/space-grotesk) | SIL Open Font License 1.1 |
+| FIP Rules of Padel | the rules the calls follow, the court's dimensions | [padelfip.com](https://www.padelfip.com/wp-content/uploads/2025/12/FIP_Rules-of-Padel.pdf) | read only |
+
+## Submitting
+
+The order after the last repo session (docs/final_report_P.md, "Left for me"): deploy the app
+(`~/.venvs/modal/bin/modal deploy deploy/modal_app.py`), run `scripts/go_live.py <the app's link>` (it checks the
+live app, puts its link in the README and the page, and re-exports the site), upload `dist/site/` to Cloudflare Pages,
+export the deck as a PDF, then put the page's link and the deck in place in one step:
+
+```bash
+~/.venvs/padel-cv/bin/python scripts/final_links.py --page https://<project>.pages.dev --deck ~/Downloads/deck.pdf
+```
+
+It writes the link into "Live page:" above, copies the PDF to `docs/deck.pdf`, checks that both links answer and
+commits; `--dry-run` shows what it would do. Then `git push origin main`, and make the repository public.

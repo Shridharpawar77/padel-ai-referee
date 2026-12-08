@@ -35,7 +35,7 @@ def cell(s: dict | None) -> str:
 def at_threshold(curve: list[dict], t: float) -> str:
     """"share made, accuracy (calls)" at threshold t of a coverage curve."""
     row = next((r for r in curve if abs(r["threshold"] - t) < 1e-9), None)
-    if row is None:
+    if row is None or row["coverage"] is None:          # no call to cover (a split with no calls at all)
         return "n/a"
     accuracy = "n/a" if row["accuracy"] is None else f"{100 * row['accuracy']:.1f}%"
     return f"{100 * row['coverage']:.1f}% made, right on {accuracy} ({row['calls_made']} calls)"

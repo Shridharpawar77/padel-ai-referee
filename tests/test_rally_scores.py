@@ -190,3 +190,22 @@ def test_score_eval_leaves_unfinished_rallies_out_and_scores_live_play(tmp_path,
     assert "2 finished labelled rallies (1 unfinished left out)" in page
     assert "precision only, a lower bound" in page and "Abstain rate [95%]" in page
     assert "At the frozen threshold" in page
+
+
+def test_score_eval_prints_the_headline_it_wrote(tmp_path, monkeypatch, capsys):
+    # Session P: the README's scoring command shows the numbers on screen, the same cells as eval.md's headline.
+    labelled, _, logs = world()
+    labels = tmp_path / "labels"
+    save_rallies(labels / "eval" / "rallies.json", {"meta": {"video": "v"}, "rallies": labelled})
+    rallies = tmp_path / "rallies"
+    rallies.mkdir()
+    for i, log in enumerate(logs):
+        (rallies / f"shot_{i:03d}.json").write_text(log.to_json())
+    monkeypatch.setattr("sys.argv", ["score_eval.py", "--split", "eval", "--rallies", str(rallies), "--labels-dir",
+                                     str(labels), "--out", str(tmp_path / "eval.json")])
+    tool = load_script("score_eval")
+    tool.main()
+    printed = capsys.readouterr().out
+    cells = tool.headline_rows(json.loads((tmp_path / "eval.json").read_text()))
+    assert "Bounce precision, asserted (P(real) >= 0.5)" in cells
+    assert all(f"  {measure}: {value}" in printed for measure, value in cells.items())

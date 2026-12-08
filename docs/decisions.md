@@ -2306,3 +2306,19 @@ labels, the scores or the page data, except the line check in the app's runs (it
 - **How it was read:** lines 1 to 205 (sessions N to K2, where every topic's earlier entries are) by me, every line
   of the rest by a read-only helper with the ten topics and the facts that changed, which reported no other overlap
   and the three out-of-date lines above.
+
+### Item 5: the README for a reviewer
+
+- **The first screen** holds the paragraph, the three links, the scoring command and the headline numbers with the
+  file each comes from, then the brief's deliverables and where each is; sections 1 to 7 keep what is still true.
+- **The scoring command prints its numbers** (scripts/score_eval.py, after it writes its files): the brief asks for a
+  command that prints the frozen numbers, and it printed only "wrote ...". It prints scripts/headline.py's rows, the
+  same cells as the table at the top of docs/results/eval.md (checked: every cell matches), and its JSON is still
+  identical to docs/results/eval.json in every field but meta. `headline.at_threshold` now answers "n/a" for a
+  coverage curve with no calls (the tests' tiny synthetic split; the real splits always have calls, so eval.md
+  cannot change).
+- **The placeholders:** "Live page:" holds `LIVE_PAGE_URL` in the same form as go_live.py's "Live app:" line (the
+  first token after the label is replaced), for item 7's script; "Deck (PDF):" links to docs/deck.pdf, which that
+  script puts in place.
+- **Out of date and removed:** the old "Start here" bullets (their facts moved into the table), "About 480 tests",
+  "YouTube only on your own computer" and the Version 2 list's hosted page "taking uploads only".

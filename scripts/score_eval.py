@@ -32,6 +32,11 @@ predictions matched to them. The
 counts in the report are those the labels hold. Matching rules are in
 padel.evaluation.events.
 
+It prints the headline measures too (session P: a reviewer running the
+README's command sees the numbers), the same cells as the table at the top of
+docs/results/eval.md (scripts/headline.py's rows). The files it writes are
+unchanged.
+
 Scoring on eval is allowed; tuning on it is not. Nothing here feeds back
 into a threshold or a model.
 
@@ -43,6 +48,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from padel.evaluation import events as score
@@ -53,6 +59,9 @@ from padel.evaluation.shots import live_play_scores
 from padel.events.decision import default_threshold
 from padel.io.event_log import RallyLog
 from padel.io.labels import load_json, load_rallies
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # scripts/ is not a package; reuse headline.py's cells
+from headline import rows as headline_rows  # noqa: E402
 
 SPEED_MD = Path("docs/results/speed.md")
 END_TO_END_MARK = "End to end"          # the line of speed.md that gives the end-to-end FPS
@@ -445,6 +454,9 @@ def main() -> None:
     out = args.out or Path("docs/results") / f"eval_{args.split}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"meta": meta, **result}, indent=1) + "\n")
+    print(f"{args.split}, logs in {args.rallies}:")
+    for measure, value in headline_rows({"meta": meta, **result}).items():
+        print(f"  {measure}: {value}")
     print(f"wrote {out}")
     if args.write_md:
         md_path = out.with_suffix(".md")
