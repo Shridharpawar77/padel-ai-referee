@@ -156,6 +156,20 @@ def test_a_run_page_shows_progress_until_done_then_the_viewer(server):
     assert 'id="clip-label"' in page and "Download the JSON event log" in page
     assert "My &lt;b&gt;rally&lt;/b&gt;.mp4" in page and "<b>rally</b>" not in page     # the user's name, escaped
     assert "deleted 24 hours after the run" in page
+    assert "overlay drawn in" not in page                  # no overlay video made: no download offered
+
+
+def test_the_overlay_videos_download_is_in_advanced_with_its_note(server):
+    # Session P: the burned-in video keeps the pipeline's own words, so it is offered in Advanced, not in the banner.
+    job = make_run({"state": "done", "ended": time.time()})
+    (app.UPLOADS / job / "demo" / "data").mkdir(parents=True)
+    (app.UPLOADS / job / "demo" / "data" / "clips.json").write_text(json.dumps({"clips": [{"id": "upload_shot_000"}]}))
+    (app.UPLOADS / job / "demo" / "media").mkdir(parents=True)
+    (app.UPLOADS / job / "demo" / "media" / "upload_shot_000_overlay.mp4").write_bytes(b"video")
+    page = server(f"/run/{job}/")[1].decode()
+    link = 'href="media/upload_shot_000_overlay.mp4" download'
+    assert page.count(link) == 1 and page.index('<details id="advanced"') < page.index(link)
+    assert page.index(link) < page.index("<h3>Full event log</h3>") and "pipeline's own words" in page
 
 
 @pytest.mark.parametrize("state, words", [

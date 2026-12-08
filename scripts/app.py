@@ -483,6 +483,16 @@ def cleaner() -> None:
 
 # ------------------------------------------------------------------ pages
 
+# Session P: the video with the overlay drawn in (run_clip.overlay_videos, the demo renderer's drawing) keeps the
+# pipeline's own words, unlike the viewer's plain words on the video, so its download sits in the viewer's Advanced
+# section, with a note, just before the full event log (index.html's heading, once).
+FULL_LOG_HEADING = "<h3>Full event log</h3>"
+OVERLAY_DOWNLOADS = ('<h3>The video with the overlay drawn in</h3>\n      <p class="fine" id="overlay-downloads">'
+                     "Download: {videos}. It is drawn with the pipeline's own words, as in the full event log below "
+                     '("Hit · team_A_left", "abstained 0.57, leans IN"), not the plain words of the video above.</p>\n'
+                     "      ")
+
+
 def run_view_page(folder: Path) -> bytes:
     """The demo's viewer (demo/index.html) for a finished run, with a banner: whose clip, the downloads, the fit."""
     state = read_state(folder)
@@ -496,13 +506,13 @@ def run_view_page(folder: Path) -> bytes:
               "run through the frozen pipeline. Nobody labelled it, so nothing here is scored; the Results panel "
               f"further down is Rotterdam's eval, not this clip's.{privacy}</p>\n"
               '<p><a href="event_log.json" download>Download the JSON event log</a> (the rally logs and their '
-              "calls, as the pipeline wrote them)"
-              + (f" · the video with the overlay burned in: {videos}" if videos else "") +
-              ' · <a href="/">Home</a></p>\n'
+              'calls, as the pipeline wrote them) · <a href="/">Home</a></p>\n'
               f'<p id="fit-status" data-id="{folder.name}"></p></div>\n'
               '<script src="/upload/run_view.js"></script>\n  ')
-    page = (REPO / "demo" / "index.html").read_text()
-    return page.replace('<p id="clip-label"', banner + '<p id="clip-label"', 1).encode()
+    page = (REPO / "demo" / "index.html").read_text().replace('<p id="clip-label"', banner + '<p id="clip-label"', 1)
+    if videos:
+        page = page.replace(FULL_LOG_HEADING, OVERLAY_DOWNLOADS.format(videos=videos) + FULL_LOG_HEADING, 1)
+    return page.encode()
 
 
 def sample_ids() -> list[str]:

@@ -1,6 +1,6 @@
 // Runs demo/app.js in node with a minimal fake DOM, on the real demo/data files, and checks that:
 // - every clip loads, the event table gets one row per event row, and the frame readout is right;
-// - a presented video frame at a contact draws that contact's badge;
+// - a presented video frame at a contact draws that contact's badge (session P: in the event list's plain words);
 // - clicking a row seeks to the middle of its frame, and the "seeked" frame is that frame;
 // - an events file with status "pending" shows the "Calls pending" banner;
 // - session I's 3D view: its broadcast camera puts the court's near corners where the frame's court fit does,
@@ -139,6 +139,40 @@ function checkEventList(rows, fps) {
   });
 }
 
+// Session P: the words drawn on the video for a row are the event list's for the same row (which checkEventList checks
+// against the data): its what, who or where and call, joined by " · ", and "not in the rally log" where the list tags it.
+function listItemWords(item) {
+  const text = (name) => (findClass(item, name) ? findClass(item, name).textContent : "");
+  const tag = findClass(item, "ev-tag") ? "not in the rally log" : "";
+  return [text("ev-what"), text("ev-where"), text("ev-call"), tag].filter(Boolean).join(" · ");
+}
+
+// Seconds in the data's lines ("at 14.41 s") as the video's clock ("0:14"), for the lines drawn before the log.
+const plainTimesOf = (text) => text.replace(/(\d+(?:\.\d+)?) s\b/g, (_, seconds) => clockOf(Number(seconds)));
+
+// Session P: every shown tag is drawn once, on its own frame, as its own line of the panel (one line per live tag, in
+// order), in the list's words, with the row's event and its calls as the data has them; no internal player id is
+// drawn on the video.
+function checkDrawnWords(tagged, items) {
+  tagged.forEach((row, k) => {
+    if (!row.badge) return;
+    drawnText.length = 0;
+    page(`drawOverlay(${row.frame})`);
+    const tags = page(`panelLines(${row.frame})`).filter((line) => !line.detail);
+    const live = page(`liveBadges(${row.frame})`);
+    assert.strictEqual(tags.length, live.length, `one line per live tag at ${row.frame}`);
+    const words = listItemWords(items[k]);
+    assert.strictEqual(tags[live.indexOf(row)].text, words, `row ${k} drawn in the list's words`);
+    assert.ok(drawnText.includes(words), `"${words}" drawn at ${row.frame}`);
+    if (row.event === "contact" && SURFACE_WORDS[row.surface]) {
+      assert.ok(words.startsWith(SURFACE_WORDS[row.surface]), `row ${k}: its type in "${words}"`);
+    }
+    const calls = row.event === "serve" ? row.calls.filter((call) => call.kind === "serve") : row.calls;
+    calls.forEach((call) => checkCallWords(call, words));
+    assert.ok(drawnText.every((text) => !/team_[AB]/.test(text)), `no internal id drawn at ${row.frame}`);
+  });
+}
+
 // The summary cards against the rally log's own counts (events.json's rally_stats and rows) and its calls.
 function checkSummary() {
   const events = page("state.events");
@@ -215,21 +249,26 @@ async function checkClip(index) {
 
   if (beforeLog) {
     // Session L: the header line is drawn from the first frame until the log's start, and the side view never
-    // draws a row from before the log.
+    // draws a row from before the log. Session P: its times as the video's clock.
+    const headerText = plainTimesOf(beforeLog.text);
     for (const frame of [0, beforeLog.until - 1]) {
-      assert.strictEqual(page(`panelLines(${frame})`)[0].text, beforeLog.text, `the header on top at ${frame}`);
+      assert.strictEqual(page(`panelLines(${frame})`)[0].text, headerText, `the header on top at ${frame}`);
     }
-    assert.ok(page(`panelLines(${beforeLog.until})`).every((line) => line.text !== beforeLog.text), "gone at the log");
+    assert.ok(page(`panelLines(${beforeLog.until})`).every((line) => line.text !== headerText), "gone at the log");
     assert.ok(page("logRows()").every((row) => !row.before_log), "logRows leaves out the rows before the log");
   }
-  // A presented frame at the first shown badge shows that badge.
+  // Session P: the list's items in order, one per shown row (checkEventList), give the words drawn on the video.
+  const items = element("event-list").children.filter((item) => item.dataset.event !== undefined);
+  checkDrawnWords(tagged, items);
+  // A presented frame at the first shown badge shows that badge (session P: in the list's words).
   const withBadge = rows.find((row) => row.badge && (!row.tag || row.tag === "shown"));
   drawnText.length = 0;
   present(withBadge.frame);
   if (withBadge.frame === 0) {            // session L: a tag at frame 0, the frame already shown: draw it again
     page("showFrame(0, true)");
   }
-  assert.ok(drawnText.includes(withBadge.badge), `badge "${withBadge.badge}" drawn at frame ${withBadge.frame}`);
+  const withBadgeWords = listItemWords(items[tagged.indexOf(withBadge)]);
+  assert.ok(drawnText.includes(withBadgeWords), `badge "${withBadgeWords}" drawn at frame ${withBadge.frame}`);
   // The frozen logs are calibrated on dev, so the header no longer says "leanings uncalibrated".
   assert.ok(drawnText.includes("Event log"), "the event panel's header is drawn");
   // Session J: every shown tag takes the panel's bottom line (the last drawn) on its own frame, and its table row is
@@ -254,18 +293,22 @@ async function checkClip(index) {
   assert.ok(rows.every((row) => !row.badge || typeof row.kind === "string"), "every badged row has a kind");
   assert.ok(element("frame-readout").textContent.includes(`source frame ${withBadge.frame + clip.source_start_frame}`));
   // Session K2: the serve's block is drawn under the serve's line, and the clip's line before its first tag at frame 0.
+  // Session P: each line in the list's words, as the serve's item shows them (the server's line is the serve's own).
   const block = page("state.events.serve_block");
   if (block) {
     drawnText.length = 0;
     present(block.frame);
-    for (const line of block.lines) assert.ok(drawnText.includes(line.text), `serve line "${line.text}" drawn`);
+    const serveItem = items[tagged.findIndex((row) => row.event === "serve")];
+    const shownLines = descendants(serveItem).filter((d) => d.className === "ev-line").map((d) => d.textContent);
+    assert.strictEqual(shownLines.length, block.lines.filter((line) => !line.text.startsWith("Server: ")).length);
+    for (const line of shownLines) assert.ok(drawnText.includes(line), `serve line "${line}" drawn`);
   }
   // K2's line before the first tag; session L's header over the play before the log replaces it where there is one.
   const before = page("state.events.before_first_tag");
   if (before && before.until > 0 && !beforeLog) {
     drawnText.length = 0;
     present(0);
-    assert.ok(drawnText.includes(before.text), `"${before.text}" drawn at frame 0`);
+    assert.ok(drawnText.includes(plainTimesOf(before.text)), `"${before.text}" drawn at frame 0, its times as m:ss`);
   }
 
   // Session K3: the page opens on the whole-rally fit (FLIGHTS_DEFAULT); the checked flights first, as before.
@@ -415,12 +458,15 @@ async function checkClip(index) {
   assert.ok(Math.abs(markers(145)[0][1] - 0.5) < 1e-9);
   assert.strictEqual(frames(200), "[30,40]");
 
-  // The rally-stats line, as padel.viz.events_data.stats_line writes it (tests/test_viz_data.py).
+  // The rally-stats line, with padel.viz.events_data.stats_line's counts (tests/test_viz_data.py); session P: the teams
+  // named by where they play in this rally (the last clip's), as the event list names them.
   page(`state.events.rally_stats = { fps: 30, rallies: [{ rally: 1, start: 2, end: 3000, steps: [
     { frame: 2, hits: { A: 1, B: 0, "?": 0 }, bounces: { near: 0, far: 0 } },
     { frame: 10, hits: { A: 1, B: 0, "?": 0 }, bounces: { near: 0, far: 1 } }] }] }`);
   assert.strictEqual(page("statsLine(1)"), null);
-  assert.strictEqual(page("statsLine(12)"), "Rally 1 · 0:00 · hits A 1, B 0 · bounces 0 near, 1 far");
+  const sideOf = (letter) => [...page("state.people")].find(([name]) => name.startsWith(`team_${letter}`))[1].split("_")[0];
+  assert.strictEqual(page("statsLine(12)"),
+                     `Rally 1 · 0:00 · hits: ${sideOf("A")} team 1, ${sideOf("B")} team 0 · bounces: 0 near, 1 far`);
   assert.ok(page("statsLine(2252)").startsWith("Rally 1 · 1:15 ·"));
 
   pendingEvents = true;

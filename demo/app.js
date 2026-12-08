@@ -260,7 +260,7 @@ function drawPlayers(ctx, frame) {
   ctx.font = "bold 26px system-ui, sans-serif";
   for (const player of state.index.players.get(frame) || []) {
     const [x1, y1, x2, y2] = player.box;
-    const name = player.name || player.slot || "?";
+    const name = playerLabel(player);
     ctx.strokeStyle = playerColour(player);
     ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
     // A dark backing: the light team colour is unreadable over the white net tape and the glass.
@@ -448,9 +448,10 @@ function panelHeader() {
   return state.events.calibrated ? "Event log" : "Event log · leanings uncalibrated";
 }
 
-// The line at the top of the event panel: "Rally 1 · 0:12 · hits A 4, B 3 · bounces 4 near, 2 far", or null
-// outside every rally. The counts come from events.json's rally_stats (counted at build time from the same
-// rally log as the rows, padel.viz.events_data.stats_line does the same for the video); only the clock is here.
+// The line at the top of the event panel: "Rally 1 · 0:12 · hits: far team 4, near team 3 · bounces: 4 near, 2 far",
+// or null outside every rally. The counts come from events.json's rally_stats (counted at build time from the same
+// rally log as the rows); only the clock is here. Session P: the teams by where they play in this rally, as the event
+// list names them (the rendered reels keep padel.viz.events_data.stats_line's "hits A 4, B 3").
 function statsLine(frame) {
   const stats = state.events.rally_stats;
   const rally = stats ? stats.rallies.find((r) => r.start <= frame && frame < r.end) : undefined;
@@ -462,14 +463,23 @@ function statsLine(frame) {
   const bounces = done.length ? done[done.length - 1].bounces : { near: 0, far: 0 };
   const seconds = Math.floor((frame - rally.start) / stats.fps);
   const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  const teams = `hits A ${hits.A}, B ${hits.B}` + (hits["?"] ? `, ? ${hits["?"]}` : "");
-  return `Rally ${rally.rally} · ${clock} · ${teams} · bounces ${bounces.near} near, ${bounces.far} far`;
+  const teams = `hits: ${teamWords("A")} ${hits.A}, ${teamWords("B")} ${hits.B}` +
+    (hits["?"] ? `, unknown ${hits["?"]}` : "");
+  return `Rally ${rally.rally} · ${clock} · ${teams} · bounces: ${bounces.near} near, ${bounces.far} far`;
+}
+
+// "far team" or "near team": where team A (letter "A") or B plays in this rally; "team A" if the overlay does not say.
+function teamWords(letter) {
+  const side = teamSide(letter);
+  return side ? `${side} team` : `team ${letter}`;
 }
 
 // The panel's lines under its header and stats: each live tag (marker and badge), with the serve's block of details
 // under the serve's own line (session K2, events.json "serve_block"); before the clip's first tag, its one line
 // ("before_first_tag") instead of nothing. Each line: { text, colour (the marker's, null for a detail line),
 // alpha, detail }.
+// Session P: every line in the event list's plain words (panelText, servePanelLines, plainTimes); the data's own
+// badges and lines stay in Advanced's full event log, and the rendered reels keep them.
 // Session L: before the rally log's start, the header line of the play the log leaves out (events.json
 // "before_log") replaces K2's line and sits above that play's tags.
 function panelLines(frame) {
@@ -478,16 +488,16 @@ function panelLines(frame) {
   const beforeLog = state.events.before_log;
   const before = state.events.before_first_tag;
   if (!beforeLog && live.length === 0 && before && frame < before.until) {
-    return [{ text: before.text, colour: KIND_COLOURS.other, alpha: 1, detail: true }];
+    return [{ text: plainTimes(before.text), colour: KIND_COLOURS.other, alpha: 1, detail: true }];
   }
   const lines = beforeLog && frame < beforeLog.until ?
-    [{ text: beforeLog.text, colour: KIND_COLOURS.other, alpha: 1, detail: true }] : [];
+    [{ text: plainTimes(beforeLog.text), colour: KIND_COLOURS.other, alpha: 1, detail: true }] : [];
   for (const row of live) {
     const alpha = row.frame === newest ? 1 : OLDER_LINE_ALPHA;
-    lines.push({ text: row.badge, colour: kindColour(row), alpha, detail: false });
+    lines.push({ text: panelText(row), colour: kindColour(row), alpha, detail: false });
     const block = serveBlockOf(row);
     if (block) {
-      lines.push(...block.lines.map((line) => ({ text: line.text, colour: null, alpha, detail: true })));
+      lines.push(...servePanelLines(block).map((text) => ({ text, colour: null, alpha, detail: true })));
     }
   }
   return lines;
@@ -1832,11 +1842,13 @@ function callNote(call) {
 }
 
 // What a row's calls say: for the serve, its verdict (its checks are in its lines); for any other row, each call, named
-// by its check unless it is the row's own (a bounce's in or out, a point's winner).
+// by its check unless it is the row's own (a bounce's in or out, a point's winner, session P: a serve's verdict).
 function rowCallText(row) {
   const calls = row.event === "serve" ? row.calls.filter((call) => call.kind === "serve") : row.calls;
-  return calls.map((call) => (call.kind === "in_out" || (call.kind === "rally_outcome" && row.event === "outcome") ?
-    callPhrase(call) : `${CHECK_WORDS[call.kind] || call.kind}: ${callPhrase(call)}`)).join(" · ");
+  const own = (call) => call.kind === "in_out" || (call.kind === "rally_outcome" && row.event === "outcome") ||
+    (call.kind === "serve" && row.event === "serve");
+  const named = (call) => `${CHECK_WORDS[call.kind] || call.kind}: ${callPhrase(call)}`;
+  return calls.map((call) => (own(call) ? callPhrase(call) : named(call))).join(" · ");
 }
 
 // How sure the pipeline is that a contact happened, for a row with no call: "Likely (0.64)".
@@ -1891,6 +1903,31 @@ function eventWhere(row) {
 
 function notInLog(row) {
   return Boolean(row.before_log) || row.event === "found_serve" || row.event === "server_bounce";
+}
+
+// Session P: the words drawn on the video, the event list's own. A row's line: what happened, who or where, and its
+// call ("Bounce · Near side, left · Leans in, not called (0.57)"), and "not in the rally log" for a row the log
+// leaves out. The list's "Likely it happened (p)" is left off the video to keep its lines short (the data's badges
+// never had it).
+function panelText(row) {
+  const parts = [eventWhat(row), eventWhere(row), row.calls.length ? rowCallText(row) : ""];
+  return [...parts, notInLog(row) ? "not in the rally log" : ""].filter(Boolean).join(" · ");
+}
+
+// A serve block's lines on the video, as the list shows them: plain words, without the server's line (the serve's own
+// line names the server).
+function servePanelLines(block) {
+  return block.lines.filter((line) => !line.text.startsWith("Server: ")).map((line) => plainServeLine(line.text));
+}
+
+// Seconds in the data's lines ("picks it up at 14.41 s") as the video's clock ("0:14").
+function plainTimes(text) {
+  return text.replace(/(\d+(?:\.\d+)?) s\b/g, (_, seconds) => clock(Number(seconds)));
+}
+
+// A player's box label: where they play in this rally ("Far team, right"), as the event list names them.
+function playerLabel(player) {
+  return player.name && state.people.has(player.name) ? personName(player.name) : slotName(player.slot);
 }
 
 // A serve line in plain words. The lines are the data's own (padel.viz.serve_block and before_log); a line that

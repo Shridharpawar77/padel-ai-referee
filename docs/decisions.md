@@ -2268,3 +2268,27 @@ labels, the scores or the page data, except the line check in the app's runs (it
   exactly the samples the measurement found, in 2 s for 69 samples. The reference run's court stage then took 16.5 s
   through hosted mode (8.4 s in session M's run; this Mac was running tests at the time).
 
+### Item 3: plain words on the video
+
+- **The panel on the video uses the event list's own functions** (session O's `eventWhat`, `eventWhere`,
+  `rowCallText`, `plainServeLine`), so the two can never say different things: a row's line is what happened, who
+  or where, and its call ("Bounce · Near side, left · Leans in, not called (0.57)"), with "not in the rally log" for a
+  row the log leaves out. The list's "Likely it happened (0.68)" is left off the video: the data's badges never had
+  it, and it would double the line's length over the picture.
+- **The serve block's lines on the video are the list's**: plain words, without the "Server: ..." line (the serve's
+  own line names the server), as the list does.
+- **The lines before the log** (session K2's and L's) keep their words with their seconds as the video's clock
+  ("picks it up at 0:14"); the stats line names the teams by where they play ("hits: far team 6, near team 0").
+- **Players' boxes** say where each player plays in this rally ("Far team, left"), the list's name for them; the ids
+  stay in Advanced's player table.
+- **A serve's own verdict is said like a bounce's in/out** ("Serve · Far team, left · Can't tell", not "... · Serve:
+  Can't tell"): `rowCallText` names a call by its check unless it is the row's own, and the serve's verdict is the
+  serve row's own. This also shortens the list's serve item; its words are otherwise unchanged.
+- **The rendered videos keep their words** (not re-rendered): the demo site ships no reel (scripts/export_site.py
+  copies only the page's files), so a visitor sees the data's words only in the app's "video with the overlay burned
+  in" download, which was in the run page's banner. It moves into Advanced, just before the full event log, with a
+  one-line note that it is drawn with the pipeline's own words (scripts/app.py `OVERLAY_DOWNLOADS`).
+- **The page test** checks the drawn words against the event list's item for the same row (which checkEventList
+  checks against the data), plus the row's event word and its calls from the data directly, and that no internal
+  player id is drawn on the video. Four mutants of app.js (the old badge, an id on a box, the serve lines raw, seconds
+  not as m:ss) each fail it.
