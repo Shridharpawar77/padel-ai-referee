@@ -1268,8 +1268,10 @@ const TRUST_WORDS = { reliable: "Reliable", indicative: "Indicative", unreliable
 const OUTCOMES_WITHHELD = {
   value: "withheld",
   trust: "unreliable",
-  reason: "they need who won each rally, and the outcome call abstains on every rally (0 of 12 called on eval); " +
-    "forced against unforced is a judgement call, not computed",
+  // Session O: the same facts in plain words (before: "the outcome call abstains on every rally (0 of 12 called on
+  // eval)").
+  reason: "they need who won each rally, and the referee calls no rally's winner (0 of 12 called on the held-out " +
+    "rallies); forced against unforced is a judgement call, not computed",
 };
 
 function formatValue(name, value) {

@@ -163,29 +163,7 @@
               <span class="key out">✕</span> out, <span class="key none">✕</span> not called).</figcaption>
           </figure>
         </div>
-        <details class="more">
-          <summary>More about this view</summary>
-          <p id="side-caption" class="fine"></p>
-          <p class="fine">The court from the side (length across, height up; glass blue, mesh pink; the net 0.92 m at
-            the posts, its tape 0.88 m at the centre; the service lines on the floor), with the contacts where the
-            pipeline put them, in the event log's colours. <strong>Solid:</strong> a fitted 3D flight that passed
-            every physics check (it clears the net, stays inside the walls and above the floor, and is at most
-            45 m/s), labelled with its speed just after the contact that started it and its highest point where the
-            fit's own uncertainty is under 15% ("uncertain" otherwise). <strong>Hollow circle:</strong> the tracker
-            picks the ball up here, not at a logged contact. <strong>Dashed:</strong> an inferred arc, the flight
-            under gravity and drag that joins two contacts where the track was lost (no detections), drawn only if
-            it passes the same checks. <strong>Hidden:</strong> fitted flights that failed a check; tick "show
-            rejected flights" (Advanced) to see them in grey with the check they failed. One camera measures depth
-            poorly (about 0.8 m along its line of sight, "show uncertainty"), and that is how a fit ends up under the
-            net or behind the glass.</p>
-          <p class="fine"><strong>Flights: whole-rally fit</strong> (the default; version 2 preview, not scored): one
-            physics model fitted to the whole rally, anchored at the logged contacts, with the net and the walls as
-            limits; a flight of it is drawn if it passes the same checks and sits within 12 px of its detections,
-            and the checked flights fill in where it has no flight. <span class="turn-mark">◇</span> a turn the fit
-            found itself (no logged contact). <strong>Checked flights:</strong> the flights described above. In both,
-            the yellow dot is the ball now on the drawn path, the half of the court it is in is shaded, and the label
-            at the top left says which half ("not tracked here" where no path is drawn).</p>
-        </details>
+        <p class="fine">How each line is drawn, and what is left out: Advanced, "About the flight views".</p>
       </div>
       <div id="view3d-panel" class="tab-panel" role="tabpanel" hidden>
         <p class="caption">The same flights in 3D, seen from the broadcast camera; drag to turn it. One camera judges
@@ -198,9 +176,6 @@
           <button id="view3d-reset" class="chip" type="button">Reset view</button>
           <span id="view3d-mode" class="fine"></span>
         </div>
-        <p class="fine">The same flights as the side view, with the same rules, in 3D (the broadcast camera is the one
-          fitted nearest the current frame, so the court lines up with the video); the thin line under the ball drops
-          to the floor below it.</p>
       </div>
     </section>
 
@@ -219,45 +194,34 @@
         <table class="results">
           <thead><tr><th>Measure</th><th>On held-out rallies</th><th>Not called</th></tr></thead>
           <tbody>
-            <tr><td>Bounce detection (floor, glass, mesh, net), asserted contacts: precision</td>
+            <tr><td>How often a bounce it reports (floor, glass, fence, net) is real (precision)</td>
               <td>72% [52, 92] (13/18)</td><td>n/a</td></tr>
-            <tr><td>Bounce recall, missed bounces included</td>
-              <td>7% [3, 11] (13/191); 34% [27, 39] counting every candidate</td><td>n/a</td></tr>
-            <tr><td>Missed bounces with no ball detection (WASB) at the bounce</td>
-              <td>29 of 94 (TrackNetV3 had one at 28)</td><td>n/a</td></tr>
-            <tr><td>Racket hits: precision (a lower bound)</td><td>75% [57, 89] (18/24)</td><td>n/a</td></tr>
-            <tr><td>In/out, serves only (the serve's lands-in-box check)*</td>
+            <tr><td>How many of the real bounces it reports (recall, the bounces it missed included)</td>
+              <td>7% [3, 11] (13/191); 34% [27, 39] counting every candidate it considered</td><td>n/a</td></tr>
+            <tr><td>Missed bounces where its ball detector did not see the ball at that moment</td>
+              <td>29 of 94 (a second detector saw it at 28 of them)</td><td>n/a</td></tr>
+            <tr><td>How often a racket hit it reports is real (precision, a lower bound)</td><td>75% [57, 89] (18/24)</td><td>n/a</td></tr>
+            <tr><td>In or out, on serves (does the serve land in the box?)</td>
               <td>1 call, right if answered</td><td>100% (1/1)</td></tr>
-            <tr><td>Rally bounces the rally shows were in (play went on): in/out leans in</td>
+            <tr><td>Rally bounces that were in (play went on): how often it leans in</td>
               <td>30 of 31</td><td>100% (31/31)</td></tr>
-            <tr><td>Serves: labelled serves the pipeline found and called</td>
-              <td>2 of 14 found; legality scored on 1, wrong if forced</td><td>100% (1/1)</td></tr>
-            <tr><td>All 8 serve calls at the 0.90 threshold</td><td>none made; 5 of 8 right if answered</td><td>100%</td></tr>
-            <tr><td>Live-play shot classification (34 eval shots)</td><td>97% [85, 99.5]</td><td>n/a</td></tr>
-            <tr><td>Ball on 78 random eval frames with a ball: final track within 15 px</td>
-              <td>60% (TrackNetV3 raw: 81%)</td><td>n/a</td></tr>
+            <tr><td>Serves: the labelled serves it found and judged</td>
+              <td>2 of 14 found; judged on 1, wrong if forced to call</td><td>100% (1/1)</td></tr>
+            <tr><td>All 8 serve calls, with the 0.90 bar</td><td>none made; 5 of 8 right if answered</td><td>100%</td></tr>
+            <tr><td>Telling live play from replays and other shots (34 held-out shots)</td><td>97% [85, 99.5]</td><td>n/a</td></tr>
+            <tr><td>The ball's position on 78 random held-out frames with a ball: within 15 pixels</td>
+              <td>60% (a second detector, before clean-up: 81%)</td><td>n/a</td></tr>
             <tr><td>Who won the point (12 rallies with a labelled winner)</td>
               <td>none called; leans right on 4 of 12, but 11 of those leanings were a 0.00 default</td><td>100% (12/12)</td></tr>
-            <tr class="fix"><td>Who won the point, <strong>calls version 1.1, a fix after the freeze</strong>**</td>
+            <tr class="fix"><td>Who won the point, <strong>after a fix to the calls made after the freeze</strong></td>
               <td>none called; leans right on 6 of 12, "no call" on 5</td><td>100% (12/12)</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="fine">Frozen pipeline (commit e89f7c5) on 14 eval rallies labelled by a model-assisted review, with
-        the bounces the pipeline missed added on a second look (pipeline unchanged). 95% intervals bootstrap over
-        rallies. Full tables:
-        <a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval.md">docs/results/eval.md</a>;
-        what went wrong and why:
-        <a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/error_analysis.md">error analysis</a>.</p>
-      <p class="fine">**Version 1.1 changes only the calls: the point is judged after the last racket hit with padel's
-        double bounce, and a call without evidence says "no call". It fixes a bug found after the freeze by watching
-        this page's eval clips, so its eval figures are not a clean held-out test. Nothing was tuned on eval. The tags
-        and the event list show version 1.1's calls; every other number here is version 1.0's
-        (<a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval_v1_1.md">eval_v1_1.md</a>).</p>
-      <p class="fine">*The reviewer's in/out answers mean in front of or behind the service line, the padel rule for
-        a serve's bounce; inside the court's lines a rally bounce is always in. So in/out is scored on serves only.
-        First score, before the missed bounces were added: recall 13% (13/97) asserted, 58% counting every
-        candidate (<a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval_first_labels.md">eval_first_labels.md</a>).</p>
+      <p class="fine">In or out is scored on serves only: inside the court's lines a rally bounce is always in. The last
+        row comes from a fix to the calls made after the freeze, found by watching these clips, so it is not a clean
+        held-out test; nothing was tuned on the held-out rallies. Numbers in brackets are 95% ranges. The fine print,
+        with the full tables, is under Advanced.</p>
     </section>
 
     <section id="more-rallies" class="block" aria-labelledby="more-heading">
@@ -327,6 +291,46 @@
           <li><span class="swatch glass"></span> glass <span class="swatch mesh"></span> mesh</li>
         </ul>
       </div>
+      <h3>About the flight views</h3>
+          <p id="side-caption" class="fine"></p>
+          <p class="fine">The court from the side (length across, height up; glass blue, mesh pink; the net 0.92 m at
+            the posts, its tape 0.88 m at the centre; the service lines on the floor), with the contacts where the
+            pipeline put them, in the event log's colours. <strong>Solid:</strong> a fitted 3D flight that passed
+            every physics check (it clears the net, stays inside the walls and above the floor, and is at most
+            45 m/s), labelled with its speed just after the contact that started it and its highest point where the
+            fit's own uncertainty is under 15% ("uncertain" otherwise). <strong>Hollow circle:</strong> the tracker
+            picks the ball up here, not at a logged contact. <strong>Dashed:</strong> an inferred arc, the flight
+            under gravity and drag that joins two contacts where the track was lost (no detections), drawn only if
+            it passes the same checks. <strong>Hidden:</strong> fitted flights that failed a check; tick "show
+            rejected flights" (Advanced) to see them in grey with the check they failed. One camera measures depth
+            poorly (about 0.8 m along its line of sight, "show uncertainty"), and that is how a fit ends up under the
+            net or behind the glass.</p>
+          <p class="fine"><strong>Flights: whole-rally fit</strong> (the default; version 2 preview, not scored): one
+            physics model fitted to the whole rally, anchored at the logged contacts, with the net and the walls as
+            limits; a flight of it is drawn if it passes the same checks and sits within 12 px of its detections,
+            and the checked flights fill in where it has no flight. <span class="turn-mark">◇</span> a turn the fit
+            found itself (no logged contact). <strong>Checked flights:</strong> the flights described above. In both,
+            the yellow dot is the ball now on the drawn path, the half of the court it is in is shaded, and the label
+            at the top left says which half ("not tracked here" where no path is drawn).</p>
+        <p class="fine">The same flights as the side view, with the same rules, in 3D (the broadcast camera is the one
+          fitted nearest the current frame, so the court lines up with the video); the thin line under the ball drops
+          to the floor below it.</p>
+      <h3>Results: the fine print</h3>
+      <p class="fine">Frozen pipeline (commit e89f7c5) on 14 eval rallies labelled by a model-assisted review, with
+        the bounces the pipeline missed added on a second look (pipeline unchanged). 95% intervals bootstrap over
+        rallies. Full tables:
+        <a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval.md">docs/results/eval.md</a>;
+        what went wrong and why:
+        <a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/error_analysis.md">error analysis</a>.</p>
+      <p class="fine">**Version 1.1 changes only the calls: the point is judged after the last racket hit with padel's
+        double bounce, and a call without evidence says "no call". It fixes a bug found after the freeze by watching
+        this page's eval clips, so its eval figures are not a clean held-out test. Nothing was tuned on eval. The tags
+        and the event list show version 1.1's calls; every other number here is version 1.0's
+        (<a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval_v1_1.md">eval_v1_1.md</a>).</p>
+      <p class="fine">*The reviewer's in/out answers mean in front of or behind the service line, the padel rule for
+        a serve's bounce; inside the court's lines a rally bounce is always in. So in/out is scored on serves only.
+        First score, before the missed bounces were added: recall 13% (13/97) asserted, 58% counting every
+        candidate (<a href="https://github.com/Shridharpawar77/padel-ai-referee/blob/main/docs/results/eval_first_labels.md">eval_first_labels.md</a>).</p>
       <h3>Full event log</h3>
       <p class="fine">Click a row to jump to its frame. A call's confidence is calibrated on dev rallies and is its
         own confidence times the probability that its bounce or serve is real; under 0.90 it abstains.
