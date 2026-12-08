@@ -320,6 +320,17 @@ function overlayTeams(overlay) {
   return { near: ["A", "B"].find((l) => sideOf(l) === "near") || null, far: ["A", "B"].find((l) => sideOf(l) === "far") || null };
 }
 
+// The verdict from a point's call and the team on each side: called (decided), leans, "side" (a side but no team named
+// there) or can't tell.
+function expectedVerdict(call, teams) {
+  const said = !call ? null : call.decision !== "abstain" ? call.decision : (call.leaning || "").split(" ")[0];
+  const side = said === "near" || said === "far" ? said : null;
+  const team = side ? teams[side] : null;
+  return { team, decision: call && call.decision,
+           verdict: !side ? "cant" : !team ? "side" : call.decision !== "abstain" ? "called" : "leans" };
+}
+
+// From each clip's events.json: one per rally of its log (the demo's matches).
 function expectedRallies(clips) {
   return clips.flatMap((clip) => {
     const base = clip.base || "";
@@ -328,21 +339,42 @@ function expectedRallies(clips) {
     return events.rally_stats.rallies.map((rally) => {
       const outcome = events.rows.find((row) => row.event === "outcome" && rally.start <= row.frame && row.frame <= rally.end);
       const call = outcome ? outcome.calls.find((c) => c.kind === "rally_outcome") : null;
-      const side = !call ? null : call.decision !== "abstain" ? call.decision : (call.leaning || "").split(" ")[0] || null;
-      const team = side ? teams[side] : null;
       const last = rally.steps[rally.steps.length - 1];
-      return { team, verdict: !team ? "cant" : call.decision !== "abstain" ? "called" : "leans", decision: call && call.decision,
-               seconds: (rally.end - rally.start) / events.rally_stats.fps,
+      return { ...expectedVerdict(call, teams), clip: clip.id, seconds: (rally.end - rally.start) / events.rally_stats.fps,
                hits: last ? last.hits.A + last.hits.B + (last.hits["?"] || 0) : 0,
                bounces: last ? last.bounces.near + last.bounces.far : 0 };
     });
   });
 }
 
-async function checkMatch(title, clips) {
+// From a run's event log (a sample match): every rally it logged, in time order, its call as the page data's builder
+// reads it (the stated winner, none for a no-call); the team from its clip's overlay where the run cut a clip. For a
+// rally with a clip, the log's counts and call equal the clip's own rally_stats and point row.
+function expectedLogRallies(log, clips) {
+  return Object.values(log.shots).sort((a, b) => a.start_frame - b.start_frame).map((rally) => {
+    const clip = clips.find((c) => c.shot_id === rally.shot_id);
+    const evidence = rally.outcome.evidence || {};
+    const call = { decision: rally.outcome.decision, confidence: rally.outcome.confidence,
+                   leaning: evidence.no_call ? null : `${evidence.winner_if_called || "?"} wins` };
+    const teams = clip ? overlayTeams(readDemo(`${clip.base}data/${clip.id}/overlay.json`)) : { near: null, far: null };
+    const count = (surface) => rally.events.filter((e) => e.type === "contact" && e.surface === surface).length;
+    const want = { ...expectedVerdict(call, teams), clip: clip ? clip.id : null, hits: count("racket"),
+                   bounces: count("floor"), seconds: (rally.end_frame - rally.start_frame) / (30000 / 1001) };
+    if (clip) {
+      const own = expectedRallies([clip]);
+      assert.strictEqual(own.length, 1, `${clip.id}: one rally log`);
+      assert.strictEqual(JSON.stringify([own[0].hits, own[0].bounces, own[0].verdict, own[0].team]),
+                         JSON.stringify([want.hits, want.bounces, want.verdict, want.team]), `${clip.id}: log = page data`);
+    }
+    return want;
+  });
+}
+
+async function checkMatch(title, clips, log = null) {
   sandbox.testClips = clips;
-  const rallies = await page("loadMatchRallies(testClips)");
-  const expected = expectedRallies(clips);
+  sandbox.testLog = log;
+  const rallies = await page(log ? "logMatchRallies(testLog, testClips)" : "loadMatchRallies(testClips)");
+  const expected = log ? expectedLogRallies(log, clips) : expectedRallies(clips);
   assert.strictEqual(rallies.length, expected.length, `${title}: one rally per rally log`);
   rallies.forEach((rally, k) => {
     const want = expected[k];
@@ -350,6 +382,7 @@ async function checkMatch(title, clips) {
     assert.strictEqual(rally.verdict, want.verdict, `${title} rally ${k + 1}: called, leans or can't tell`);
     assert.ok(rally.verdict !== "called" || want.decision !== "abstain", `${title} rally ${k + 1}: a leaning is not a call`);
     assert.ok(Math.abs(rally.seconds - want.seconds) < 1e-9 && rally.hits === want.hits && rally.bounces === want.bounces);
+    assert.strictEqual(rally.clip ? rally.clip.id : null, want.clip, `${title} rally ${k + 1}: its clip page`);
   });
   sandbox.testMatch = { title, facts: "", rallies };
   const block = page("matchBlock(testMatch, () => {})");
@@ -359,8 +392,8 @@ async function checkMatch(title, clips) {
   assert.strictEqual(strip.length, expected.length, `${title}: one block per rally`);
   strip.forEach((el, k) => {
     const want = expected[k];
-    const colour = want.verdict === "cant" ? page("CANT_TELL_COLOUR") : want.verdict === "called" ?
-      colours[`team_${want.team}`] : rgba(colours[`team_${want.team}`]);
+    const colour = want.verdict === "cant" ? page("CANT_TELL_COLOUR") : want.verdict === "side" ?
+      page("SIDE_ONLY_COLOUR") : want.verdict === "called" ? colours[`team_${want.team}`] : rgba(colours[`team_${want.team}`]);
     assert.strictEqual(el.style.background, colour, `${title} block ${k + 1}: its colour`);
     assert.strictEqual(el.dataset.verdict, want.verdict);
     assert.strictEqual(el.style.flexGrow, String(want.seconds), `${title} block ${k + 1}: as wide as the rally is long`);
@@ -368,8 +401,10 @@ async function checkMatch(title, clips) {
   });
   const count = (team, verdict) => expected.filter((r) => r.team === team && r.verdict === verdict).length;
   const numbers = descendants(block).filter((d) => (d.className || "").split(" ").includes("sb-num")).map((d) => d.textContent);
-  assert.strictEqual(JSON.stringify(numbers), JSON.stringify([count("A", "called"), count("A", "leans"), count("B", "called"),
-    count("B", "leans"), expected.filter((r) => r.verdict === "cant").length].map(String)), `${title}: the scoreboard`);
+  const others = (verdict) => expected.filter((r) => r.verdict === verdict).length;
+  const board = [count("A", "called"), count("A", "leans"), count("B", "called"), count("B", "leans"), others("cant"),
+                 ...(others("side") ? [others("side")] : [])];
+  assert.strictEqual(JSON.stringify(numbers), JSON.stringify(board.map(String)), `${title}: the scoreboard`);
   const sum = (key) => expected.reduce((n, r) => n + r[key], 0);
   assert.ok(findClass(block, "match-totals").textContent.startsWith(`Shots ${sum("hits")} · Bounces ${sum("bounces")} ·`));
   return expected;
@@ -387,7 +422,9 @@ async function checkMatches() {
   for (const entry of samples) {
     const base = `matches/${entry.id}/`;
     const clips = readDemo(`${base}data/clips.json`).clips.map((clip) => ({ ...clip, base }));
-    const expected = await checkMatch(entry.title, clips);
+    const log = readDemo(`${base}event_log.json`);
+    const expected = await checkMatch(entry.title, clips, log);
+    assert.ok(entry.title.endsWith(`, ${expected.length} rallies`), `"${entry.title}": its count of rallies`);
     console.log(`match ok: ${entry.title}: ${expected.map((r) => r.verdict + (r.team || "")).join(" ")}`);
   }
 }

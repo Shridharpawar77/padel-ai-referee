@@ -46,6 +46,26 @@ def test_every_clip_file_the_page_fetches_exists_and_parses():
         assert all(0 <= frame < clip["n_frames"] for frame in frames), "overlay frames count from the clip start"
 
 
+def test_every_sample_match_file_the_page_fetches_exists_and_parses():
+    """Session Q: the sample matches (demo/matches/, an app run's files copied unchanged): each clip's page data, and
+    the run's event log, whose rally logs are valid and include every clip's rally."""
+    index = DEMO / "matches" / "index.json"
+    if not index.exists():
+        pytest.skip("no sample match")
+    for match in json.loads(index.read_text())["matches"]:
+        base = DEMO / "matches" / match["id"]
+        clips = json.loads((base / "data" / "clips.json").read_text())["clips"]
+        log = json.loads((base / "event_log.json").read_text())
+        for rally in log["shots"].values():
+            assert RallyLog.from_json(json.dumps(rally)).validate() == []
+        assert {clip["shot_id"] for clip in clips} <= {rally["shot_id"] for rally in log["shots"].values()}
+        for clip in clips:
+            for name in PAGE_FILES:
+                assert isinstance(json.loads((base / "data" / clip["id"] / name).read_text()), dict)
+            events = json.loads((base / "data" / clip["id"] / "events.json").read_text())
+            assert all(0 <= row["frame"] < clip["n_frames"] for row in events["rows"])
+
+
 def test_events_files_are_pending_or_hold_valid_rally_logs():
     for clip in clips():
         events = json.loads((DEMO / "data" / clip["id"] / "events.json").read_text())

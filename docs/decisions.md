@@ -2423,6 +2423,45 @@ nothing under demo/data/, results/, labels/, configs/ or data/derived/events/ ch
   the rally cards, under "Highlights, not whole matches"; a sample match (`#match=<id>`) opens like a run.
 - **The rally's own cards stay above its video, smaller:** a value and one short line; the rest (why a call has no
   leaning, "looks like a return", the 0.90 rule) moved into each card's ⓘ.
+- **Found on the multi-rally run: the app cuts a clip page for its 3 longest rallies only.** The 3-minute stretch has 9
+  live shots, each with a rally log, but the run's page data hold 3 clips (upload_shot_006, 008, 017), the pipeline's
+  page builder's rule (the demo's "the 3 longest are the clips"). The page builder stays as it is (display only), so
+  the match view reads **every** rally from the run's own event log (`event_log.json`, all 9 rally logs, already
+  served as the run's download): its length (first frame to last at 29.97 fps, the app's rate), its racket and floor
+  contacts (what rally_stats counts) and its point's call read as the page builder reads it (padel.viz.events_data.
+  leaning: the stated winner, none for a no-call). A rally with a clip page is joined to it by its shot's id: the clip
+  opens it, and its page data name the team on each side. The page test checks that for those 3 the log's counts,
+  call and team equal the page data's.
+- **"Team not named":** a rally without a clip page can lean to a side, but no file the page can read says which team
+  played there (the identities are not in the served files), so it is neither a team's leaning nor "Can't tell": the
+  scoreboard shows it as its own number when there is one ("Team not named 3", ⓘ: why), its block blue-grey and
+  dashed (nothing to open), its tooltip "Leans far side (team not named) · 0.13 · no clip page". On the stretch: 2
+  rallies lean to the dark shirts, 1 to the light shirts, 3 team not named, 3 Can't tell; none called.
+- **The sample match:** demo/matches/rotterdam_3min/ (outside demo/data/): the run's clips.json, its 3 clips' page
+  data (committed, 4.3 MB of JSON, as the 8 samples' are) and videos (gitignored, 22 MB), and its event_log.json, every
+  file copied byte for byte (data/scratch_q/make_sample.py); demo/matches/index.json names it "Rotterdam final: a
+  3-minute stretch, 9 rallies" with its length (182.4 s, the app's probe) and where it came from. The page test checks
+  the title's count against the log. Every file is under Cloudflare's 25 MiB (the largest 8.4 MB).
+- **Exported and shown first:** scripts/export_site.py copies demo/matches/ and cuts its clips' stills; the demo's
+  front shows it first; the app's home lists it first among the samples, read through the exported site under the
+  first sample's folder (`/samples/<clip>/matches/...`, which the app already serves), so the app's server is
+  unchanged. The export's 100 MB total budget (a free host's, kept since session D) would refuse the site with the
+  sample (120 MB); Cloudflare Pages limits each file's size and the number of files, not the total, so the export now
+  checks fewer than 1,000 files and keeps a 250 MB total only as a sanity check.
+
+### Item 6: less text everywhere (the demo page, a first pass)
+
+- **The rally page:** the kicker in two words with its why in an ⓘ ("Held-out rally" ⓘ "Never used to tune the
+  referee."); the title one short line ("Rotterdam 2026, women's final · 0:37"; in a match "Rally 4 of 9"); the
+  video's key (bounce colours, the teams) in an ⓘ beside the toggles; the side and 3D views' captions in one ⓘ beside
+  the tabs; the court from above captioned "From above" with its key in an ⓘ.
+- **"Results: how accurate is it?" removed** from the page, with its fine print in Advanced (the table's own notes);
+  version 1.1's note stays in Advanced under "About the calls", now pointing to the README's results. The footer gets
+  "How accurate is it?", linking to the README's "7. Results in short".
+- **The front:** the hero is the title and one line ("Every bounce and hit logged; a call only at 0.90 or above."),
+  the precomputed note kept short ("Precomputed results, played back. Not an official referee."); "How it works" as
+  three icons with three-word labels, each sentence in an ⓘ; "What it can't do yet" as four short lines with an ⓘ
+  each (the fifth, "Can't tell rather than guess", folded into the venues line's ⓘ and the hero's rule).
 
 ### Item 5: the players as charts
 

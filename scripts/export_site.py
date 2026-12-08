@@ -6,6 +6,8 @@ then per clip data/<id>/{overlay,events,scouting}.json and the clip's video
 Session O: the page's look needs its two fonts (fonts/, with their licences) and its icon, and the clip cards a still
 per clip (media/<id>.jpg), cut here from the clip's own video with ffmpeg (a frame, so never committed: dist/ is
 gitignored).
+Session Q: the sample matches too (demo/matches/: index.json, and per match an app run's page data in the same
+layout as demo/, data/clips.json, data/<id>/*.json and media/<id>.mp4), with their stills.
 
 With --serve-check it serves dist/site/ with Python's http.server on a free
 local port (or --port) and fetches every file once, comparing the bytes.
@@ -35,7 +37,12 @@ PAGE_FILES = ("index.html", "view3d.js", "app.js", "style.css",      # view3d.js
               "fonts/space-grotesk-latin-wght.woff2", "fonts/SpaceGrotesk-OFL.txt")
 CLIP_FILES = ("overlay.json", "events.json", "scouting.json")
 MAX_FILE_BYTES = 25 * 1000 * 1000       # a free static host's per-file limit (Cloudflare Pages: 25 MiB)
-MAX_SITE_BYTES = 100 * 1000 * 1000
+# Session Q: Cloudflare Pages limits each file's size and the number of files (under 1,000 for an upload from the
+# dashboard), not the site's total; with the sample match the site passes the old 100 MB budget, so the total is only
+# a sanity check now.
+MAX_SITE_BYTES = 250 * 1000 * 1000
+MAX_SITE_FILES = 1000
+MATCHES = Path("matches")               # session Q: the sample matches, demo/matches/
 POSTER_AT_SHARE = 0.3                   # a clip card's still: 30% into the clip, when the rally is under way
 POSTER_WIDTH_PX = 640                   # the cards are at most about 320 px wide; twice that for sharp screens
 
@@ -46,6 +53,30 @@ def site_files() -> list[Path]:
     files = [Path(name) for name in PAGE_FILES] + [Path("data/clips.json")]
     for clip in clips:
         files += [Path("data") / clip["id"] / name for name in CLIP_FILES] + [Path(clip["video"])]
+    return files + match_files()
+
+
+def match_clips() -> list[tuple[Path, dict]]:
+    """Session Q: each sample match's clips as (the match's folder relative to demo/, the clip); none without
+    demo/matches/index.json."""
+    index = DEMO / MATCHES / "index.json"
+    if not index.exists():
+        return []
+    pairs = []
+    for match in json.loads(index.read_text())["matches"]:
+        base = MATCHES / match["id"]
+        pairs += [(base, clip) for clip in json.loads((DEMO / base / "data" / "clips.json").read_text())["clips"]]
+    return pairs
+
+
+def match_files() -> list[Path]:
+    """Session Q: every file the page fetches for the sample matches, relative to demo/."""
+    if not (DEMO / MATCHES / "index.json").exists():
+        return []
+    bases = sorted({base for base, _ in match_clips()})
+    files = [MATCHES / "index.json"] + [base / "data" / "clips.json" for base in bases]
+    for base, clip in match_clips():
+        files += [base / "data" / clip["id"] / name for name in CLIP_FILES] + [base / clip["video"]]
     return files
 
 
@@ -71,11 +102,12 @@ def make_posters() -> list[Path]:
     """One still per clip for the clip cards, media/<id>.jpg, cut from the clip's video at POSTER_AT_SHARE of its
     length; returns their paths relative to the site."""
     posters = []
-    for clip in json.loads((DEMO / "data" / "clips.json").read_text())["clips"]:
-        rel = Path(clip["video"]).with_suffix(".jpg")
+    clips = [(Path(""), clip) for clip in json.loads((DEMO / "data" / "clips.json").read_text())["clips"]]
+    for base, clip in clips + match_clips():         # session Q: the sample matches' clips too
+        rel = base / Path(clip["video"]).with_suffix(".jpg")
         at = POSTER_AT_SHARE * clip["n_frames"] / clip["fps"]
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{at:.2f}", "-i", str(DEMO / clip["video"]), "-frames:v",
-                        "1", "-vf", f"scale={POSTER_WIDTH_PX}:-2", "-q:v", "4", str(SITE / rel)], check=True)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{at:.2f}", "-i", str(DEMO / base / clip["video"]),
+                        "-frames:v", "1", "-vf", f"scale={POSTER_WIDTH_PX}:-2", "-q:v", "4", str(SITE / rel)], check=True)
         posters.append(rel)
     return posters
 
@@ -120,6 +152,8 @@ def main() -> None:
     if total >= MAX_SITE_BYTES:
         raise RuntimeError(f"{SITE} is {total} bytes with the stills, over the site limit")
     files += posters
+    if len(files) >= MAX_SITE_FILES:
+        raise RuntimeError(f"{SITE} has {len(files)} files, over the host's limit")
     print(f"{SITE}: {len(files)} files, {total / 1e6:.1f} MB; largest "
           f"{max((SITE / f).stat().st_size for f in files) / 1e6:.1f} MB")
     if args.serve_check:

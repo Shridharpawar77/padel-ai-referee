@@ -97,8 +97,41 @@ function sampleStill(clip) {
   return img;
 }
 
-function showSamples(clips) {
-  byId("samples").replaceChildren(...clips.map((clip) => {
+// Session Q: the sample matches (an app run's precomputed results, matches/ in the exported site), shown first. The app
+// serves the site's files under any sample's folder, so they are read through the first sample's.
+async function sampleMatches(clips) {
+  if (!clips.length) {
+    return [];
+  }
+  const root = `/samples/${encodeURIComponent(clips[0].id)}/`;
+  const response = await fetch(`${root}matches/index.json`);
+  if (!response.ok) {
+    return [];
+  }
+  const { matches } = await response.json();
+  return Promise.all(matches.map(async (match) => {
+    const data = await (await fetch(`${root}matches/${encodeURIComponent(match.id)}/data/clips.json`)).json();
+    return { ...match, root, first: data.clips[0] };
+  }));
+}
+
+function matchCard(match) {
+  const item = document.createElement("li");
+  const link = element("a", "clip-card");
+  link.href = `${match.root}#match=${encodeURIComponent(match.id)}`;
+  const still = document.createElement("img");
+  still.alt = "";
+  still.src = `${match.root}matches/${encodeURIComponent(match.id)}/${match.first.video.replace(/\.mp4$/, ".jpg")}`;
+  still.addEventListener("error", () => { still.hidden = true; });
+  const poster = element("span", "poster");
+  poster.append(still, element("span", "poster-length", clock(match.seconds)));
+  link.append(poster, element("span", "clip-card-title", match.title), element("span", "clip-card-sub", "Sample match"));
+  item.append(link);
+  return item;
+}
+
+function showSamples(clips, matches = []) {
+  byId("samples").replaceChildren(...matches.map(matchCard), ...clips.map((clip) => {
     const item = document.createElement("li");
     const link = element("a", "clip-card");
     link.href = `/samples/${encodeURIComponent(clip.id)}/`;
@@ -396,7 +429,8 @@ async function init() {
     wireDrop();
   }
   const samples = await fetch("/samples/clips.json");
-  showSamples(samples.ok ? (await samples.json()).clips : []);
+  const clips = samples.ok ? (await samples.json()).clips : [];
+  showSamples(clips, await sampleMatches(clips));
   if (config.list_runs) {
     listRuns();
   }

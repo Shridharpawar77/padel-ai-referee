@@ -1,0 +1,220 @@
+{
+ "meta": {
+  "code": {
+   "commit": "5f9d14706f18fd9222689b880b649d311848c687",
+   "dirty": true
+  },
+  "created_utc": "2026-12-08T09:52:52Z",
+  "models": [],
+  "rule": "per split (dev, and eval after the freeze), live shots (pre-label live, or p_live >= 0.3), with a court fit whose visual verdict in data/derived/court/summary.csv starts with 'ok', at least 6 s long, not straddling a dev/eval block edge, and not marked by the reviewer as not a live point (rally skipped, or shot label not live); the 3 longest are the clips, the next 3 are spares. Chosen without looking at the ball track, contacts or calls.",
+  "chosen": [
+   {
+    "shot_id": 8,
+    "start_frame": 1710,
+    "end_frame": 2563,
+    "seconds": 28.46,
+    "split": "unseen",
+    "court_verdict": "ok (self-check)"
+   },
+   {
+    "shot_id": 17,
+    "start_frame": 4046,
+    "end_frame": 4802,
+    "seconds": 25.23,
+    "split": "unseen",
+    "court_verdict": "ok (self-check)"
+   },
+   {
+    "shot_id": 6,
+    "start_frame": 1042,
+    "end_frame": 1681,
+    "seconds": 21.32,
+    "split": "unseen",
+    "court_verdict": "ok (self-check)"
+   }
+  ],
+  "spares": [
+   {
+    "shot_id": 19,
+    "start_frame": 4831,
+    "end_frame": 5468,
+    "seconds": 21.25,
+    "split": "unseen",
+    "court_verdict": "ok (self-check)"
+   },
+   {
+    "shot_id": 15,
+    "start_frame": 3402,
+    "end_frame": 4024,
+    "seconds": 20.75,
+    "split": "unseen",
+    "court_verdict": "ok (self-check)"
+   },
+   {
+    "shot_id": 1,
+    "start_frame": 20,
+    "end_frame": 523,
+    "seconds": 16.78,
+    "split": "unseen",
+    "court_verdict": "ok (self-check)"
+   }
+  ],
+  "eligible_count": 9,
+  "left_out_not_a_point": [],
+  "with_c3": true,
+  "inputs": {
+   "upload_shot_008": {
+    "derived/events/identities.json": "2026-12-08T09:52:29Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_008.csv": "2026-12-08T09:51:50Z",
+    "derived/events/flights/shot_008.json": "2026-12-08T09:51:50Z",
+    "derived/court/shot_008.json": "2026-12-08T09:27:21Z",
+    "derived/events/camera/shot_008.json": "2026-12-08T09:50:50Z",
+    "derived/players/shot_008.jsonl": "2026-12-08T09:45:05Z",
+    "derived/events/rallies/shot_008.json": "2026-12-08T09:52:12Z",
+    "derived/events/scouting.json": "2026-12-08T09:52:30Z"
+   },
+   "upload_shot_017": {
+    "derived/events/identities.json": "2026-12-08T09:52:29Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_017.csv": "2026-12-08T09:52:10Z",
+    "derived/events/flights/shot_017.json": "2026-12-08T09:52:10Z",
+    "derived/court/shot_017.json": "2026-12-08T09:27:29Z",
+    "derived/events/camera/shot_017.json": "2026-12-08T09:50:52Z",
+    "derived/players/shot_017.jsonl": "2026-12-08T09:49:27Z",
+    "derived/events/rallies/shot_017.json": "2026-12-08T09:52:12Z",
+    "derived/events/scouting.json": "2026-12-08T09:52:30Z"
+   },
+   "upload_shot_006": {
+    "derived/events/identities.json": "2026-12-08T09:52:29Z",
+    "derived/events/flight_tracks/wasb_tennis/shot_006.csv": "2026-12-08T09:51:21Z",
+    "derived/events/flights/shot_006.json": "2026-12-08T09:51:21Z",
+    "derived/court/shot_006.json": "2026-12-08T09:28:44Z",
+    "derived/events/camera/shot_006.json": "2026-12-08T09:50:50Z",
+    "derived/players/shot_006.jsonl": "2026-12-08T09:43:15Z",
+    "derived/events/rallies/shot_006.json": "2026-12-08T09:52:12Z",
+    "derived/events/scouting.json": "2026-12-08T09:52:30Z"
+   }
+  }
+ },
+ "clips": [
+  {
+   "id": "upload_shot_008",
+   "title": "another match, never tuned on \u00b7 rally 1 \u00b7 shot 008 (28.5 s)",
+   "split_label": "another match, never tuned on",
+   "video": "media/upload_shot_008.mp4",
+   "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
+   "width": 1920,
+   "height": 1080,
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 1710,
+   "n_frames": 853,
+   "shot_id": 8,
+   "split": "unseen",
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 853,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 8388148
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 59.191,
+      "-1": 58.987,
+      "0": 2.025,
+      "1": 2.25,
+      "2": 2.519
+     },
+     "best_offset": 0
+    }
+   }
+  },
+  {
+   "id": "upload_shot_017",
+   "title": "another match, never tuned on \u00b7 rally 2 \u00b7 shot 017 (25.2 s)",
+   "split_label": "another match, never tuned on",
+   "video": "media/upload_shot_017.mp4",
+   "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
+   "width": 1920,
+   "height": 1080,
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 4046,
+   "n_frames": 756,
+   "shot_id": 17,
+   "split": "unseen",
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 756,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 7824921
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 60.608,
+      "-1": 60.398,
+      "0": 2.211,
+      "1": 2.422,
+      "2": 2.755
+     },
+     "best_offset": 0
+    }
+   }
+  },
+  {
+   "id": "upload_shot_006",
+   "title": "another match, never tuned on \u00b7 rally 3 \u00b7 shot 006 (21.3 s)",
+   "split_label": "another match, never tuned on",
+   "video": "media/upload_shot_006.mp4",
+   "fps": 29.97002997002997,
+   "fps_fraction": "30000/1001",
+   "width": 1920,
+   "height": 1080,
+   "video_width": 1280,
+   "video_height": 720,
+   "source_start_frame": 1042,
+   "n_frames": 639,
+   "shot_id": 6,
+   "split": "unseen",
+   "synthetic": false,
+   "media_check": {
+    "ffprobe": {
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "frames": 639,
+     "start_time_s": 0.0,
+     "width": 1280,
+     "height": 720,
+     "size_bytes": 6715397
+    },
+    "first_frame": {
+     "differences": {
+      "-2": 34.276,
+      "-1": 18.778,
+      "0": 3.248,
+      "1": 12.215,
+      "2": 12.479
+     },
+     "best_offset": 0
+    }
+   }
+  }
+ ]
+}

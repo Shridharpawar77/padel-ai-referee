@@ -227,6 +227,9 @@ select { font: inherit; font-size: var(--fs-1); color: var(--ink); background: v
 .sb-key.leans { background: linear-gradient(90deg, rgba(255, 183, 3, 0.35) 50%, rgba(142, 202, 230, 0.35) 50%);
                 box-shadow: inset 0 0 0 1px var(--line); }
 .sb-key.cant { background: #D9D4C7; }
+.sb-key.side { background: #C5D3E3; }
+.strip-block.no-clip { border-style: dashed; cursor: default; }
+.strip-block.no-clip:hover { border-color: rgba(15, 27, 45, 0.2); }
 .strip { display: flex; gap: 3px; min-width: 0; overflow-x: auto; padding: 3px; }
 .strip-block { flex: 1 1 0; display: grid; align-content: center; justify-items: center; height: 54px; padding: 2px;
                border: 1px solid rgba(15, 27, 45, 0.2); border-radius: 8px; cursor: pointer; color: var(--ink);
@@ -288,6 +291,25 @@ select { font: inherit; font-size: var(--fs-1); color: var(--ink); background: v
        font: 400 var(--fs-1)/1.45 var(--sans); text-align: left; white-space: normal; letter-spacing: 0;
        text-transform: none; box-shadow: 0 4px 14px rgba(15, 27, 45, 0.25); }
 .info.tip-left .tip { right: auto; left: -8px; }
+/* The tooltip is dark: its keys and dots in lighter shades. */
+.tip .key.in { color: #7BD88F; }
+.tip .key.out { color: #FF8A80; }
+.tip .key.none { color: #C9CED6; }
+.tip .team-dot { box-shadow: 0 0 0 1px rgba(245, 243, 238, 0.6); }
+
+/* Session Q: fewer words. The rally's kicker with its ⓘ; the views' tabs with theirs; the front's steps as icons with
+   three-word labels; the limits as four short lines. */
+.clip-kicker { display: flex; align-items: center; gap: 2px; }
+.tabs-row { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.tabs-row .tabs { border-bottom: 0; margin-bottom: 0; }
+.toggles .key-tip { margin-left: auto; }
+.steps.icons li { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 18px 20px; }
+.steps.icons h3 { font-size: var(--fs-2); }
+.step-icon { width: 32px; height: 32px; fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round;
+             stroke-linecap: round; }
+.limits.short li { display: flex; align-items: center; gap: 4px; padding: 10px 0 10px 14px; color: var(--ink);
+                   font-weight: 500; }
+.section-head .info { align-self: center; }
 .info:hover .tip, .info:focus .tip, .info.open .tip { display: block; }
 
 /* The ball's flight and the court: two tabs. */

@@ -1607,7 +1607,10 @@ async function loadClip(clip) {
   state.feed.follow = true;       // session Q: a new clip's feed follows its video
   byId("feed-now").hidden = true;
   byId("synthetic-banner").hidden = !clip.synthetic;
-  byId("clip-label").textContent = clipTag(clip);
+  const [tag, why] = clipTag(clip);            // session Q: a short kicker, its explanation in an ⓘ
+  byId("clip-label").textContent = tag;
+  byId("clip-label-tip").textContent = why;
+  byId("clip-label-info").hidden = !why;
   byId("clip-title").textContent = clipTitle(clip);
   const canvas = byId("overlay");
   canvas.width = clip.width;      // draw in source pixels; CSS scales the canvas with the video
@@ -1778,7 +1781,7 @@ async function sampleMatch(entry) {
   const base = `matches/${entry.id}/`;
   const { clips } = await loadJson(`${base}data/clips.json`);
   const withBase = clips.map((clip) => ({ ...clip, base }));
-  const rallies = await loadMatchRallies(withBase);
+  const rallies = await loadRunRallies(base, withBase);
   return { id: entry.id, sample: true, title: entry.title, facts: runFacts(entry.seconds, rallies), rallies,
            clips: withBase };
 }
@@ -1788,7 +1791,7 @@ async function sampleMatch(entry) {
 async function runMatch() {
   const line = document.getElementById("fit-status");
   const status = line && line.dataset.id ? await loadJson(`/api/status/${line.dataset.id}`) : {};
-  const rallies = await loadMatchRallies(state.clips);
+  const rallies = await loadRunRallies("", state.clips);
   return { id: "run", sample: false, title: status.source || "Your video", rallies, clips: state.clips,
            facts: runFacts(status.facts ? status.facts.duration_s : null, rallies) };
 }
@@ -1901,22 +1904,24 @@ function clipPlace(clip) {
   return /Kuwait/.test(clip.split_label || "") ? "Kuwait 2026, Coello/Tapia vs Tello/Arce" : "Your clip";
 }
 
+// Session Q: one short line: "Rotterdam 2026, women's final · 0:37" (the clip's length), or in a match "Rally 3 of 9"
+// (its length is on its strip block and its card).
 function clipTitle(clip) {
-  const index = state.clips.indexOf(clip);
-  const rally = clipPlace(clip) === "Your clip" && state.clips.length > 1 ? `, rally ${index + 1}` : "";
-  return `${clipPlace(clip)}${rally}: a ${Math.round(clipSeconds(clip))}-second rally`;
+  const k = state.match ? state.match.rallies.findIndex((rally) => rally.clip && rally.clip.id === clip.id) : -1;
+  return k >= 0 ? `Rally ${k + 1} of ${state.match.rallies.length}` : `${clipPlace(clip)} · ${clock(clipSeconds(clip))}`;
 }
 
 // The line above the title: how far the clip was from the tuning (the split), in plain words.
+// Session Q: [the short tag, its explanation for the ⓘ].
 function clipTag(clip) {
   if (clip.split === "eval") {
-    return "Held-out rally · never used to tune the referee";
+    return ["Held-out rally", "Never used to tune the referee."];
   }
   if (clip.split === "dev") {
-    return "Tuning rally · used to tune the referee's settings";
+    return ["Tuning rally", "Used to tune the referee's settings."];
   }
-  return /Kuwait/.test(clip.split_label || "") ? "Another match · never used to tune the referee"
-    : "Nobody labelled this clip, so nothing here is scored";
+  return /Kuwait/.test(clip.split_label || "") ? ["Another match", "Never used to tune the referee."]
+    : ["Not labelled", "Nobody labelled this clip, so nothing here is scored."];
 }
 
 function shortTag(clip) {
@@ -2429,7 +2434,9 @@ function highlightList(frame) {
 // padel.scouting.identity names the darker shirts team_A and the lighter team_B, the same in every rally of a video.
 const TEAM_WORDS = { A: "Dark shirts", B: "Light shirts" };
 const LEAN_TINT_ALPHA = 0.35;         // a rally the referee only leans on: its team's colour, light
-const CANT_TELL_COLOUR = "#D9D4C7";   // grey: no call and no leaning (or no team on that side)
+const CANT_TELL_COLOUR = "#D9D4C7";   // grey: no call and no leaning
+const SIDE_ONLY_COLOUR = "#C5D3E3";   // blue-grey: called or leaning to a side whose team no page of this run names
+const RUN_FPS = 30000 / 1001;         // the app rewrites every upload at 29.97 fps (scripts/app.py TARGET_FPS)
 const STRIP_MIN_PX = 44;              // a short rally's block still holds its number and length
 const MATCHES_INDEX = "matches/index.json";   // the sample matches (scripts/export_site.py copies demo/matches/)
 
@@ -2450,27 +2457,34 @@ function sideTeams(events) {
   return nearA > 0 ? { near: "A", far: "B" } : { near: "B", far: "A" };
 }
 
+// The side a point is called for or leans to, that side's team, and the verdict: "called" (decided, so 0.90 or
+// above), "leans" (not called, with a leaning), "side" (either, but no team named on that side) or "cant" (no call
+// and no leaning).
+function rallyFacts(call, teams) {
+  const said = !call ? null : call.decision !== "abstain" ? call.decision : (call.leaning || "").split(" ")[0];
+  const side = said === "near" || said === "far" ? said : null;
+  const team = side ? teams[side] : null;
+  const verdict = !side ? "cant" : !team ? "side" : call.decision !== "abstain" ? "called" : "leans";
+  return { side, team, verdict };
+}
+
 // The point's call of one rally of the log: the outcome row inside its frames, and its rally_outcome call.
 function rallyPointCall(events, rally) {
   const outcome = events.rows.find((row) => row.event === "outcome" && rally.start <= row.frame && row.frame <= rally.end);
   return outcome ? outcome.calls.find((call) => call.kind === "rally_outcome") || null : null;
 }
 
-// One entry per rally of a clip's log: its clip, start (clip frame), length (s), hits, bounces, the point's call, the
-// side it is called for or leans to, that side's team, and the verdict: "called" (decided, so 0.90 or above), "leans"
-// (not called, with a leaning) or "cant" (no leaning, no call, or no team known on that side).
+// One entry per rally of a clip's log: its clip, start (clip frame), length (s), hits, bounces, the point's call and
+// rallyFacts.
 function matchRallies(clip, clipIndex, events) {
   const stats = events.rally_stats || { fps: clip.fps, rallies: [] };
   const teams = sideTeams(events);
   return stats.rallies.map((rally) => {
     const last = rally.steps.length ? rally.steps[rally.steps.length - 1] : null;
     const call = rallyPointCall(events, rally);
-    const side = !call ? null : call.decision !== "abstain" ? call.decision : (call.leaning || "").split(" ")[0] || null;
-    const team = side ? teams[side] : null;
-    const verdict = !team ? "cant" : call.decision !== "abstain" ? "called" : "leans";
     return { clip, clipIndex, start: rally.start, seconds: (rally.end - rally.start) / stats.fps,
              hits: last ? last.hits.A + last.hits.B + (last.hits["?"] || 0) : 0,
-             bounces: last ? last.bounces.near + last.bounces.far : 0, call, side, team, verdict };
+             bounces: last ? last.bounces.near + last.bounces.far : 0, call, ...rallyFacts(call, teams) };
   });
 }
 
@@ -2480,12 +2494,43 @@ async function loadMatchRallies(clips) {
   return clips.flatMap((clip, k) => matchRallies(clip, k, events[k]));
 }
 
+// A rally log's point call as the page data's builder reads it (padel.viz.events_data.leaning): the outcome's decision
+// and confidence; its leaning the stated winner ("far wins"), none for a call made without evidence (version 1.1).
+function logPointCall(outcome) {
+  const evidence = outcome.evidence || {};
+  return { kind: "rally_outcome", decision: outcome.decision, confidence: outcome.confidence,
+           leaning: evidence.no_call ? null : `${evidence.winner_if_called || "?"} wins` };
+}
+
+// Session Q: a run's match from its event log (event_log.json: every rally it logged, one per live shot), in time
+// order. The app cuts a clip page for its longest rallies only (the 3 longest), so a rally is joined to its clip by
+// the shot's id where there is one: the clip opens it, and its page data name the team on each side. Hits and bounces
+// are the log's racket and floor contacts, as rally_stats counts them; the length runs from its first frame to its last.
+async function logMatchRallies(log, clips) {
+  const events = await Promise.all(clips.map((clip) => loadJson(`${clip.base || ""}data/${clip.id}/events.json`)));
+  const logs = Object.values(log.shots).sort((a, b) => a.start_frame - b.start_frame);
+  return logs.map((rally) => {
+    const k = clips.findIndex((clip) => clip.shot_id === rally.shot_id);
+    const call = logPointCall(rally.outcome);
+    const contacts = (surface) => rally.events.filter((e) => e.type === "contact" && e.surface === surface).length;
+    return { clip: k >= 0 ? clips[k] : null, clipIndex: k, start: rally.start_frame,
+             seconds: (rally.end_frame - rally.start_frame) / RUN_FPS, hits: contacts("racket"), bounces: contacts("floor"),
+             call, ...rallyFacts(call, k >= 0 ? sideTeams(events[k]) : { near: null, far: null }) };
+  });
+}
+
+// A run's or a sample match's rallies: from its event log when it has one (every rally), else from its clips.
+async function loadRunRallies(base, clips) {
+  const response = await fetch(`${base}event_log.json`);
+  return response.ok ? logMatchRallies(await response.json(), clips) : loadMatchRallies(clips);
+}
+
 // The scoreboard's numbers and the totals row's: kept apart, never added.
 function matchSummary(rallies) {
-  const score = { A: { called: 0, leans: 0 }, B: { called: 0, leans: 0 }, cant: 0 };
+  const score = { A: { called: 0, leans: 0 }, B: { called: 0, leans: 0 }, cant: 0, side: 0 };
   for (const rally of rallies) {
-    if (rally.verdict === "cant") {
-      score.cant += 1;
+    if (rally.verdict === "cant" || rally.verdict === "side") {
+      score[rally.verdict] += 1;
     } else {
       score[rally.team][rally.verdict] += 1;
     }
@@ -2507,15 +2552,20 @@ function rallyColour(rally) {
   if (rally.verdict === "cant") {
     return CANT_TELL_COLOUR;
   }
+  if (rally.verdict === "side") {
+    return SIDE_ONLY_COLOUR;
+  }
   const colour = TEAM_COLOURS[`team_${rally.team}`];
   return rally.verdict === "called" ? colour : tint(colour, LEAN_TINT_ALPHA);
 }
 
-// The block's tooltip: "Rally 3 · 0:17 · Leans dark shirts · 0.17".
+// The block's tooltip: "Rally 3 · 0:17 · Leans dark shirts · 0.17"; "... · no clip page" for a rally without one.
 function rallyWords(rally, number) {
-  const call = rally.verdict === "cant" ? "Can't tell" : `${rally.verdict === "called" ? "Called for" : "Leans"} ` +
-    `${TEAM_WORDS[rally.team].toLowerCase()} · ${confidenceText(rally.call)}`;
-  return `Rally ${number} · ${clock(rally.seconds)} · ${call}`;
+  const how = rally.call && rally.call.decision !== "abstain" ? "Called for" : "Leans";
+  const who = rally.verdict === "side" ? `${rally.side} side (team not named)` :
+    rally.team ? TEAM_WORDS[rally.team].toLowerCase() : "";
+  const call = rally.verdict === "cant" ? "Can't tell" : `${how} ${who} · ${confidenceText(rally.call)}`;
+  return `Rally ${number} · ${clock(rally.seconds)} · ${call}${rally.clip ? "" : " · no clip page"}`;
 }
 
 function teamName(letter) {
@@ -2545,6 +2595,13 @@ function scoreboard(summary) {
   const info = infoTip(`${CALLED_RULE}. A leaning is not a point, so the numbers are never added into one score.`);
   cant.append(info);
   board.append(cant);
+  if (summary.score.side) {           // a run's rallies without a clip page: the side is called or leaned to, no team
+    const side = element("p", "sb-cant");
+    side.append(element("span", "sb-key side"), "Team not named ", element("strong", "sb-num side",
+      String(summary.score.side)), infoTip("The referee calls or leans to a side on these rallies, but the app cuts a " +
+      "clip page only for a run's longest rallies, and only a page names the team on each side."));
+    board.append(side);
+  }
   return board;
 }
 
@@ -2552,7 +2609,8 @@ function scoreboard(summary) {
 function rallyStrip(rallies, onPick, current) {
   const strip = element("div", "strip");
   rallies.forEach((rally, k) => {
-    const block = element("button", `strip-block ${rally.verdict}${rally === current ? " current" : ""}`);
+    const block = element("button", `strip-block ${rally.verdict}${rally === current ? " current" : ""}` +
+                                    `${rally.clip ? "" : " no-clip"}`);
     block.type = "button";
     block.style.flexGrow = String(rally.seconds);
     block.style.minWidth = `${STRIP_MIN_PX}px`;
@@ -2562,7 +2620,11 @@ function rallyStrip(rallies, onPick, current) {
     block.title = rallyWords(rally, k + 1);
     block.setAttribute("aria-label", block.title);
     block.append(element("span", "strip-number", String(k + 1)), element("span", "strip-length", clock(rally.seconds)));
-    block.addEventListener("click", () => onPick(rally));
+    if (rally.clip) {                 // a rally without a clip page has nothing to open
+      block.addEventListener("click", () => onPick(rally));
+    } else {
+      block.setAttribute("aria-disabled", "true");
+    }
     strip.append(block);
   });
   return strip;
@@ -2626,7 +2688,7 @@ function renderMatchView() {
   if (!state.match) {
     return;
   }
-  const current = state.match.rallies.find((rally) => rally.clip.id === state.clip.id) || null;
+  const current = state.match.rallies.find((rally) => rally.clip && rally.clip.id === state.clip.id) || null;
   view.replaceChildren(matchBlock(state.match, (rally) => openClip(rally.clipIndex, true), current));
 }
 
