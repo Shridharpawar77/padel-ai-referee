@@ -162,7 +162,7 @@ for it: the match on top (every rally the run found, a scoreboard per team
 with called, leans and Can't tell kept apart), each rally's video with the
 ball's ring, a live feed of every bounce and hit with the calls (in or out,
 double bounce, the serve, who won the point) each with its confidence or no
-call, the side view and the 3D view, and the players' charts. Nothing is
+call, the side view and the 3D view, and the players' cards. Nothing is
 scored: your video has no labels. Not an official referee.
 
 ```bash

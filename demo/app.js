@@ -1511,7 +1511,7 @@ async function loadClip(clip) {
   state.clip = clip;
   state.overlay = overlay;
   state.index = buildIndex(overlay);
-  state.events = events;
+  state.events = withPointAtItsContact(events, clip);    // session S: the point at its deciding contact's time
   state.scouting = scouting;
   state.people = playerPlaces(overlay);
   state.frame = null;
@@ -1996,6 +1996,9 @@ function callNote(call) {
 // What a row's calls say: for the serve, its verdict (its checks are in its lines); for any other row, each call, named
 // by its check unless it is the row's own (a bounce's in or out, a point's winner, session P: a serve's verdict).
 function rowCallText(row) {
+  if (row.event === "outcome") {
+    return pointWords(row)[1];          // session S: the call or the leaning, and the rule in a few words
+  }
   const calls = row.event === "serve" ? row.calls.filter((call) => call.kind === "serve") : row.calls;
   const own = (call) => call.kind === "in_out" || (call.kind === "rally_outcome" && row.event === "outcome") ||
     (call.kind === "serve" && row.event === "serve");
@@ -2038,8 +2041,7 @@ function placeWords(row) {
 
 function eventWhere(row) {
   if (row.event === "outcome") {
-    const parts = (row.badge || "").split(" · ");
-    return parts.length > 2 ? capital(parts.slice(2).join(" · ")) : "";
+    return pointWords(row)[0];          // session S: the team the point goes to, or "Can't tell"
   }
   if (row.who) {
     return personName(row.who);
@@ -2619,6 +2621,98 @@ function renderMatchView() {
   view.replaceChildren(matchBlock(state.match, (rally) => openClip(rally.clipIndex, true), current));
 }
 
+// ------------------------------------------------------------ the point, said plainly (session S)
+// Who won, from the rally log's own point call (events.json's rallies[].outcome, in the default calls version): the
+// team by its side (its colour dot is its shirts); "Called · 0.94" at 0.90 or above, "Leans · 0.17" below, or "Can't
+// tell" with the piece that was not seen; the rule in a few words; and, in the card's ⓘ, the chain the rule read: the
+// last hit, by whom, then each contact and where it was. Version 1.1's rule is named from its end reason and its
+// deciding contact's surface; version 1.3's evidence carries its own words.
+const POINT_RULE_WORDS = { double_bounce: "Double bounce, {side} side", net: "Into the net",
+                           own_floor: "Fell on the hitter's side", own_fence: "Hit their own fence",
+                           wall_first: "Hit their {wall} before bouncing", mesh_dead: "Off the fence after its bounce",
+                           player_hit: "Hit a player" };
+const WALL_WORDS = { glass: "glass", mesh: "fence" };
+
+// The rally log (events.json's rallies) a row belongs to, by its source frame; the clip's only log if it has one.
+function rallyLogOf(events, row) {
+  const logs = events.rallies || [];
+  return logs.find((log) => log.start_frame <= row.source_frame && row.source_frame <= log.end_frame) ||
+    (logs.length === 1 ? logs[0] : null);
+}
+
+// The rule a log's point call names, in a few words. Version 1.1 (rally.judge's end reasons): "other" is the hitter's
+// own floor, or their own fence when the deciding contact is the fence (the brief's mesh rule).
+function pointRuleWords(log) {
+  const evidence = log.outcome.evidence || {};
+  if (evidence.calls_version === "1.3") {
+    return evidence.rule;
+  }
+  const deciding = log.events.find((e) => e.type === "contact" && e.frame === evidence.frame) || {};
+  const reason = evidence.end_reason === "other" ? (deciding.surface === "mesh" ? "own_fence" : "own_floor") :
+    evidence.end_reason;
+  const loser = evidence.winner_if_called === "near" ? "far" : "near";
+  return (POINT_RULE_WORDS[reason] || capital(evidence.rule || "")).replace("{side}", loser)
+    .replace("{wall}", WALL_WORDS[deciding.surface] || "wall");
+}
+
+// An outcome row's words: [the team it goes to or "Can't tell", the call or leaning and the rule (or, for a no call,
+// the piece that was not seen)].
+function pointWords(row) {
+  const call = row.calls.find((c) => c.kind === "rally_outcome");
+  const side = !call ? null : call.decision !== "abstain" ? call.decision : (call.leaning || "").split(" ")[0];
+  if (side !== "near" && side !== "far") {
+    return ["Can't tell", call ? capital(callNote(call)) : "No point call in the log"];
+  }
+  const log = rallyLogOf(state.events, row);
+  const verdict = `${call.decision !== "abstain" ? "Called" : "Leans"} · ${confidenceText(call)}`;
+  return [`${SIDE_WORDS[side]} team`, log && log.outcome ? `${verdict} · ${pointRuleWords(log)}` : verdict];
+}
+
+// The chain the point call read, for the card's ⓘ: "Last hit: Far team, right, 0:14; then off the fence, near side,
+// 0:15". Version 1.1 reads after the log's last racket hit; version 1.3 names its last real hit, and what it set aside.
+function pointChain(row) {
+  const log = rallyLogOf(state.events, row);
+  if (!log || !log.outcome) {
+    return "";
+  }
+  const evidence = log.outcome.evidence || {};
+  const at = (frame) => clock((frame - state.events.source_start_frame) / state.clip.fps);
+  const contacts = log.events.filter((e) => e.type === "contact");
+  const hit = evidence.last_hit ? contacts.find((e) => e.frame === evidence.last_hit.frame) :
+    [...contacts].reverse().find((e) => e.surface === "racket");
+  const words = (e) => `${(SURFACE_WHAT[e.surface] || e.surface).toLowerCase()}, ` +
+    `${e.side ? `${e.side} side` : "the net"}, ${at(e.frame)}`;
+  const read = (evidence.chain ? evidence.chain.map((c) => c.frame) : evidence.contact_frames || [])
+    .filter((frame) => !hit || frame !== hit.frame).map((frame) => contacts.find((e) => e.frame === frame))
+    .filter(Boolean);
+  const parts = [hit ? `Last hit: ${slotName(hit.player_slot)}, ${at(hit.frame)}` : "No hit seen"];
+  if (read.length) {
+    parts.push(`then ${read.map(words).join("; ")}`);
+  }
+  for (const aside of evidence.set_aside || []) {
+    parts.push(`not read: ${aside.kind === "racket" ? "a hit" : SURFACE_WHAT[aside.kind] || aside.kind} at ` +
+               `${at(aside.frame)} (${aside.why})`);
+  }
+  return parts.join("; ");
+}
+
+// Session S: the point's row at its deciding contact's time (the rally log puts it at the log's end, up to seconds
+// later), so the feed's message, the timeline's mark and the video's tag appear when the point was decided. A copy of
+// the rows, in frame order; the outcome stays after the other rows of its frame.
+function withPointAtItsContact(events, clip) {
+  if (!events.rows) {
+    return events;
+  }
+  const rows = events.rows.map((row) => {
+    const log = row.event === "outcome" ? rallyLogOf(events, row) : null;
+    const frame = log && log.outcome && log.outcome.evidence ? log.outcome.evidence.frame : undefined;
+    const at = frame === undefined ? -1 : frame - events.source_start_frame;
+    return at >= 0 && at < clip.n_frames ? { ...row, frame: at } : row;
+  });
+  const order = rows.map((row, k) => [row, k]).sort((a, b) => a[0].frame - b[0].frame || a[1] - b[1]);
+  return { ...events, rows: order.map(([row]) => row) };
+}
+
 // ------------------------------------------------------------ the summary cards (session O)
 // Session Q: smaller cards: a value, one short line under it, and the explanation in the card's ⓘ (hidden when there
 // is none). Each summary returns [value, line, side (for the team's dot) or null, explanation or ""].
@@ -2667,10 +2761,11 @@ function pointSummary() {
   if (!call) {
     return ["Can't tell", "No point call in the log", null, ""];
   }
-  const rule = eventWhere(outcome);
-  const side = call.decision !== "abstain" ? call.decision : call.leaning ? call.leaning.split(" ")[0] : null;
-  const line = call.decision !== "abstain" || call.leaning ? rule : capital(callNote(call));
-  return [callPhrase(call), line, side, `${CALLED_RULE}.`];
+  // Session S: the team, then the call or the leaning and the rule; the chain in the ⓘ.
+  const [team, line] = pointWords(outcome);
+  const side = team === "Can't tell" ? null : team.split(" ")[0].toLowerCase();
+  const chain = pointChain(outcome);
+  return [team, line, side, `${chain ? `${chain}. ` : ""}${CALLED_RULE}.`];
 }
 
 // The rally log's counts at its last step (events.json's rally_stats, counted when the page data were built).

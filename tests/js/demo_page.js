@@ -125,8 +125,36 @@ function checkCallWords(call, text) {
   }
 }
 
+// Session S: the point said plainly, read here from the clip's events.json file (its rally log's point call),
+// independently of the page: the team it goes to, "Called · p" at 0.90 or above or "Leans · p" below (a leaning is
+// never shown as called), the rule in its words (version 1.1's end reasons; version 1.3's own words), and the clip
+// frame of its deciding contact; "Can't tell" with the piece that was not seen when there is no leaning.
+const POINT_RULES = { double_bounce: "Double bounce, LOSER side", net: "Into the net",
+                      own_floor: "Fell on the hitter's side", own_fence: "Hit their own fence",
+                      wall_first: "Hit their WALL before bouncing", mesh_dead: "Off the fence after its bounce",
+                      player_hit: "Hit a player" };
+
+function expectedPoint(clip) {
+  const events = readDemo(`${clip.base || ""}data/${clip.id}/events.json`);
+  const log = events.rallies[0];
+  const out = log.outcome;
+  const ev = out.evidence || {};
+  if (ev.no_call || !ev.winner_if_called) {
+    const why = out.reason.replace(/^no call: /, "");
+    return { team: "Can't tell", line: why.charAt(0).toUpperCase() + why.slice(1), frame: null };
+  }
+  const deciding = log.events.find((e) => e.type === "contact" && e.frame === ev.frame) || {};
+  const reason = ev.end_reason === "other" ? (deciding.surface === "mesh" ? "own_fence" : "own_floor") : ev.end_reason;
+  const loser = ev.winner_if_called === "near" ? "far" : "near";
+  const rule = ev.calls_version === "1.3" ? ev.rule :
+    POINT_RULES[reason].replace("LOSER", loser).replace("WALL", deciding.surface === "glass" ? "glass" : "fence");
+  const verdict = out.decision !== "abstain" ? "Called" : "Leans";
+  return { team: `${ev.winner_if_called === "near" ? "Near" : "Far"} team`, called: out.decision !== "abstain",
+           line: `${verdict} · ${out.confidence.toFixed(2)} · ${rule}`, frame: ev.frame - events.source_start_frame };
+}
+
 // The event list beside the video: one item per listed row, in order, with its event and surface, its time (m:ss)
-// and its calls (a serve shows its verdict; its checks are in its lines).
+// and its calls (a serve shows its verdict; its checks are in its lines; session S: the point in its own words).
 function checkEventList(rows, fps) {
   const items = element("event-list").children.filter((item) => item.dataset.event !== undefined);
   assert.strictEqual(items.length, rows.length, "one list item per listed event row");
@@ -136,6 +164,15 @@ function checkEventList(rows, fps) {
     assert.strictEqual(item.dataset.surface, row.surface || "", `item ${k}: the row's surface`);
     assert.strictEqual(Number(item.dataset.frame), row.frame, `item ${k}: the row's frame`);
     assert.strictEqual(findClass(item, "ev-time").textContent, clockOf(row.frame / fps), `item ${k}: its time`);
+    if (row.event === "outcome") {
+      const want = expectedPoint(page("state.clip"));
+      assert.strictEqual(findClass(item, "ev-where").textContent, want.team, "the point: its team");
+      assert.strictEqual(findClass(item, "ev-call").textContent, want.line, "the point: its call and rule");
+      if (want.frame !== null && want.frame >= 0 && want.frame < page("state.clip.n_frames")) {
+        assert.strictEqual(row.frame, want.frame, "the point at its deciding contact's time");
+      }
+      return;
+    }
     if (row.event === "contact" && SURFACE_WORDS[row.surface]) {
       assert.strictEqual(findClass(item, "ev-what").textContent, SURFACE_WORDS[row.surface], `item ${k}: its type`);
     }
@@ -214,7 +251,12 @@ function checkDrawnWords(tagged, items) {
       assert.ok(words.startsWith(SURFACE_WORDS[row.surface]), `row ${k}: its type in "${words}"`);
     }
     const calls = row.event === "serve" ? row.calls.filter((call) => call.kind === "serve") : row.calls;
-    calls.forEach((call) => checkCallWords(call, words));
+    if (row.event === "outcome") {                          // session S: the point in its own words
+      const want = expectedPoint(page("state.clip"));
+      assert.strictEqual(words, `Point · ${want.team} · ${want.line}`, "the point drawn in the list's words");
+    } else {
+      calls.forEach((call) => checkCallWords(call, words));
+    }
     assert.ok(drawnText.every((text) => !/team_[AB]/.test(text)), `no internal id drawn at ${row.frame}`);
   });
 }
@@ -274,8 +316,13 @@ function checkSummary() {
       assert.strictEqual(call.leaning ? text.startsWith("Leans ") : text === "Can't tell", true, `"${text}"`);
     }
   };
-  const outcome = log.find((row) => row.event === "outcome");
-  short(outcome.calls.find((call) => call.kind === "rally_outcome"), element("sum-point-value").textContent);
+  // Session S: the point card names the team (or "Can't tell"), then the call or the leaning and the rule; its ⓘ
+  // gives the chain, from the last hit.
+  const want = expectedPoint(page("state.clip"));
+  assert.strictEqual(element("sum-point-value").textContent, want.team, "the point card: its team");
+  assert.strictEqual(element("sum-point-note").textContent, want.line, "the point card: its call and rule");
+  assert.ok(want.called || !element("sum-point-note").textContent.startsWith("Called"), "a leaning never as called");
+  assert.match(element("sum-point-tip").textContent, /^(Last hit: [^;]+, \d+:\d\d|No hit seen)/, "the chain");
   const serve = log.find((row) => row.event === "serve");
   if (serve) {
     short(serve.calls.find((call) => call.kind === "serve"), element("sum-serve-value").textContent);

@@ -2634,3 +2634,32 @@ forced). (2) holds (both versions on the 5 labelled dev rallies: 1 right, 2 wron
 1.1's point call (`DEFAULT_CALLS_VERSION = "1.1"`); nothing they show changes. Version 1.3 changes 6 of the 62
 rallies' answers (4 leanings become no calls, 2 switch side; no labelled rally among them):
 `docs/point_calls_v1_3.md`.
+
+### Item 4: the page on the default (version 1.1), who won said plainly
+
+- **The default stays version 1.1, so no page data, run or reference changes** (the 25 demo page-data files rebuild
+  byte-identical with refresh_display, which now reads `DEFAULT_CALLS_VERSION`; go_live's reference, the app's runs
+  and the sample match keep their calls). Item 4's "if the default is 1.3" steps do not apply.
+- **The point card says who won plainly, from the rally log's own call** (display only, `demo/app.js`): the team by
+  its side, "Far team", with its colour dot (its shirts); then "Leans · 0.17 · Double bounce, near side" ("Called ·
+  0.94 · ..." at 0.90 or above; a leaning is never shown as called), or "Can't tell" with the missing piece; the rule
+  in the brief's words ("Double bounce, near side", "Into the net", "Hit their glass before bouncing", "Fell on the
+  hitter's side", "Hit their own fence", "Hit a player"; version 1.1's brief rule "Off the fence after its bounce").
+  Version 1.1's rule is named from its end reason and the deciding contact's surface (its "other" is the hitter's
+  own floor, or their own fence when the deciding contact is the fence); version 1.3's evidence carries its words.
+  The ⓘ gives the chain: "Last hit: Far team, right, 0:14; then off the fence, near side, 0:15", and what version
+  1.3 set aside, if shown.
+- **The feed's point message and the video's tag say the same in one line, at the deciding contact's time**
+  ("Point · Far team · Leans · 0.17 · Double bounce, near side"): the page moves the point's row from the rally log's
+  end (up to 5 s later on Rotterdam 0:21) to its deciding contact's clip frame, on a copy of the rows; a no call stays
+  where the log puts it.
+- **Words:** the first screen of eval 20 and Kuwait 0:27 is 44 and 48 words, as after session Q (the card's value is
+  the team, 2 words, and its line carries the verdict and the rule). The whole page is longer because the players'
+  cards are back (item 1).
+- **Advanced, "About the calls"** says version 1.3 is beside version 1.1 and not shown, with a link to
+  docs/point_calls_v1_3.md.
+- **Tests:** the page test's point checks are updated to the new design (`checkEventList`, `checkDrawnWords` and
+  `checkSummary` for the point: the team, the call or leaning and the rule, read independently from each clip's
+  events.json; the point at its deciding contact's frame; a leaning never as called; the chain in the ⓘ). Four
+  one-line mutants (a leaning shown as called, the other team named, the point left at the log's end, the double
+  bounce named by the winner's side) each fail it (`data/scratch_s/mutants_point_page.py`).

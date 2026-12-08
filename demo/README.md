@@ -5,8 +5,10 @@ A static page: pick a match or a rally, watch it with the pipeline's overlay
 live feed beside the video (session Q: each appears when the video reaches
 it; click one to jump there), see a match's results on top (a scoreboard per
 team with called, leans and Can't tell kept apart, and a strip of every
-rally), and read the players' charts with their trust flags. Plain HTML, CSS
-and JavaScript: no build step, no CDN, no framework.
+rally), read who won each rally (session S: the point card names the team,
+"Leans · 0.17 · Double bounce, near side", with the chain the rule read in its
+ⓘ), and read the players' cards with their trust flags. Plain HTML, CSS and
+JavaScript: no build step, no CDN, no framework.
 
 **Everything shown is precomputed output of the frozen pipeline (commit
 `e89f7c5`).** The clips are chosen by a fixed rule per split: three eval
