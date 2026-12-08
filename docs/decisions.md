@@ -2348,3 +2348,31 @@ labels, the scores or the page data, except the line check in the app's runs (it
   and stay as written.
 - **It commits by path, never pushes;** the tests replace the commit and the network (a dry run on this repo with a
   `.invalid` link: only README.md would change, both checks reported, nothing written).
+
+## 2026-12-08, session Q (less text, a live event feed, match results on top, player charts)
+
+The brief: change how the pages look, never what the pipeline found. Display only (HTML, CSS, the pages' JavaScript
+and the site export); every number, event, call, confidence and flag shown comes from the same data files, and
+nothing under demo/data/, results/, labels/, configs/ or data/derived/events/ changes.
+
+### Item 1: the multi-rally run to design with
+
+- **The stretch: 4:08.55 to 7:11.0 of the Rotterdam source** (source frames 7449 to 12917, 182.4 s), cut losslessly
+  with session M's frame-exact x264 -qp 0 cut (the first frame identical to the source's) and uploaded through the
+  local app on 8010 (its runs in data/scratch_q/runs_local/). It holds the frozen run's rallies 25 to 43 (9 live
+  rallies by the frozen run's list, 6 dev and 3 eval by the split, rally 43 cut at its end as highlights cut rallies),
+  just after rally 23's end so no rally starts cut. Chosen by the frozen run's rally list (results/rallies/), not by
+  looking at any call. Nothing is tuned or scored on it: it is a demo of the match view, so using eval rallies in it is
+  showing them, as the demo already shows eval 18, 20 and 67.
+
+### Item 2: no text panel on the video
+
+- **Off by default** (`EVENT_PANEL_DEFAULT`, set by the script, so the switch in Advanced and the page agree): the feed
+  beside the video says the same thing in full.
+- **A fixed box when switched on:** bottom left, 30% of the video's width and 20% of its height (576 x 216 source
+  pixels on 1080p), its bottom edge where it was (just above the sponsor boards). A small header ("Event log") and at
+  most 3 lines; a line too long for the box ends in "…". The rally-stats line left the box (it would need a fourth
+  line); the same counts are in the rally's cards.
+- **Which 3 lines:** the newest tags' own lines first (a serve and a hit can share a frame: eval 20's serve at 0:14
+  has five detail lines and a hit on the same frame), then the newest detail lines in order, then older tags, newest
+  first; shown in their order. Session P's rule (each tag is drawn on its own frame) still holds.

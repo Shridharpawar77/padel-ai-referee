@@ -24,11 +24,18 @@ const OLDER_LINE_ALPHA = 0.55;        // older panel lines are dimmed, so the ne
 const RING_FRAMES = 30;               // the ring on a contact or a fitted landing point stays about 1 s
 const SAMPLE_HOLD_FRAMES = 5;         // court and wall samples are every 10 frames: use one up to 5 frames away
 const FLIGHT_HOLD_FRAMES = 15;        // a fitted flight stays drawn half a second after its last frame
-// The event panel: bottom edge just above the sponsor boards, growing upwards with its lines. Of the spots
-// in the video's x 12-380, y 440-620 this lowest one overlapped the fewest players and ball points.
-const PANEL = { left: 18, bottom: 930, minWidth: 534, line: 45, header: 33, pad: 9, font: 30, headerFont: 22,
-                stats: 39, statsFont: 26,        // stats: the rally-stats line under the header
-                detail: 31, detailFont: 22 };    // session K2: the serve's detail lines and the line before the serve
+// The event panel: bottom edge just above the sponsor boards. Of the spots in the video's x 12-380, y 440-620 this
+// lowest one overlapped the fewest players and ball points.
+// Session Q: off by default (the feed beside the video says the same, in full), and when switched on (Advanced) a
+// box of fixed size whatever its text: bottom left, 30% of the video's width and 20% of its height, a small header and
+// at most PANEL_MAX_LINES lines; a line too long for the box ends in "…" (its full words are in the feed). Before, the
+// box grew with its text and covered up to 30-40% of the picture.
+const EVENT_PANEL_DEFAULT = false;
+const PANEL = { left: 18, bottom: 930, widthShare: 0.30, heightShare: 0.20, pad: 10, header: 30, headerFont: 20,
+                line: 44, font: 24,                // a tag's line
+                detail: 36, detailFont: 20,        // session K2: the serve's detail lines and the line before the serve
+                textLeft: 42, textRight: 12 };     // the text starts after the marker and stops short of the box's edge
+const PANEL_MAX_LINES = 3;
 const MINIMAP_PX_PER_M = 20;          // 1.4 x session D's 14 px/m: 10 m x 20 m court -> 200 x 400 px
 const MINIMAP_MARGIN_PX = 10;
 const PLAYER_DOT_PX = 8;              // a player's filled dot (radius)
@@ -523,45 +530,82 @@ function panelFont(line) {
   return `${line.detail ? PANEL.detailFont : PANEL.font}px system-ui, sans-serif`;
 }
 
-// The event panel: the header, the rally-stats line inside a rally, then panelLines: up to MAX_BADGES tags, newest at
-// the bottom and full strength, older ones dimmed, each after its kind's marker; none when all are empty.
-function drawEventPanel(ctx, frame) {
+// Session Q: the panel's box in canvas (source) pixels, the same on every frame whatever its text.
+function panelBox() {
+  const width = Math.round(PANEL.widthShare * state.clip.width);
+  const height = Math.round(PANEL.heightShare * state.clip.height);
+  return { left: PANEL.left, top: PANEL.bottom - height, width, height };
+}
+
+// A line cut to maxWidth (px, at the context's font) with "…" at its end; the text as it is when it fits.
+function fitText(ctx, text, maxWidth) {
+  if (ctx.measureText(text).width <= maxWidth) {
+    return text;
+  }
+  let end = text.length;
+  while (end > 0 && ctx.measureText(`${text.slice(0, end).trimEnd()}…`).width > maxWidth) {
+    end -= 1;
+  }
+  return `${text.slice(0, end).trimEnd()}…`;
+}
+
+// Session Q: which of panelLines the box shows, at most PANEL_MAX_LINES, in their order: first the newest tags' own
+// lines (full strength, not a detail line; a serve and a hit can share a frame), then the newest details in order
+// (the serve's lines under it, the line before the log), then older tags, newest first.
+function shownPanelLines(frame) {
   const lines = panelLines(frame);
-  const stats = statsLine(frame);
-  if (lines.length === 0 && !stats) {
+  const rank = (i) => (!lines[i].detail && lines[i].alpha === 1 ? 0 : lines[i].alpha === 1 ? 1 : 2);
+  const picked = [...lines.keys()].sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? a - b : b - a))
+    .slice(0, PANEL_MAX_LINES).sort((a, b) => a - b);
+  return picked.map((i) => lines[i]);
+}
+
+// The panel as drawn: its box, and each shown line's text (cut to fit), font, marker and baseline, the newest at the
+// bottom. Pure layout, so the page test can check every frame stays inside the box.
+function panelLayout(ctx, frame) {
+  const lines = shownPanelLines(frame);
+  if (lines.length === 0) {
+    return null;
+  }
+  const box = panelBox();
+  const heights = lines.map((line) => (line.detail ? PANEL.detail : PANEL.line));
+  let slotTop = box.top + box.height - PANEL.pad - heights.reduce((a, b) => a + b, 0);
+  const rows = lines.map((line, i) => {
+    ctx.font = panelFont(line);
+    const row = { ...line, words: line.text, text: fitText(ctx, line.text, box.width - PANEL.textLeft - PANEL.textRight),
+                  font: ctx.font, top: slotTop, height: heights[i], x: box.left + PANEL.textLeft,
+                  baseline: slotTop + heights[i] - (line.detail ? 9 : 13) };
+    slotTop += heights[i];
+    return row;
+  });
+  return { box, rows };
+}
+
+// The event panel: a fixed box with the header and up to PANEL_MAX_LINES lines (shownPanelLines), newest at the
+// bottom and full strength, older ones dimmed, each after its kind's marker; nothing when there is no line.
+function drawEventPanel(ctx, frame) {
+  const layout = panelLayout(ctx, frame);
+  if (!layout) {
     return;
   }
-  const statsHeight = stats ? PANEL.stats : 0;
-  ctx.font = `${PANEL.statsFont}px system-ui, sans-serif`;
-  const statsWidth = stats ? ctx.measureText(stats).width + 24 : 0;
-  const widths = lines.map((line) => { ctx.font = panelFont(line); return ctx.measureText(line.text).width + 54; });
-  const width = Math.max(PANEL.minWidth, statsWidth, ...widths);
-  const heights = lines.map((line) => (line.detail ? PANEL.detail : PANEL.line));
-  const top = PANEL.bottom - 2 * PANEL.pad - PANEL.header - statsHeight - heights.reduce((a, b) => a + b, 0);
+  const { box, rows } = layout;
   ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
-  ctx.fillRect(PANEL.left, top, width, PANEL.bottom - top);
+  ctx.fillRect(box.left, box.top, box.width, box.height);
   ctx.font = `${PANEL.headerFont}px system-ui, sans-serif`;
   ctx.fillStyle = "#c8c8c8";
-  ctx.fillText(panelHeader(), PANEL.left + 12, top + PANEL.pad + 23);
-  if (stats) {
-    ctx.font = `${PANEL.statsFont}px system-ui, sans-serif`;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(stats, PANEL.left + 12, top + PANEL.pad + PANEL.header + 27);
-  }
-  let slotTop = top + PANEL.pad + PANEL.header + statsHeight;
-  lines.forEach((line, i) => {
-    ctx.globalAlpha = line.alpha;
-    if (line.colour) {
-      ctx.fillStyle = line.colour;
+  ctx.fillText(panelHeader(), box.left + 12, box.top + PANEL.pad + 20);
+  for (const row of rows) {
+    ctx.globalAlpha = row.alpha;
+    if (row.colour) {
+      ctx.fillStyle = row.colour;
       ctx.beginPath();
-      ctx.arc(PANEL.left + 21, slotTop + heights[i] / 2 - 1, line.detail ? 7 : 9, 0, 2 * Math.PI);
+      ctx.arc(box.left + 21, row.top + row.height / 2 - 1, row.detail ? 7 : 9, 0, 2 * Math.PI);
       ctx.fill();
     }
-    ctx.font = panelFont(line);
-    ctx.fillStyle = line.detail ? "#dddddd" : "#ffffff";
-    ctx.fillText(line.text, PANEL.left + 42, slotTop + heights[i] - (line.detail ? 9 : 13));
-    slotTop += heights[i];
-  });
+    ctx.font = row.font;
+    ctx.fillStyle = row.detail ? "#dddddd" : "#ffffff";
+    ctx.fillText(row.text, row.x, row.baseline);
+  }
   ctx.globalAlpha = 1;
 }
 
@@ -1528,6 +1572,7 @@ function wireControls(clips) {
                     "show-rejected"]) {
     byId(id).addEventListener("change", redraw);
   }
+  byId("show-badges").checked = EVENT_PANEL_DEFAULT;
   byId("flights-source").value = FLIGHTS_DEFAULT;
   byId("ball-path").value = BALL_PATH_DEFAULT;
   byId("ball-path").addEventListener("change", redraw);

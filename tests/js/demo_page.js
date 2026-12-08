@@ -150,9 +150,16 @@ function listItemWords(item) {
 // Seconds in the data's lines ("at 14.41 s") as the video's clock ("0:14"), for the lines drawn before the log.
 const plainTimesOf = (text) => text.replace(/(\d+(?:\.\d+)?) s\b/g, (_, seconds) => clockOf(Number(seconds)));
 
+// Session Q: the panel's box has a fixed size, so a line too long for it is drawn as its start ending in "…" (the full
+// words are in the feed). A text was drawn as `words` when it is the words, or such a start of them.
+const drawnAs = (text, words) => text === words || (text.endsWith("…") && text.length > 1 &&
+                                                   words.startsWith(text.slice(0, -1)));
+const wasDrawn = (words) => drawnText.some((text) => drawnAs(text, words));
+
 // Session P: every shown tag is drawn once, on its own frame, as its own line of the panel (one line per live tag, in
 // order), in the list's words, with the row's event and its calls as the data has them; no internal player id is
-// drawn on the video.
+// drawn on the video. Session Q: the box shows the newest lines (at most 3), so the check is that the row's own line
+// is among them and drawn (cut with "…" if it does not fit).
 function checkDrawnWords(tagged, items) {
   tagged.forEach((row, k) => {
     if (!row.badge) return;
@@ -163,7 +170,9 @@ function checkDrawnWords(tagged, items) {
     assert.strictEqual(tags.length, live.length, `one line per live tag at ${row.frame}`);
     const words = listItemWords(items[k]);
     assert.strictEqual(tags[live.indexOf(row)].text, words, `row ${k} drawn in the list's words`);
-    assert.ok(drawnText.includes(words), `"${words}" drawn at ${row.frame}`);
+    const shown = page(`panelLayout(byId("overlay").getContext("2d"), ${row.frame}).rows`);
+    const own = shown.find((line) => line.words === words);
+    assert.ok(own && drawnAs(own.text, words) && drawnText.includes(own.text), `"${words}" drawn at ${row.frame}`);
     if (row.event === "contact" && SURFACE_WORDS[row.surface]) {
       assert.ok(words.startsWith(SURFACE_WORDS[row.surface]), `row ${k}: its type in "${words}"`);
     }
@@ -171,6 +180,41 @@ function checkDrawnWords(tagged, items) {
     calls.forEach((call) => checkCallWords(call, words));
     assert.ok(drawnText.every((text) => !/team_[AB]/.test(text)), `no internal id drawn at ${row.frame}`);
   });
+}
+
+// Session Q: with the default switches no panel is drawn on the video: neither its header nor any of its lines, at
+// every tag's frame and at frame 0 (the players' names and the side view's words are other texts).
+function checkPanelOff(tagged) {
+  assert.strictEqual(element("show-badges").checked, false, "the event panel is off by default");
+  for (const frame of [0, ...tagged.filter((row) => row.badge).map((row) => row.frame)]) {
+    drawnText.length = 0;
+    page(`drawOverlay(${frame})`);
+    const lines = page(`panelLines(${frame})`).map((line) => line.text);
+    assert.ok(!drawnText.includes("Event log"), `no panel header at ${frame}`);
+    assert.ok(lines.every((words) => !wasDrawn(words)), `no panel line drawn at ${frame}`);
+  }
+}
+
+// Session Q: with the switch on, the panel never leaves its fixed box on any frame: the same box (30% of the video's
+// width, 20% of its height, bottom left), at most 3 lines, each line's text within the box's width and every line
+// between the header and the box's bottom.
+function checkPanelBox(clip) {
+  const ctx = "byId(\"overlay\").getContext(\"2d\")";
+  const box = page("panelBox()");
+  assert.deepStrictEqual([box.width, box.height], [Math.round(0.3 * clip.width), Math.round(0.2 * clip.height)]);
+  for (let frame = 0; frame < clip.n_frames; frame += 1) {
+    const layout = page(`panelLayout(${ctx}, ${frame})`);
+    if (!layout) continue;
+    assert.strictEqual(JSON.stringify(layout.box), JSON.stringify(box), `the same box at ${frame}`);
+    assert.ok(layout.rows.length <= 3, `at most 3 lines at ${frame}`);
+    for (const row of layout.rows) {
+      const width = 12 * row.text.length;     // context2d's measureText below
+      assert.ok(row.x + width <= box.left + box.width - page("PANEL.textRight"), `"${row.text}" fits at ${frame}`);
+      assert.ok(row.top >= box.top + page("PANEL.pad + PANEL.header") && row.top + row.height <= box.top + box.height,
+                `line inside the box at ${frame}`);
+      assert.ok(drawnAs(row.text, row.words), `"${row.text}" is "${row.words}" or its start at ${frame}`);
+    }
+  }
 }
 
 // The summary cards against the rally log's own counts (events.json's rally_stats and rows) and its calls.
@@ -258,8 +302,12 @@ async function checkClip(index) {
     assert.ok(page("logRows()").every((row) => !row.before_log), "logRows leaves out the rows before the log");
   }
   // Session P: the list's items in order, one per shown row (checkEventList), give the words drawn on the video.
+  // Session Q: the panel is off by default; switched on, P's checks hold and its box never grows.
   const items = element("event-list").children.filter((item) => item.dataset.event !== undefined);
+  checkPanelOff(tagged);
+  element("show-badges").checked = true;
   checkDrawnWords(tagged, items);
+  checkPanelBox(clip);
   // A presented frame at the first shown badge shows that badge (session P: in the list's words).
   const withBadge = rows.find((row) => row.badge && (!row.tag || row.tag === "shown"));
   drawnText.length = 0;
@@ -268,7 +316,7 @@ async function checkClip(index) {
     page("showFrame(0, true)");
   }
   const withBadgeWords = listItemWords(items[tagged.indexOf(withBadge)]);
-  assert.ok(drawnText.includes(withBadgeWords), `badge "${withBadgeWords}" drawn at frame ${withBadge.frame}`);
+  assert.ok(wasDrawn(withBadgeWords), `badge "${withBadgeWords}" drawn at frame ${withBadge.frame}`);
   // The frozen logs are calibrated on dev, so the header no longer says "leanings uncalibrated".
   assert.ok(drawnText.includes("Event log"), "the event panel's header is drawn");
   // Session J: every shown tag takes the panel's bottom line (the last drawn) on its own frame, and its table row is
@@ -294,6 +342,8 @@ async function checkClip(index) {
   assert.ok(element("frame-readout").textContent.includes(`source frame ${withBadge.frame + clip.source_start_frame}`));
   // Session K2: the serve's block is drawn under the serve's line, and the clip's line before its first tag at frame 0.
   // Session P: each line in the list's words, as the serve's item shows them (the server's line is the serve's own).
+  // Session Q: the box holds 3 lines, so under the serve's own line it draws its first detail lines (the rest are in
+  // the feed), each one of the item's lines in order.
   const block = page("state.events.serve_block");
   if (block) {
     drawnText.length = 0;
@@ -301,15 +351,21 @@ async function checkClip(index) {
     const serveItem = items[tagged.findIndex((row) => row.event === "serve")];
     const shownLines = descendants(serveItem).filter((d) => d.className === "ev-line").map((d) => d.textContent);
     assert.strictEqual(shownLines.length, block.lines.filter((line) => !line.text.startsWith("Server: ")).length);
-    for (const line of shownLines) assert.ok(drawnText.includes(line), `serve line "${line}" drawn`);
+    const drawnDetails = page(`panelLayout(byId("overlay").getContext("2d"), ${block.frame}).rows`)
+      .filter((row) => row.detail && row.colour === null).map((row) => row.text);
+    assert.ok(drawnDetails.length >= Math.min(1, shownLines.length), "the serve's first line is drawn under it");
+    drawnDetails.forEach((text, k) => {
+      assert.ok(drawnAs(text, shownLines[k]) && drawnText.includes(text), `serve line "${shownLines[k]}" drawn`);
+    });
   }
   // K2's line before the first tag; session L's header over the play before the log replaces it where there is one.
   const before = page("state.events.before_first_tag");
   if (before && before.until > 0 && !beforeLog) {
     drawnText.length = 0;
     present(0);
-    assert.ok(drawnText.includes(plainTimesOf(before.text)), `"${before.text}" drawn at frame 0, its times as m:ss`);
+    assert.ok(wasDrawn(plainTimesOf(before.text)), `"${before.text}" drawn at frame 0, its times as m:ss`);
   }
+  element("show-badges").checked = false;
 
   // Session K3: the page opens on the whole-rally fit (FLIGHTS_DEFAULT); the checked flights first, as before.
   const source = element("flights-source");
