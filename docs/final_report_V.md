@@ -1,6 +1,6 @@
 # Session V: the hosted app's video does not play
 
-9 Dec 2026, 10:32 to about 10:45 (time box 25 minutes). Fixed in code; **the fix is not live until you deploy it**.
+9 Dec 2026, 10:32 to 10:39 (time box 25 minutes). Fixed in code; **the fix is not live until you deploy it**.
 
 ## The cause
 
