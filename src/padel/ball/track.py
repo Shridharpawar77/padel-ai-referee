@@ -115,18 +115,26 @@ def transition_costs(previous: list, current: list, limit_px: float) -> np.ndarr
     return costs
 
 
-def viterbi(frames: list[int], candidates: dict[int, list], limit_px: float) -> dict[int, int | None]:
+def no_ball_cost(frame: int, pinned: frozenset) -> float:
+    """Cost of the "no ball" state in a frame: 0, or infinite in a pinned frame (a candidate must be chosen)."""
+    return math.inf if frame in pinned else 0.0
+
+
+def viterbi(frames: list[int], candidates: dict[int, list], limit_px: float,
+            pinned: frozenset = frozenset()) -> dict[int, int | None]:
     """Best candidate index per frame (None = no ball), over consecutive frames.
 
     candidates: {frame: [(x, y, score), ...]}; frames: every frame of the shot, in order.
+    pinned: frames where "no ball" is not allowed. The default pipeline pins none; version 1.4's gap fill
+    (padel.ball.gap_fill) pins a gap's ends to the track points around it.
     """
     previous = candidates.get(frames[0], [])
-    total = np.array([emission_cost(c[2]) for c in previous] + [0.0])
+    total = np.array([emission_cost(c[2]) for c in previous] + [no_ball_cost(frames[0], pinned)])
     back = []
     for frame in frames[1:]:
         current = candidates.get(frame, [])
         step = total[:, None] + transition_costs(previous, current, limit_px)
-        emissions = np.array([emission_cost(c[2]) for c in current] + [0.0])
+        emissions = np.array([emission_cost(c[2]) for c in current] + [no_ball_cost(frame, pinned)])
         back.append(step.argmin(axis=0))
         total = step.min(axis=0) + emissions
         previous = current

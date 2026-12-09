@@ -11,8 +11,12 @@ players. Writes, per shot,
 and flights/run.json with the stage's speed. Shots run in parallel on all
 but 3 CPU cores (the fits are pure NumPy and SciPy on the CPU).
 
+--pipeline-version 1.4 (session U, after the freeze; not the default, not on the page or in the app) fills the
+rebuilt track's gaps from TrackNetV3's peaks (padel.ball.gap_fill) before the second pass. Run it on its own
+--data folder: it must never overwrite the default's files.
+
 Usage:
-    python scripts/fit_flights.py [--shots 30 32] [--workers 7]
+    python scripts/fit_flights.py [--shots 30 32] [--workers 7] [--pipeline-version 1.4 --data data/v1_4]
 """
 
 from __future__ import annotations
@@ -32,7 +36,7 @@ import time  # noqa: E402
 from collections import Counter  # noqa: E402
 from multiprocessing import Pool  # noqa: E402
 
-from padel.ball import contact_fit, flight, flight_shot, reflections  # noqa: E402
+from padel.ball import contact_fit, flight, flight_shot, gap_fill, reflections  # noqa: E402
 from padel.ball.flight_run import flight_track_path, flights_path, load_shot, process_shot  # noqa: E402
 from padel.io.ball_tracks import write_track  # noqa: E402
 from padel.io.derived import (add_data_argument, ball_model_name, candidate_live_shot_ids, events_dir,  # noqa: E402
@@ -54,21 +58,30 @@ CONSTANTS = {flight: ("DRAG_PER_M", "DRAG_COEFFICIENT", "MAX_STEP_S", "LOSS_SCAL
              reflections: ("MIRROR_RADIUS_PX", "BALL_RADIUS_PX", "MIN_SEPARATION_PX", "MAX_WALL_DISTANCE_M")}
 
 
-def constants() -> dict:
-    """Every threshold of the flight stage, for the output meta."""
-    return {name: getattr(module, name) for module, names in CONSTANTS.items() for name in names}
+FILL_CONSTANTS = ("FILL_MODEL", "FILL_MIN_SCORE", "FILL_MAX_GAP_FRAMES", "SAME_REFLECTION_PX")
 
 
-def run_one(job: tuple[int, str]) -> dict | None:
-    """Fit one shot and write its two files; returns its counts, or None without a track or court fit."""
-    shot_id, model = job
-    data = load_shot(shot_id, model)
+def constants(pipeline_version: str = gap_fill.DEFAULT_PIPELINE_VERSION) -> dict:
+    """Every threshold of the flight stage, for the output meta; version 1.4's gap fill's too when it runs."""
+    found = {name: getattr(module, name) for module, names in CONSTANTS.items() for name in names}
+    if pipeline_version == gap_fill.FILL_VERSION:
+        found |= {"pipeline_version": pipeline_version,
+                  **{f"gap_fill.{name}": str(getattr(gap_fill, name)) for name in FILL_CONSTANTS}}
+    return found
+
+
+def run_one(job: tuple[int, str, str]) -> dict | None:
+    """Fit one shot and write its two files; returns its counts, or None without a track or court fit.
+
+    job: (shot id, ball model, pipeline version)."""
+    shot_id, model, pipeline_version = job
+    data = load_shot(shot_id, model, pipeline_version)
     if data is None:
         return None
     started = time.perf_counter()
     body, rows, _ = process_shot(data)
     seconds = time.perf_counter() - started
-    body = {"meta": make_meta(ball_model=model, constants=constants()), **body}
+    body = {"meta": make_meta(ball_model=model, constants=constants(pipeline_version)), **body}
     flights_path(shot_id).parent.mkdir(parents=True, exist_ok=True)
     flights_path(shot_id).write_text(json.dumps(body, indent=1) + "\n")
     write_track(flight_track_path(shot_id, model), rows)
@@ -81,11 +94,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--shots", type=int, nargs="*")
     parser.add_argument("--workers", type=int, default=DEFAULT_WORKERS)
+    parser.add_argument("--pipeline-version", choices=[gap_fill.DEFAULT_PIPELINE_VERSION, gap_fill.FILL_VERSION],
+                        default=gap_fill.DEFAULT_PIPELINE_VERSION)
     add_data_argument(parser)
     args = parser.parse_args()
     set_data_dir(args.data)
     model = ball_model_name()
-    jobs = [(shot_id, model) for shot_id in (args.shots or candidate_live_shot_ids())]
+    jobs = [(shot_id, model, args.pipeline_version) for shot_id in (args.shots or candidate_live_shot_ids())]
     started = time.perf_counter()
     # Each worker process starts with the default data folder: point it at this run's too.
     with Pool(args.workers, initializer=set_data_dir, initargs=(args.data,)) as pool:
@@ -95,7 +110,7 @@ def main() -> None:
     sources = Counter()
     for r in done:
         sources.update(r["sources"])
-    run = {"meta": make_meta(ball_model=model, constants=constants()),
+    run = {"meta": make_meta(ball_model=model, constants=constants(args.pipeline_version)),
            "device": f"cpu ({args.workers} processes)", "frames": frames, "seconds": round(seconds, 2),
            "fps": round(frames / seconds, 1) if seconds else None,
            "cpu_seconds": round(sum(r["seconds"] for r in done), 1), "track_sources": dict(sources), "shots": done}

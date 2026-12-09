@@ -25,6 +25,7 @@ import numpy as np
 
 from padel.ball import contact_fit as cf
 from padel.ball import flight as fl
+from padel.ball import gap_fill
 from padel.ball import reflections as rf
 from padel.ball import track as tr
 from padel.events.contacts import find_candidates
@@ -87,6 +88,7 @@ class ShotData:
     cameras: tuple                    # (frames, cameras)
     fps: float
     step_limit_px: float
+    fill_peaks: dict | None = None    # version 1.4 only: TrackNetV3's raw peaks (padel.ball.gap_fill)
 
 
 @dataclass
@@ -475,8 +477,10 @@ def fill_pixel(frame: int, result: PassResult, data: ShotData) -> np.ndarray | N
 
 
 def flight_filled_rows(rows: list[dict], result: PassResult, data: ShotData) -> list[dict]:
-    """Track rows with gaps of up to MAX_FLIGHT_FILL_FRAMES between detections filled from a good flight."""
-    detected = np.array([r["source"] == tr.DETECTED for r in rows])
+    """Track rows with gaps of up to MAX_FLIGHT_FILL_FRAMES between detections filled from a good flight.
+
+    Version 1.4's filled points (padel.ball.gap_fill.FILLED) are detections too, so a flight never replaces one."""
+    detected = np.array([r["source"] in (tr.DETECTED, gap_fill.FILLED) for r in rows])
     out = [dict(r) for r in rows]
     for start, end in tr.runs(~detected):
         if start == 0 or end == len(rows) or end - start > MAX_FLIGHT_FILL_FRAMES:
