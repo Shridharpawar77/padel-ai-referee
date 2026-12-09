@@ -2697,3 +2697,21 @@ rallies' answers (4 leanings become no calls, 2 switch side; no labelled rally a
   app, the hosted app and each of the sample's 9 rallies: 102 page loads, no console error.
 - **The point-call still (6)** is Kuwait 0:27 at its end as the page shows it ("Can't tell"): version 1.3 is not the
   default and fixes none of the clear clips on the page.
+
+## 2026-12-09, session T (the page says what it saw, plainly)
+
+Session T changes how the page and the app say things, not what the pipeline finds: no new calls version, and no
+call, probability, threshold or count changes. Every page-data file stays byte-identical.
+
+### Item 1: rallies 3 and 4 of the sample, read only
+
+- **Which rallies:** the strip numbers the event log's rallies in time order, so "Rally 3 of 9" is upload_shot_006
+  and "Rally 4 of 9" is upload_shot_008. The crops are cut from the run's own source.mp4 (session S's 3-minute run),
+  so that the frames are the ones the run logged.
+- **Every candidate of the shot**, from its first frame, not just from the serve: rally 3's log starts with the first
+  serve, which turned out to be a fault, and the second serve at 0:10 is the one you saw. The table had to show both
+  serves to answer why the card says Can't tell.
+- **What the page says is quoted from the code's logic on the stored events.json**, not from memory: both point
+  cards lean to the team that lost (rally 3 near, rally 4 far). The tables say so plainly. Nothing is changed for
+  it: the brief keeps every call as it is tonight, and the fixes are version 2's (the deciding contacts are in track
+  gaps, and rally 4's leaning also rests on a phantom hit).
