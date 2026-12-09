@@ -168,7 +168,9 @@ def copy_to_container(path: Path) -> Path:
     for folder in MEDIA_CACHE.iterdir() if MEDIA_CACHE.exists() else []:
         if not (Path(RUNS) / folder.name).exists():
             shutil.rmtree(folder, ignore_errors=True)
-    target = MEDIA_CACHE / path.relative_to(RUNS)
+    # Both sides resolved: app.py's inside() hands over a resolved path, and the mount path can be a link to the
+    # Volume's real folder, so path.relative_to(RUNS) raised and every run video answered 500 (session V).
+    target = MEDIA_CACHE / path.resolve().relative_to(Path(RUNS).resolve())
     if not target.exists() or target.stat().st_size != path.stat().st_size:
         target.parent.mkdir(parents=True, exist_ok=True)
         part = target.with_name(f"{target.name}.{threading.get_ident()}.part")   # one per request thread

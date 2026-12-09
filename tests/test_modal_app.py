@@ -179,6 +179,21 @@ def test_videos_are_streamed_from_a_copy_on_the_containers_disk(modal_app, tmp_p
     assert not (cache / "gone_run").exists()
 
 
+def test_a_video_reached_through_a_linked_mount_is_copied_too(modal_app, tmp_path, monkeypatch):
+    # app.py's inside() hands over resolved paths; if the mount path is a link to the Volume's real folder, the path
+    # is not under RUNS as written (session V: every run video answered 500 on Modal).
+    real, runs, cache = tmp_path / "volume", tmp_path / "runs", tmp_path / "cache"
+    video = real / "0123456789abcdef" / "demo" / "media" / "clip.mp4"
+    video.parent.mkdir(parents=True)
+    video.write_bytes(b"video bytes")
+    runs.symlink_to(real)
+    monkeypatch.setattr(modal_app, "RUNS", str(runs))
+    monkeypatch.setattr(modal_app, "MEDIA_CACHE", cache)
+    found = (runs / "0123456789abcdef" / "demo" / "media" / "clip.mp4").resolve()   # as inside() returns it
+    copy = modal_app.copy_to_container(found)
+    assert copy == cache / "0123456789abcdef" / "demo" / "media" / "clip.mp4" and copy.read_bytes() == b"video bytes"
+
+
 def test_without_git_the_outputs_record_the_commit_the_image_was_built_from(monkeypatch):
     from padel.evaluation import meta as evaluation_meta
     from padel.io import meta
