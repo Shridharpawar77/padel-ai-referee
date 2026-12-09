@@ -2731,28 +2731,99 @@ function setStat(name, value, note, side = null, tip = "") {
 }
 
 // Why a call has no leaning, in a few words (the data's reason where no shorter form is known).
-const NO_CALL_WORDS = { "not seen: lands in box": "Didn't see where it landed" };
+const NO_CALL_WORDS = { "not seen: lands in box": "didn't see where it landed" };
 
-// Why a call says what it says, for the card's ⓘ: the reason it has no leaning, then the rule.
-function callTip(call, extra = []) {
-  const reason = call.decision === "abstain" && !call.leaning ? capital(callNote(call)) : "";
-  return [NO_CALL_WORDS[reason.toLowerCase()] || reason, ...extra, `${CALLED_RULE}.`].filter(Boolean).join(". ");
+// The piece a call with no leaning was missing: "didn't see where it landed".
+function missingPiece(call) {
+  const note = callNote(call);
+  return NO_CALL_WORDS[note] || note;
 }
 
+// ------------------------------------------------------------ the serve, what was seen first (session T)
+// The card leads with what was seen, then the verdict on its own line. "Serve detected" only for the rally log's serve
+// that the page's own-bounce test passes (session L: the serve block's "Server's own bounce: seen" line); a logged
+// serve the test flags ("looks like a return") is said to be the return it looks like; a logged serve the test could
+// not check (its bounce before the clip, or no line) is "Serve logged"; a serve only the test found is "not in the
+// log" and not judged. The serve's checks and numbers are the data's, unchanged; a leaning's number is in the ⓘ.
+const OWN_BOUNCE = "Server's own bounce: ";
+const SERVE_WORDS = { legal: "good", fault: "fault", let: "a let" };
+const SERVE_NOUNS = { legal: "good", fault: "a fault", let: "a let" };      // "the serve is real and a fault"
+// The serve's scored record, from docs/results/eval.md ("The brief contrasts ...") and README section 7: none of the 8
+// serve calls the eval labels can score (its four checks and its verdict) is made at 0.90; answered by its leaning,
+// 5 of 8 are right.
+const SERVE_RECORD = "On the labelled held-out rallies, none of the serve's 8 scored calls (its four checks and its " +
+  "verdict) was made at 0.90; what they found likely was right 5 of 8 times.";
+const SERVE_RULE = "We call a serve good or a fault only when we are at least 90% sure.";
+
+// "seen" (the test passes), "return" (it flags the hit) or "untested", from the serve block's own-bounce line.
+function ownBounceTest(block) {
+  const line = ((block || {}).lines || []).find((l) => l.text.startsWith(OWN_BOUNCE));
+  if (line && line.text.startsWith(`${OWN_BOUNCE}seen`)) {
+    return "seen";
+  }
+  return line && line.text.includes("looks like a return") ? "return" : "untested";
+}
+
+// The verdict's line on the card: "Called good · 0.93", "Likely fault, not called" or "Can't tell: <missing piece>".
+function serveVerdictWords(call) {
+  if (call.decision !== "abstain") {
+    return `Called ${SERVE_WORDS[call.decision] || call.decision} · ${confidenceText(call)}`;
+  }
+  return call.leaning ? `Likely ${SERVE_WORDS[call.leaning] || call.leaning}, not called` :
+    `Can't tell: ${missingPiece(call)}`;
+}
+
+// The verdict's number in plain words, for the ⓘ: the chance that the serve is real and has that verdict.
+function serveNumberWords(call) {
+  const word = SERVE_NOUNS[call.decision !== "abstain" ? call.decision : call.leaning] || call.leaning;
+  if (call.decision === "abstain" && !call.leaning) {
+    return `Can't tell: ${missingPiece(call)}.`;
+  }
+  const ifReal = call.leaning_p !== undefined ? ` (${call.leaning_p.toFixed(2)} if it is real)` : "";
+  return `The chance that the serve is real and ${word} is ${confidenceText(call)}${ifReal}.`;
+}
+
+// The serves the own-bounce test found that the log does not have as its serve, for the ⓘ.
+function foundServeWords(rows) {
+  return rows.map((row) => `A serve at ${clock(row.frame / state.clip.fps)} (${slotName(row.slot)}) is also found by ` +
+    `its own bounce, ${row.before_log ? "before the rally log starts" : "but the rally log has it only as a hit"}, so ` +
+    "it isn't judged.");
+}
+
+// The serve card: [value, line, side for the team's dot, ⓘ, the verdict's line or ""].
 function serveSummary() {
   const serve = logRows().find((row) => row.event === "serve");
-  const found = state.events.rows.find((row) => row.event === "found_serve");
+  const found = state.events.rows.filter((row) => row.event === "found_serve");
   if (!serve) {
-    return found ? ["Not called", `${slotName(found.slot)} · not in the rally log`, found.slot.split("_")[0],
-                    `The serve at ${clock(found.frame / state.clip.fps)} isn't in the rally log, so it is not scored.`] :
-      ["No serve", "None in the rally log", null, "The clip may start with the rally under way."];
+    return found.length ? ["Serve not in the log", `${clock(found[0].frame / state.clip.fps)} · ${slotName(found[0].slot)}`,
+                           found[0].slot.split("_")[0], "The page's own-bounce test finds this serve, but the rally log " +
+                           "does not have it, so it isn't judged or scored.", "Not judged"] :
+      ["Serve not seen", "None in the rally log", null, "The clip may start with the rally under way.", ""];
   }
   const verdict = serve.calls.find((call) => call.kind === "serve");
+  const at = clock(serve.frame / state.clip.fps);
+  const test = ownBounceTest(state.events.serve_block);
+  if (test === "return") {
+    const judged = verdict ? `The rally log takes that hit as its serve: ${serveVerdictWords(verdict).toLowerCase()}. ` +
+      serveNumberWords(verdict) : "";
+    return [found.length ? "Serve not in the log" : "Serve not seen",
+            `The first hit logged, at ${at}, looks like the return${found.length ? "" : "; the serve wasn't seen"}`, null,
+            ["The ball came over the net just before that hit.", ...foundServeWords(found), judged].filter(Boolean)
+              .join(" "), ""];
+  }
   const server = state.people.get(serve.who);
-  const lines = (state.events.serve_block || { lines: [] }).lines;
-  const looksReturn = lines.some((line) => line.text.includes("looks like a return")) ? ["It looks like a return"] : [];
-  return [verdict ? callPhrase(verdict) : "No verdict", `${personName(serve.who)} · ${clock(serve.frame / state.clip.fps)}`,
-          server ? server.split("_")[0] : null, verdict ? callTip(verdict, looksReturn) : looksReturn.join("")];
+  const tip = [SERVE_RULE, verdict ? serveNumberWords(verdict) : "", test === "untested" ?
+    "The page's own-bounce test couldn't check this hit, so the card says logged, not detected." : "",
+               ...foundServeWords(found), SERVE_RECORD].filter(Boolean).join(" ");
+  return [test === "seen" ? "Serve detected" : "Serve logged", `${at} · ${personName(serve.who)}`,
+          server ? server.split("_")[0] : null, tip, verdict ? serveVerdictWords(verdict) : "No verdict in the log"];
+}
+
+// The serve card's verdict line, under its value: "Good or fault: <verdict>", hidden when there is none.
+function setServeVerdict(words) {
+  const line = byId("sum-serve-verdict");
+  line.hidden = !words;
+  line.replaceChildren(...(words ? [element("span", "verdict-label", "Good or fault: "), words] : []));
 }
 
 function pointSummary() {
@@ -2820,9 +2891,12 @@ function renderSummary() {
     for (const name of ["serve", "point", "shots", "bounces", "length"]) {
       setStat(name, "–", "Pending", null, "The pipeline has not written a rally log for this clip yet.");
     }
+    setServeVerdict("");
     return;
   }
-  setStat("serve", ...serveSummary());
+  const [value, note, side, tip, verdict] = serveSummary();
+  setStat("serve", value, note, side, tip);
+  setServeVerdict(verdict);
   setStat("point", ...pointSummary());
   setStat("shots", ...shotsSummary());
   setStat("bounces", ...bouncesSummary());

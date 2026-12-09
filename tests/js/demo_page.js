@@ -309,13 +309,6 @@ function checkSummary() {
   assert.strictEqual(element("sum-bounces-value").textContent, String(bounces));
   const seconds = events.rally_stats.rallies.reduce((n, r) => n + (r.end - r.start) / events.rally_stats.fps, 0);
   assert.strictEqual(element("sum-length-value").textContent, clockOf(seconds));
-  const short = (call, text) => {
-    if (call.decision !== "abstain") {
-      assert.ok(text.endsWith(call.confidence.toFixed(2)) && !text.startsWith("Leans"), `called: "${text}"`);
-    } else {
-      assert.strictEqual(call.leaning ? text.startsWith("Leans ") : text === "Can't tell", true, `"${text}"`);
-    }
-  };
   // Session S: the point card names the team (or "Can't tell"), then the call or the leaning and the rule; its ⓘ
   // gives the chain, from the last hit.
   const want = expectedPoint(page("state.clip"));
@@ -323,12 +316,54 @@ function checkSummary() {
   assert.strictEqual(element("sum-point-note").textContent, want.line, "the point card: its call and rule");
   assert.ok(want.called || !element("sum-point-note").textContent.startsWith("Called"), "a leaning never as called");
   assert.match(element("sum-point-tip").textContent, /^(Last hit: [^;]+, \d+:\d\d|No hit seen)/, "the chain");
-  const serve = log.find((row) => row.event === "serve");
-  if (serve) {
-    short(serve.calls.find((call) => call.kind === "serve"), element("sum-serve-value").textContent);
-  } else {
-    assert.ok(["No serve", "Not called"].includes(element("sum-serve-value").textContent));
+  checkServeCard(events, page("state.clip.fps"));
+}
+
+// Session T: the serve card says what was seen first, read here from events.json independently of the page: the
+// log's serve and its own-bounce line ("seen": "Serve detected"; "looks like a return": never "Serve detected", the
+// hit said to look like the return), then the verdict on its own line: "Called good · p" or "Called fault · p" only
+// where the log decided it (0.90 or above), "Likely <answer>, not called" for a leaning (its number in the ⓘ, never on
+// the card's face), "Can't tell: <the missing piece>" otherwise.
+const SERVE_ANSWERS = { legal: "good", fault: "fault", let: "a let" };
+const textOf = (el) => el.children.map((kid) => (typeof kid === "string" ? kid : kid.textContent)).join("");
+
+function checkServeCard(events, fps) {
+  const serve = events.rows.find((row) => row.event === "serve" && !row.before_log);
+  const found = events.rows.filter((row) => row.event === "found_serve");
+  const value = element("sum-serve-value").textContent;
+  const note = element("sum-serve-note").textContent;
+  const verdict = element("sum-serve-verdict");
+  if (!serve) {
+    assert.strictEqual(value, found.length ? "Serve not in the log" : "Serve not seen");
+    assert.strictEqual(verdict.hidden, !found.length, "a verdict line only for a serve the test found");
+    return;
   }
+  const own = (events.serve_block || { lines: [] }).lines.map((line) => line.text)
+    .find((text) => text.startsWith("Server's own bounce: ")) || "";
+  const at = clockOf(serve.frame / fps);
+  if (own.includes("looks like a return")) {
+    assert.strictEqual(value, found.length ? "Serve not in the log" : "Serve not seen", "never \"Serve detected\"");
+    assert.ok(note.startsWith(`The first hit logged, at ${at}, looks like the return`), `"${note}"`);
+    assert.ok(verdict.hidden, "no verdict on the card for a hit that looks like the return");
+    return;
+  }
+  assert.strictEqual(value, own.startsWith("Server's own bounce: seen") ? "Serve detected" : "Serve logged");
+  assert.ok(note.startsWith(`${at} · `), `the serve's time first: "${note}"`);
+  const call = serve.calls.find((c) => c.kind === "serve");
+  const words = textOf(verdict);
+  const p = call.confidence.toFixed(2);
+  assert.ok(!verdict.hidden && words.startsWith("Good or fault: "), `"${words}"`);
+  if (call.decision !== "abstain") {
+    assert.strictEqual(words, `Good or fault: Called ${SERVE_ANSWERS[call.decision]} · ${p}`);
+  } else if (call.leaning) {
+    assert.strictEqual(words, `Good or fault: Likely ${SERVE_ANSWERS[call.leaning]}, not called`);
+    assert.ok(element("sum-serve-tip").textContent.includes(` is ${p} (`), "the leaning's number is in the ⓘ");
+  } else {
+    assert.match(words, /^Good or fault: Can't tell: \S/);
+  }
+  assert.ok(call.decision !== "abstain" || !words.includes("Called"), "a leaning never as called");
+  assert.ok(!words.includes("Called") || call.confidence >= 0.9, "called only at 0.90 or above");
+  assert.ok(element("sum-serve-tip").textContent.includes("right 5 of 8 times"), "the serve's scored record");
 }
 
 // "Raw detections" draws every detection: a ring of the newest point's size (11 px) on its frame.

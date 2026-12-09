@@ -2733,3 +2733,31 @@ call, probability, threshold or count changes. Every page-data file stays byte-i
   the title, and the cards' containers inside. The node page test has no browser, so clicks and Enter are checked in
   headless Chrome (`data/scratch_t/players_toggle.py`): closed on load (no card visible), open after one click (every
   card visible), closed after another, open after Enter, at 1280 x 800 and 390 x 844, with no console error.
+
+### Item 3: the serve card says what was seen first
+
+- **What was seen, then the verdict on its own line.** The card's value is what was seen: "Serve detected" only for
+  the rally log's serve whose own bounce the page's test saw (session L's line "Server's own bounce: seen"); its line
+  is the time, then who ("0:02 · Near team, left"); under it, "Good or fault: Called good · 0.93", "Likely fault, not
+  called" or "Can't tell: didn't see where it landed". A called verdict keeps its number on the face, because it is at
+  least 0.90; a leaning's number moves into the ⓘ, as "the chance that the serve is real and a fault is 0.42 (1.00 if
+  it is real)", which is how the log builds it (a call about an event times the event's p, `condition_on_event`).
+- **A logged serve the test flags is never "Serve detected":** the card says "Serve not seen" and "The first hit
+  logged, at 0:03, looks like the return; the serve wasn't seen". On three demo clips (shot_018, shot_020,
+  kuwait_shot_003) the same test also finds a serve before the rally log starts; there "the serve wasn't seen" would
+  be false, so the value is "Serve not in the log", and the ⓘ names that serve. The log's verdict on the hit stays in
+  the ⓘ with its number, and not on the card: a verdict on a return means nothing to a viewer.
+- **Two cases the brief does not name:** a logged serve the test could not check (its bounce before the clip, or no
+  line; none on the current pages) is "Serve logged", not "detected"; a serve only the test found, with no logged
+  serve (none on the current pages), is "Serve not in the log" with "Not judged".
+- **Rally 3's second serve:** the ⓘ adds "A serve at 0:10 (Near team, left) is also found by its own bounce, but the
+  rally log has it only as a hit, so it isn't judged." The card itself still reads the log's serve, the first one at
+  0:02 (item 1), because the log's serve is the one its checks judged.
+- **The serve's record in the ⓘ:** "none of the serve's 8 scored calls (its four checks and its verdict) was made at
+  0.90; what they found likely was right 5 of 8 times", from docs/results/eval.md and README section 7 (the frozen
+  calls; version 1.1 has "the same" for the serve in docs/results/eval_v1_1.md).
+- **Tests:** checkSummary's serve check moved to the new words: `checkServeCard` reads events.json on its own (the
+  log's serve, its own-bounce line, its verdict) and checks the value, the time first, the verdict line, the
+  leaning's number in the ⓘ, a leaning never as called and "Called" only at 0.90 or above. Three mutants (a leaning
+  shown as called, "Serve detected" on a hit that looks like the return, the leaning's number dropped from the ⓘ)
+  each fail it (`data/scratch_t/mutants_t.py serve`).
