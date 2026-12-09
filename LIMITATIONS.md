@@ -19,6 +19,33 @@ flights" switches show everything that was hidden.
 
 ## Known failures
 
+### 2026-12-09 (session T): a clear-looking point is still only "Likely", and can lean to the team that lost
+
+- **What the page shows:** a leaning reads "Likely" ("Far team won the point · Likely · Fell on the hitter's side";
+  "Likely in" for a bounce), and its number is no longer on the card's face. It is in the card's ⓘ, or the feed
+  message's tooltip, in plain words: for a point, "the chance that all of them are real", where "them" are the
+  contacts the reading rests on, each named with its time. Before, "Leans · 0.17" read as "17% sure the far team
+  won". The number is the chance that every contact the rule multiplies is real, not how likely the winner is.
+  Advanced keeps the raw numbers.
+- **Why a point that looks clear to a person is not called:** the rule multiplies the p of each contact it reads,
+  and the contact finder gives real contacts low p, because it still logs contacts that aren't real (on the 5
+  labelled dev rallies, 6 of the 19 logged hits and 9 of the 19 logged floor contacts have no labelled contact,
+  `docs/point_diagnosis_s.md`). Two contacts at 0.3 to 0.6 multiply to 0.1 to 0.35, far below 0.90.
+- **The sample match, rallies 3 and 4** (`docs/point_diagnosis_t.md`): both lean to the team that lost. On rally 3
+  the far smash's bounce on the near side falls in a track gap (0:15.08 to 0:15.38), so the near fence at 0:15.52
+  reads as "fence before the floor" and the point leans to the near team (0.27 x 0.43 = 0.12). On rally 4 the ball
+  falling past the near right player is logged as her hit (0:23.36, the path does not change) just before the far
+  team's lob bounces (0:23.46), which reads as "fell on the hitter's side" (0.24 x 0.57 = 0.13). The far team's two
+  bounces that ended the point are in a track gap (0:23.92 to 0:25.19; weak WASB peaks, none kept).
+- **Rally 3's serve card reads the first serve:** the rally log starts at the first serve (0:02, a fault into the
+  net by eye, its landing in a track gap), so the card says "Serve detected · 0:02", then "Good or fault: Can't tell:
+  didn't see where it landed". The second serve at 0:10 is found by the page's own-bounce test but is in the log only
+  as a hit; the ⓘ names it, and it is not judged. The rally log has no notion of a second serve.
+- **Affects:** every point and in/out call on the page and in the app (all are leanings or Can't tell).
+- **Status:** open. Version 2's fixes: TrackNetV3 in WASB's gaps (the deciding bounces of rallies 3 and 4 are in
+  gaps), contacts typed from the whole-rally fit (the phantom hit on rally 4), and more labelled rallies to
+  calibrate P(real).
+
 ### 2026-12-08 (session S): version 1.3's point call reads padel's rules, but not what the ball track never had
 
 - **What version 1.3 reads** (`padel.events.calls_v1_3`, beside version 1.1, which stays the page's and the app's

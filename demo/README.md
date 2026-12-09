@@ -4,10 +4,14 @@ A static page: pick a match or a rally, watch it with the pipeline's overlay
 (court lines, ball trail, player boxes with names), follow its events in the
 live feed beside the video (session Q: each appears when the video reaches
 it; click one to jump there), see a match's results on top (a scoreboard per
-team with called, leans and Can't tell kept apart, and a strip of every
-rally), read who won each rally (session S: the point card names the team,
-"Leans · 0.17 · Double bounce, near side", with the chain the rule read in its
-ⓘ), and read the players' cards with their trust flags. Plain HTML, CSS and
+team with "Called", "Likely" and "Can't tell" kept apart, and a strip of every
+rally), read who won each rally (session T: the point card says who won
+first, "Far team won the point", then "Likely · Double bounce, near side"; its
+ⓘ names the contacts the reading rests on and gives its number in plain
+words), read the serve card (session T: what was seen first, "Serve detected ·
+0:02 · Near team, left", then "Good or fault: ..."), and open the players'
+cards with their trust flags (session T: behind one row, "Players: how each
+one played", closed until clicked). Plain HTML, CSS and
 JavaScript: no build step, no CDN, no framework.
 
 **Everything shown is precomputed output of the frozen pipeline (commit
@@ -15,8 +19,9 @@ JavaScript: no build step, no CDN, no framework.
 shots ("eval: never tuned on", listed first) and three dev shots. Calls
 carry confidences calibrated on dev rallies and abstain under 0.90, which
 on these clips is every call; the badge shows the logged confidence and the
-leaning ("abstained 0.42, leans IN"); the page says it short ("Leans in ·
-0.42", "Called only at 0.90 or above"). The eval scores are in the README's
+leaning ("abstained 0.42, leans IN"); the page says it short ("Likely in",
+its number in the feed message's tooltip; "Called only at 0.90 or above").
+A called answer keeps its number ("In · 0.94"). The eval scores are in the README's
 results and `docs/results/eval.md`; the page's footer links to them.
 
 Sample matches (session Q): `matches/index.json` names each, and
