@@ -1332,7 +1332,7 @@ Not built; the pipeline stays frozen. In order:
    with the net and the walls as hard limits, so no flight can pass under
    the tape or behind the glass; expect depth errors of 0.2 to 0.5 m instead
    of about 0.8 m along the camera's line of sight. A preview on one dev
-   rally (session I, [docs/v2_preview.md](docs/v2_preview.md), not scored):
+   rally (session I, [docs/v2_preview.md](v2_preview.md), not scored):
    it recovers a simulated rally's heights within 0.13 m, and on dev shot 32
    draws 583 frames of physically valid path against today's 154. But its
    reprojection RMS doubles (5.3 to 10.1 px), because the rally log misses

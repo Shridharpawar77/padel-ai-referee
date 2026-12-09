@@ -6,7 +6,9 @@ confidence calibrated on the dev rallies, no call below 0.90 and the frame it re
 metrics**, each flagged for how far it can be trusted. It finds the live play among the broadcast's cuts and replays,
 fits the court for every shot, tracks the four players and the ball, logs every bounce and hit, and makes the calls.
 Measured on hand-labelled rallies it never tuned on, it is a contact proposer with an honest abstain, not
-yet a referee: the numbers are below, and what fails is in [LIMITATIONS.md](LIMITATIONS.md). Not an official referee.
+yet a referee: the numbers are below, and what fails is in [LIMITATIONS.md](docs/LIMITATIONS.md). Not an official referee.
+
+Limitations: [docs/LIMITATIONS.md](docs/LIMITATIONS.md) · Sources and licences: [docs/SOURCES.md](docs/SOURCES.md)
 
 ## Start here
 
@@ -27,7 +29,7 @@ yet a referee: the numbers are below, and what fails is in [LIMITATIONS.md](LIMI
 | Calls made at the 0.90 threshold (it abstains below) | 0 of 8; answered by their leaning, 5 of 8 right | [eval.md](docs/results/eval.md) |
 | Who won the point, version 1.1 (a fix after the freeze, not a clean held-out test) | none called at 0.90; leans right on 6 of 12, no call on 5 | [eval_v1_1.md](docs/results/eval_v1_1.md) |
 | Who won the point, version 1.3 (padel's rules on the contacts that are real; session S, beside 1.1, which stays the default; not a clean held-out test: the eval endings were looked at by eye first) | none called at 0.90 (it cannot reach 0.90 on these contacts); leans right on 6 of 12, wrong on 1, no call on 5, as 1.1 (1.0: leans right on 4, wrong on 8) | [eval_v1_3.md](docs/results/eval_v1_3.md), [point_calls_v1_3.md](docs/point_calls_v1_3.md) |
-| The serve | 3 of the 6 logged serves on the demo clips are a later shot or the return, and the review labels share the mistake on both eval clips: the eval serve figures are softer than they look | [LIMITATIONS.md](LIMITATIONS.md), 2026-12-06 and 2026-12-08 |
+| The serve | 3 of the 6 logged serves on the demo clips are a later shot or the return, and the review labels share the mistake on both eval clips: the eval serve figures are softer than they look | [LIMITATIONS.md](docs/LIMITATIONS.md), 2026-12-06 and 2026-12-08 |
 
 95% intervals bootstrap over rallies. 94 bounces the pipeline missed were added to the labels on a second look, so
 recall counts them ([section 6](#6-how-the-labelled-set-was-made)). The page's tags show version 1.1's calls; every
@@ -41,9 +43,9 @@ other number is the frozen pipeline's. More in [section 7](#7-results-in-short).
 | The hand-labelled eval set | `docs/labels/eval/` (14 rallies from alternate 2-minute blocks, never tuned on); dev in `docs/labels/dev/` (5); how they were made: [section 6](#6-how-the-labelled-set-was-made), about 4 hours of labelling |
 | The script that scores against it | `src/scripts/score_eval.py` (the command above; [section 2](#2-reproduce-the-numbers-in-a-minute)) |
 | Weights, or a download step | `src/scripts/download.py` ([section 1](#1-set-up-about-10-minutes)); no weights in git |
-| LIMITATIONS.md | [LIMITATIONS.md](LIMITATIONS.md): every known failure and assumption, dated |
+| LIMITATIONS.md | [docs/LIMITATIONS.md](docs/LIMITATIONS.md): every known failure and assumption, dated |
 | The deck | [docs/deck.pdf](docs/deck.pdf) |
-| Sources and licences | [SOURCES.md](SOURCES.md) and [Credits](#credits) below |
+| Sources and licences | [docs/SOURCES.md](docs/SOURCES.md) and [Credits](#credits) below |
 
 ## 1. Set up (about 10 minutes)
 
@@ -80,7 +82,7 @@ python3.10 -m venv .venv
 | TransNetV2 (PyTorch port), shot cuts | inside the `transnetv2-pytorch` wheel | `a313d0b3bebfa9a71914b375bfdf918a30b5c3b1e6be51972d35dd8078b442de` |
 
 The full hashes, links and licences are in `src/scripts/download.py` and
-[SOURCES.md](SOURCES.md). The video and the weights are never committed.
+[SOURCES.md](docs/SOURCES.md). The video and the weights are never committed.
 `--app` fetches only the weights the app loads; `--skip-video` everything
 but the video. The video comes from YouTube with yt-dlp, and YouTube does not
 offer it in every country (refused from India on 7 Dec; LIMITATIONS.md): the
@@ -439,7 +441,7 @@ Two folders: `src/` holds everything that runs, `docs/` everything to read or ch
 
 ```
 padel-ai-referee/
-├── README.md  LIMITATIONS.md  SOURCES.md  CLAUDE.md   what to read first; the tool configs sit beside them
+├── README.md     what to read first; the tool configs sit beside it (pyproject.toml, requirements*, Dockerfile)
 ├── src/
 │   ├── padel/        the pipeline: shots, court, players, ball, events, scouting, evaluation, display
 │   ├── scripts/      one entry point per stage, the scorers, the app (app.py), the review and demo builders
@@ -451,6 +453,8 @@ padel-ai-referee/
 │   ├── tests/        pytest, synthetic data only
 │   └── third_party/  TrackNetV3 and WASB-SBDT, pinned git submodules
 └── docs/             the deck, the decisions log, session reports, results and figures
+    ├── LIMITATIONS.md  every known failure and assumption, dated
+    ├── SOURCES.md      every model, dataset, video and package, with its link and licence
     ├── labels/       the hand labels: dev/ (tuning and calibration), eval/ (scored, never tuned on)
     └── outputs/      the frozen rally logs: v1_0/ (the frozen pipeline, what the scorer reads), v1_1/, v1_3/, v1_4/
 ```
@@ -459,15 +463,16 @@ padel-ai-referee/
 export) and are not in the repo. `src/padel/paths.py` names every folder above for the code. The dated reports in
 `docs/` (and the frozen files) keep the paths of their day, from before the move on 9 Dec: `scripts/` is now
 `src/scripts/`, `results/` is `docs/outputs/v1_0/`, `labels/` is `docs/labels/` (the full list: `MOVED` in
-`src/padel/paths.py`).
+`src/padel/paths.py`). `LIMITATIONS.md` and `SOURCES.md` moved into `docs/` the same day; where code comments and
+reports name them, they mean these two.
 
-More: [LIMITATIONS.md](LIMITATIONS.md), [SOURCES.md](SOURCES.md),
+More: [docs/LIMITATIONS.md](docs/LIMITATIONS.md), [docs/SOURCES.md](docs/SOURCES.md),
 [docs/results/](docs/results/), [docs/decisions.md](docs/decisions.md).
 
 ## Credits
 
 Every model, dataset and video this project uses, with its source and licence (the full list, with versions and
-hashes: [SOURCES.md](SOURCES.md)). The hosted app is a free, non-commercial demo.
+hashes: [SOURCES.md](docs/SOURCES.md)). The hosted app is a free, non-commercial demo.
 
 | What | Used for | Source | Licence |
 | --- | --- | --- | --- |
