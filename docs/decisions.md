@@ -2715,3 +2715,21 @@ call, probability, threshold or count changes. Every page-data file stays byte-i
   cards lean to the team that lost (rally 3 near, rally 4 far). The tables say so plainly. Nothing is changed for
   it: the brief keeps every call as it is tonight, and the fixes are version 2's (the deciding contacts are in track
   gaps, and rally 4's leaning also rests on a phantom hit).
+
+### Item 2: the players as a drop-down
+
+- **A native details element** (`<details id="players">`), closed on load, its summary the row with the title
+  "Players: how each one played" and a chevron that turns when open. No script: the browser opens and closes it on
+  a click, a tap or Enter, and screen readers announce it as expandable. The cards inside are session S's,
+  unchanged.
+- **It keeps the person's choice across rallies:** opened on one rally, it stays open when another rally of the page
+  is opened (the page swaps the clip without reloading). A section that closed itself on every rally would make a
+  person reopen it each time.
+- **go_live.py is unchanged:** its page check reads the cards' text (`#scouting`'s textContent), which a closed
+  details element still holds, so it passes without opening the section.
+- **Tests:** `checkCards` (tests/js/demo_page.js) finds the section closed, opens it as a person would, checks what
+  it checked before and closes it. New: `test_the_players_section_is_closed_on_load_and_its_title_row_opens_it`
+  (tests/test_demo_page.py) reads index.html: a details element with no "open", its first child the summary with
+  the title, and the cards' containers inside. The node page test has no browser, so clicks and Enter are checked in
+  headless Chrome (`data/scratch_t/players_toggle.py`): closed on load (no card visible), open after one click (every
+  card visible), closed after another, open after Enter, at 1280 x 800 and 390 x 844, with no console error.

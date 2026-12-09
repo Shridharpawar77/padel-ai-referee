@@ -211,11 +211,14 @@
       </div>
     </section>
 
-    <section class="block" aria-labelledby="scouting-heading">
-      <h2 id="scouting-heading">The players</h2>
+    <!-- Session T: the players' cards behind one row, closed on load; a click or Enter on the row opens them (a native
+         details element, so it works by keyboard and on a phone). The cards are the same as session S left them. -->
+    <details id="players" class="block players">
+      <summary class="players-summary"><h2 id="scouting-heading">Players: how each one played</h2><span
+        class="chevron" aria-hidden="true"></span></summary>
       <p id="scouting-scope" class="section-lead"></p>
       <div id="scouting" class="scouting"></div>
-    </section>
+    </details>
 
     <section id="more-rallies" class="block" aria-labelledby="more-heading">
       <h2 id="more-heading">More rallies</h2>

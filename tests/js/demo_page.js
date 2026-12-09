@@ -490,7 +490,18 @@ function cardValue(metric, value) {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
 
+// Session T: the cards sit in a details element (index.html, id "players") that starts closed; the page's script never
+// opens it, a person does. So the check finds it closed, opens it as a person would, checks the cards as before, and
+// closes it again (tests/test_demo_page.py checks the HTML: closed on load, its title row the one thing that opens it).
 function checkCards() {
+  const section = element("players");
+  assert.ok(!section.open, "the players' section is closed until a person opens it");
+  section.open = true;
+  checkCardsShown();
+  section.open = false;
+}
+
+function checkCardsShown() {
   const scouting = page("state.scouting");
   const names = Object.keys(scouting.players);
   const cards = element("scouting").children.filter((el) => (el.className || "").split(" ").includes("scout") &&

@@ -331,6 +331,16 @@ select { font: inherit; font-size: var(--fs-1); color: var(--ink); background: v
 .section-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
 .section-note { font-size: var(--fs-1); color: var(--muted); }
 
+/* Session T: the players' section as one row that opens: its title and a chevron that turns when open. */
+.players-summary { display: flex; align-items: center; gap: 14px; cursor: pointer; list-style: none;
+                   padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.players-summary::-webkit-details-marker { display: none; }
+.players-summary:hover h2 { color: var(--blue); }
+.players-summary .chevron { width: 11px; height: 11px; margin-left: auto; border-right: 2px solid var(--ink);
+                            border-bottom: 2px solid var(--ink); transform: rotate(45deg); transition: transform 0.15s; }
+.players[open] > .players-summary { border-bottom-color: transparent; margin-bottom: 8px; }
+.players[open] > .players-summary .chevron { transform: rotate(-135deg); }
+
 /* Scouting: one card per player (session P's, back in session S). */
 .section-lead { color: var(--body); max-width: 60em; margin-bottom: 20px; }
 .scouting { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }

@@ -34,6 +34,22 @@ def test_index_loads_the_script_and_styles_that_exist():
             assert (DEMO / name).exists(), name
 
 
+def test_the_players_section_is_closed_on_load_and_its_title_row_opens_it():
+    """Session T: the players' cards behind one row. The section is a native details element with no "open" attribute
+    (closed on load), whose first child is its summary: the row with the section's title and the chevron, which a
+    click or Enter toggles in every browser. The cards' containers are inside it (no details is nested in it)."""
+    html = (DEMO / "index.html").read_text()
+    start = re.search(r'<details id="players"([^>]*)>', html)
+    assert start, "the players' section is a details element"
+    assert "open" not in start.group(1), "closed on load"
+    body = html[start.end():html.index("</details>", start.end())]
+    assert body.lstrip().startswith("<summary"), "its first child is the row that opens it"
+    summary = body[:body.index("</summary>")]
+    assert " ".join(re.sub(r"<[^>]+>", " ", summary).split()) == "Players: how each one played"
+    for name in ("scouting-heading", "scouting-scope", "scouting"):
+        assert f'id="{name}"' in body, name
+
+
 def test_every_clip_file_the_page_fetches_exists_and_parses():
     assert clips(), "clips.json lists no clip"
     for clip in clips():
