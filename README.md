@@ -29,6 +29,7 @@ Limitations: [docs/LIMITATIONS.md](docs/LIMITATIONS.md) · Sources and licences:
 | Calls made at the 0.90 threshold (it abstains below) | 0 of 8; answered by their leaning, 5 of 8 right | [eval.md](docs/results/eval.md) |
 | Who won the point, version 1.1 (a fix after the freeze, not a clean held-out test) | none called at 0.90; leans right on 6 of 12, no call on 5 | [eval_v1_1.md](docs/results/eval_v1_1.md) |
 | Who won the point, version 1.3 (padel's rules on the contacts that are real; session S, beside 1.1, which stays the default; not a clean held-out test: the eval endings were looked at by eye first) | none called at 0.90 (it cannot reach 0.90 on these contacts); leans right on 6 of 12, wrong on 1, no call on 5, as 1.1 (1.0: leans right on 4, wrong on 8) | [eval_v1_3.md](docs/results/eval_v1_3.md), [point_calls_v1_3.md](docs/point_calls_v1_3.md) |
+| Version 1.4: TrackNetV3 fills the gaps in WASB's ball track (session U; dev only, not the default, not on the page or in the app) | no eval score: it stopped on dev, where the bounce tags would gain 5 right and 8 false | [dev_v1_4.md](docs/results/dev_v1_4.md) |
 | The serve | 3 of the 6 logged serves on the demo clips are a later shot or the return, and the review labels share the mistake on both eval clips: the eval serve figures are softer than they look | [LIMITATIONS.md](docs/LIMITATIONS.md), 2026-12-06 and 2026-12-08 |
 
 95% intervals bootstrap over rallies. 94 bounces the pipeline missed were added to the labels on a second look, so
@@ -113,7 +114,7 @@ labels beside it). The scorer reads only committed files:
 .venv/bin/python -m pytest -q
 ```
 
-About 700 tests, about 2 minutes on the M4, all on synthetic data (rules,
+About 750 tests, about a minute on the M4, all on synthetic data (rules,
 court and camera maths, tracking, contacts, flights, the scorers, the review
 page, the demo page's JavaScript through node, the clean ball, the side
 view's physics checks, the app's checks and its court fallback). The check of
@@ -235,7 +236,7 @@ no labels. Not an official referee.
   non-commercial demo (the pose weights' licence: LIMITATIONS.md).
   [docs/GO_LIVE.md](docs/GO_LIVE.md) has the steps, one command at a time;
   [docs/DEPLOY.md](docs/DEPLOY.md) the costs, the timings and two other
-  hosts. The link is under "Start here" once it is live.
+  hosts. It is not hosted for this review ("Live app:" under "Start here").
 
 ## 6. How the labelled set was made
 
@@ -328,6 +329,13 @@ endings by eye before version 1.3 was written ([point_calls_v1_3.md](docs/point_
 clips its owner judged is an eval rally). Version 1.3 reads padel's rules (FIP's numbers) on the contacts that are
 real, with P(real) calibrated on dev, so it can never reach 0.90 on these contacts.
 
+**Version 1.4 (session U, after the freeze; dev only, not the default, not on the page or in the app).** TrackNetV3
+fills the gaps in WASB's ball track (`src/scripts/ball_v1_4.py`; the 5 dev rallies' logs are in `docs/outputs/v1_4/`).
+On the 5 labelled dev rallies the track covers 77% of the rally frames instead of 56%, and 35 of 42 labelled bounces
+reach it instead of 26. But the unchanged contact stage turns the extra track into 5 more right bounce tags and 8 false
+ones, so it failed its third dev check and has no eval score ([dev_v1_4.md](docs/results/dev_v1_4.md)). It was
+decided on dev only; nothing was tuned on eval.
+
 First score, on labels with no missed bounce: asserted precision 72%
 (13/18), recall 13% (13/97) asserted and 58% (56/97) every candidate
 ([eval_first_labels.md](docs/results/eval_first_labels.md)); its in/out
@@ -408,13 +416,14 @@ from the pixels, because most contacts are missing from the log); ball
 tracking by whole flight pieces, with a mirror test for glass reflections;
 WASB fine-tuned on our own padel frames; TrackNetV3 as a second opinion
 only where WASB's track has a gap (it had a peak at 93 of the 94 bounces the
-pipeline missed, but runs at 5.6 fps against WASB's 34.5); lighter models,
+pipeline missed, but runs at 5.6 fps against WASB's 34.5; version 1.4 tried
+this on dev, above: the contact stage must first be refitted on the filled tracks); lighter models,
 since pose and player detection take 78% of the run time (pose every other
 frame on the GPU would save about 45 of 116 minutes, by session E's
 estimate, and smaller models such as RTMPose-t and RF-DETR Nano could save
 more; each measured on dev before it is adopted); and fresh labels from
-other matches to score it. (The hosted app this list once planned is built:
-section 5.) How points end without a double bounce, sound and the players'
+other matches to score it. (The hosted app this list once planned is built,
+but not hosted for this review: section 5.) How points end without a double bounce, sound and the players'
 reactions are later ideas too, measured but not used (LIMITATIONS.md,
 2026-12-08).
 
@@ -460,7 +469,10 @@ padel-ai-referee/
 ```
 
 `data/`, `weights/` and `dist/` are created on your machine (the video, the weights, run outputs and the site
-export) and are not in the repo. `src/padel/paths.py` names every folder above for the code. The dated reports in
+export) and are not in the repo. In `docs/outputs/`, `v1_0/` holds the frozen pipeline's rally logs (what the
+scorer reads), `v1_1/` the logs with version 1.1's calls (the default: the page and the app), `v1_3/` the logs with
+version 1.3's point call beside it, and `v1_4/` the 5 dev rallies' logs with TrackNetV3 in WASB's gaps (dev only, no
+eval score; section 7). `src/padel/paths.py` names every folder above for the code. The dated reports in
 `docs/` (and the frozen files) keep the paths of their day, from before the move on 9 Dec: `scripts/` is now
 `src/scripts/`, `results/` is `docs/outputs/v1_0/`, `labels/` is `docs/labels/` (the full list: `MOVED` in
 `src/padel/paths.py`). `LIMITATIONS.md` and `SOURCES.md` moved into `docs/` the same day; where code comments and
@@ -472,7 +484,7 @@ More: [docs/LIMITATIONS.md](docs/LIMITATIONS.md), [docs/SOURCES.md](docs/SOURCES
 ## Credits
 
 Every model, dataset and video this project uses, with its source and licence (the full list, with versions and
-hashes: [SOURCES.md](docs/SOURCES.md)). The hosted app is a free, non-commercial demo.
+hashes: [SOURCES.md](docs/SOURCES.md)). The app, when hosted, is a free, non-commercial demo.
 
 | What | Used for | Source | Licence |
 | --- | --- | --- | --- |
@@ -491,14 +503,9 @@ hashes: [SOURCES.md](docs/SOURCES.md)). The hosted app is a free, non-commercial
 
 ## Submitting
 
-The order after the last repo session (docs/final_report_P.md, "Left for me"): deploy the app
-(`~/.venvs/modal/bin/modal deploy src/deploy/modal_app.py`), run `src/scripts/go_live.py <the app's link>` (it checks the
-live app, puts its link in the README and the page, and re-exports the site), upload `dist/site/` to Cloudflare Pages,
-export the deck as a PDF, then put the page's link and the deck in place in one step:
-
-```bash
-~/.venvs/padel-cv/bin/python src/scripts/final_links.py --page https://<project>.pages.dev --deck ~/Downloads/deck.pdf
-```
-
-It writes the link into "Live page:" above, copies the PDF to `docs/deck.pdf`, checks that both links answer and
-commits; `--dry-run` shows what it would do. Then `git push origin main`, and make the repository public.
+Done on 9 Dec: the page's link is under "Live page:" above and the deck is [docs/deck.pdf](docs/deck.pdf). The app is
+not hosted for this review. To host it later, deploy it (`~/.venvs/modal/bin/modal deploy src/deploy/modal_app.py`),
+then run `src/scripts/go_live.py <the app's link>` (it checks the live app, puts its link in the README and the page,
+and re-exports the site); [docs/GO_LIVE.md](docs/GO_LIVE.md) has the steps. Session V's fix for the hosted app's run
+videos (`c002036`) is in the code and goes live with that deploy. Then `git push origin main`, and make the
+repository public.

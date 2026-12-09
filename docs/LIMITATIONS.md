@@ -19,6 +19,34 @@ flights" switches show everything that was hidden.
 
 ## Known failures
 
+### 2026-12-09 (session U, added by Y): filling WASB's gaps with TrackNetV3 adds as many false bounces as real ones
+
+- **What:** version 1.4 fills the gaps in WASB's ball track with TrackNetV3's peaks (`padel.ball.gap_fill`,
+  `src/scripts/ball_v1_4.py`). It puts more of the ball and more labelled bounces in the track: on the 5 labelled dev
+  rallies the track covers 76.9% of the rally frames instead of 55.8%, and 35 of 42 labelled bounces reach it instead
+  of 26; 35 of 40 filled points drawn at random are on the ball by eye (1 off, 4 can't tell). But the contact finder
+  and the contact model, fitted on WASB-only tracks, turn the extra far-side track into about as many false bounces
+  as real ones: the bounce tags would gain 5 labelled floor bounces and 8 tags with no labelled bounce near them. On
+  dev the asserted bounces drop from 4 of 5 right to 2 of 5. So better ball tracking alone does not improve the calls.
+- **Also:** the fill's reflection gate does not re-run the behind-wall test on filled points.
+- **Evidence:** `docs/results/dev_v1_4.md`, `docs/results/dev_v1_4.json`, `docs/final_report_U.md`; the crop sheet
+  `docs/figures/filled_points_dev_v1_4.jpg`. The 5 dev logs are in `docs/outputs/v1_4/`.
+- **Affects:** nothing a visitor sees. Version 1.4 is not the default, not on the page and not in the app.
+- **Status:** stopped on dev by the rule set before it was measured (its third check failed on both tries), so it has
+  no eval score. Decided on dev only; nothing was tuned on eval. A next version would refit the contact stage on
+  filled tracks.
+
+### 2026-12-09 (session V, added by Y): the hosted app's run videos answered 500 on Modal (fixed in the code, not deployed)
+
+- **What:** on Modal, a run's video answered HTTP 500 before sending any bytes, so the cards drew and the video panel
+  stayed black. `copy_to_container` in `src/deploy/modal_app.py` compared a resolved path with the mount path as
+  written; where the mount resolves elsewhere that raised `ValueError`. The local app was not affected.
+- **Evidence:** `docs/final_report_V.md` (curl against the hosted app, and the same failure reproduced locally with a
+  runs folder reached through a link).
+- **Status:** fixed in the code (`c002036`, with a test), not deployed: the app is not hosted for this review and runs
+  locally (`src/scripts/app.py`). A separate symptom stays open: go_live's sample check found a sample's video not
+  ready after its seek, most likely buffering over a slow connection, not how the video is served (same report).
+
 ### 2026-12-09 (session T): a clear-looking point is still only "Likely", and can lean to the team that lost
 
 - **What the page shows:** a leaning reads "Likely" ("Far team won the point · Likely · Fell on the hitter's side";
@@ -616,6 +644,9 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   every call that needs the bounce.
 - **Status:** open; the pipeline is frozen. WASB was chosen without a
   labelled bake-off (CLAUDE.md); "Next" puts TrackNetV3 back in.
+  *2026-12-09 (session U, added by Y):* tried on dev as version 1.4: the bounces reach the track, but the contact
+  stage then adds as many false bounces as real ones, so the ball stage is no longer where most dev bounces are lost
+  (Known failures, 2026-12-09).
 
 ### 2026-12-03 (session F): the side view's speed and height rest on first-order uncertainties
 
@@ -1345,6 +1376,8 @@ Not built; the pipeline stays frozen. In order:
    had a peak at 93 of the 94 eval bounces the pipeline missed (session F),
    and running it only in the gaps keeps most of WASB's speed (TrackNetV3
    5.6 fps, WASB 34.5 fps).
+   *2026-12-09 (session U, added by Y):* built and stopped on dev as version 1.4 (Known failures, 2026-12-09); it
+   needs the contact stage refitted on filled tracks first.
 6. **Lighter models:** pose and player detection take 78% of the run time
    (session E's timing). Pose every other frame on the GPU would save about
    45 of 116 minutes (session E's estimate), and smaller models (RTMPose-t,
@@ -1355,6 +1388,8 @@ Not built; the pipeline stays frozen. In order:
    *2026-12-08 (session P):* built as the web app (sessions M to O; docs/DEPLOY.md), not deployed yet; its
    hosted mode takes YouTube video links too (parts up to 60 s), and whether YouTube answers it is checked
    on deploy day (the YouTube entry under Known failures).
+   *2026-12-09 (added by Y):* it was running on Modal when session V checked it (docs/final_report_V.md), but it is not hosted
+   for this review; it runs locally with `src/scripts/app.py`.
 8. **Fresh labels from other matches** to score all of it: the Rotterdam
    eval rallies have now been looked at too often to judge a new version.
 
