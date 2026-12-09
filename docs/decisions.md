@@ -2802,3 +2802,15 @@ call, probability, threshold or count changes. Every page-data file stays byte-i
   number back on the face, the number dropped from the ⓘ, the feed's leaning shown as called or with its number, the
   scoreboard saying "Leans", a block's leaning shown as called) each fail the test (`data/scratch_t/mutants_t.py`, 13
   mutants with item 3's three).
+
+### Item 5: export, checks, stills
+
+- **The local app's sweep used a copy of the 3-minute run without its 913 MB source video** (data/scratch_t/runs_local/):
+  the run page reads only its page data and state, and data/scratch_s/ may not be written to (the app writes run
+  states). The hosted app ran on its own folder (data/scratch_t/runs_hosted/), which go_live's dry run filled.
+- **The report's "before" words were read from the previous site in a browser** (dist/site_before_t, served on 8011),
+  not written from memory, so the before-and-after tables quote both pages.
+- **Two hosted page loads had a poster still reset** while go_live's run fit was busy in the background; both pages
+  loaded again with no error. Reported as is.
+- **The stills open each card's ⓘ** (rally 3's point and serve), so the deck shows the plain words that replaced the
+  number on the card's face.
