@@ -88,8 +88,9 @@ const KIND_COLOURS = { bounce: "#ff6ec7", hit: BALL_COLOUR, wall: "#00d4ff", ser
                        other: "#9e9e9e" };
 
 // Session O: the page in plain words. Players are named by where they play in this rally (from the overlay's slots),
-// events by what happened, and each call by the referee's own rule: called at 0.90 or above ("In, 0.94"), else its
-// leaning ("Leans in, not called (0.72)"), or "Can't tell" with no leaning. The numbers are the data's, unchanged.
+// events by what happened, and each call by the referee's own rule: called at 0.90 or above ("In · 0.94"), else its
+// leaning, which session T words as "Likely in" (its number in a tooltip or an ⓘ), or "Can't tell" with no leaning.
+// The numbers are the data's, unchanged.
 const SIDE_WORDS = { near: "Near", far: "Far" };
 const SURFACE_WHAT = { floor: "Bounce", racket: "Hit", glass: "Off the glass", mesh: "Off the fence", net: "Net",
                        player: "Off a player", other: "Unclear contact" };
@@ -459,7 +460,7 @@ function liveBadges(frame) {
 
 // The header says once, for every line, that the leanings are uncalibrated.
 function panelHeader() {
-  return state.events.calibrated ? "Event log" : "Event log · leanings uncalibrated";
+  return state.events.calibrated ? "Event log" : "Event log · uncalibrated";
 }
 
 // The live stats line at the top of the feed (session Q; before, at the top of the video's event panel):
@@ -1971,16 +1972,31 @@ function confidenceText(call) {
   return call.confidence.toFixed(2);
 }
 
-// A call in the referee's words, said short (session Q): "In · 0.94" when called (0.90 or above); "Leans in · 0.72"
-// below that; "Can't tell" with no leaning. The page says once, beside the feed and on the cards, "Called only at 0.90
-// or above" (CALLED_RULE).
+// A call in the referee's words, said short (session Q): "In · 0.94" when called (0.90 or above); "Can't tell" with no
+// leaning. Session T: a leaning is "Likely in", with no number beside it: a number there read as how sure the answer
+// is, which it is not (it is the chance that the event is real and has that answer). The number is in the feed
+// message's tooltip (leaningNumbers) and in the cards' ⓘ; Advanced keeps the raw text. The page says once, beside the
+// feed, "Called only at 0.90 or above" (CALLED_RULE).
 const CALLED_RULE = "Called only at 0.90 or above";
 
 function callPhrase(call) {
   if (call.decision !== "abstain") {
     return `${DECISION_WORDS[call.decision] || capital(call.decision)} · ${confidenceText(call)}`;
   }
-  return call.leaning ? `Leans ${LEAN_WORDS[call.leaning] || call.leaning} · ${confidenceText(call)}` : "Can't tell";
+  return call.leaning ? `Likely ${LEAN_WORDS[call.leaning] || call.leaning}` : "Can't tell";
+}
+
+// Session T: a row's leanings with their numbers in plain words, for its feed message's tooltip: "In or out: likely
+// in; 0.57 is the chance that it happened and is in". The point's: the chance that every contact it rests on is real.
+function leaningNumbers(row) {
+  return row.calls.filter((call) => call.decision === "abstain" && call.leaning).map((call) => {
+    if (call.kind === "rally_outcome") {
+      return `Likely: ${confidenceText(call)} is the chance that every contact the point rests on is real`;
+    }
+    const word = LEAN_WORDS[call.leaning] || call.leaning;
+    return `${CHECK_WORDS[call.kind] || "In or out"}: likely ${word}; ${confidenceText(call)} is the chance that ` +
+      `it happened and is ${word}`;
+  }).join(". ");
 }
 
 function callNote(call) {
@@ -2041,7 +2057,8 @@ function placeWords(row) {
 
 function eventWhere(row) {
   if (row.event === "outcome") {
-    return pointWords(row)[0];          // session S: the team the point goes to, or "Can't tell"
+    const team = pointWords(row)[0];    // session S: the team the point goes to, or "Can't tell"
+    return team === "Can't tell" ? team : `${team} won`;   // session T: who won, first
   }
   if (row.who) {
     return personName(row.who);
@@ -2060,7 +2077,7 @@ function notInLog(row) {
 }
 
 // Session P: the words drawn on the video, the event list's own. A row's line: what happened, who or where, and its
-// call ("Bounce · Near side, left · Leans in, not called (0.57)"), and "not in the rally log" for a row the log
+// call ("Bounce · Near side, left · Likely in", session T's words), and "not in the rally log" for a row the log
 // leaves out. The list's "Likely it happened (p)" is left off the video to keep its lines short (the data's badges
 // never had it).
 function panelText(row) {
@@ -2095,7 +2112,7 @@ function plainServeLine(text) {
     const open = rest.match(/^p ([\d.]+), no call \(([\d.]+) < [\d.]+\)$/);
     if (open) {
       const p = Number(open[1]);
-      return p === 0.5 ? "can't tell" : `leans ${p > 0.5 ? "yes" : "no"} · ${open[2]}`;
+      return p === 0.5 ? "can't tell" : `likely ${p > 0.5 ? "yes" : "no"}`;     // session T: its number in the tooltip
     }
     return rest === "not seen" ? "can't tell (not seen)" : rest;
   };
@@ -2141,7 +2158,7 @@ function plainBadgeCall(text) {
   }
   match = text.match(/^abstained ([\d.]+), leans (.+)$/);
   if (match) {
-    return `leans ${LEAN_WORDS[match[2].toLowerCase()] || match[2].toLowerCase()} · ${match[1]}`;
+    return `likely ${LEAN_WORDS[match[2].toLowerCase()] || match[2].toLowerCase()}`;   // session T: as callPhrase
   }
   match = text.match(/^abstained ([\d.]+)$/);
   if (match) {
@@ -2212,7 +2229,8 @@ function feedItem(row) {
   item.dataset.surface = row.surface || "";
   const button = element("button", "ev-button");
   button.type = "button";
-  button.title = [row.calls.length ? "" : sureText(row), notInLog(row) ? "Not scored" : ""].filter(Boolean).join(" · ");
+  button.title = [row.calls.length ? leaningNumbers(row) : sureText(row), notInLog(row) ? "Not scored" : ""]
+    .filter(Boolean).join(" · ");
   const body = element("span", "ev-body");
   const parts = [["ev-what", eventWhat(row)], ["ev-where", eventWhere(row)],
                  ["ev-call", row.calls.length ? rowCallText(row) : ""]].filter(([, text]) => text);
@@ -2488,12 +2506,14 @@ function rallyColour(rally) {
   return rally.verdict === "called" ? colour : tint(colour, LEAN_TINT_ALPHA);
 }
 
-// The block's tooltip: "Rally 3 · 0:17 · Leans dark shirts · 0.17"; "... · no clip page" for a rally without one.
+// The block's tooltip: "Rally 3 · 0:17 · Likely won by dark shirts" (session T: a leaning's number is in the rally's own
+// point card), "Rally 3 · 0:17 · Called for dark shirts · 0.94"; "... · no clip page" for a rally without one.
 function rallyWords(rally, number) {
-  const how = rally.call && rally.call.decision !== "abstain" ? "Called for" : "Leans";
   const who = rally.verdict === "side" ? `${rally.side} side (team not named)` :
     rally.team ? TEAM_WORDS[rally.team].toLowerCase() : "";
-  const call = rally.verdict === "cant" ? "Can't tell" : `${how} ${who} · ${confidenceText(rally.call)}`;
+  const called = rally.call && rally.call.decision !== "abstain";
+  const call = rally.verdict === "cant" ? "Can't tell" : called ? `Called for ${who} · ${confidenceText(rally.call)}` :
+    `Likely won by ${who}`;
   return `Rally ${number} · ${clock(rally.seconds)} · ${call}${rally.clip ? "" : " · no clip page"}`;
 }
 
@@ -2505,8 +2525,8 @@ function teamName(letter) {
   return name;
 }
 
-// The scoreboard: one row per team (called, leans), "Can't tell" under them; each column's swatch is the strip's colour
-// for it, so the strip needs no legend.
+// The scoreboard: one row per team (called, likely), "Can't tell" under them; each column's swatch is the strip's colour
+// for it, so the strip needs no legend. Session T: "Likely" for the points it only leans on, as everywhere on the page.
 function scoreboard(summary) {
   const board = element("div", "scoreboard");
   const head = (words, kind) => {
@@ -2514,20 +2534,21 @@ function scoreboard(summary) {
     cell.append(element("span", `sb-key ${kind}`), words);
     return cell;
   };
-  board.append(element("span", "sb-corner"), head("Called", "called"), head("Leans", "leans"));
+  board.append(element("span", "sb-corner"), head("Called", "called"), head("Likely", "leans"));
   for (const letter of ["A", "B"]) {
     board.append(teamName(letter), element("span", "sb-num called", String(summary.score[letter].called)),
                  element("span", "sb-num leans", String(summary.score[letter].leans)));
   }
   const cant = element("p", "sb-cant");
   cant.append(element("span", "sb-key cant"), "Can't tell ", element("strong", "sb-num cant", String(summary.score.cant)));
-  const info = infoTip(`${CALLED_RULE}. A leaning is not a point, so the numbers are never added into one score.`);
+  const info = infoTip(`${CALLED_RULE}. A likely winner is not a called point, so the numbers are never added into ` +
+    "one score.");
   cant.append(info);
   board.append(cant);
   if (summary.score.side) {           // a run's rallies without a clip page: the side is called or leaned to, no team
     const side = element("p", "sb-cant");
     side.append(element("span", "sb-key side"), "Team not named ", element("strong", "sb-num side",
-      String(summary.score.side)), infoTip("The referee calls or leans to a side on these rallies, but the app cuts a " +
+      String(summary.score.side)), infoTip("The referee calls a side, or finds one likely, on these rallies, but the app cuts a " +
       "clip page only for a run's longest rallies, and only a page names the team on each side."));
     board.append(side);
   }
@@ -2623,10 +2644,10 @@ function renderMatchView() {
 
 // ------------------------------------------------------------ the point, said plainly (session S)
 // Who won, from the rally log's own point call (events.json's rallies[].outcome, in the default calls version): the
-// team by its side (its colour dot is its shirts); "Called · 0.94" at 0.90 or above, "Leans · 0.17" below, or "Can't
-// tell" with the piece that was not seen; the rule in a few words; and, in the card's ⓘ, the chain the rule read: the
-// last hit, by whom, then each contact and where it was. Version 1.1's rule is named from its end reason and its
-// deciding contact's surface; version 1.3's evidence carries its own words.
+// team by its side (its colour dot is its shirts); "Called" at 0.90 or above, "Likely" below (session T: who won first,
+// the number in the card's ⓘ in plain words), or "Can't tell" with the piece that was not seen; the rule in a few
+// words. Version 1.1's rule is named from its end reason and its deciding contact's surface; version 1.3's evidence
+// carries its own words.
 const POINT_RULE_WORDS = { double_bounce: "Double bounce, {side} side", net: "Into the net",
                            own_floor: "Fell on the hitter's side", own_fence: "Hit their own fence",
                            wall_first: "Hit their {wall} before bouncing", mesh_dead: "Off the fence after its bounce",
@@ -2664,7 +2685,7 @@ function pointWords(row) {
     return ["Can't tell", call ? capital(callNote(call)) : "No point call in the log"];
   }
   const log = rallyLogOf(state.events, row);
-  const verdict = `${call.decision !== "abstain" ? "Called" : "Leans"} · ${confidenceText(call)}`;
+  const verdict = call.decision !== "abstain" ? "Called" : "Likely";
   return [`${SIDE_WORDS[side]} team`, log && log.outcome ? `${verdict} · ${pointRuleWords(log)}` : verdict];
 }
 
@@ -2804,8 +2825,9 @@ function serveSummary() {
   const at = clock(serve.frame / state.clip.fps);
   const test = ownBounceTest(state.events.serve_block);
   if (test === "return") {
-    const judged = verdict ? `The rally log takes that hit as its serve: ${serveVerdictWords(verdict).toLowerCase()}. ` +
-      serveNumberWords(verdict) : "";
+    const judged = !verdict ? "" : verdict.decision === "abstain" && !verdict.leaning ?
+      `The rally log takes that hit as its serve: ${serveVerdictWords(verdict).toLowerCase()}.` :
+      `The rally log takes that hit as its serve: ${serveVerdictWords(verdict).toLowerCase()}. ${serveNumberWords(verdict)}`;
     return [found.length ? "Serve not in the log" : "Serve not seen",
             `The first hit logged, at ${at}, looks like the return${found.length ? "" : "; the serve wasn't seen"}`, null,
             ["The ball came over the net just before that hit.", ...foundServeWords(found), judged].filter(Boolean)
@@ -2832,11 +2854,58 @@ function pointSummary() {
   if (!call) {
     return ["Can't tell", "No point call in the log", null, ""];
   }
-  // Session S: the team, then the call or the leaning and the rule; the chain in the ⓘ.
+  // Session S: the team, then the call or the leaning and the rule. Session T: "Far team won the point", and the ⓘ
+  // says in plain words what the reading rests on and how sure it is.
   const [team, line] = pointWords(outcome);
   const side = team === "Can't tell" ? null : team.split(" ")[0].toLowerCase();
-  const chain = pointChain(outcome);
-  return [team, line, side, `${chain ? `${chain}. ` : ""}${CALLED_RULE}.`];
+  return [team === "Can't tell" ? team : `${team} won the point`, line, side, pointTip(outcome, call)];
+}
+
+// Session T: the point's ⓘ. The rule; the contacts the reading rests on, with their times; the chance that all of them
+// are real, which is the call's confidence (version 1.1 multiplies their p, and for a double bounce P(side) too); why
+// it is low; and how often the likely winner was right. With no leaning, the chain the rule read (session S).
+const POINT_RULE = "We call a point only when we are at least 90% sure.";
+// From docs/point_diagnosis_s.md ("Who hit and where it landed"): on the 5 labelled dev rallies, 6 of the 19 logged
+// hits and 9 of the 19 logged floor contacts have no labelled contact.
+const FALSE_CONTACTS = "on the labelled dev rallies, 6 of 19 logged hits and 9 of 19 logged floor contacts";
+// From docs/results/eval_v1_1.md (version 1.1, the page's default): eval, 6 of its 7 leanings right; dev, 1 of its 3.
+const POINT_RECORD = "On the labelled rallies, the likely winner was right 7 of 10 times.";
+
+function pointTip(row, call) {
+  const log = rallyLogOf(state.events, row);
+  const evidence = (log && log.outcome && log.outcome.evidence) || {};
+  const frames = evidence.chain ? evidence.chain.map((c) => c.frame) : evidence.contact_frames || [];
+  const contacts = frames.map((frame) => log.events.find((e) => e.type === "contact" && e.frame === frame))
+    .filter(Boolean);
+  if ((call.decision === "abstain" && !call.leaning) || !contacts.length) {
+    const chain = pointChain(row);
+    return chain ? `${POINT_RULE} ${chain}.` : POINT_RULE;
+  }
+  const at = (frame) => clock((frame - state.events.source_start_frame) / state.clip.fps);
+  const sides = evidence.end_reason === "double_bounce" ? " and on their side of the net" : "";
+  const chance = `The chance that all of them are real${sides} is ${confidenceText(call)}`;
+  const count = `${contacts.length} ${contacts.length === 1 ? "contact" : "contacts"}`;
+  const rests = `This reading rests on ${count}: ${listWords(contacts.map((e) => contactPhrase(e, at)))}.`;
+  if (call.decision !== "abstain") {
+    return `${POINT_RULE} ${rests} ${chance}.`;
+  }
+  return `${POINT_RULE} ${rests} ${chance}, because the contact finder still logs some that aren't real ` +
+    `(${FALSE_CONTACTS}). ${POINT_RECORD}`;
+}
+
+// A rally-log contact in a few words: "a hit by Far team, right, at 0:14", "a bounce on the near side at 0:15", "the
+// ball off the fence on the near side at 0:15".
+function contactPhrase(e, at) {
+  const side = e.side ? ` on the ${e.side} side` : "";
+  const what = { racket: `a hit by ${slotName(e.player_slot)},`, floor: `a bounce${side}`,
+                 glass: `the ball off the glass${side}`, mesh: `the ball off the fence${side}`, net: "the net",
+                 player: `the ball hitting ${slotName(e.player_slot)},` }[e.surface] || `a contact${side}`;
+  return `${what} at ${at(e.frame)}`;
+}
+
+// "a", "a and b", "a, b and c".
+function listWords(items) {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
 // The rally log's counts at its last step (events.json's rally_stats, counted when the page data were built).
@@ -2869,10 +2938,17 @@ function bouncesSummary() {
   const called = ["in", "out"].map((d) => [d, count((c) => c.decision === d)]).filter(([, n]) => n)
     .map(([d, n]) => `${n} ${d}`);
   const leans = ["in", "out"].map((d) => [d, count((c) => c.decision === "abstain" && c.leaning === d)])
-    .filter(([, n]) => n).map(([d, n]) => `${n} ${n === 1 ? "leans" : "lean"} ${d}`);
+    .filter(([, n]) => n).map(([d, n]) => `${n} likely ${d}`);
   return [String(total), [called.length ? `Called ${called.join(", ")}` : "None called", ...leans].join(" · "), null,
-          `Floor bounces. ${CALLED_RULE}.`];
+          `Floor bounces. ${IN_OUT_RULE} ${IN_OUT_RECORD}`];
 }
+
+// Session T: the in/out's rule and its scored record, from docs/results/eval_v1_1.md ("In/out on floor bounces the
+// rally shows were in": 0 called of 31; leans in on 30 of 31).
+const IN_OUT_RULE = "We call in or out only when we are at least 90% sure; below that the page says what is likely, " +
+  "and the feed's tooltip gives its number.";
+const IN_OUT_RECORD = "On the labelled held-out rallies, of 31 floor bounces the rally shows were in, it found in " +
+  "likely on 30 and called none.";
 
 function lengthSummary() {
   const rallies = (state.events.rally_stats || { rallies: [] }).rallies;

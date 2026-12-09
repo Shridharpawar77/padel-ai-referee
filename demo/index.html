@@ -71,7 +71,7 @@
         <li><svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4 V28 M8 5 H24 L20 11 L24 17 H8"/>
           </svg><h3>Logs every call</h3><button type="button" class="info" aria-label="How it logs and calls">ⓘ<span
           class="tip">It logs every bounce, hit and wall, then applies padel's rules. A call is made only at 0.90 or
-          above; below that it shows its leaning, or "Can't tell".</span></button></li>
+          above; below that it says what is likely, or "Can't tell".</span></button></li>
       </ol>
     </section>
 
@@ -165,7 +165,8 @@
           <label class="feed-all"><input type="checkbox" id="feed-all"> Show all</label>
           <button type="button" class="info" aria-label="About the feed">ⓘ<span class="tip" role="tooltip">Each event
             appears when the video reaches it; click one to jump there. Called only at 0.90 or above; below that it
-            says how it leans, or "Can't tell". <span id="event-list-note"></span></span></button>
+            says what is likely ("Likely in"), or "Can't tell". A likely call's number is in its message's tooltip:
+            the chance that it happened and is that answer. <span id="event-list-note"></span></span></button>
         </div>
         <p class="feed-rule">Called only at 0.90 or above</p>
         <p id="feed-stats" class="feed-stats" aria-live="off"></p>
@@ -326,7 +327,8 @@
       <p class="fine">Click a row to jump to its frame. A call's confidence is calibrated on dev rallies and is its
         own confidence times the probability that its bounce or serve is real; under 0.90 it abstains.
         "abstained (confidence 0.38; leans IN, 1.00 if the event is real)" means: not sure enough to call, and if
-        the bounce is real the geometry says IN.</p>
+        the bounce is real the geometry says IN. The rest of the page says this as "Likely in", with 0.38 in the
+        message's tooltip.</p>
       <div class="table-scroll">
         <table id="events" class="small-table">
           <thead><tr><th>Time</th><th>Frame</th><th>Event</th><th>Who / where</th><th>Calls</th><th>Why</th></tr></thead>

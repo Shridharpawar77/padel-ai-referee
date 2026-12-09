@@ -110,29 +110,35 @@ const clockOf = (seconds) => `${Math.floor(Math.floor(seconds) / 60)}:${String(M
 const descendants = (el) => [el, ...el.children.filter((kid) => typeof kid === "object").flatMap(descendants)];
 const findClass = (el, name) => descendants(el).find((d) => (d.className || "").split(" ").includes(name));
 
-// A call in the referee's words: its confidence with the answer when called; below 0.90 its leaning with the
-// confidence; "Can't tell" with no leaning. A list never shows a call the data did not make. Session Q: said short,
-// "In · 0.94" and "Leans in · 0.57" (before: "In, 0.94" and "Leans in, not called (0.57)"); the same values checked.
+// A call in the referee's words: its confidence with the answer when called; below 0.90 its leaning; "Can't tell" with
+// no leaning. A list never shows a call the data did not make. Session Q: said short, "In · 0.94" and "Leans in · 0.57".
+// Session T: a leaning is "Likely in", with no number beside it (the number is in the message's tooltip).
 function checkCallWords(call, text) {
   const p = call.confidence.toFixed(2);
-  const leans = new RegExp(`Leans [^·:]+ · ${p.replace(".", "\\.")}`, "i");
+  const likely = /Likely [^·:]+/i;
+  const withNumber = new RegExp(`Likely [^·:]+ · ${p.replace(".", "\\.")}`, "i");
   if (call.decision !== "abstain") {
-    assert.ok(text.includes(` · ${p}`) && !leans.test(text), `called ${call.kind} ${p} in "${text}"`);
+    assert.ok(text.includes(` · ${p}`) && !likely.test(text), `called ${call.kind} ${p} in "${text}"`);
   } else if (call.leaning) {
-    assert.ok(leans.test(text), `leaning ${call.kind} in "${text}"`);
+    assert.ok(likely.test(text) && !withNumber.test(text), `leaning ${call.kind}, no number beside it, in "${text}"`);
+    assert.ok(!/Leans/i.test(text), `never "Leans" beside "Likely": "${text}"`);
   } else {
     assert.ok(text.includes("Can't tell"), `no leaning ${call.kind} in "${text}"`);
   }
 }
 
 // Session S: the point said plainly, read here from the clip's events.json file (its rally log's point call),
-// independently of the page: the team it goes to, "Called · p" at 0.90 or above or "Leans · p" below (a leaning is
-// never shown as called), the rule in its words (version 1.1's end reasons; version 1.3's own words), and the clip
-// frame of its deciding contact; "Can't tell" with the piece that was not seen when there is no leaning.
+// independently of the page: the team it goes to, "Called" at 0.90 or above or "Likely" below (session T: no number on
+// the face; a leaning is never shown as called), the rule in its words (version 1.1's end reasons; version 1.3's own
+// words), and the clip frame of its deciding contact; "Can't tell" with the piece that was not seen when there is no
+// leaning.
 const POINT_RULES = { double_bounce: "Double bounce, LOSER side", net: "Into the net",
                       own_floor: "Fell on the hitter's side", own_fence: "Hit their own fence",
                       wall_first: "Hit their WALL before bouncing", mesh_dead: "Off the fence after its bounce",
                       player_hit: "Hit a player" };
+
+// "Far team" + " won": who won; "Can't tell" stays as it is.
+const wonWords = (team, suffix) => (team === "Can't tell" ? team : `${team}${suffix}`);
 
 function expectedPoint(clip) {
   const events = readDemo(`${clip.base || ""}data/${clip.id}/events.json`);
@@ -148,9 +154,10 @@ function expectedPoint(clip) {
   const loser = ev.winner_if_called === "near" ? "far" : "near";
   const rule = ev.calls_version === "1.3" ? ev.rule :
     POINT_RULES[reason].replace("LOSER", loser).replace("WALL", deciding.surface === "glass" ? "glass" : "fence");
-  const verdict = out.decision !== "abstain" ? "Called" : "Leans";
+  const verdict = out.decision !== "abstain" ? "Called" : "Likely";
   return { team: `${ev.winner_if_called === "near" ? "Near" : "Far"} team`, called: out.decision !== "abstain",
-           line: `${verdict} · ${out.confidence.toFixed(2)} · ${rule}`, frame: ev.frame - events.source_start_frame };
+           line: `${verdict} · ${rule}`, frame: ev.frame - events.source_start_frame,
+           confidence: out.confidence.toFixed(2), contacts: (ev.chain || ev.contact_frames || []).length };
 }
 
 // The event list beside the video: one item per listed row, in order, with its event and surface, its time (m:ss)
@@ -166,7 +173,7 @@ function checkEventList(rows, fps) {
     assert.strictEqual(findClass(item, "ev-time").textContent, clockOf(row.frame / fps), `item ${k}: its time`);
     if (row.event === "outcome") {
       const want = expectedPoint(page("state.clip"));
-      assert.strictEqual(findClass(item, "ev-where").textContent, want.team, "the point: its team");
+      assert.strictEqual(findClass(item, "ev-where").textContent, wonWords(want.team, " won"), "the point: who won");
       assert.strictEqual(findClass(item, "ev-call").textContent, want.line, "the point: its call and rule");
       if (want.frame !== null && want.frame >= 0 && want.frame < page("state.clip.n_frames")) {
         assert.strictEqual(row.frame, want.frame, "the point at its deciding contact's time");
@@ -253,7 +260,7 @@ function checkDrawnWords(tagged, items) {
     const calls = row.event === "serve" ? row.calls.filter((call) => call.kind === "serve") : row.calls;
     if (row.event === "outcome") {                          // session S: the point in its own words
       const want = expectedPoint(page("state.clip"));
-      assert.strictEqual(words, `Point · ${want.team} · ${want.line}`, "the point drawn in the list's words");
+      assert.strictEqual(words, `Point · ${wonWords(want.team, " won")} · ${want.line}`, "the point drawn as listed");
     } else {
       calls.forEach((call) => checkCallWords(call, words));
     }
@@ -311,11 +318,23 @@ function checkSummary() {
   assert.strictEqual(element("sum-length-value").textContent, clockOf(seconds));
   // Session S: the point card names the team (or "Can't tell"), then the call or the leaning and the rule; its ⓘ
   // gives the chain, from the last hit.
+  // Session T: who won first ("Far team won the point"), then "Likely" or "Called" and the rule, no number on the face;
+  // the ⓘ names the contacts the reading rests on and gives the number in plain words.
   const want = expectedPoint(page("state.clip"));
-  assert.strictEqual(element("sum-point-value").textContent, want.team, "the point card: its team");
+  const tip = element("sum-point-tip").textContent;
+  assert.strictEqual(element("sum-point-value").textContent, wonWords(want.team, " won the point"), "the point card");
   assert.strictEqual(element("sum-point-note").textContent, want.line, "the point card: its call and rule");
   assert.ok(want.called || !element("sum-point-note").textContent.startsWith("Called"), "a leaning never as called");
-  assert.match(element("sum-point-tip").textContent, /^(Last hit: [^;]+, \d+:\d\d|No hit seen)/, "the chain");
+  assert.ok(!want.called || Number(want.confidence) >= 0.9, "called only at 0.90 or above");
+  assert.ok(!want.confidence || !element("sum-point-note").textContent.includes(want.confidence), "no number on its face");
+  assert.ok(tip.startsWith("We call a point only when we are at least 90% sure."), `"${tip}"`);
+  if (want.team === "Can't tell") {
+    assert.match(tip, /sure\. (Last hit: [^;]+, \d+:\d\d|No hit seen)/, "the chain");
+  } else {
+    assert.ok(tip.includes(`rests on ${want.contacts} contact`), `the contacts it rests on: "${tip}"`);
+    assert.ok(tip.includes(` is ${want.confidence}`), `the number in the ⓘ: "${tip}"`);
+    assert.ok(want.called || tip.includes("right 7 of 10 times"), "the likely winner's record");
+  }
   checkServeCard(events, page("state.clip.fps"));
 }
 
@@ -480,6 +499,23 @@ async function checkMatch(title, clips, log = null) {
     assert.strictEqual(el.dataset.verdict, want.verdict);
     assert.strictEqual(el.style.flexGrow, String(want.seconds), `${title} block ${k + 1}: as wide as the rally is long`);
     assert.strictEqual(findClass(el, "strip-number").textContent, String(k + 1));
+  });
+  // Session T: the scoreboard says "Called" and "Likely", never "Leans"; a block's tooltip says "Called for ... · p"
+  // only for a called point (0.90 or above), "Likely won by ..." for a leaning, "Can't tell" otherwise.
+  const heads = descendants(block).filter((d) => (d.className || "").split(" ").includes("sb-head"));
+  assert.strictEqual(JSON.stringify(heads.map((h) => h.children.filter((k) => typeof k === "string").join(""))),
+                     JSON.stringify(["Called", "Likely"]), `${title}: the scoreboard's heads`);
+  strip.forEach((el, k) => {
+    const want = expected[k];
+    const words = el.title.split(" · ").slice(2).join(" · ");
+    if (want.verdict === "called") {
+      assert.ok(words.startsWith("Called for ") && rallies[k].call.confidence >= 0.9, `${title} block ${k + 1}: "${words}"`);
+    } else if (want.verdict === "cant") {
+      assert.ok(words.startsWith("Can't tell"), `${title} block ${k + 1}: "${words}"`);
+    } else {
+      assert.ok(words.startsWith("Likely won by ") && !/\d\.\d\d/.test(words), `${title} block ${k + 1}: "${words}"`);
+    }
+    assert.ok(!/Leans/.test(el.title), `${title} block ${k + 1}: never "Leans"`);
   });
   const count = (team, verdict) => expected.filter((r) => r.team === team && r.verdict === verdict).length;
   const numbers = descendants(block).filter((d) => (d.className || "").split(" ").includes("sb-num")).map((d) => d.textContent);

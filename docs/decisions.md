@@ -2761,3 +2761,44 @@ call, probability, threshold or count changes. Every page-data file stays byte-i
   leaning's number in the ⓘ, a leaning never as called and "Called" only at 0.90 or above. Three mutants (a leaning
   shown as called, "Serve detected" on a hit that looks like the return, the leaning's number dropped from the ⓘ)
   each fail it (`data/scratch_t/mutants_t.py serve`).
+
+### Item 4: the point card says who won first
+
+- **Who won first, then how sure, then the rule:** "● Far team won the point", then "Likely · Fell on the hitter's
+  side", "Called · Double bounce, near side" (0.90 or above) or "Can't tell" with the missing piece, as before. The
+  feed's point message and the video's tag say "Point · Far team won · Likely · …".
+- **"Likely" is the one word for a leaning**, on the point and serve cards, the in/out of a bounce ("Likely in"), the
+  bounces card ("4 likely in"), the feed, the video's tag, the serve's lines ("Hit below the waist: likely yes"), the
+  match view's scoreboard ("Called / Likely", "Can't tell" under them), its block tooltips ("Likely won by dark
+  shirts") and its ⓘ, the feed's ⓘ and the front page's "Logs every call". Advanced's "About the calls" quotes the
+  raw log ("abstained (confidence 0.38; leans IN, …)"), because Advanced keeps the raw text; one sentence there now
+  says the rest of the page writes that as "Likely in".
+- **No number beside a leaning, anywhere on the page's face.** The brief moves the point's number into the ⓘ. The
+  same misreading applies to a bounce ("Likely in · 0.22" reads as "likely in, 22% sure"), so a leaning's number is
+  never beside its word: it is in the card's ⓘ, or in the feed message's tooltip in plain words ("In or out: likely
+  in; 0.56 is the chance that it happened and is in"). A called answer keeps its number ("In · 0.94"): at 0.90 or
+  above it reads correctly. On a phone the tooltip does not show; Advanced's table has every number.
+- **The point's ⓘ, as the brief words it:** "We call a point only when we are at least 90% sure. This reading rests on
+  2 contacts: a hit by Far team, right, at 0:14 and the ball off the fence on the near side at 0:15. The chance that
+  all of them are real is 0.12, because the contact finder still logs some that aren't real (on the labelled dev
+  rallies, 6 of 19 logged hits and 9 of 19 logged floor contacts). On the labelled rallies, the likely winner was
+  right 7 of 10 times." The contacts are the ones the rule multiplies (version 1.1's evidence `contact_frames`;
+  version 1.3's `chain`); for a double bounce the sentence adds "and on their side of the net", because version 1.1
+  multiplies P(side) too. A called point would drop "because …" and the record. With no leaning, the ⓘ gives the
+  rule and session S's chain ("Last hit: Near team, right, 0:26").
+- **The figures, checked in the repo before use:** 7 of 10 is version 1.1's leanings on the labelled rallies,
+  docs/results/eval_v1_1.md (eval: 6 of its 7 leanings right; dev: 1 of its 3); 6 of 19 and 9 of 19 are
+  docs/point_diagnosis_s.md's count of logged hits and floor contacts with no labelled contact on the 5 labelled dev
+  rallies; the in/out's "of 31 floor bounces the rally shows were in, it found in likely on 30 and called none" is
+  docs/results/eval_v1_1.md; the serve's 5 of 8 is docs/results/eval.md and README section 7. Each constant names
+  its file in a comment in demo/app.js.
+- **Tests moved to the new words** (tests/js/demo_page.js): `checkCallWords` (a leaning is "Likely …" with no number
+  beside it, never "Leans"; a called answer keeps its number), `expectedPoint` and the point checks in
+  `checkEventList`, `checkDrawnWords` and `checkSummary` ("Far team won the point", "Likely · rule", no number on the
+  face, the ⓘ naming the contacts and their number and the record), and new match-view word checks in `checkMatch`
+  (the heads "Called" and "Likely"; a block says "Called for … · p" only for a called point at 0.90 or above,
+  "Likely won by …" with no number for a leaning, never "Leans"). The checks that a leaning is never shown as called
+  and that "Called" needs 0.90 stay. Session S's four point mutants, on today's lines, plus six new ones (a leaning's
+  number back on the face, the number dropped from the ⓘ, the feed's leaning shown as called or with its number, the
+  scoreboard saying "Leans", a block's leaning shown as called) each fail the test (`data/scratch_t/mutants_t.py`, 13
+  mutants with item 3's three).
