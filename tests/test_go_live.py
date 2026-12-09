@@ -98,3 +98,10 @@ def test_one_line_says_whether_youtube_answers_the_hosted_app_and_never_stops_it
     monkeypatch.setattr(go_live, "request", answer(502, {"error": "YouTube refused this link: Sign in to confirm"}))
     assert go_live.youtube_line("http://app") == ("YouTube refused the hosted app: YouTube refused this link: Sign in "
                                                   "to confirm")
+
+
+def test_a_status_without_a_state_keeps_the_run_followed(monkeypatch):
+    answers = iter([{}, {"state": "queued"}, {"state": "done", "done": []}])     # a status with no state first
+    monkeypatch.setattr(go_live, "get_json", lambda url: next(answers))
+    monkeypatch.setattr(go_live, "POLL_S", 0)
+    assert go_live.follow("https://x.modal.run", "0123456789abcdef")["state"] == "done"

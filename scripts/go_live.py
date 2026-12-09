@@ -353,7 +353,9 @@ def follow(link: str, job_id: str) -> dict:
     print(f"  the run: {link}/run/{job_id}/", flush=True)
     while time.time() - started < RUN_TIMEOUT_S:
         status = get_json(f"{link}/api/status/{job_id}")
-        now = status["state"] if status["state"] != "running" else status.get("stage")
+        if "state" not in status:
+            print("  status without a state:", str(status)[:200], flush=True)
+        now = status.get("state", "waiting") if status.get("state", "waiting") != "running" else status.get("stage")
         if now != where:                          # waiting, the rewrite, the pipeline, its end
             print(f"  {time.time() - started:5.0f} s  {now}", flush=True)
             where = now
@@ -362,7 +364,7 @@ def follow(link: str, job_id: str) -> dict:
                 seen.add(name)
                 print(f"  {time.time() - started:5.0f} s  done: {name} ({status['stage_seconds'][name]} s)",
                       flush=True)
-        if status["state"] not in ("queued", "running"):
+        if status.get("state", "waiting") not in ("waiting", "queued", "running"):   # no state yet: keep waiting
             return {**status, "followed_s": round(time.time() - started)}
         time.sleep(POLL_S)
     return get_json(f"{link}/api/status/{job_id}")
