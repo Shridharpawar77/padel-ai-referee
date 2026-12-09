@@ -10,7 +10,7 @@ yet a referee: the numbers are below, and what fails is in [LIMITATIONS.md](LIMI
 
 ## Start here
 
-- **Live page:** LIVE_PAGE_URL (the demo: 8 rallies with the overlay, the event log and the scouting; precomputed, no login)
+- **Live page:** https://padel-ai-referee.shridharpawar77.workers.dev (the demo: 8 rallies with the overlay, the event log and the scouting; precomputed, no login)
 - **Live app:** not hosted for this review; it runs locally with scripts/app.py (run the AI referee on your own clip or a YouTube link, up to 60 s; [section 5](#5-try-it-on-your-own-video))
 - **Deck (PDF):** [docs/deck.pdf](docs/deck.pdf)
 
