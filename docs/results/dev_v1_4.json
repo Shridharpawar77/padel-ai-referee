@@ -1,0 +1,2803 @@
+{
+ "meta": {
+  "code_commit": "3ca0fabc4d0de3e27ac4c93334d46fe7e3d4bdc5+dirty",
+  "created_utc": "2026-12-09T05:29:18Z",
+  "labels": {
+   "path": "labels/dev/rallies.json",
+   "sha256": "77c657f27b2e0de66d71b645ab7ceb56d276b50faeea9844ba0dfc77564a345d"
+  },
+  "rallies_dir": "data/v1_4/score_dev_rallies",
+  "predicted_logs": 46,
+  "rejected_logs": [],
+  "unfinished_labelled_rallies": 0,
+  "threshold": 0.9,
+  "added_contacts": 22,
+  "speed": "**End to end over the timed stages: 4.0 fps** (250 ms per frame), dominated by pose and player detection. Shot detection and the court fit are not included (not timed).",
+  "prediction_meta": {
+   "code_commit": "e89f7c5c6872eb60ae87942ae4d1de8647685316",
+   "created_utc": "2026-12-03T11:31:10Z",
+   "models": [
+    {
+     "name": "TransNetV2 (transnetv2-pytorch port)",
+     "version": "1.0.5",
+     "weights": "transnetv2-pytorch-weights.pth",
+     "weights_sha256": "a313d0b3bebfa9a71914b375bfdf918a30b5c3b1e6be51972d35dd8078b442de"
+    },
+    {
+     "name": "open_clip ViT-B-32",
+     "version": "laion2b_s34b_b79k",
+     "weights": "open_clip_model.safetensors",
+     "weights_sha256": "ac4f8c4b88af6d963118cbf40ad93176d092abbedfcb752601ae1866352656e6"
+    },
+    {
+     "name": "RF-DETR Small (COCO)",
+     "version": "rfdetr 1.12.1",
+     "weights": "rf-detr-small.pth",
+     "weights_sha256": "d81979a9213a2109345158ce9232668df4c1ae52e9b8db3f2ec0a8cbad959b33"
+    },
+    {
+     "name": "RTMPose-m body7 (ONNX)",
+     "version": "rtmlib 0.0.16, onnxruntime 1.23.2 CPU",
+     "weights": "end2end.onnx",
+     "weights_sha256": "5c0a4bf67953e6d2ac43ce15e77dc9d5d354ae18430a47d2c5963a7bc5683e3c"
+    },
+    {
+     "name": "wasb_tennis",
+     "version": "WASB-SBDT 923462c, HRNet, tennis weights",
+     "weights": "wasb_tennis_best.pth.tar",
+     "weights_sha256": "9d391239ab10c733f8e5bfadf16ab72838e7a8ebc88e8ae2038501c03d42b4bb"
+    }
+   ],
+   "ball_model": "wasb_tennis",
+   "calibration": "fitted on dev rallies",
+   "starts_mid_rally": true,
+   "cut_before_end": true,
+   "serve": "not seen: the rally starts mid-point",
+   "not_serve_reasons": [
+    "483: no bounce before the hit",
+    "509: hit not seen low (ball 0.9498830431018117, hips 0.5283340711089455)",
+    "537: no bounce before the hit",
+    "587: no bounce before the hit",
+    "642: bounce not beside the server's feet",
+    "959: bounce not beside the server's feet",
+    "986: no bounce before the hit"
+   ],
+   "split": "dev"
+  }
+ },
+ "rallies": {
+  "labelled_rallies": 5,
+  "matched": 5,
+  "missed": 0,
+  "start_error_frames": {
+   "n": 5,
+   "median": 1.0,
+   "mean": 12.4
+  },
+  "end_error_frames": {
+   "n": 0,
+   "median": null,
+   "mean": null
+  }
+ },
+ "report": {
+  "label_counts": {
+   "rallies": 5,
+   "serves": 5,
+   "bounces": {
+    "floor": 28,
+    "glass": 10,
+    "mesh": 2,
+    "net": 2
+   },
+   "unsure_other": 0,
+   "predictions_left_out_with_unsure": 0
+  },
+  "contact_decision_p": 0.5,
+  "bounces": {
+   "detection": {
+    "precision": {
+     "value": 0.4,
+     "ci95": [
+      0.0,
+      0.6667
+     ],
+     "numerator": 2,
+     "denominator": 5
+    },
+    "recall": {
+     "value": 0.047619047619047616,
+     "ci95": [
+      0.0,
+      0.1622
+     ],
+     "numerator": 2,
+     "denominator": 42
+    }
+   },
+   "per_surface": {
+    "floor": {
+     "labelled": 28,
+     "predicted": 4,
+     "precision": {
+      "value": 0.25,
+      "ci95": [
+       0.0,
+       0.5
+      ],
+      "numerator": 1,
+      "denominator": 4
+     },
+     "recall": {
+      "value": 0.03571428571428571,
+      "ci95": [
+       0.0,
+       0.1429
+      ],
+      "numerator": 1,
+      "denominator": 28
+     }
+    },
+    "glass": {
+     "labelled": 10,
+     "predicted": 0,
+     "precision": {
+      "value": null,
+      "ci95": null,
+      "numerator": 0,
+      "denominator": 0
+     },
+     "recall": {
+      "value": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "numerator": 0,
+      "denominator": 10
+     }
+    },
+    "mesh": {
+     "labelled": 2,
+     "predicted": 1,
+     "precision": {
+      "value": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "numerator": 1,
+      "denominator": 1
+     },
+     "recall": {
+      "value": 0.5,
+      "ci95": [
+       0.0,
+       1.0
+      ],
+      "numerator": 1,
+      "denominator": 2
+     }
+    },
+    "net": {
+     "labelled": 2,
+     "predicted": 0,
+     "precision": {
+      "value": null,
+      "ci95": null,
+      "numerator": 0,
+      "denominator": 0
+     },
+     "recall": {
+      "value": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "numerator": 0,
+      "denominator": 2
+     }
+    }
+   },
+   "per_half": {
+    "near": {
+     "labelled": 21,
+     "predicted": 5,
+     "precision": {
+      "value": 0.4,
+      "ci95": [
+       0.0,
+       0.6667
+      ],
+      "numerator": 2,
+      "denominator": 5
+     },
+     "recall": {
+      "value": 0.09523809523809523,
+      "ci95": [
+       0.0,
+       0.4286
+      ],
+      "numerator": 2,
+      "denominator": 21
+     }
+    },
+    "far": {
+     "labelled": 19,
+     "predicted": 0,
+     "precision": {
+      "value": null,
+      "ci95": null,
+      "numerator": 0,
+      "denominator": 0
+     },
+     "recall": {
+      "value": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "numerator": 0,
+      "denominator": 19
+     }
+    }
+   }
+  },
+  "hits": {
+   "racket": {
+    "predicted": 14,
+    "precision_lower_bound": {
+     "value": 0.5,
+     "ci95": [
+      0.0,
+      0.6842
+     ],
+     "numerator": 7,
+     "denominator": 14
+    }
+   },
+   "player": {
+    "predicted": 0,
+    "precision_lower_bound": {
+     "value": null,
+     "ci95": null,
+     "numerator": 0,
+     "denominator": 0
+    }
+   }
+  },
+  "bounces_all_candidates": {
+   "detection": {
+    "precision": {
+     "value": 0.3492063492063492,
+     "ci95": [
+      0.2727,
+      0.4186
+     ],
+     "numerator": 22,
+     "denominator": 63
+    },
+    "recall": {
+     "value": 0.5238095238095238,
+     "ci95": [
+      0.3846,
+      0.625
+     ],
+     "numerator": 22,
+     "denominator": 42
+    }
+   },
+   "per_surface": {
+    "floor": {
+     "labelled": 28,
+     "predicted": 31,
+     "precision": {
+      "value": 0.41935483870967744,
+      "ci95": [
+       0.3421,
+       0.5217
+      ],
+      "numerator": 13,
+      "denominator": 31
+     },
+     "recall": {
+      "value": 0.4642857142857143,
+      "ci95": [
+       0.3599,
+       0.5455
+      ],
+      "numerator": 13,
+      "denominator": 28
+     }
+    },
+    "glass": {
+     "labelled": 10,
+     "predicted": 18,
+     "precision": {
+      "value": 0.16666666666666666,
+      "ci95": [
+       0.0,
+       0.375
+      ],
+      "numerator": 3,
+      "denominator": 18
+     },
+     "recall": {
+      "value": 0.3,
+      "ci95": [
+       0.0,
+       0.5714
+      ],
+      "numerator": 3,
+      "denominator": 10
+     }
+    },
+    "mesh": {
+     "labelled": 2,
+     "predicted": 8,
+     "precision": {
+      "value": 0.25,
+      "ci95": [
+       0.0,
+       0.5
+      ],
+      "numerator": 2,
+      "denominator": 8
+     },
+     "recall": {
+      "value": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "numerator": 2,
+      "denominator": 2
+     }
+    },
+    "net": {
+     "labelled": 2,
+     "predicted": 6,
+     "precision": {
+      "value": 0.16666666666666666,
+      "ci95": [
+       0.0,
+       0.6667
+      ],
+      "numerator": 1,
+      "denominator": 6
+     },
+     "recall": {
+      "value": 0.5,
+      "ci95": [
+       0.0,
+       1.0
+      ],
+      "numerator": 1,
+      "denominator": 2
+     }
+    }
+   },
+   "per_half": {
+    "near": {
+     "labelled": 21,
+     "predicted": 25,
+     "precision": {
+      "value": 0.48,
+      "ci95": [
+       0.4138,
+       0.6154
+      ],
+      "numerator": 12,
+      "denominator": 25
+     },
+     "recall": {
+      "value": 0.5714285714285714,
+      "ci95": [
+       0.4667,
+       0.7333
+      ],
+      "numerator": 12,
+      "denominator": 21
+     }
+    },
+    "far": {
+     "labelled": 19,
+     "predicted": 32,
+     "precision": {
+      "value": 0.21875,
+      "ci95": [
+       0.0667,
+       0.4118
+      ],
+      "numerator": 7,
+      "denominator": 32
+     },
+     "recall": {
+      "value": 0.47368421052631576,
+      "ci95": [
+       0.3333,
+       0.6667
+      ],
+      "numerator": 9,
+      "denominator": 19
+     }
+    }
+   }
+  },
+  "hits_all_candidates": {
+   "racket": {
+    "predicted": 32,
+    "precision_lower_bound": {
+     "value": 0.40625,
+     "ci95": [
+      0.2174,
+      0.5333
+     ],
+     "numerator": 13,
+     "denominator": 32
+    }
+   },
+   "player": {
+    "predicted": 0,
+    "precision_lower_bound": {
+     "value": null,
+     "ci95": null,
+     "numerator": 0,
+     "denominator": 0
+    }
+   }
+  },
+  "calls": {
+   "below_waist": {
+    "n": 3,
+    "rallies_with_calls": 3,
+    "accuracy_on_calls_made": {
+     "value": null,
+     "ci95": null,
+     "numerator": 0,
+     "denominator": 0
+    },
+    "abstain_rate": {
+     "value": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "numerator": 3,
+     "denominator": 3
+    },
+    "accuracy_if_forced": {
+     "value": 0.3333333333333333,
+     "ci95": [
+      0.0,
+      1.0
+     ],
+     "numerator": 1,
+     "denominator": 3
+    }
+   },
+   "bounce_behind_line": {
+    "n": 3,
+    "rallies_with_calls": 3,
+    "accuracy_on_calls_made": {
+     "value": null,
+     "ci95": null,
+     "numerator": 0,
+     "denominator": 0
+    },
+    "abstain_rate": {
+     "value": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "numerator": 3,
+     "denominator": 3
+    },
+    "accuracy_if_forced": {
+     "value": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "numerator": 3,
+     "denominator": 3
+    }
+   },
+   "server_behind_line": {
+    "n": 3,
+    "rallies_with_calls": 3,
+    "accuracy_on_calls_made": {
+     "value": null,
+     "ci95": null,
+     "numerator": 0,
+     "denominator": 0
+    },
+    "abstain_rate": {
+     "value": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "numerator": 3,
+     "denominator": 3
+    },
+    "accuracy_if_forced": {
+     "value": 0.3333333333333333,
+     "ci95": [
+      0.0,
+      1.0
+     ],
+     "numerator": 1,
+     "denominator": 3
+    }
+   },
+   "lands_in_box": {
+    "n": 3,
+    "rallies_with_calls": 3,
+    "accuracy_on_calls_made": {
+     "value": null,
+     "ci95": null,
+     "numerator": 0,
+     "denominator": 0
+    },
+    "abstain_rate": {
+     "value": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "numerator": 3,
+     "denominator": 3
+    },
+    "accuracy_if_forced": {
+     "value": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "numerator": 3,
+     "denominator": 3
+    }
+   },
+   "legality": {
+    "n": 3,
+    "rallies_with_calls": 3,
+    "accuracy_on_calls_made": {
+     "value": null,
+     "ci95": null,
+     "numerator": 0,
+     "denominator": 0
+    },
+    "abstain_rate": {
+     "value": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "numerator": 3,
+     "denominator": 3
+    },
+    "accuracy_if_forced": {
+     "value": 0.6666666666666666,
+     "ci95": [
+      0.0,
+      1.0
+     ],
+     "numerator": 2,
+     "denominator": 3
+    }
+   }
+  },
+  "in_out_play_continued": {
+   "n": 12,
+   "rallies_with_calls": 5,
+   "accuracy_on_calls_made": {
+    "value": null,
+    "ci95": null,
+    "numerator": 0,
+    "denominator": 0
+   },
+   "abstain_rate": {
+    "value": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "numerator": 12,
+    "denominator": 12
+   },
+   "accuracy_if_forced": {
+    "value": 0.8333333333333334,
+    "ci95": [
+     0.5556,
+     1.0
+    ],
+    "numerator": 10,
+    "denominator": 12
+   }
+  },
+  "coverage": {
+   "below_waist": [
+    {
+     "threshold": 0.0,
+     "coverage": 1.0,
+     "accuracy": 0.3333333333333333,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.5,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.55,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.6,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.65,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.7,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.75,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.8,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.85,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.9,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.95,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 1.0,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    }
+   ],
+   "bounce_behind_line": [
+    {
+     "threshold": 0.0,
+     "coverage": 1.0,
+     "accuracy": 1.0,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.5,
+     "coverage": 0.6666666666666666,
+     "accuracy": 1.0,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.55,
+     "coverage": 0.3333333333333333,
+     "accuracy": 1.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.6,
+     "coverage": 0.3333333333333333,
+     "accuracy": 1.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.65,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.7,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.75,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.8,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.85,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.9,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.95,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 1.0,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    }
+   ],
+   "server_behind_line": [
+    {
+     "threshold": 0.0,
+     "coverage": 1.0,
+     "accuracy": 0.3333333333333333,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.5,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.55,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.6,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.65,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.7,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.75,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.8,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.85,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.9,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.95,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 1.0,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    }
+   ],
+   "lands_in_box": [
+    {
+     "threshold": 0.0,
+     "coverage": 1.0,
+     "accuracy": 1.0,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.5,
+     "coverage": 0.3333333333333333,
+     "accuracy": 1.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.55,
+     "coverage": 0.3333333333333333,
+     "accuracy": 1.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.6,
+     "coverage": 0.3333333333333333,
+     "accuracy": 1.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.65,
+     "coverage": 0.3333333333333333,
+     "accuracy": 1.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.7,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.75,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.8,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.85,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.9,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.95,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 1.0,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    }
+   ],
+   "legality": [
+    {
+     "threshold": 0.0,
+     "coverage": 1.0,
+     "accuracy": 0.6666666666666666,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.5,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.55,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.6,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.65,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.7,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.75,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.8,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.85,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.9,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.95,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 1.0,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    }
+   ],
+   "all calls": [
+    {
+     "threshold": 0.0,
+     "coverage": 1.0,
+     "accuracy": 0.6666666666666666,
+     "calls_made": 15
+    },
+    {
+     "threshold": 0.5,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.6,
+     "calls_made": 5
+    },
+    {
+     "threshold": 0.55,
+     "coverage": 0.26666666666666666,
+     "accuracy": 0.5,
+     "calls_made": 4
+    },
+    {
+     "threshold": 0.6,
+     "coverage": 0.26666666666666666,
+     "accuracy": 0.5,
+     "calls_made": 4
+    },
+    {
+     "threshold": 0.65,
+     "coverage": 0.06666666666666667,
+     "accuracy": 1.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.7,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.75,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.8,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.85,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.9,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.95,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 1.0,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    }
+   ]
+  },
+  "coverage_if_event_real": {
+   "below_waist": [
+    {
+     "threshold": 0.0,
+     "coverage": 1.0,
+     "accuracy": 0.3333333333333333,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.5,
+     "coverage": 1.0,
+     "accuracy": 0.3333333333333333,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.55,
+     "coverage": 0.6666666666666666,
+     "accuracy": 0.5,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.6,
+     "coverage": 0.3333333333333333,
+     "accuracy": 1.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.65,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.7,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.75,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.8,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.85,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.9,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 0.95,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 1.0,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    }
+   ],
+   "bounce_behind_line": [
+    {
+     "threshold": 0.0,
+     "coverage": 1.0,
+     "accuracy": 1.0,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.5,
+     "coverage": 1.0,
+     "accuracy": 1.0,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.55,
+     "coverage": 1.0,
+     "accuracy": 1.0,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.6,
+     "coverage": 1.0,
+     "accuracy": 1.0,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.65,
+     "coverage": 1.0,
+     "accuracy": 1.0,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.7,
+     "coverage": 1.0,
+     "accuracy": 1.0,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.75,
+     "coverage": 1.0,
+     "accuracy": 1.0,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.8,
+     "coverage": 0.6666666666666666,
+     "accuracy": 1.0,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.85,
+     "coverage": 0.6666666666666666,
+     "accuracy": 1.0,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.9,
+     "coverage": 0.6666666666666666,
+     "accuracy": 1.0,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.95,
+     "coverage": 0.3333333333333333,
+     "accuracy": 1.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 1.0,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    }
+   ],
+   "server_behind_line": [
+    {
+     "threshold": 0.0,
+     "coverage": 1.0,
+     "accuracy": 0.3333333333333333,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.5,
+     "coverage": 1.0,
+     "accuracy": 0.3333333333333333,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.55,
+     "coverage": 1.0,
+     "accuracy": 0.3333333333333333,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.6,
+     "coverage": 0.6666666666666666,
+     "accuracy": 0.5,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.65,
+     "coverage": 0.6666666666666666,
+     "accuracy": 0.5,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.7,
+     "coverage": 0.6666666666666666,
+     "accuracy": 0.5,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.75,
+     "coverage": 0.6666666666666666,
+     "accuracy": 0.5,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.8,
+     "coverage": 0.6666666666666666,
+     "accuracy": 0.5,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.85,
+     "coverage": 0.6666666666666666,
+     "accuracy": 0.5,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.9,
+     "coverage": 0.6666666666666666,
+     "accuracy": 0.5,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.95,
+     "coverage": 0.3333333333333333,
+     "accuracy": 1.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 1.0,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    }
+   ],
+   "lands_in_box": [
+    {
+     "threshold": 0.0,
+     "coverage": 1.0,
+     "accuracy": 1.0,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.5,
+     "coverage": 1.0,
+     "accuracy": 1.0,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.55,
+     "coverage": 0.6666666666666666,
+     "accuracy": 1.0,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.6,
+     "coverage": 0.6666666666666666,
+     "accuracy": 1.0,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.65,
+     "coverage": 0.6666666666666666,
+     "accuracy": 1.0,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.7,
+     "coverage": 0.6666666666666666,
+     "accuracy": 1.0,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.75,
+     "coverage": 0.6666666666666666,
+     "accuracy": 1.0,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.8,
+     "coverage": 0.6666666666666666,
+     "accuracy": 1.0,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.85,
+     "coverage": 0.6666666666666666,
+     "accuracy": 1.0,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.9,
+     "coverage": 0.6666666666666666,
+     "accuracy": 1.0,
+     "calls_made": 2
+    },
+    {
+     "threshold": 0.95,
+     "coverage": 0.6666666666666666,
+     "accuracy": 1.0,
+     "calls_made": 2
+    },
+    {
+     "threshold": 1.0,
+     "coverage": 0.3333333333333333,
+     "accuracy": 1.0,
+     "calls_made": 1
+    }
+   ],
+   "legality": [
+    {
+     "threshold": 0.0,
+     "coverage": 1.0,
+     "accuracy": 0.6666666666666666,
+     "calls_made": 3
+    },
+    {
+     "threshold": 0.5,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.55,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.6,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.65,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.7,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.75,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.8,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.85,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.9,
+     "coverage": 0.3333333333333333,
+     "accuracy": 0.0,
+     "calls_made": 1
+    },
+    {
+     "threshold": 0.95,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    },
+    {
+     "threshold": 1.0,
+     "coverage": 0.0,
+     "accuracy": null,
+     "calls_made": 0
+    }
+   ],
+   "all calls": [
+    {
+     "threshold": 0.0,
+     "coverage": 1.0,
+     "accuracy": 0.6666666666666666,
+     "calls_made": 15
+    },
+    {
+     "threshold": 0.5,
+     "coverage": 0.8666666666666667,
+     "accuracy": 0.6153846153846154,
+     "calls_made": 13
+    },
+    {
+     "threshold": 0.55,
+     "coverage": 0.7333333333333333,
+     "accuracy": 0.6363636363636364,
+     "calls_made": 11
+    },
+    {
+     "threshold": 0.6,
+     "coverage": 0.6,
+     "accuracy": 0.7777777777777778,
+     "calls_made": 9
+    },
+    {
+     "threshold": 0.65,
+     "coverage": 0.5333333333333333,
+     "accuracy": 0.75,
+     "calls_made": 8
+    },
+    {
+     "threshold": 0.7,
+     "coverage": 0.5333333333333333,
+     "accuracy": 0.75,
+     "calls_made": 8
+    },
+    {
+     "threshold": 0.75,
+     "coverage": 0.5333333333333333,
+     "accuracy": 0.75,
+     "calls_made": 8
+    },
+    {
+     "threshold": 0.8,
+     "coverage": 0.4666666666666667,
+     "accuracy": 0.7142857142857143,
+     "calls_made": 7
+    },
+    {
+     "threshold": 0.85,
+     "coverage": 0.4666666666666667,
+     "accuracy": 0.7142857142857143,
+     "calls_made": 7
+    },
+    {
+     "threshold": 0.9,
+     "coverage": 0.4666666666666667,
+     "accuracy": 0.7142857142857143,
+     "calls_made": 7
+    },
+    {
+     "threshold": 0.95,
+     "coverage": 0.26666666666666666,
+     "accuracy": 1.0,
+     "calls_made": 4
+    },
+    {
+     "threshold": 1.0,
+     "coverage": 0.06666666666666667,
+     "accuracy": 1.0,
+     "calls_made": 1
+    }
+   ]
+  },
+  "reliability": {
+   "below_waist": {
+    "stored": [
+     {
+      "low": 0.0,
+      "high": 0.5,
+      "n": 3,
+      "mean_confidence": 0.3518,
+      "share_right": 0.3333
+     }
+    ],
+    "if_event_real": [
+     {
+      "low": 0.5,
+      "high": 0.6,
+      "n": 2,
+      "mean_confidence": 0.5478,
+      "share_right": 0.0
+     },
+     {
+      "low": 0.6,
+      "high": 0.7,
+      "n": 1,
+      "mean_confidence": 0.6021,
+      "share_right": 1.0
+     }
+    ]
+   },
+   "bounce_behind_line": {
+    "stored": [
+     {
+      "low": 0.0,
+      "high": 0.5,
+      "n": 1,
+      "mean_confidence": 0.4697,
+      "share_right": 1.0
+     },
+     {
+      "low": 0.5,
+      "high": 0.6,
+      "n": 1,
+      "mean_confidence": 0.5168,
+      "share_right": 1.0
+     },
+     {
+      "low": 0.6,
+      "high": 0.7,
+      "n": 1,
+      "mean_confidence": 0.6465,
+      "share_right": 1.0
+     }
+    ],
+    "if_event_real": [
+     {
+      "low": 0.7,
+      "high": 0.8,
+      "n": 1,
+      "mean_confidence": 0.7802,
+      "share_right": 1.0
+     },
+     {
+      "low": 0.9,
+      "high": 1.0,
+      "n": 2,
+      "mean_confidence": 0.9516,
+      "share_right": 1.0
+     }
+    ]
+   },
+   "server_behind_line": {
+    "stored": [
+     {
+      "low": 0.0,
+      "high": 0.5,
+      "n": 2,
+      "mean_confidence": 0.4467,
+      "share_right": 0.5
+     },
+     {
+      "low": 0.6,
+      "high": 0.7,
+      "n": 1,
+      "mean_confidence": 0.6209,
+      "share_right": 0.0
+     }
+    ],
+    "if_event_real": [
+     {
+      "low": 0.5,
+      "high": 0.6,
+      "n": 1,
+      "mean_confidence": 0.5922,
+      "share_right": 0.0
+     },
+     {
+      "low": 0.9,
+      "high": 1.0,
+      "n": 2,
+      "mean_confidence": 0.9686,
+      "share_right": 0.5
+     }
+    ]
+   },
+   "lands_in_box": {
+    "stored": [
+     {
+      "low": 0.0,
+      "high": 0.5,
+      "n": 2,
+      "mean_confidence": 0.2366,
+      "share_right": 1.0
+     },
+     {
+      "low": 0.6,
+      "high": 0.7,
+      "n": 1,
+      "mean_confidence": 0.6624,
+      "share_right": 1.0
+     }
+    ],
+    "if_event_real": [
+     {
+      "low": 0.5,
+      "high": 0.6,
+      "n": 1,
+      "mean_confidence": 0.5,
+      "share_right": 1.0
+     },
+     {
+      "low": 0.9,
+      "high": 1.0,
+      "n": 2,
+      "mean_confidence": 0.9991,
+      "share_right": 1.0
+     }
+    ]
+   },
+   "legality": {
+    "stored": [
+     {
+      "low": 0.0,
+      "high": 0.5,
+      "n": 2,
+      "mean_confidence": 0.0,
+      "share_right": 1.0
+     },
+     {
+      "low": 0.6,
+      "high": 0.7,
+      "n": 1,
+      "mean_confidence": 0.6209,
+      "share_right": 0.0
+     }
+    ],
+    "if_event_real": [
+     {
+      "low": 0.0,
+      "high": 0.5,
+      "n": 2,
+      "mean_confidence": 0.0,
+      "share_right": 1.0
+     },
+     {
+      "low": 0.9,
+      "high": 1.0,
+      "n": 1,
+      "mean_confidence": 0.9374,
+      "share_right": 0.0
+     }
+    ]
+   }
+  },
+  "bootstrap": {
+   "draws": 2000,
+   "seed": 0,
+   "unit": "labelled rally"
+  }
+ },
+ "first_labels": {
+  "contacts_left_out": 22,
+  "label_counts": {
+   "rallies": 5,
+   "serves": 5,
+   "bounces": {
+    "floor": 10,
+    "glass": 8,
+    "mesh": 2,
+    "net": 0
+   },
+   "unsure_other": 0,
+   "predictions_left_out_with_unsure": 0
+  },
+  "bounces": {
+   "detection": {
+    "precision": {
+     "value": 0.4,
+     "ci95": [
+      0.0,
+      0.6667
+     ],
+     "numerator": 2,
+     "denominator": 5
+    },
+    "recall": {
+     "value": 0.1,
+     "ci95": [
+      0.0,
+      0.3
+     ],
+     "numerator": 2,
+     "denominator": 20
+    }
+   },
+   "per_surface": {
+    "floor": {
+     "labelled": 10,
+     "predicted": 4,
+     "precision": {
+      "value": 0.25,
+      "ci95": [
+       0.0,
+       0.5
+      ],
+      "numerator": 1,
+      "denominator": 4
+     },
+     "recall": {
+      "value": 0.1,
+      "ci95": [
+       0.0,
+       0.5
+      ],
+      "numerator": 1,
+      "denominator": 10
+     }
+    },
+    "glass": {
+     "labelled": 8,
+     "predicted": 0,
+     "precision": {
+      "value": null,
+      "ci95": null,
+      "numerator": 0,
+      "denominator": 0
+     },
+     "recall": {
+      "value": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "numerator": 0,
+      "denominator": 8
+     }
+    },
+    "mesh": {
+     "labelled": 2,
+     "predicted": 1,
+     "precision": {
+      "value": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "numerator": 1,
+      "denominator": 1
+     },
+     "recall": {
+      "value": 0.5,
+      "ci95": [
+       0.0,
+       1.0
+      ],
+      "numerator": 1,
+      "denominator": 2
+     }
+    },
+    "net": {
+     "labelled": 0,
+     "predicted": 0,
+     "precision": {
+      "value": null,
+      "ci95": null,
+      "numerator": 0,
+      "denominator": 0
+     },
+     "recall": {
+      "value": null,
+      "ci95": null,
+      "numerator": 0,
+      "denominator": 0
+     }
+    }
+   },
+   "per_half": {
+    "near": {
+     "labelled": 11,
+     "predicted": 5,
+     "precision": {
+      "value": 0.4,
+      "ci95": [
+       0.0,
+       0.6667
+      ],
+      "numerator": 2,
+      "denominator": 5
+     },
+     "recall": {
+      "value": 0.18181818181818182,
+      "ci95": [
+       0.0,
+       0.8
+      ],
+      "numerator": 2,
+      "denominator": 11
+     }
+    },
+    "far": {
+     "labelled": 9,
+     "predicted": 0,
+     "precision": {
+      "value": null,
+      "ci95": null,
+      "numerator": 0,
+      "denominator": 0
+     },
+     "recall": {
+      "value": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "numerator": 0,
+      "denominator": 9
+     }
+    }
+   }
+  },
+  "bounces_all_candidates": {
+   "detection": {
+    "precision": {
+     "value": 0.20634920634920634,
+     "ci95": [
+      0.125,
+      0.3115
+     ],
+     "numerator": 13,
+     "denominator": 63
+    },
+    "recall": {
+     "value": 0.65,
+     "ci95": [
+      0.5263,
+      0.875
+     ],
+     "numerator": 13,
+     "denominator": 20
+    }
+   },
+   "per_surface": {
+    "floor": {
+     "labelled": 10,
+     "predicted": 31,
+     "precision": {
+      "value": 0.1935483870967742,
+      "ci95": [
+       0.087,
+       0.3
+      ],
+      "numerator": 6,
+      "denominator": 31
+     },
+     "recall": {
+      "value": 0.6,
+      "ci95": [
+       0.5,
+       1.0
+      ],
+      "numerator": 6,
+      "denominator": 10
+     }
+    },
+    "glass": {
+     "labelled": 8,
+     "predicted": 18,
+     "precision": {
+      "value": 0.16666666666666666,
+      "ci95": [
+       0.0,
+       0.375
+      ],
+      "numerator": 3,
+      "denominator": 18
+     },
+     "recall": {
+      "value": 0.375,
+      "ci95": [
+       0.0,
+       0.5833
+      ],
+      "numerator": 3,
+      "denominator": 8
+     }
+    },
+    "mesh": {
+     "labelled": 2,
+     "predicted": 8,
+     "precision": {
+      "value": 0.25,
+      "ci95": [
+       0.0,
+       0.5
+      ],
+      "numerator": 2,
+      "denominator": 8
+     },
+     "recall": {
+      "value": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "numerator": 2,
+      "denominator": 2
+     }
+    },
+    "net": {
+     "labelled": 0,
+     "predicted": 6,
+     "precision": {
+      "value": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "numerator": 0,
+      "denominator": 6
+     },
+     "recall": {
+      "value": null,
+      "ci95": null,
+      "numerator": 0,
+      "denominator": 0
+     }
+    }
+   },
+   "per_half": {
+    "near": {
+     "labelled": 11,
+     "predicted": 25,
+     "precision": {
+      "value": 0.28,
+      "ci95": [
+       0.1765,
+       0.3448
+      ],
+      "numerator": 7,
+      "denominator": 25
+     },
+     "recall": {
+      "value": 0.6363636363636364,
+      "ci95": [
+       0.5,
+       1.0
+      ],
+      "numerator": 7,
+      "denominator": 11
+     }
+    },
+    "far": {
+     "labelled": 9,
+     "predicted": 32,
+     "precision": {
+      "value": 0.15625,
+      "ci95": [
+       0.0,
+       0.3529
+      ],
+      "numerator": 5,
+      "denominator": 32
+     },
+     "recall": {
+      "value": 0.6666666666666666,
+      "ci95": [
+       0.6,
+       0.75
+      ],
+      "numerator": 6,
+      "denominator": 9
+     }
+    }
+   }
+  }
+ },
+ "without_double_added": {
+  "contacts_left_out": 1,
+  "label_counts": {
+   "rallies": 5,
+   "serves": 5,
+   "bounces": {
+    "floor": 27,
+    "glass": 10,
+    "mesh": 2,
+    "net": 2
+   },
+   "unsure_other": 0,
+   "predictions_left_out_with_unsure": 0
+  },
+  "bounces": {
+   "detection": {
+    "precision": {
+     "value": 0.4,
+     "ci95": [
+      0.0,
+      0.6667
+     ],
+     "numerator": 2,
+     "denominator": 5
+    },
+    "recall": {
+     "value": 0.04878048780487805,
+     "ci95": [
+      0.0,
+      0.1622
+     ],
+     "numerator": 2,
+     "denominator": 41
+    }
+   },
+   "per_surface": {
+    "floor": {
+     "labelled": 27,
+     "predicted": 4,
+     "precision": {
+      "value": 0.25,
+      "ci95": [
+       0.0,
+       0.5
+      ],
+      "numerator": 1,
+      "denominator": 4
+     },
+     "recall": {
+      "value": 0.037037037037037035,
+      "ci95": [
+       0.0,
+       0.1429
+      ],
+      "numerator": 1,
+      "denominator": 27
+     }
+    },
+    "glass": {
+     "labelled": 10,
+     "predicted": 0,
+     "precision": {
+      "value": null,
+      "ci95": null,
+      "numerator": 0,
+      "denominator": 0
+     },
+     "recall": {
+      "value": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "numerator": 0,
+      "denominator": 10
+     }
+    },
+    "mesh": {
+     "labelled": 2,
+     "predicted": 1,
+     "precision": {
+      "value": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "numerator": 1,
+      "denominator": 1
+     },
+     "recall": {
+      "value": 0.5,
+      "ci95": [
+       0.0,
+       1.0
+      ],
+      "numerator": 1,
+      "denominator": 2
+     }
+    },
+    "net": {
+     "labelled": 2,
+     "predicted": 0,
+     "precision": {
+      "value": null,
+      "ci95": null,
+      "numerator": 0,
+      "denominator": 0
+     },
+     "recall": {
+      "value": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "numerator": 0,
+      "denominator": 2
+     }
+    }
+   },
+   "per_half": {
+    "near": {
+     "labelled": 21,
+     "predicted": 5,
+     "precision": {
+      "value": 0.4,
+      "ci95": [
+       0.0,
+       0.6667
+      ],
+      "numerator": 2,
+      "denominator": 5
+     },
+     "recall": {
+      "value": 0.09523809523809523,
+      "ci95": [
+       0.0,
+       0.4286
+      ],
+      "numerator": 2,
+      "denominator": 21
+     }
+    },
+    "far": {
+     "labelled": 18,
+     "predicted": 0,
+     "precision": {
+      "value": null,
+      "ci95": null,
+      "numerator": 0,
+      "denominator": 0
+     },
+     "recall": {
+      "value": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "numerator": 0,
+      "denominator": 18
+     }
+    }
+   }
+  },
+  "bounces_all_candidates": {
+   "detection": {
+    "precision": {
+     "value": 0.3492063492063492,
+     "ci95": [
+      0.2727,
+      0.4186
+     ],
+     "numerator": 22,
+     "denominator": 63
+    },
+    "recall": {
+     "value": 0.5365853658536586,
+     "ci95": [
+      0.3939,
+      0.625
+     ],
+     "numerator": 22,
+     "denominator": 41
+    }
+   },
+   "per_surface": {
+    "floor": {
+     "labelled": 27,
+     "predicted": 31,
+     "precision": {
+      "value": 0.41935483870967744,
+      "ci95": [
+       0.3421,
+       0.5217
+      ],
+      "numerator": 13,
+      "denominator": 31
+     },
+     "recall": {
+      "value": 0.48148148148148145,
+      "ci95": [
+       0.3746,
+       0.5455
+      ],
+      "numerator": 13,
+      "denominator": 27
+     }
+    },
+    "glass": {
+     "labelled": 10,
+     "predicted": 18,
+     "precision": {
+      "value": 0.16666666666666666,
+      "ci95": [
+       0.0,
+       0.375
+      ],
+      "numerator": 3,
+      "denominator": 18
+     },
+     "recall": {
+      "value": 0.3,
+      "ci95": [
+       0.0,
+       0.5714
+      ],
+      "numerator": 3,
+      "denominator": 10
+     }
+    },
+    "mesh": {
+     "labelled": 2,
+     "predicted": 8,
+     "precision": {
+      "value": 0.25,
+      "ci95": [
+       0.0,
+       0.5
+      ],
+      "numerator": 2,
+      "denominator": 8
+     },
+     "recall": {
+      "value": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "numerator": 2,
+      "denominator": 2
+     }
+    },
+    "net": {
+     "labelled": 2,
+     "predicted": 6,
+     "precision": {
+      "value": 0.16666666666666666,
+      "ci95": [
+       0.0,
+       0.6667
+      ],
+      "numerator": 1,
+      "denominator": 6
+     },
+     "recall": {
+      "value": 0.5,
+      "ci95": [
+       0.0,
+       1.0
+      ],
+      "numerator": 1,
+      "denominator": 2
+     }
+    }
+   },
+   "per_half": {
+    "near": {
+     "labelled": 21,
+     "predicted": 25,
+     "precision": {
+      "value": 0.48,
+      "ci95": [
+       0.4138,
+       0.6154
+      ],
+      "numerator": 12,
+      "denominator": 25
+     },
+     "recall": {
+      "value": 0.5714285714285714,
+      "ci95": [
+       0.4667,
+       0.7333
+      ],
+      "numerator": 12,
+      "denominator": 21
+     }
+    },
+    "far": {
+     "labelled": 18,
+     "predicted": 32,
+     "precision": {
+      "value": 0.21875,
+      "ci95": [
+       0.0667,
+       0.4118
+      ],
+      "numerator": 7,
+      "denominator": 32
+     },
+     "recall": {
+      "value": 0.5,
+      "ci95": [
+       0.3333,
+       0.6667
+      ],
+      "numerator": 9,
+      "denominator": 18
+     }
+    }
+   }
+  }
+ },
+ "contacts": {
+  "labelled": 61,
+  "predicted": 141,
+  "matched": 50,
+  "precision": 0.3546099290780142,
+  "recall": 0.819672131147541,
+  "f1": 0.495049504950495
+ },
+ "surfaces": {
+  "per_surface": {
+   "floor": {
+    "labelled": 28,
+    "predicted": 31,
+    "true_positives": 12,
+    "precision": 0.3870967741935484,
+    "recall": 0.42857142857142855,
+    "f1": 0.4067796610169491
+   },
+   "glass": {
+    "labelled": 10,
+    "predicted": 18,
+    "true_positives": 3,
+    "precision": 0.16666666666666666,
+    "recall": 0.3,
+    "f1": 0.21428571428571427
+   },
+   "mesh": {
+    "labelled": 2,
+    "predicted": 8,
+    "true_positives": 2,
+    "precision": 0.25,
+    "recall": 1.0,
+    "f1": 0.4
+   },
+   "net": {
+    "labelled": 2,
+    "predicted": 6,
+    "true_positives": 1,
+    "precision": 0.16666666666666666,
+    "recall": 0.5,
+    "f1": 0.25
+   },
+   "racket": {
+    "labelled": 19,
+    "predicted": 32,
+    "true_positives": 13,
+    "precision": 0.40625,
+    "recall": 0.6842105263157895,
+    "f1": 0.5098039215686275
+   },
+   "player": {
+    "labelled": 0,
+    "predicted": 0,
+    "true_positives": 0,
+    "precision": null,
+    "recall": null,
+    "f1": null
+   },
+   "other": {
+    "labelled": 0,
+    "predicted": 46,
+    "true_positives": 0,
+    "precision": 0.0,
+    "recall": null,
+    "f1": null
+   }
+  },
+  "confusion": {
+   "rows_labelled": [
+    "floor",
+    "glass",
+    "mesh",
+    "net",
+    "racket",
+    "player",
+    "other"
+   ],
+   "columns_predicted": [
+    "floor",
+    "glass",
+    "mesh",
+    "net",
+    "racket",
+    "player",
+    "other"
+   ],
+   "counts": [
+    [
+     12,
+     0,
+     0,
+     2,
+     2,
+     0,
+     4
+    ],
+    [
+     1,
+     3,
+     1,
+     0,
+     0,
+     0,
+     4
+    ],
+    [
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     13,
+     0,
+     3
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ },
+ "serve": {
+  "below_waist": {
+   "n": 3,
+   "calls_made": 0,
+   "accuracy_on_calls_made": null,
+   "abstain_rate": 1.0,
+   "accuracy_if_forced": 0.3333333333333333,
+   "calibration": {
+    "ece": 0.49784056302703467,
+    "brier": 0.2535996654897533,
+    "bins": [
+     {
+      "low": 0.5,
+      "high": 0.55,
+      "n": 1,
+      "mean_confidence": 0.5140773930760548,
+      "accuracy": 0.0
+     },
+     {
+      "low": 0.55,
+      "high": 0.6,
+      "n": 1,
+      "mean_confidence": 0.5815585947678862,
+      "accuracy": 0.0
+     },
+     {
+      "low": 0.6,
+      "high": 0.65,
+      "n": 1,
+      "mean_confidence": 0.602114298762837,
+      "accuracy": 1.0
+     }
+    ]
+   }
+  },
+  "bounce_behind_line": {
+   "n": 3,
+   "calls_made": 0,
+   "accuracy_on_calls_made": null,
+   "abstain_rate": 1.0,
+   "accuracy_if_forced": 1.0,
+   "calibration": {
+    "ece": 0.10549469944042877,
+    "brier": 0.018683883517324498,
+    "bins": [
+     {
+      "low": 0.75,
+      "high": 0.8,
+      "n": 1,
+      "mean_confidence": 0.7802293901103263,
+      "accuracy": 1.0
+     },
+     {
+      "low": 0.9,
+      "high": 0.95,
+      "n": 1,
+      "mean_confidence": 0.9124273141380435,
+      "accuracy": 1.0
+     },
+     {
+      "low": 0.95,
+      "high": 1.0,
+      "n": 1,
+      "mean_confidence": 0.9908591974303439,
+      "accuracy": 1.0
+     }
+    ]
+   }
+  },
+  "server_behind_line": {
+   "n": 3,
+   "calls_made": 0,
+   "accuracy_on_calls_made": null,
+   "abstain_rate": 1.0,
+   "accuracy_if_forced": 0.3333333333333333,
+   "calibration": {
+    "ece": 0.5099896010490398,
+    "brier": 0.409827753293901,
+    "bins": [
+     {
+      "low": 0.55,
+      "high": 0.6,
+      "n": 1,
+      "mean_confidence": 0.5922487117031062,
+      "accuracy": 0.0
+     },
+     {
+      "low": 0.9,
+      "high": 0.95,
+      "n": 1,
+      "mean_confidence": 0.9374031272090934,
+      "accuracy": 0.0
+     },
+     {
+      "low": 0.95,
+      "high": 1.0,
+      "n": 1,
+      "mean_confidence": 0.9996830357650802,
+      "accuracy": 1.0
+     }
+    ]
+   }
+  },
+  "lands_in_box": {
+   "n": 3,
+   "calls_made": 0,
+   "accuracy_on_calls_made": null,
+   "abstain_rate": 1.0,
+   "accuracy_if_forced": 1.0,
+   "calibration": {
+    "ece": 0.16727189294460337,
+    "brier": 0.08333442284101276,
+    "bins": [
+     {
+      "low": 0.5,
+      "high": 0.55,
+      "n": 1,
+      "mean_confidence": 0.5,
+      "accuracy": 1.0
+     },
+     {
+      "low": 0.95,
+      "high": 1.0,
+      "n": 2,
+      "mean_confidence": 0.9990921605830949,
+      "accuracy": 1.0
+     }
+    ]
+   }
+  },
+  "legality": {
+   "n": 3,
+   "calls_made": 0,
+   "accuracy_on_calls_made": null,
+   "abstain_rate": 1.0,
+   "accuracy_if_forced": 0.6666666666666666,
+   "calibration": {
+    "ece": 0.6598545048311493,
+    "brier": 0.48651489297558514,
+    "bins": [
+     {
+      "low": 0.5,
+      "high": 0.55,
+      "n": 2,
+      "mean_confidence": 0.5,
+      "accuracy": 1.0
+     },
+     {
+      "low": 0.95,
+      "high": 1.0,
+      "n": 1,
+      "mean_confidence": 0.979563514493448,
+      "accuracy": 0.0
+     }
+    ]
+   }
+  }
+ },
+ "in_out_checks": {
+  "serve_bounce_vs_lands_in_box": {
+   "serves_labelled": 5,
+   "compared": 4,
+   "agree": 3,
+   "rows": [
+    {
+     "shot_id": 7,
+     "frame": 1257,
+     "in_out": "in",
+     "lands_in_box": "yes",
+     "agree": true
+    },
+    {
+     "shot_id": 30,
+     "frame": 8805,
+     "in_out": "out",
+     "lands_in_box": "yes",
+     "agree": false
+    },
+    {
+     "shot_id": 50,
+     "frame": 14970,
+     "in_out": "in",
+     "lands_in_box": "yes",
+     "agree": true
+    },
+    {
+     "shot_id": 80,
+     "frame": 24460,
+     "in_out": "in",
+     "lands_in_box": "yes",
+     "agree": true
+    }
+   ]
+  },
+  "out_calls_followed_by_play": {
+   "every_floor_candidate": {
+    "in_out_calls": 100,
+    "leaning_out": 8,
+    "leaning_out_followed_by_play": 5,
+    "called_out": 0,
+    "called_out_followed_by_play": 0,
+    "rows": [
+     {
+      "shot_id": 32,
+      "frame": 9670,
+      "followed_by_play": true,
+      "called_out": false
+     },
+     {
+      "shot_id": 34,
+      "frame": 10101,
+      "followed_by_play": true,
+      "called_out": false
+     },
+     {
+      "shot_id": 50,
+      "frame": 15121,
+      "followed_by_play": true,
+      "called_out": false
+     },
+     {
+      "shot_id": 80,
+      "frame": 24798,
+      "followed_by_play": true,
+      "called_out": false
+     },
+     {
+      "shot_id": 80,
+      "frame": 24881,
+      "followed_by_play": true,
+      "called_out": false
+     }
+    ]
+   },
+   "asserted_floor_contacts": {
+    "in_out_calls": 17,
+    "leaning_out": 0,
+    "leaning_out_followed_by_play": 0,
+    "called_out": 0,
+    "called_out_followed_by_play": 0,
+    "rows": []
+   }
+  }
+ },
+ "outcome": {
+  "n": 5,
+  "calls_made": 0,
+  "accuracy_on_calls_made": null,
+  "abstain_rate": 1.0,
+  "calibration": {
+   "ece": null,
+   "brier": null,
+   "bins": []
+  }
+ },
+ "shots": {
+  "shots": 50,
+  "not_classified": 0,
+  "labelled_live": 25,
+  "accuracy": 1.0,
+  "accuracy_ci95": [
+   0.9286499658256813,
+   1.0
+  ],
+  "precision_live": 1.0,
+  "precision_live_ci95": [
+   0.8668035060468213,
+   1.0
+  ],
+  "recall_live": 1.0,
+  "recall_live_ci95": [
+   0.8668035060468213,
+   1.0
+  ],
+  "classifier": "results/shots_classified_dev.json",
+  "note": "in-sample: the classifier was trained on these dev shots; its dev out-of-fold score is in the classifier's meta",
+  "dev_out_of_fold": {
+   "live_precision": 1.0,
+   "live_recall": 0.92
+  }
+ },
+ "players": {
+  "meta": {
+   "code": {
+    "commit": "d62a97b424e4ec36d0786f6062298e1ea94eaafb",
+    "dirty": true
+   },
+   "created_utc": "2026-12-03T11:25:25Z",
+   "models": [],
+   "note": "no player labels: proxies only"
+  },
+  "qa_id_switches": "session A's QA on 6-frame sheets of 4 clips (docs/overnight_report.md): shot 2, none; shot 20, one (far left #3 becomes #5) and a 1-frame spurious id; shot 37, one (a player re-enters from outside the court with a new id); shot 50, every track restarts at a missed dissolve (frame 15171) and one far player briefly takes the wrong slot",
+  "per_split": {
+   "dev": {
+    "frames": 9560,
+    "two_per_half": 9237,
+    "four": 9237,
+    "fewer_than_four": 323,
+    "shots": 25,
+    "share_two_per_half": 0.9662,
+    "share_fewer_than_four": 0.0338
+   },
+   "eval": {
+    "frames": 7580,
+    "two_per_half": 7424,
+    "four": 7424,
+    "fewer_than_four": 156,
+    "shots": 17,
+    "share_two_per_half": 0.9794,
+    "share_fewer_than_four": 0.0206
+   },
+   "straddle": {
+    "frames": 1779,
+    "two_per_half": 1705,
+    "four": 1705,
+    "fewer_than_four": 74,
+    "shots": 4,
+    "share_two_per_half": 0.9584,
+    "share_fewer_than_four": 0.0416
+   }
+  }
+ }
+}

@@ -1,0 +1,327 @@
+{
+ "filled_points": 435,
+ "seed": 14,
+ "points": [
+  {
+   "shot": 7,
+   "frame": 1237,
+   "x": 912.67,
+   "y": 319.55,
+   "score": 0.4371,
+   "verdict": "on"
+  },
+  {
+   "shot": 7,
+   "frame": 1287,
+   "x": 597.94,
+   "y": 465.61,
+   "score": 0.5456,
+   "verdict": "on"
+  },
+  {
+   "shot": 7,
+   "frame": 1290,
+   "x": 601.43,
+   "y": 484.18,
+   "score": 0.5917,
+   "verdict": "on"
+  },
+  {
+   "shot": 7,
+   "frame": 1333,
+   "x": 671.55,
+   "y": 399.05,
+   "score": 0.5589,
+   "verdict": "on"
+  },
+  {
+   "shot": 7,
+   "frame": 1370,
+   "x": 582.72,
+   "y": 432.47,
+   "score": 0.3203,
+   "verdict": "on"
+  },
+  {
+   "shot": 30,
+   "frame": 8584,
+   "x": 1099.93,
+   "y": 432.09,
+   "score": 0.3895,
+   "verdict": "on"
+  },
+  {
+   "shot": 30,
+   "frame": 8664,
+   "x": 852.67,
+   "y": 334.51,
+   "score": 0.5088,
+   "verdict": "on"
+  },
+  {
+   "shot": 30,
+   "frame": 8668,
+   "x": 740.7,
+   "y": 335.33,
+   "score": 0.6664,
+   "verdict": "on"
+  },
+  {
+   "shot": 30,
+   "frame": 8819,
+   "x": 812.71,
+   "y": 649.54,
+   "score": 0.4107,
+   "verdict": "on"
+  },
+  {
+   "shot": 30,
+   "frame": 8875,
+   "x": 1114.61,
+   "y": 391.37,
+   "score": 0.3699,
+   "verdict": "on"
+  },
+  {
+   "shot": 30,
+   "frame": 8943,
+   "x": 928.21,
+   "y": 328.74,
+   "score": 0.4889,
+   "verdict": "on"
+  },
+  {
+   "shot": 30,
+   "frame": 8946,
+   "x": 792.19,
+   "y": 417.87,
+   "score": 0.6002,
+   "verdict": "?"
+  },
+  {
+   "shot": 30,
+   "frame": 8951,
+   "x": 553.36,
+   "y": 578.71,
+   "score": 0.7161,
+   "verdict": "on"
+  },
+  {
+   "shot": 30,
+   "frame": 9021,
+   "x": 1069.92,
+   "y": 788.46,
+   "score": 0.3678,
+   "verdict": "on"
+  },
+  {
+   "shot": 30,
+   "frame": 9083,
+   "x": 319.85,
+   "y": 511.58,
+   "score": 0.5224,
+   "verdict": "?"
+  },
+  {
+   "shot": 34,
+   "frame": 10225,
+   "x": 680.96,
+   "y": 512.35,
+   "score": 0.5282,
+   "verdict": "?"
+  },
+  {
+   "shot": 34,
+   "frame": 10281,
+   "x": 938.97,
+   "y": 518.58,
+   "score": 0.6149,
+   "verdict": "on"
+  },
+  {
+   "shot": 50,
+   "frame": 14836,
+   "x": 858.34,
+   "y": 755.84,
+   "score": 0.4969,
+   "verdict": "on"
+  },
+  {
+   "shot": 50,
+   "frame": 14957,
+   "x": 1051.32,
+   "y": 386.94,
+   "score": 0.4949,
+   "verdict": "on"
+  },
+  {
+   "shot": 50,
+   "frame": 14958,
+   "x": 1066.86,
+   "y": 379.62,
+   "score": 0.4676,
+   "verdict": "on"
+  },
+  {
+   "shot": 50,
+   "frame": 15005,
+   "x": 920.12,
+   "y": 443.61,
+   "score": 0.3986,
+   "verdict": "on"
+  },
+  {
+   "shot": 50,
+   "frame": 15013,
+   "x": 912.22,
+   "y": 473.34,
+   "score": 0.5606,
+   "verdict": "on"
+  },
+  {
+   "shot": 50,
+   "frame": 15014,
+   "x": 931.32,
+   "y": 454.81,
+   "score": 0.5337,
+   "verdict": "on"
+  },
+  {
+   "shot": 50,
+   "frame": 15031,
+   "x": 1152.43,
+   "y": 329.95,
+   "score": 0.3388,
+   "verdict": "on"
+  },
+  {
+   "shot": 80,
+   "frame": 24443,
+   "x": 814.51,
+   "y": 411.14,
+   "score": 0.4915,
+   "verdict": "on"
+  },
+  {
+   "shot": 80,
+   "frame": 24449,
+   "x": 725.61,
+   "y": 357.98,
+   "score": 0.52,
+   "verdict": "on"
+  },
+  {
+   "shot": 80,
+   "frame": 24451,
+   "x": 705.68,
+   "y": 350.84,
+   "score": 0.4646,
+   "verdict": "on"
+  },
+  {
+   "shot": 80,
+   "frame": 24528,
+   "x": 1002.61,
+   "y": 368.61,
+   "score": 0.5298,
+   "verdict": "on"
+  },
+  {
+   "shot": 80,
+   "frame": 24529,
+   "x": 983.84,
+   "y": 361.48,
+   "score": 0.4874,
+   "verdict": "on"
+  },
+  {
+   "shot": 80,
+   "frame": 24537,
+   "x": 875.55,
+   "y": 359.09,
+   "score": 0.3965,
+   "verdict": "on"
+  },
+  {
+   "shot": 80,
+   "frame": 24544,
+   "x": 821.83,
+   "y": 409.38,
+   "score": 0.4193,
+   "verdict": "on"
+  },
+  {
+   "shot": 80,
+   "frame": 24545,
+   "x": 815.15,
+   "y": 416.99,
+   "score": 0.4415,
+   "verdict": "on"
+  },
+  {
+   "shot": 80,
+   "frame": 24588,
+   "x": 976.36,
+   "y": 27.17,
+   "score": 0.3851,
+   "verdict": "?"
+  },
+  {
+   "shot": 80,
+   "frame": 24592,
+   "x": 1017.35,
+   "y": 24.55,
+   "score": 0.4195,
+   "verdict": "off"
+  },
+  {
+   "shot": 80,
+   "frame": 24777,
+   "x": 1170.74,
+   "y": 328.4,
+   "score": 0.485,
+   "verdict": "on"
+  },
+  {
+   "shot": 80,
+   "frame": 24881,
+   "x": 567.95,
+   "y": 859.58,
+   "score": 0.6292,
+   "verdict": "on"
+  },
+  {
+   "shot": 80,
+   "frame": 24960,
+   "x": 916.51,
+   "y": 350.01,
+   "score": 0.3825,
+   "verdict": "on"
+  },
+  {
+   "shot": 80,
+   "frame": 24964,
+   "x": 844.18,
+   "y": 398.28,
+   "score": 0.4129,
+   "verdict": "on"
+  },
+  {
+   "shot": 80,
+   "frame": 24966,
+   "x": 814.55,
+   "y": 421.11,
+   "score": 0.4544,
+   "verdict": "on"
+  },
+  {
+   "shot": 80,
+   "frame": 25033,
+   "x": 726.47,
+   "y": 373.65,
+   "score": 0.5121,
+   "verdict": "on"
+  }
+ ],
+ "note": "Session U, try 2, the final rule (FILL_MIN_SCORE 0.30): 40 of the filled points drawn at random (seed 14) on the 5 labelled dev rallies' shots, judged by eye. Session U, judged by eye on the crop sheets (frame before, the filled frame ringed, frame after; full resolution, enlarged 3 times). on = the ring is on the ball or its motion streak (within about 8 px); off = no ball in the ring; ? = can't tell."
+}

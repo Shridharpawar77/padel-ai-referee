@@ -2814,3 +2814,78 @@ call, probability, threshold or count changes. Every page-data file stays byte-i
   loaded again with no error. Reported as is.
 - **The stills open each card's ⓘ** (rally 3's point and serve), so the deck shows the plain words that replaced the
   number on the card's face.
+
+## 2026-12-09, session U (TrackNetV3 fills WASB's gaps, as version 1.4, measured only)
+
+Started 09:13 (+04). Version 1.4 is today's default (calls version 1.1) with one change, in the ball stage:
+TrackNetV3's peaks fill the gaps in WASB's track. Decided on the 5 labelled dev rallies only. **It failed one of the
+three dev checks on both tries, so it stopped on dev, with no eval score.** It changes nothing a visitor sees.
+
+### Item 1: TrackNetV3's peaks
+
+- **No new TrackNetV3 run.** All 19 shots (the 5 labelled dev rallies and the 14 scored eval rallies) already have
+  TrackNetV3 peaks from the 2 Dec run (data/derived/ball/tracknetv3/: 50 live shots, 25,652 frames in 4,607.8 s on
+  MPS, 5.57 fps end to end, the repo's wrapper, `TrackNet_best.pt`). Running it again would give the same file, so
+  nothing went to data/v1_4/tracknetv3/. 10,438 of the 19 shots' 10,944 frames have a TrackNetV3 peak of at least
+  0.05 (WASB: 10,149).
+
+### Item 2: where the fill goes, and why
+
+- **The fill goes where the flight stage rebuilds the track, not into C2's track file.** The flight stage
+  (padel.ball.flight_run.process_shot) runs a first pass on C2's track, rejects reflections among WASB's candidates,
+  then runs C2's Viterbi again on the cleaned candidates; that rebuilt track is what the later stages read. A point
+  added to C2's track file would only touch the first pass and be thrown away by the rebuild. So version 1.4 fills
+  the rebuilt track's gaps, with the first pass left as it is. That is what keeps every default point where it is:
+  the first pass, the reflections it rejects and the rebuilt WASB track are the default's exactly; only frames with
+  no point gain one. The second pass, the flight fill, the contact stage, the type rules, the contact model as fitted
+  and the calls (version 1.1) then run unchanged on the filled track.
+- **The track stage's own Viterbi, with the gap's ends pinned.** padel.ball.track.viterbi gained `pinned` (frames
+  where "no ball" costs infinity). The default pins nothing, so its output is unchanged (checked below). A gap's
+  Viterbi runs over the gap plus the track points just before and after it, both pinned, so the speed limit binds the
+  first and last filled points to the track; a gap at the shot's start or end has one pinned end. Same costs as the
+  track stage: NO_BALL_SCORE 0.15, SWITCH_COST 1.0, MOTION_WEIGHT 1.0, the shot's speed limit.
+- **The track stage's other gates on TrackNetV3's peaks:**
+  - fixed spots (padel.ball.track.fixed_spot_peaks) over the shot's TrackNetV3 peaks (session A saw its rank-1 sit
+    on the net tape);
+  - reflections: the flight stage's mirror test runs on TrackNetV3's peaks over the same first-pass flights, and a
+    TrackNetV3 peak within 6 px (the mirror test's own radius) of a WASB candidate the flight stage rejected in the
+    same frame (mirror or behind-wall) is dropped as the same reflection. The behind-wall test itself is not run on
+    filled points: it judges whole first-pass segments, and filled points are not in them (LIMITATIONS, below);
+  - a run of filled points that touches no track point is dropped when it is shorter than MIN_RUN_FRAMES (3) or is an
+    isolated still run, the track stage's two rules for a run that appears from nowhere. A filled run that continues
+    a track point is part of that run, so the rules do not apply to it.
+- **Where nothing is chosen the frame stays empty.** No interpolation and no guess in the fill.
+- **A filled point is a detection.** It records source "tracknetv3" and TrackNetV3's score; read_track and the flight
+  stage already count any source but "interpolated" and "flight" as a detection; flight_filled_rows now also keeps a
+  "tracknetv3" point (it replaced only non-detections). No default row has that source, so the default is unchanged.
+- **The switch:** `scripts/fit_flights.py --pipeline-version 1.4` (padel.ball.gap_fill.DEFAULT_PIPELINE_VERSION is
+  "1.1"), in the code, not in configs/. `scripts/ball_v1_4.py --build` runs the flight, contact and rally stages in
+  data/v1_4/ and writes the logs to results_v1_4/rallies/ (meta "pipeline_version": "1.4"). A data folder's derived/
+  links, read only, to data/derived/'s inputs; the stages write only its own events/ folders, so nothing under
+  data/derived/ is written. `--check` runs the default the same way and compares.
+- **Numbers, from the track stage's own values:** longest gap filled: no limit (the track stage's Viterbi has none);
+  gates: the track stage's (above); lowest TrackNetV3 score taken: try 1, 0.05 (the floor of the candidate files,
+  which the track stage takes); try 2, 0.30 (next bullet). No other number changed.
+- **Try 2's one change, 0.05 to 0.30, for reasons seen on dev:** on try 1's crop sheet, 5 of the 8 points off the ball
+  scored 0.16 to 0.21, and 29 of the 30 on the ball scored 0.31 or more; and several of try 1's new floor tags with no
+  labelled bounce sat on fills scoring 0.10 to 0.28. 0.30 sits in the gap between the two groups.
+- **J's count is computed from the rally logs,** the way build_demo.py builds a clip's events.json rows
+  (padel.viz.events_data.build_events, then padel.viz.tags.mark_tags), because demo/ may not be written. On the
+  default it gives J's page-based numbers exactly for dev 30 and 80 (labelled floor bounces with a tag 2 of 6, 0 of 1,
+  2 of 4, 3 of 7; tags with no labelled bounce 2 of 4 and 3 of 7). It runs on all 5 labelled dev rallies, not only
+  J's two clips. A tag's half is its court y; a labelled bounce's half is the funnel's.
+- **The crop sheet's rule:** 40 filled points drawn at random (seed 14) from all filled points of the 5 dev shots;
+  "on the ball" when the ring is on the ball or its motion streak, including the ball's other interlaced field (the
+  video shows the ball twice in a frame when it moves fast; one point, try 2's no. 7, is about 18 px from the
+  stronger image); "off" when the ring holds no ball; "can't tell" otherwise. The 85% check counts "can't tell" as
+  not on the ball (the stricter reading).
+- **Decision: stop version 1.4 on dev.** Checks 1 and 2 pass on try 2 (labelled bounces in the final track 26 to 35
+  of 42; 35 of 40 filled points on the ball, 87.5%). Check 3 fails on both tries: the bounce tags gain fewer labelled
+  floor bounces than tags with no labelled floor bounce near them (try 1: +8 against +14; try 2: +5 against +8). The
+  rule allows one more try, so there is no eval score, no E ball frames on eval and no eval funnel; item 3 was not
+  run, and neither was the look at the sample's rallies 3 and 4 (part of item 3).
+- **Dev scored for the record** with the scorer unchanged (docs/results/dev_v1_4.json): the folder scored holds
+  results_v1_1's 46 logs with only the 5 labelled dev shots' logs swapped for version 1.4's, so every unlabelled log
+  is the same in both and the comparison is like with like. In-sample, on the split the rule was decided on.
+- **Left alone:** an uncommitted change to scripts/go_live.py (its status loop tolerates a status with no "state"),
+  made at 09:26 by someone else while go_live may be running; not this session's, not committed.
