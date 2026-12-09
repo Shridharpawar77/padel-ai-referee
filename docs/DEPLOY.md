@@ -1,11 +1,11 @@
 # Putting the AI referee online
 
-The web app (`scripts/app.py --mode hosted`) in one Docker image (the repo's `Dockerfile`), on **Modal** (a GPU per
-job: your choice, and the one `scripts/go_live.py` checks), or on **Render** or a **Hugging Face Space** (CPUs
+The web app (`src/scripts/app.py --mode hosted`) in one Docker image (the repo's `Dockerfile`), on **Modal** (a GPU per
+job: your choice, and the one `src/scripts/go_live.py` checks), or on **Render** or a **Hugging Face Space** (CPUs
 only). Every host runs the same code: uploads (60 s and 300 MB per clip) and YouTube video links (session O: a part
 of up to 60 s, or the whole video if it is that short), one job at a time with at most 5 waiting, 3 jobs per address
 per hour (uploads and links together), 2 hours of processing per UTC day across everyone, and every upload and result
-deleted 24 hours after its job ends. YouTube often blocks downloads from cloud servers: `scripts/go_live.py` says in
+deleted 24 hours after its job ends. YouTube often blocks downloads from cloud servers: `src/scripts/go_live.py` says in
 one line whether it answers the hosted app; when it does not, the page says why and suggests uploading the part.
 
 Written on 7 Dec 2026 (session M) without an account anywhere: **nothing here has been deployed, and the image has
@@ -33,14 +33,14 @@ minute instead of 3.3); the CPU stages, pose above all, stay on CPU cores, which
 the M4's or up to 1.5 times slower (5 to 7.5 minutes instead of 5.1); the container's start and the models' loading
 add about a minute. **CPU-only hosts:** the stages use every core they get; 2 vCPUs (about one physical core) should
 be 4 to 6 times slower than the M4's 10 cores, 8 vCPUs 1.5 to 2 times. These are estimates from core counts, not
-measurements on those machines; `scripts/go_live.py` prints Modal's real stage times beside the Mac's.
+measurements on those machines; `src/scripts/go_live.py` prints Modal's real stage times beside the Mac's.
 
 The whole-rally fit runs after the results open (up to 15 minutes per rally, 4 chains at once): it does not delay
 the results page. On a CPU-only host it shares the CPUs with the next job.
 
 ## Modal (your choice: an L4 per job, nothing to pay while idle)
 
-**What runs where** (`deploy/modal_app.py`): a small web container (1 core, 2 GiB) serves the pages and sleeps
+**What runs where** (`src/deploy/modal_app.py`): a small web container (1 core, 2 GiB) serves the pages and sleeps
 after 5 minutes without a visitor (the next visit waits a few seconds while it starts); each job runs on its own
 L4 container (8 cores, 16 GiB), one at a time, at most 30 minutes; the whole-rally fit runs afterwards on a CPU
 container (4 cores, 8 GiB); an hourly function deletes runs 24 hours after they ended. Uploads and results live on
@@ -56,7 +56,7 @@ $2.50 a day. The free Starter plan includes $30 of compute a month: about 140 on
 **Deploy** (the first time: docs/GO_LIVE.md, steps 1 and 2):
 
 ```
-cd ~/Computer_vision_test && ~/.venvs/modal/bin/modal deploy deploy/modal_app.py
+cd ~/Computer_vision_test && ~/.venvs/modal/bin/modal deploy src/deploy/modal_app.py
 ```
 
 The first build takes 10 to 20 minutes (packages, ffmpeg, about 1.1 GB of weights). The command prints the link
@@ -69,7 +69,7 @@ rebuilds the last layer only: a minute or two). The link stays the same.
 containers, their logs and each call; your workspace's settings show the month's usage and bill. A budget limit can
 be set there too.
 
-**Change the GPU:** in `deploy/modal_app.py`, the line `GPU = "L4"`: for example `"T4"` (cheaper and slower) or
+**Change the GPU:** in `src/deploy/modal_app.py`, the line `GPU = "L4"`: for example `"T4"` (cheaper and slower) or
 `"A10G"`, `"L40S"` (faster). Then deploy again. `GPU_CPUS`, `GPU_MEMORY_MB`, `JOB_LIMIT_S` and `WEB_IDLE_S` are
 beside it.
 
@@ -95,7 +95,7 @@ hour, so the daily cap (2 hours) allows about two clips a day.
 2. Create a new Space (https://huggingface.co/new-space): a name, SDK "Docker", template "Blank", hardware "CPU
    basic", public. Click "Create Space".
 3. The Space is a git repository: its page shows the command to clone it. Clone it next to this repo, copy this
-   repo's files into it (not data/, weights/ or .git/; with dist/site/ and the third_party/ submodules' files), then
+   repo's files into it (not data/, weights/ or .git/; with dist/site/ and the src/third_party/ submodules' files), then
    in that folder: `git lfs install`, `git lfs track "*.mp4"` (dist/site/ holds 92 MB of video, and the Hub wants
    files over 10 MB in Git LFS), `git add .`, `git commit -m "padel referee"`, `git push`.
 4. The Space builds the Dockerfile (20 to 40 minutes) and starts the app on port 7860. Its link,
@@ -123,14 +123,14 @@ See docs/final_report_M.md, item 3, for the details.
 - **Tested on this Mac:** the app in hosted mode on port 8010 (in session M without the YouTube box, which session
   O added with a 60 s limit and tested on this Mac with the Madrid link: docs/final_report_O.md; a 61 s upload refused before
   anything ran, a second upload waiting its turn, a fourth from one address refused, the daily cap's refusal with
-  the samples still opening); `deploy/modal_app.py` imported with a stand-in for the `modal` package in a bare
-  Python (nothing but `modal` needed), with what it asks Modal for checked (tests/test_modal_app.py); the job's
-  body (`deploy/modal_jobs.job_body`) called as a plain Python function on a 22.8 s clip in a folder laid out like
+  the samples still opening); `src/deploy/modal_app.py` imported with a stand-in for the `modal` package in a bare
+  Python (nothing but `modal` needed), with what it asks Modal for checked (src/tests/test_modal_app.py); the job's
+  body (`src/deploy/modal_jobs.job_body`) called as a plain Python function on a 22.8 s clip in a folder laid out like
   the image (only what .dockerignore lets in, only the app's weights, `HF_HUB_OFFLINE=1` and an empty Hugging Face
-  cache), then the fit's body and the clean-up's; `scripts/download.py --app` alone in an empty folder, as the
+  cache), then the fit's body and the clean-up's; `src/scripts/download.py --app` alone in an empty folder, as the
   image's build step runs it: the four weights fetched from their sources, SHA-256 matching (it first failed: the
   Google Drive download did not make its folder; fixed); the Linux packages resolved by pip (a dry run for Linux
-  x86_64 and Python 3.10, wheels only); scripts/go_live.py against the hosted mode on this Mac (`--dry-run`).
+  x86_64 and Python 3.10, wheels only); src/scripts/go_live.py against the hosted mode on this Mac (`--dry-run`).
 - **Not tested:** anything on Modal or another host (no account); the Docker image (no Docker on this Mac); a CUDA
   GPU (the detectors still check the GPU against the CPU on 10 frames before trusting it, as on the Mac's MPS);
   Google Drive refusing a download on the build machine (it can, for a while, when a file is popular: run the

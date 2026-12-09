@@ -12,8 +12,8 @@ isolated and static detections hidden; `padel.viz.ball_track`), tags only
 for typed contacts, one per burst (`padel.viz.tags`), and the side view
 only on flights that pass its physics checks (29 of 54 on the demo clips
 since session H).
-Hiding them changes no score: every scored output (`results/`, `labels/`,
-`configs/`, `data/derived/events/`, 865 files) has the same sha256 as before
+Hiding them changes no score: every scored output (`docs/outputs/v1_0/`, `docs/labels/`,
+`src/configs/`, `data/derived/events/`, 865 files) has the same sha256 as before
 session G. The page's "raw detections", "all contacts" and "show rejected
 flights" switches show everything that was hidden.
 
@@ -80,9 +80,9 @@ flights" switches show everything that was hidden.
 
 ### 2026-12-08 (session S): an app run now cuts a page for every rally; the whole-rally fit may not reach them all
 
-- **What:** the web app's runs (scripts/run_clip.py) cut a clip page for every live shot with a rally log
+- **What:** the web app's runs (src/scripts/run_clip.py) cut a clip page for every live shot with a rally log
   (build_demo.py --every-rally), not only the 3 longest; the match view can open every rally and names its teams.
-  The background whole-rally fit (scripts/run_fit.py) keeps its 15-minute limit per rally and takes the longest
+  The background whole-rally fit (src/scripts/run_fit.py) keeps its 15-minute limit per rally and takes the longest
   first, so on a long run some rallies show the usual view without the finer flights until it gets to them (or at
   all, if the app stops first). Each page adds about 1 to 2 MB of page data and 5 to 8 MB of video to a run (and
   the hosted mode's 24-hour clean-up deletes them with the run). run_video.py and the demo's 8 clips keep the rule
@@ -95,7 +95,7 @@ flights" switches show everything that was hidden.
   padel's double bounce (two bounces in a row on one side, no hit between, within 2.5 s). Every other ending is left
   at "Can't tell" (a "no call" with its reason) or, where another rule fires, a leaning for a reason that is not the
   real one. On the 12 eval points it was scored on, by eye from full-resolution close-ups of every labelled contact
-  after the last hit (`demo/qa/p/endings/`, docs/final_report_P.md, item 3b): **4 double bounces** (eval 18, 20, 41,
+  after the last hit (`src/demo/qa/p/endings/`, docs/final_report_P.md, item 3b): **4 double bounces** (eval 18, 20, 41,
   67), **3 straight into the glass or the fence before bouncing** (39, 43, 62), **1 likely out over the far glass after
   a bounce** (63), **1 into the net** (86), **no player hit**, **3 can't tell** (45: the label ends the rally 0.2 s
   after the last hit; 65: a scramble at the net; 84: which came first, the glass or the floor, is unclear). Version
@@ -139,7 +139,7 @@ flights" switches show everything that was hidden.
 - **What:** both modes of the web app have the YouTube box since session O: on your own computer (local mode) a part
   of up to 10 minutes, in the hosted app up to 60 seconds; with both times empty the whole video runs if it is within
   the limit. YouTube often refuses downloads from cloud servers. Whether it answers the hosted app on Modal is the
-  line `scripts/go_live.py` prints on deploy day ("YouTube from the hosted app: works" or "YouTube refused the hosted
+  line `src/scripts/go_live.py` prints on deploy day ("YouTube from the hosted app: works" or "YouTube refused the hosted
   app: <reason>"): **not known yet**. From this Mac it answered (a compilation video, 8 Dec, both modes).
 - **Also:** some match videos are not downloadable from some countries: on 7 Dec both match videos this project uses
   (the Rotterdam final and the Kuwait final, beIN SPORTS USA) were refused from this Mac's network in India ("The
@@ -179,7 +179,7 @@ flights" switches show everything that was hidden.
   range ends at 112) and dims towards the near wall (value 192 at the wall's middle, under 190 at its corners), so
   the floor mask ends near the service line and the near-half guess is too short. This is the 2026-12-02 entry
   below ("the court fit's line error is a self-check, and it can pass a wrong fit") seen on another venue.
-- **Evidence:** `demo/qa/n/court/madrid_f450_frozen_fit_full.jpg` (not committed; docs/final_report_N.md, item 1).
+- **Evidence:** `src/demo/qa/n/court/madrid_f450_frozen_fit_full.jpg` (not committed; docs/final_report_N.md, item 1).
 - **Affects:** the web app on other venues. The app's court fallback (padel.court.fallback, session N) checks each
   painted line on its own and refuses these fits, but it runs only on shots the frozen fit did not find (fewer
   than 90% of samples passing). On the 30 s tested the frozen fit passed 84%, so the fallback ran and replaced
@@ -197,7 +197,7 @@ flights" switches show everything that was hidden.
   before the change: on the frozen Rotterdam run it refuses 3 of 2,446 (shots 7, 30 and 34 above, one sample each,
   every shot still at 94% or more: **no Rotterdam shot is refused**, and no demo clip's shot falls under 90%); the
   app's reference run keeps 69 of 69; on the Kuwait run, 10 of 340, all on a shot of close-ups already at 36%. The
-  frozen pipeline (`run_video.py`'s default) never runs it. Sheet: `demo/qa/p/line_check/failed_samples.jpg` (not
+  frozen pipeline (`run_video.py`'s default) never runs it. Sheet: `src/demo/qa/p/line_check/failed_samples.jpg` (not
   committed); docs/final_report_P.md, item 2.
 
 ### 2026-12-07 (session N): the app's court fallback assumes a single-colour floor below the net, seen from behind
@@ -231,7 +231,7 @@ flights" switches show everything that was hidden.
 
 ### 2026-12-07 (session M): on a short upload the court fit often finds no court, even from the broadcast camera
 
-- **What:** the court stage (`scripts/fit_court.py`) starts each run from one "automatic reference": a cold fit
+- **What:** the court stage (`src/scripts/fit_court.py`) starts each run from one "automatic reference": a cold fit
   (no starting homography) on the middle frame of at most 8 main-camera shots, keeping the best. The cold fit
   fails on most broadcast frames: on a 20 s Rotterdam dev cut (540 to 560 s), of 12 frames tried every 20 frames
   (60 to 280) it gave no homography on 7 and a line error of 5 to 25 px on 5 (a pass needs under 4 px); it passes
@@ -249,7 +249,7 @@ flights" switches show everything that was hidden.
   59 matched within 2 frames) and flipped calls that sit near a threshold (eval 20's point call lost one of its two
   floor bounces and became no call; dev 80's serve verdict changed), so the app's rewrite is lossless. An upload is
   already some encoder's copy of a broadcast: two copies of the same moment can give different events.
-- **Also:** the reference is tried only on "dev" shots by frame index (`configs/splits.yaml`, made for the
+- **Also:** the reference is tried only on "dev" shots by frame index (`src/configs/splits.yaml`, made for the
   Rotterdam video's own timeline), so on an upload longer than 2 minutes the shots between 120 and 240 s (and
   every other 2-minute block) are never tried.
 - **Affects:** the web app on short clips (the hosted mode's 60 s limit above all). Not the frozen Rotterdam run.
@@ -267,7 +267,7 @@ flights" switches show everything that was hidden.
   line and lands in the diagonal service box: the real serve, 1.4 to 1.6 s earlier. On eval 20 the serve is at
   the clip's first frame (it lands in the diagonal box at 0.77 s), and the score graphic reads 15-15 for the whole
   clip, so session K2's "previous point" (the first 10.7 s) is most likely the start of the same point.
-- **Evidence:** `demo/qa/l/serve/` (crop sheets before each logged serve, eval 20 at 0 to 3 s and 10 to 16 s,
+- **Evidence:** `src/demo/qa/l/serve/` (crop sheets before each logged serve, eval 20 at 0 to 3 s and 10 to 16 s,
   the 3 s before eval 20), `data/scratch_l/score_*.jpg` (score graphic crops), `docs/final_report_L.md`.
 - **Affects:** the frozen and version 1.1 logs of these shots (start, serve calls, and the first rally's
   contacts); the eval labels were reviewed from the pipeline's proposals, and eval 20's and 18's labelled serve
@@ -296,7 +296,7 @@ flights" switches show everything that was hidden.
   logic, at the detection nearest the other team's wrist, else halfway; the serve's own bounce is drawn as a
   vertical drop from 1 m at the bounce point. Heights are uncertain by about half a metre, a high ball's position
   along the court by up to a few metres.
-- **Evidence:** `demo/qa/l/rebuild_on_video_shot_080.jpg`, the QA table in `docs/final_report_L.md`.
+- **Evidence:** `src/demo/qa/l/rebuild_on_video_shot_080.jpg`, the QA table in `docs/final_report_L.md`.
 - **Affects:** the rebuilt view only; it is not the default and nothing is scored.
 - **Status:** open; it needs the missed contacts (a contact detector, or a search over knot positions in gaps).
 
@@ -345,8 +345,8 @@ flights" switches show everything that was hidden.
 - **Also:** one camera fixes depth along its line of sight to about 0.8 m, so the fit and the checked flights can
   disagree about where along the court the ball is at the same moment (eval 20, frame 839: 4.6 m apart at about
   5 m up). The "ball: near court / far court" label reads the drawn path, so near the net it can be wrong.
-- **Evidence:** `demo/qa/k3/v2_on_video_shot_080_drawn.jpg`, `..._near-bound.jpg` (dev 80 and 30), the stills
-  `demo/qa/k3/before_*` and `after_*`, and the QA table in `docs/final_report_K3.md`.
+- **Evidence:** `src/demo/qa/k3/v2_on_video_shot_080_drawn.jpg`, `..._near-bound.jpg` (dev 80 and 30), the stills
+  `src/demo/qa/k3/before_*` and `after_*`, and the QA table in `docs/final_report_K3.md`.
 - **Affects:** the page's side view, 3D view and its "ball now" label only; no score, call or log.
 - **Status:** open; the "Flights" switch shows the checked flights instead.
 - **2026-12-08 (session P), the 3D in numbers:** the whole-rally fit draws the side view and passes the physics
@@ -363,7 +363,7 @@ flights" switches show everything that was hidden.
   6.1 s), then the ball is passed to the server (12.7 s), who bounces it (14.0 s) and serves (14.5 s). The log
   starts at the serve, so the page's first tag came at 14 s. All those contacts are in the ball track and among
   the pipeline's contact candidates (15 candidates before 11.6 s); none reaches a log.
-- **Evidence:** `demo/qa/k2/before_first_tag_shot_020.jpg` (one frame per second) and crop sheets of each
+- **Evidence:** `src/demo/qa/k2/before_first_tag_shot_020.jpg` (one frame per second) and crop sheets of each
   candidate (session K2, `docs/final_report_K2.md`). The other demo clips show only the ball passed to the
   server (eval 18, Kuwait 3), the server getting ready (Kuwait 15, dev 32, 80, 30), or a rally already under way
   at the cut (eval 67, 0.3 s).
@@ -388,7 +388,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   worst 6 to 10 px, at a near corner) and 0.3 to 0.4 px on the Kuwait clips.
 - **Seen in:** the page's 3D view, whose "broadcast camera" projects
   through these cameras: its court lies on the video's lines by eye
-  (`demo/qa/i/view3d_broadcast_on_video_shot_067_0322.jpg`), a few pixels off
+  (`src/demo/qa/i/view3d_broadcast_on_video_shot_067_0322.jpg`), a few pixels off
   near the camera.
 - **Affects:** every 3D output that uses the camera (flights, heights at the
   net), most near the near baseline; G's check put the net tape within
@@ -410,8 +410,8 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
 - **Why it cannot be fixed in the drawing:** the frames without a ring are
   mostly in gaps of more than 12 frames with no track point at all; every
   frame with any track point is only 43% of dev 30 and 58% of dev 32.
-- **Evidence:** `demo/qa/i/dev_added_contacts.jpg`,
-  `demo/qa/i/dev_added_gap12.jpg`, docs/decisions.md (session I).
+- **Evidence:** `src/demo/qa/i/dev_added_contacts.jpg`,
+  `src/demo/qa/i/dev_added_gap12.jpg`, docs/decisions.md (session I).
 - **Affects:** what the page and the videos show; no score.
 - **Status:** open. Version 2: more detections (TrackNetV3 as a second
   opinion in WASB's gaps, or a ball model trained on padel).
@@ -437,9 +437,9 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   40-crop sheets said 1.7 against 3.3): one crop moves a figure by about
   0.4 s per minute, so differences under 1 s per minute are not resolved.
   Eval 67 now misses the brief's half-of-before-G target (1.1) by 0.1.
-- **Evidence:** `demo/qa/i/dev_dim_rings.jpg`, `demo/qa/i/dev_full_rings.jpg`,
-  `demo/qa/i/shot_0{20,18,67}_ring_{before,after}.jpg` (with the gap ring),
-  `demo/qa/i/nogap/shot_0{20,18,67}_ring_after.jpg` (without).
+- **Evidence:** `src/demo/qa/i/dev_dim_rings.jpg`, `src/demo/qa/i/dev_full_rings.jpg`,
+  `src/demo/qa/i/shot_0{20,18,67}_ring_{before,after}.jpg` (with the gap ring),
+  `src/demo/qa/i/nogap/shot_0{20,18,67}_ring_after.jpg` (without).
 - **Affects:** what the page and the videos show; no score. Eval shot 67,
   frame 285 now shows no ring (H3: a dimmed point 38 px from the ball).
 - **Status:** `RING_IN_GAPS = True` brings back H3's ring. A labelled ball
@@ -488,10 +488,10 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   so the "Point" tag says who it leans to, not "double bounce" or "mesh
   after a bounce". (Session J: calls version 1.1's point tag names its rule;
   see the session J entry.)
-- **Evidence:** `demo/qa/h3/clean_ball_qa.json`,
-  `demo/qa/h3/shot_0{20,18,67}_ring_after.jpg`,
-  `demo/qa/h3/shot_0{30,32,80}_ring_dim_{gap,end}.jpg`,
-  `demo/qa/h3/shot_0{67,20}_before_after_*.jpg`, `docs/final_report_H3.md`.
+- **Evidence:** `src/demo/qa/h3/clean_ball_qa.json`,
+  `src/demo/qa/h3/shot_0{20,18,67}_ring_after.jpg`,
+  `src/demo/qa/h3/shot_0{30,32,80}_ring_dim_{gap,end}.jpg`,
+  `src/demo/qa/h3/shot_0{67,20}_before_after_*.jpg`, `docs/final_report_H3.md`.
 - **Affects:** what the page and the videos show; no score.
 - **Status:** open. Version 2 tracks the ball by whole flight pieces.
 
@@ -515,8 +515,8 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   allowed on fast pieces (`padel.viz.ball_pieces.rms_limit`). A fast piece
   of something else that moves fast (a racket head) could pass as well;
   none was seen on the crop sheets.
-- **Evidence:** `demo/qa/h/clean_ball_qa.json`, `demo/qa/h/shot_0{20,18,67}_ring_after.jpg`,
-  `demo/qa/h/shot_0{30,32,80,20,18,67}_ring_added.jpg` (only the ring frames
+- **Evidence:** `src/demo/qa/h/clean_ball_qa.json`, `src/demo/qa/h/shot_0{20,18,67}_ring_after.jpg`,
+  `src/demo/qa/h/shot_0{30,32,80,20,18,67}_ring_added.jpg` (only the ring frames
   H adds), `docs/final_report_H.md`.
 - **Affects:** what the page and the videos show; no score.
 - **Status:** open. Version 2 tracks the ball by whole flight pieces.
@@ -530,7 +530,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   contact and the circle is missing from the side view. Passing the other
   checks does not prove their depth is right (the one-camera problem in the
   entry below).
-- **Evidence:** `demo/qa/h/side_shot_0{20,18,67}_h.png`; per clip counts in
+- **Evidence:** `src/demo/qa/h/side_shot_0{20,18,67}_h.png`; per clip counts in
   `docs/final_report_H.md`.
 - **Affects:** the side view and its deck still only; no score.
 - **Status:** open. `SHOW_MIDAIR_STARTS = False` in `padel.viz.side_view`
@@ -554,7 +554,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   assume the two contacts are real and that nothing touched the ball in
   between; a hit's height is a wrist lifted onto the foot's plane (reads 10
   to 20% low), else 1 m.
-- **Evidence:** `demo/qa/g/side_view_qa.json`, `demo/qa/g/side_shot_0{20,18,67}_{before,after}.png`.
+- **Evidence:** `src/demo/qa/g/side_view_qa.json`, `src/demo/qa/g/side_shot_0{20,18,67}_{before,after}.png`.
 - **Affects:** the side view and its deck still only; F's speed and height
   labels are shown on drawn flights only; no score uses any of it.
 - **Status:** open. Version 2 solves each rally as one physics problem
@@ -575,8 +575,8 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   point leads the ball). Where the log misses a contact, a long piece of
   real ball spans the turn and fails the curve gate whole: eval shot 67,
   frames 285 to 332 (42 detected, 74 px RMS) are hidden.
-- **Evidence:** `demo/qa/g/clean_ball_qa.json`, the crop sheets
-  `demo/qa/g/shot_0{20,18,67}_ring_{before,after}.jpg`, `docs/final_report_G.md`.
+- **Evidence:** `src/demo/qa/g/clean_ball_qa.json`, the crop sheets
+  `src/demo/qa/g/shot_0{20,18,67}_ring_{before,after}.jpg`, `docs/final_report_G.md`.
 - **Affects:** what the page and the videos show; no score (the hidden
   pieces stay in the track every score was computed from). The gates were
   not loosened to raise the share; the "raw detections" switch shows every
@@ -638,7 +638,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   frames), but on the fastest frames WASB's peak lies ahead of the ball
   along its path by about 25 px at 1080p (clip frames 285 and 475), where
   TrackNetV3's lies between the two frames' balls.
-- **Evidence:** `demo/qa/f/sync_check_shot_067.jpg` (not committed; QA).
+- **Evidence:** `src/demo/qa/f/sync_check_shot_067.jpg` (not committed; QA).
 - **Affects:** the drawn ball at speed, and contact frames by up to a frame
   (inside the scorer's ±3).
 - **Status:** open; not measured beyond this clip.
@@ -712,7 +712,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
 
 - **What:** on the Kuwait window a court sample marked ok had a homography
   that no pinhole camera with the principal point at the image centre
-  produces (1/f^2 <= 0), and `scripts/build_cameras.py` raised and stopped
+  produces (1/f^2 <= 0), and `src/scripts/build_cameras.py` raised and stopped
   the run. Such a sample now gets no camera (a commit after the freeze; the
   46 Rotterdam camera files are unchanged, checked by re-running the stage
   into a copy of `data/derived/`). It also says the court fit's ok flag
@@ -798,20 +798,20 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   edit list. OpenCV reported 5,464 frames and decoded 5,395; the pipeline
   takes the frame count from the container (`padel.io.video.video_info`), and
   `detect_shots.py` stops when the two disagree.
-- **Status:** worked around: `scripts/download.py --kuwait` rewrites the window
+- **Status:** worked around: `src/scripts/download.py --kuwait` rewrites the window
   losslessly (x264 `-qp 0`), and checks that the counts agree.
-  `scripts/run_video.py` assumes any video it is given has been made the same
+  `src/scripts/run_video.py` assumes any video it is given has been made the same
   way.
 - **2026-12-08 (session P):** the web app rewrites every upload the same way (lossless, 29.97 fps; session M).
 
 ### 2026-12-02 (session E1): the shot features need at least 5 main-camera shots in one cluster
 
-- **What:** `scripts/shot_features.py` finds the main camera as the best of the
+- **What:** `src/scripts/shot_features.py` finds the main camera as the best of the
   k-means clusters (8 clusters) holding at least 5 shots
   (`padel.shots.prelabel.MIN_MAIN_CLUSTER_SHOTS`). A smoke run on the first
   8 shots of the Rotterdam video (frames 0-1387, dev) stopped there with
   `ValueError: max() arg is an empty sequence`: no cluster had 5 shots.
-- **Affects:** `scripts/run_video.py` on a short video. The Kuwait window (3
+- **Affects:** `src/scripts/run_video.py` on a short video. The Kuwait window (3
   minutes) should hold enough shots (Rotterdam has about 6 shots a minute,
   half of them live), but this was not checked.
 - **Status:** worked around 2026-12-04 (session G), for the local app: with
@@ -824,7 +824,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
 
 ### 2026-12-02 (session E1): another video's live shots and demo clips rest on weaker rules
 
-- **What:** for a video other than Rotterdam, `scripts/run_video.py` takes the
+- **What:** for a video other than Rotterdam, `src/scripts/run_video.py` takes the
   live shots from the zero-shot pre-label rule (the dev-trained shot
   classifier is not saved as a model to apply elsewhere), and its demo clips
   need a court fit whose own check passes on 90% of the shot's samples instead
@@ -937,7 +937,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   A wrong fit during a pan or zoom is not caught, and the first ok sample of
   a shot is the first anchor, so a shot that starts with a wrong fit would
   flag the right ones after it. The players of a changed shot need
-  `scripts/run_players_assign.py` again (pose), which `build_review.py`
+  `src/scripts/run_players_assign.py` again (pose), which `build_review.py`
   does not run.
 - **Evidence:** over the 46 live shots it flagged dev shot 30 (9071-9121) and
   shot 25 (7669) only; `data/qa/events/c4/court_jumps/`.
@@ -1044,7 +1044,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   rally outcome abstain in today's logs. Each keeps its leaning (p and the
   evidence).
 - **Affects:** the live page and any number reported before
-  `scripts/after_review.py` has run.
+  `src/scripts/after_review.py` has run.
 - **Status:** expected; the review fixes the probabilities.
 
 ### 2026-12-02: the serve rule fires on back-court hits
@@ -1145,8 +1145,8 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
 - **Status:** mitigated. Fits are chosen by the mean of capped distances
   (which punishes misses), views whose centre line is more than 15 degrees
   from vertical are rejected, and every shot was checked by eye
-  (`configs/court_visual_verdicts.yaml`, applied by
-  `scripts/apply_court_verdicts.py`): 46 of 50 candidate live shots are ok,
+  (`src/configs/court_visual_verdicts.yaml`, applied by
+  `src/scripts/apply_court_verdicts.py`): 46 of 50 candidate live shots are ok,
   and the 4 that are not (intro, close-up, graphic, ceremony) are marked not
   ok in their files. True error needs the eval court clicks (session B's
   `label_court.py --purpose eval`).
@@ -1158,7 +1158,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   paint, so the fit needs the floor's outline (the wall bases) to pin the
   width. Under this arena's lights only the near half of the floor is bright
   enough to segment, so the outline term uses the near half.
-- **Evidence:** `tests/test_court_fit.py`; a lines-only refinement ended 37 px
+- **Evidence:** `src/tests/test_court_fit.py`; a lines-only refinement ended 37 px
   off at the corners.
 - **Affects:** frames where the near half is not segmented (another
   arena or lighting). Those frames are refined only from the previous
@@ -1173,7 +1173,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   plain hard cuts: the view stays the same but the players and the score
   jump. TransNetV2 scores those at about 0. It also scored four hard cuts
   from the main camera to a close-up at 0.18 to 0.50, and one dissolve at 0.45.
-- **Evidence:** frame pairs checked by eye (`scripts/qa_frame_pairs.py`):
+- **Evidence:** frame pairs checked by eye (`src/scripts/qa_frame_pairs.py`):
   11 jump cuts (frames 2335, 5030, 5677, 14247, 15675, 16926, 17378, 18008,
   18988, 22312, 24402), and hard cuts or dissolves at 3956, 8442, 10421,
   18511, 21781.
@@ -1187,7 +1187,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   player QA; not fixed tonight, because changing the cut rules renumbers
   the shots and invalidates every per-shot output computed tonight (ball,
   court, players: hours of compute). Decide before the shot labels are
-  made. A track-restart check (`scripts/qa_track_restarts.py`: every kept
+  made. A track-restart check (`src/scripts/qa_track_restarts.py`: every kept
   player id replaced by new ids within 3 frames) over all 50 candidate shots
   flags only this one frame, so the miss looks isolated. That check is not
   exhaustive: across a jump cut with players in similar places, ByteTrack
@@ -1243,7 +1243,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   `optimizer` and `param_dict` only. A checkpoint built the way `train.py`
   builds one fails `torch.load` with default arguments.
 - **Affects:** any fine-tuning run, and resuming after a Colab disconnect.
-- **Status:** fixed by `third_party/patches/tracknetv3_init_weights.patch`
+- **Status:** fixed by `src/third_party/patches/tracknetv3_init_weights.patch`
   (adds `--init_weights`, loads our own resume checkpoint with
   `weights_only=False`). Applied in the working copy, so the submodule commit
   is unchanged. See `docs/finetune_tracknetv3.md`.
@@ -1256,7 +1256,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   segment start times are not published. Both source broadcasts on YouTube
   (`tCuZ6i-aVbY` women's, `Mdq42o4jdg0` men's) are private.
 - **Evidence:** `docs/data_audit_padeltracker100.md`, section 1; numbers from
-  `scripts/audit_padeltracker_frames.py`. yt-dlp reports "Private video" for
+  `src/scripts/audit_padeltracker_frames.py`. yt-dlp reports "Private video" for
   both IDs.
 - **Affects:** fine-tuning the ball model on PadelTracker100 (Step 4a). Its
   labels cannot be paired with images.
@@ -1266,7 +1266,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
 
 ### 2026-12-01: TrackNetV3 with its badminton weights is not usable on padel as is
 
-- **What:** in the smoke test (`scripts/smoke_tracknetv3.sh`, source frames
+- **What:** in the smoke test (`src/scripts/smoke_tracknetv3.sh`, source frames
   5845 to 6144, untuned), TrackNetV3 reported the ball visible in 266 of 300
   frames. Some of those detections are false positives on court text, the net
   band and the crowd, and some sit 10 to 50 px off the ball.
@@ -1302,7 +1302,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
   `U`) and had made no progress after 10 minutes.
 - **Affects:** local runs of upstream TrackNetV3 on macOS only. On Linux
   (Colab, Kaggle) forked workers share memory.
-- **Status:** worked around in `scripts/smoke_tracknetv3.sh` with
+- **Status:** worked around in `src/scripts/smoke_tracknetv3.sh` with
   `--batch_size 1`, which means one worker. Batch size does not change the
   output, because the temporal ensemble keeps a rolling buffer across batches.
   Our own wrapper will read frames lazily instead.
@@ -1312,7 +1312,7 @@ The frozen pipeline's point call (version 1.0) stopped at the first contact its 
 - **What:** yt-dlp 2026.10.21 with yt-dlp-ejs 0.8.0 and node 25.6.1 fails with
   `TypeError: a.addOnDisposeCallback is not a function` (YouTube player
   `b485e332`).
-- **Evidence:** warning in the `scripts/download_data.py` log; yt-dlp says
+- **Evidence:** warning in the `src/scripts/download_data.py` log; yt-dlp says
   "Some formats may be missing".
 - **Affects:** download speed (throttled to about 1.4 MiB/s) and possibly which
   formats are offered. The format we wanted (1080p H.264, format 270) was
@@ -1369,7 +1369,7 @@ Not built; the pipeline stays frozen. In order:
   beside the new one (`docs/results/eval_first_labels.md`).
 - **Why it is not tuning:** the pipeline, its thresholds, calibration and
   rally logs did not change (frozen at `e89f7c5`; the logs in
-  `results/rallies/` are the ones scored the first time), and nothing was
+  `docs/outputs/v1_0/rallies/` are the ones scored the first time), and nothing was
   chosen by looking at a score. The labels gained what the first pass should
   have held: the misses step had been pressed through. The new run's
   first-labels block equals the first score exactly.
@@ -1473,7 +1473,7 @@ Not built; the pipeline stays frozen. In order:
 
 ### 2026-12-02: the reviewed labels are model-assisted
 
-- **What:** Thursday's labels come from the browser review (`review/`): the
+- **What:** Thursday's labels come from the browser review (`src/review/`): the
   reviewer confirms or corrects the pipeline's proposals rather than
   labelling from scratch.
   - **Contacts:** the reviewer sees each proposed contact with the
@@ -1531,7 +1531,7 @@ Not built; the pipeline stays frozen. In order:
 - **Affects:** ball detectors (a striped, split ball looks unlike the
   training data) and labelling (which copy is "the ball"). The two copies
   are about 1/60 s apart, so the timing ambiguity is under one frame.
-- **Status:** labelling rule added to `scripts/label_ball.py`: click the
+- **Status:** labelling rule added to `src/scripts/label_ball.py`: click the
   brightest striped body, ignore faint copies. Not corrected in the video.
 
 ### 2026-12-01: PadelTracker100 is 25 fps footage shown at 30 fps, with mostly model-made ball labels
@@ -1602,7 +1602,7 @@ Not built; the pipeline stays frozen. In order:
 
 - **What:** the server-behind-the-line call places each ankle keypoint by the
   camera on the plane z = 0.08 m and adds 0.10 m towards the net for the
-  shoe (configs/events.yaml, padel.events.serve_calls). Both are typical
+  shoe (src/configs/events.yaml, padel.events.serve_calls). Both are typical
   adult values, not measured on these players. Through the floor homography
   alone the ankle maps about 0.2 m towards the net for a near server, which
   made both dev serves lean NO (0.96 and 0.86).
@@ -1686,7 +1686,7 @@ Not built; the pipeline stays frozen. In order:
 - **What:** `padel.ball.flight` models a flight as a = g - k |v| v with k from
   the FIP ball's size and mass midpoints, air at 20 C and Cd 0.55 (SOURCES.md).
   Spin (the Magnus force) and wind are left out, and the court is taken as
-  flat at z = 0 with vertical walls (configs/court.yaml).
+  flat at z = 0 with vertical walls (src/configs/court.yaml).
 - **Effect:** a topspin or slice shot bends by up to tens of centimetres over
   a long flight; that shows as a worse fit (the segment may then be split or
   left to C2's answer), not as a wrong surface.
@@ -1700,7 +1700,7 @@ Not built; the pipeline stays frozen. In order:
   in that camera (focal length, the fixed principal point) moves every 3D
   answer. Where a camera sample is flagged, the frames around it have no
   camera and no 3D answer.
-- **Status:** by design; checked by eye on synthetic data only (tests/test_flight.py).
+- **Status:** by design; checked by eye on synthetic data only (src/tests/test_flight.py).
 
 ### 2026-12-02: player names rest on shirt colour and on partners keeping their sides
 
@@ -1751,7 +1751,7 @@ Not built; the pipeline stays frozen. In order:
   ray meets that wall's plane, and its panel gives glass or mesh.
 - **Assumes:** the camera axes roughly line up with the court's (true for
   the main camera: x across the image, y up the image), and the wall
-  geometry of `configs/court.yaml`. A ball reversing in x for another reason
+  geometry of `src/configs/court.yaml`. A ball reversing in x for another reason
   (a racket hit near a side wall) is taken as a wall contact unless a player
   rule claims it first.
 - **Status:** by design.
@@ -1784,7 +1784,7 @@ Not built; the pipeline stays frozen. In order:
 
 ### 2026-12-02: the wall layout is the FIP stepped layout, not measured on this court
 
-- **What:** `configs/court.yaml` models the back walls as 3 m glass plus 1 m
+- **What:** `src/configs/court.yaml` models the back walls as 3 m glass plus 1 m
   mesh and the side walls as FIP "Variant 1": glass 3 m high for 2 m from
   each back wall, then 2 m high for 2 m, mesh above, and a mesh fence 4 m
   high for the first 7 m from each end and 3 m high in the central 6 m.
@@ -1799,14 +1799,14 @@ Not built; the pipeline stays frozen. In order:
 ### 2026-12-02: the ball model was chosen without labels
 
 - **What:** the events pipeline uses WASB (tennis weights) for the ball
-  (`configs/ball.yaml`). The labelled bake-off against TrackNetV3 has not
+  (`src/configs/ball.yaml`). The labelled bake-off against TrackNetV3 has not
   been run: no ball labels exist yet.
 - **Reasons:** speed (about 6 times faster on this Mac) and session A's
   impression from about 24 QA frames that WASB's score separates ball from
   non-ball better. Neither is a measured accuracy.
 - **Affects:** every ball, contact and call output.
 - **Status:** open. Run the bake-off when its labels exist; switching models
-  is one line in `configs/ball.yaml` plus a re-run of the events stages.
+  is one line in `src/configs/ball.yaml` plus a re-run of the events stages.
 
 ### 2026-12-02: ball tracks use one step limit per shot and straight-line gap filling
 
@@ -1826,11 +1826,11 @@ Not built; the pipeline stays frozen. In order:
 
 ### 2026-12-02: ball candidates are raw heatmap peaks, not one ball per frame
 
-- **What:** the pipeline ball runs (`scripts/run_ball.py`) keep up to 3 local
+- **What:** the pipeline ball runs (`src/scripts/run_ball.py`) keep up to 3 local
   maxima of each model's heatmap with value 0.05 or more, instead of each
   model's own single-ball rule (WASB: blob above 0.5 plus its 300 px tracker;
   TrackNetV3: largest blob above 0.5). The 300 px gate entry above applies
-  only to `scripts/run_wasb.py`, not to these runs.
+  only to `src/scripts/run_wasb.py`, not to these runs.
 - **Affects:** the bake-off scores depend on the score threshold applied to
   rank 1 (session B's `eval_ball.py` sweeps it). A trajectory step must
   still pick one candidate per frame.
@@ -1868,7 +1868,7 @@ Not built; the pipeline stays frozen. In order:
   two ids in a shot.
 - **Affects:** per-slot scouting metrics; any rule that needs the hitter's
   current side.
-- **Status:** by design. QA counts the ids per slot (`scripts/qa_players.py`).
+- **Status:** by design. QA counts the ids per slot (`src/scripts/qa_players.py`).
 
 ### 2026-12-02: no players on the first frame of each shot
 

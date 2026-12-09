@@ -11,13 +11,13 @@ yet a referee: the numbers are below, and what fails is in [LIMITATIONS.md](LIMI
 ## Start here
 
 - **Live page:** https://padel-ai-referee.shridharpawar77.workers.dev (the demo: 8 rallies with the overlay, the event log and the scouting; precomputed, no login)
-- **Live app:** not hosted for this review; it runs locally with scripts/app.py (run the AI referee on your own clip or a YouTube link, up to 60 s; [section 5](#5-try-it-on-your-own-video))
+- **Live app:** not hosted for this review; it runs locally with src/scripts/app.py (run the AI referee on your own clip or a YouTube link, up to 60 s; [section 5](#5-try-it-on-your-own-video))
 - **Deck (PDF):** [docs/deck.pdf](docs/deck.pdf)
 
 **Score the frozen rally logs yourself** (no video and no weights needed; a few seconds; it prints the eval table):
 
 ```bash
-.venv/bin/python scripts/score_eval.py --split eval --rallies results/rallies --out /tmp/eval.json
+.venv/bin/python src/scripts/score_eval.py --split eval --rallies docs/outputs/v1_0/rallies --out /tmp/eval.json
 ```
 
 | Eval: 14 held-out rallies, the frozen pipeline (commit `e89f7c5`) | Result | Where it comes from |
@@ -36,11 +36,11 @@ other number is the frozen pipeline's. More in [section 7](#7-results-in-short).
 | The brief asked for | Where it is |
 | --- | --- |
 | A live page, no login | **Live page** above (precomputed results, as the page says) |
-| The code | `src/padel/` (the pipeline), `scripts/` (one entry point per stage), `demo/` (the page), `upload/` and `scripts/app.py` (the app) |
+| The code | `src/padel/` (the pipeline), `src/scripts/` (one entry point per stage), `src/demo/` (the page), `src/upload/` and `src/scripts/app.py` (the app) |
 | A README from clone to running in under 10 minutes | sections 1 to 5 below |
-| The hand-labelled eval set | `labels/eval/` (14 rallies from alternate 2-minute blocks, never tuned on); dev in `labels/dev/` (5); how they were made: [section 6](#6-how-the-labelled-set-was-made), about 4 hours of labelling |
-| The script that scores against it | `scripts/score_eval.py` (the command above; [section 2](#2-reproduce-the-numbers-in-a-minute)) |
-| Weights, or a download step | `scripts/download.py` ([section 1](#1-set-up-about-10-minutes)); no weights in git |
+| The hand-labelled eval set | `docs/labels/eval/` (14 rallies from alternate 2-minute blocks, never tuned on); dev in `docs/labels/dev/` (5); how they were made: [section 6](#6-how-the-labelled-set-was-made), about 4 hours of labelling |
+| The script that scores against it | `src/scripts/score_eval.py` (the command above; [section 2](#2-reproduce-the-numbers-in-a-minute)) |
+| Weights, or a download step | `src/scripts/download.py` ([section 1](#1-set-up-about-10-minutes)); no weights in git |
 | LIMITATIONS.md | [LIMITATIONS.md](LIMITATIONS.md): every known failure and assumption, dated |
 | The deck | [docs/deck.pdf](docs/deck.pdf) |
 | Sources and licences | [SOURCES.md](SOURCES.md) and [Credits](#credits) below |
@@ -54,7 +54,7 @@ an Apple M4 (16 GB); a CPU is enough for the tests and the scorer.
 ```bash
 git clone https://github.com/Shridharpawar77/padel-ai-referee.git
 cd padel-ai-referee
-git submodule update --init            # third_party/TrackNetV3 and third_party/WASB-SBDT, pinned
+git submodule update --init            # src/third_party/TrackNetV3 and src/third_party/WASB-SBDT, pinned
 python3.10 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt     # also installs src/padel in editable mode
 ```
@@ -65,8 +65,8 @@ python3.10 -m venv .venv
 **Download the video and the weights in one step**, each checked:
 
 ```bash
-.venv/bin/python scripts/download.py            # fetch what is missing, then check everything
-.venv/bin/python scripts/download.py --check    # check only, no network
+.venv/bin/python src/scripts/download.py            # fetch what is missing, then check everything
+.venv/bin/python src/scripts/download.py --check    # check only, no network
 ```
 
 | What | Where | Check |
@@ -79,7 +79,7 @@ python3.10 -m venv .venv
 | CLIP ViT-B-32 (LAION-2B), shot features | `weights/open_clip/` (Hugging Face cache) | `ac4f8c4b88af6d963118cbf40ad93176d092abbedfcb752601ae1866352656e6` |
 | TransNetV2 (PyTorch port), shot cuts | inside the `transnetv2-pytorch` wheel | `a313d0b3bebfa9a71914b375bfdf918a30b5c3b1e6be51972d35dd8078b442de` |
 
-The full hashes, links and licences are in `scripts/download.py` and
+The full hashes, links and licences are in `src/scripts/download.py` and
 [SOURCES.md](SOURCES.md). The video and the weights are never committed.
 `--app` fetches only the weights the app loads; `--skip-video` everything
 but the video. The video comes from YouTube with yt-dlp, and YouTube does not
@@ -88,11 +88,11 @@ scorer, the tests and the app's samples need no video.
 
 ## 2. Reproduce the numbers in a minute
 
-The frozen rally logs are committed in `results/rallies/`, so scoring needs
+The frozen rally logs are committed in `docs/outputs/v1_0/rallies/`, so scoring needs
 neither the video nor the weights:
 
 ```bash
-.venv/bin/python scripts/score_eval.py --split eval --rallies results/rallies --out /tmp/eval.json --write-md
+.venv/bin/python src/scripts/score_eval.py --split eval --rallies docs/outputs/v1_0/rallies --out /tmp/eval.json --write-md
 ```
 
 It writes the same tables as [docs/results/eval.md](docs/results/eval.md):
@@ -102,8 +102,8 @@ that commit, and eval was scored on them twice: once on the first labels
 after the missed bounces were added on a second look, with the pipeline
 unchanged (the headline is at the top of eval.md, with dev and the first
 labels beside it). The scorer reads only committed files:
-`results/rallies/`, `labels/`, `results/shots_classified_dev.json`,
-`results/players_proxy.json` and `docs/results/speed.md`.
+`docs/outputs/v1_0/rallies/`, `docs/labels/`, `docs/outputs/v1_0/shots_classified_dev.json`,
+`docs/outputs/v1_0/players_proxy.json` and `docs/results/speed.md`.
 
 ## 3. Run the tests
 
@@ -115,7 +115,7 @@ About 700 tests, about 2 minutes on the M4, all on synthetic data (rules,
 court and camera maths, tracking, contacts, flights, the scorers, the review
 page, the demo page's JavaScript through node, the clean ball, the side
 view's physics checks, the app's checks and its court fallback). The check of
-the demo videos skips itself until `scripts/build_demo.py` has cut them.
+the demo videos skips itself until `src/scripts/build_demo.py` has cut them.
 
 ## 4. Run the whole pipeline
 
@@ -125,22 +125,22 @@ on the M4 (`docs/results/speed.md`). Outputs go to `data/derived/` (gitignored).
 
 | # | Command | What it does | Time on the M4 |
 | --- | --- | --- | --- |
-| 1 | `python scripts/detect_shots.py` | TransNetV2 (PyTorch port) plus a frame-difference spike rule: the cuts | 4.1 min |
-| 2 | `python scripts/shot_features.py` | CLIP embedding and motion per shot | 39 s |
-| 3 | `python scripts/prelabel_shots.py` | zero-shot shot pre-labels (live, replay, close-up, graphic) | 5 s |
-| 4 | `python scripts/fit_court.py` then `python scripts/apply_court_verdicts.py` | the court homography every 10 frames, refitted per shot; the recorded visual verdicts | 3.6 min |
-| 5 | `python scripts/check_court_jumps.py` | rejects court fits whose lines jump while the picture stays still | 39 s |
-| 6 | `python scripts/run_players_detect.py` | RF-DETR Small + ByteTrack (MPS) | 37 min (11.7 fps) |
-| 7 | `python scripts/run_ball.py --model wasb_tennis --shots live` | WASB ball heatmaps, top 3 peaks per frame (MPS) | 12 min (34.5 fps) |
-| 8 | `python scripts/run_players_assign.py` | the 4-player court constraint, slots, RTMPose keypoints, foot points | 53 min (8.0 fps) |
-| 9 | `python scripts/build_ball_tracks.py` | one ball per frame (Viterbi), still false points removed | 1 s |
-| 10 | `python scripts/build_cameras.py --no-qa` | a pinhole camera from each homography sample | 2 s |
-| 11 | `python scripts/fit_flights.py --workers 7` | 3D flights with drag, glass reflections removed, gaps filled | 4 to 6 min (7 processes) |
-| 12 | `python scripts/detect_contacts.py` | contact candidates, types, far bounces, physical rules | 3 s |
-| 13 | `python scripts/build_rallies.py` | one rally log per live shot: calls with confidence or abstain | 3 s |
-| 14 | `python scripts/build_identities.py` then `python scripts/build_scouting.py` | team and player identities, scouting metrics | seconds |
-| 15 | `python scripts/after_review.py` | needs the reviewed labels: trains the shot classifier and the learned contact and type steps on dev, calibrates, rewrites the logs, scores dev | about 1 min |
-| 16 | `python scripts/build_demo.py` then `python scripts/render_demo_video.py` | the live page's data and the demo video | minutes |
+| 1 | `python src/scripts/detect_shots.py` | TransNetV2 (PyTorch port) plus a frame-difference spike rule: the cuts | 4.1 min |
+| 2 | `python src/scripts/shot_features.py` | CLIP embedding and motion per shot | 39 s |
+| 3 | `python src/scripts/prelabel_shots.py` | zero-shot shot pre-labels (live, replay, close-up, graphic) | 5 s |
+| 4 | `python src/scripts/fit_court.py` then `python src/scripts/apply_court_verdicts.py` | the court homography every 10 frames, refitted per shot; the recorded visual verdicts | 3.6 min |
+| 5 | `python src/scripts/check_court_jumps.py` | rejects court fits whose lines jump while the picture stays still | 39 s |
+| 6 | `python src/scripts/run_players_detect.py` | RF-DETR Small + ByteTrack (MPS) | 37 min (11.7 fps) |
+| 7 | `python src/scripts/run_ball.py --model wasb_tennis --shots live` | WASB ball heatmaps, top 3 peaks per frame (MPS) | 12 min (34.5 fps) |
+| 8 | `python src/scripts/run_players_assign.py` | the 4-player court constraint, slots, RTMPose keypoints, foot points | 53 min (8.0 fps) |
+| 9 | `python src/scripts/build_ball_tracks.py` | one ball per frame (Viterbi), still false points removed | 1 s |
+| 10 | `python src/scripts/build_cameras.py --no-qa` | a pinhole camera from each homography sample | 2 s |
+| 11 | `python src/scripts/fit_flights.py --workers 7` | 3D flights with drag, glass reflections removed, gaps filled | 4 to 6 min (7 processes) |
+| 12 | `python src/scripts/detect_contacts.py` | contact candidates, types, far bounces, physical rules | 3 s |
+| 13 | `python src/scripts/build_rallies.py` | one rally log per live shot: calls with confidence or abstain | 3 s |
+| 14 | `python src/scripts/build_identities.py` then `python src/scripts/build_scouting.py` | team and player identities, scouting metrics | seconds |
+| 15 | `python src/scripts/after_review.py` | needs the reviewed labels: trains the shot classifier and the learned contact and type steps on dev, calibrates, rewrites the logs, scores dev | about 1 min |
+| 16 | `python src/scripts/build_demo.py` then `python src/scripts/render_demo_video.py` | the live page's data and the demo video | minutes |
 
 **End to end: 115.6 minutes for the 15.5-minute video, 7.5 minutes per
 minute of video, 4.0 fps**, dominated by pose (46%) and player detection
@@ -148,11 +148,11 @@ minute of video, 4.0 fps**, dominated by pose (46%) and player detection
 changes that would speed it up most (history in
 `docs/results/speed_history.md`).
 
-**Your own clip, by hand:** `python scripts/run_video.py --video path/to/clip.mp4
+**Your own clip, by hand:** `python src/scripts/run_video.py --video path/to/clip.mp4
 --data data/runs/my_clip --prefix my_` runs the frozen pipeline on any video
 into its own data folder, timing every stage, and ends with demo data for
 its clips in `data/runs/my_clip/demo/`. The video must decode to as many
-frames as its container says (`scripts/download.py --kuwait` shows how to
+frames as its container says (`src/scripts/download.py --kuwait` shows how to
 make sure). The app below does all of that for you.
 
 ## 5. Try it on your own video
@@ -169,20 +169,20 @@ players' cards behind one row that opens. Nothing is scored: your video has
 no labels. Not an official referee.
 
 ```bash
-.venv/bin/python scripts/app.py        # then open http://localhost:8003
+.venv/bin/python src/scripts/app.py        # then open http://localhost:8003
 ```
 
 - **What it does:** "Try a sample" opens the 8 demo clips at once (their
   precomputed data). "Your own clip": the app checks the file with ffprobe,
   rewrites it losslessly at a constant 29.97 fps in 1080p (the pipeline
   reads your pixels unchanged), and runs the frozen pipeline and the demo's
-  own display steps on it (`scripts/run_clip.py`) into
+  own display steps on it (`src/scripts/run_clip.py`) into
   `data/uploads/<id>/` (gitignored). The run has its own page
   (`/run/<id>/`; a reload or a closed tab loses nothing) with each stage,
   the time left, its place in the queue and "Cancel this run" (which stops
   every process it started). The whole-rally fit (the side view's
   "Flights") runs afterwards in the background, up to 15 minutes per rally
-  (`scripts/run_fit.py`). Downloads: the JSON event log, and the video with
+  (`src/scripts/run_fit.py`). Downloads: the JSON event log, and the video with
   the overlay burned in.
 - **Time on the M4, upload to page:** about 2.5 minutes for a 20 s clip,
   8.5 minutes for 60 s ([final_report_M.md](docs/final_report_M.md)).
@@ -218,7 +218,7 @@ no labels. Not an official referee.
   the video's title and length first, and asks for a part when it is
   longer. Use them only for videos you have the right to use. YouTube often
   refuses cloud servers: whether it lets the hosted app download is checked
-  on deploy day (`scripts/go_live.py` says so in one line); when it refuses,
+  on deploy day (`src/scripts/go_live.py` says so in one line); when it refuses,
   the page says why and suggests uploading the part. Some match videos are
   not offered in every country.
 - **Two modes:** `--mode local` (the default, above) and `--mode hosted`, a
@@ -229,7 +229,7 @@ no labels. Not an official referee.
   of work for today"; the samples keep working), every clip and result
   deleted 24 hours after its run; port `$PORT`, or 7860.
 - **Online:** the same app on Modal, an NVIDIA L4 per job
-  (`deploy/modal_app.py`, built from the `Dockerfile`), a free,
+  (`src/deploy/modal_app.py`, built from the `Dockerfile`), a free,
   non-commercial demo (the pose weights' licence: LIMITATIONS.md).
   [docs/GO_LIVE.md](docs/GO_LIVE.md) has the steps, one command at a time;
   [docs/DEPLOY.md](docs/DEPLOY.md) the costs, the timings and two other
@@ -239,7 +239,7 @@ no labels. Not an official referee.
 
 - **Model-assisted:** the pipeline proposed every shot class, contact, serve
   and rally boundary, and I confirmed or corrected each item one key press at
-  a time on a browser review page (`scripts/review_server.py`), in about
+  a time on a browser review page (`src/scripts/review_server.py`), in about
   4 hours for the labels in the repo: the final pass over the 20 rallies
   2 hours 50 minutes (8 to 10 minutes a rally) with a lead-up video (each
   proposed contact first plays the 1.5 s before it at half speed and stops on
@@ -250,9 +250,9 @@ no labels. Not an official referee.
   own timings; the review page saves one time per answers file, not per
   answer, so its records cannot measure it (their save times fit: the final
   pass ran between a backup at 11:45 and a save at 14:55 on 3 Dec).
-  Labels: `labels/shots_rotterdam.json` (91 shots),
-  `labels/dev/rallies.json`, `labels/eval/rallies.json`,
-  `labels/eval/ball_review.json` (100 random eval frames).
+  Labels: `docs/labels/shots_rotterdam.json` (91 shots),
+  `docs/labels/dev/rallies.json`, `docs/labels/eval/rallies.json`,
+  `docs/labels/eval/ball_review.json` (100 random eval frames).
 - **Size:** 14 eval and 5 dev rallies, all finished (one more eval rally was
   skipped as not a live point), with 191 eval bounces (111 floor, 66 glass,
   8 mesh, 6 net; 97 confirmed proposals and 94 added) and 42 dev bounces
@@ -281,7 +281,7 @@ no labels. Not an official referee.
   "not a contact" in the second), and on 92% of in/out calls
   ([docs/results/label_agreement.md](docs/results/label_agreement.md)). Every
   score uses the second pass.
-- **Split:** `configs/splits.yaml` cuts the video into 2-minute blocks that
+- **Split:** `src/configs/splits.yaml` cuts the video into 2-minute blocks that
   alternate dev and eval, starting with dev; shots and rallies that straddle
   a block edge are used for neither. Nothing was trained, tuned or
   calibrated on eval.
@@ -313,7 +313,7 @@ the second look; 95% intervals bootstrap over rallies
 | Live-play shot classification | 97% [85, 99.5] (34 shots) | 100% (in-sample) |
 
 Who won the point, on the 12 eval rallies with a labelled winner (the scorer counts calls made at 0.90; the
-leanings from `scripts/leaning_scores.py`):
+leanings from `src/scripts/leaning_scores.py`):
 
 | Point call | Called right / wrong | Leans right / wrong | No call |
 | --- | --- | --- | --- |
@@ -348,7 +348,7 @@ labels to score against; on the 31 labelled eval floor bounces the rally
 shows were in (play went on), the pipeline's in/out leans in on 30.
 
 **Another match, never tuned on:** the frozen pipeline ran unchanged on 3
-minutes of the Kuwait 2026 men's final (`scripts/run_video.py`: 25 minutes
+minutes of the Kuwait 2026 men's final (`src/scripts/run_video.py`: 25 minutes
 in session E's run on a shared Mac, 3.6 fps; the app took 20.0 minutes, 4.5
 fps, on the M4); two of its clips are on the live page. The court fit, camera,
 players and flights carry over (6 of 8 live shots fit on every sample); the
@@ -391,9 +391,9 @@ side view (closed by default) draws the same flights with the same rules in
 flight, and three views ("broadcast camera", through the camera fitted
 nearest the current frame so the court lines up with the video, "side" and
 "top"); drag to orbit. **None of this changes a
-score:** every scored file (`results/`, `labels/`, `configs/`,
+score:** every scored file (`docs/outputs/v1_0/`, `docs/labels/`, `src/configs/`,
 `data/derived/events/`) has the same sha256 as before. The videos are drawn
-at the source's 1080p; the reel is `demo/media/demo_reel_{1,2,3}.mp4`, one
+at the source's 1080p; the reel is `src/demo/media/demo_reel_{1,2,3}.mp4`, one
 per eval clip.
 
 **Version 2 (after submission):** one full camera per shot from the net
@@ -433,22 +433,33 @@ and points won by court end (they need a rally outcome, and the outcome call
 always abstains), forced against unforced errors (a judgement call), and
 shot types (no stroke classifier, and hitter attribution is not checked).
 
-## Layout
+## Repository map
+
+Two folders: `src/` holds everything that runs, `docs/` everything to read or check.
 
 ```
-configs/          one YAML per stage; every threshold has its reason beside it
-labels/dev/       reviewed dev rallies (tuning and calibration)
-labels/eval/      reviewed eval rallies (scored once, never tuned on)
-src/padel/        shots/, court/, players/, ball/, events/, scouting/, evaluation/, viz/, review/, io/
-scripts/          one entry point per stage, the scorers, the review and demo builders
-tests/            pytest, synthetic data only
-demo/             the static live page (scripts/export_site.py makes dist/site/ for the host)
-upload/           the web app's own pages (scripts/app.py serves them)
-deploy/           the app on Modal (modal_app.py, built from the Dockerfile)
-results/          frozen rally logs and the small files the scorer needs (committed)
-docs/             decisions log (docs/decisions.md), session reports, results
-third_party/      TrackNetV3 and WASB-SBDT, pinned submodules
+padel-ai-referee/
+├── README.md  LIMITATIONS.md  SOURCES.md  CLAUDE.md   what to read first; the tool configs sit beside them
+├── src/
+│   ├── padel/        the pipeline: shots, court, players, ball, events, scouting, evaluation, display
+│   ├── scripts/      one entry point per stage, the scorers, the app (app.py), the review and demo builders
+│   ├── configs/      one YAML per stage; every threshold has its reason beside it
+│   ├── demo/         the static live page (src/scripts/export_site.py makes dist/site/ for the host)
+│   ├── upload/       the web app's own pages (src/scripts/app.py serves them)
+│   ├── review/       the browser page the labels were reviewed on (src/scripts/review_server.py)
+│   ├── deploy/       the app on Modal (modal_app.py, built from the Dockerfile)
+│   ├── tests/        pytest, synthetic data only
+│   └── third_party/  TrackNetV3 and WASB-SBDT, pinned git submodules
+└── docs/             the deck, the decisions log, session reports, results and figures
+    ├── labels/       the hand labels: dev/ (tuning and calibration), eval/ (scored, never tuned on)
+    └── outputs/      the frozen rally logs: v1_0/ (the frozen pipeline, what the scorer reads), v1_1/, v1_3/, v1_4/
 ```
+
+`data/`, `weights/` and `dist/` are created on your machine (the video, the weights, run outputs and the site
+export) and are not in the repo. `src/padel/paths.py` names every folder above for the code. The dated reports in
+`docs/` (and the frozen files) keep the paths of their day, from before the move on 9 Dec: `scripts/` is now
+`src/scripts/`, `results/` is `docs/outputs/v1_0/`, `labels/` is `docs/labels/` (the full list: `MOVED` in
+`src/padel/paths.py`).
 
 More: [LIMITATIONS.md](LIMITATIONS.md), [SOURCES.md](SOURCES.md),
 [docs/results/](docs/results/), [docs/decisions.md](docs/decisions.md).
@@ -476,12 +487,12 @@ hashes: [SOURCES.md](SOURCES.md)). The hosted app is a free, non-commercial demo
 ## Submitting
 
 The order after the last repo session (docs/final_report_P.md, "Left for me"): deploy the app
-(`~/.venvs/modal/bin/modal deploy deploy/modal_app.py`), run `scripts/go_live.py <the app's link>` (it checks the
+(`~/.venvs/modal/bin/modal deploy src/deploy/modal_app.py`), run `src/scripts/go_live.py <the app's link>` (it checks the
 live app, puts its link in the README and the page, and re-exports the site), upload `dist/site/` to Cloudflare Pages,
 export the deck as a PDF, then put the page's link and the deck in place in one step:
 
 ```bash
-~/.venvs/padel-cv/bin/python scripts/final_links.py --page https://<project>.pages.dev --deck ~/Downloads/deck.pdf
+~/.venvs/padel-cv/bin/python src/scripts/final_links.py --page https://<project>.pages.dev --deck ~/Downloads/deck.pdf
 ```
 
 It writes the link into "Live page:" above, copies the PDF to `docs/deck.pdf`, checks that both links answer and

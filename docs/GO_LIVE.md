@@ -13,7 +13,7 @@ one line: copy it, paste it into Terminal, press Return, and wait for it to fini
 
 ## The weights the app loads
 
-`scripts/download.py --app` fetches them from their sources into `weights/` and checks each SHA-256; the Dockerfile
+`src/scripts/download.py --app` fetches them from their sources into `weights/` and checks each SHA-256; the Dockerfile
 runs it while the image is built, so no weights go into git.
 
 | File | Size | Where it comes from | Licence | A public server may use it? |
@@ -48,7 +48,7 @@ client that still does. The image itself runs Python 3.10.19 (the pipeline's).
 ## 2. Deploy
 
 ```
-cd ~/Computer_vision_test && ~/.venvs/modal/bin/modal deploy deploy/modal_app.py
+cd ~/Computer_vision_test && ~/.venvs/modal/bin/modal deploy src/deploy/modal_app.py
 ```
 
 The first deploy builds the image (Python packages, ffmpeg, and about 1.1 GB of weights fetched from their
@@ -63,14 +63,14 @@ file for a while. Wait an hour and run the same command again.
 ## 3. Check it, and put the link on the demo page
 
 ```
-~/.venvs/padel-cv/bin/python scripts/go_live.py https://<your-workspace>--padel-ai-referee-web.modal.run
+~/.venvs/padel-cv/bin/python src/scripts/go_live.py https://<your-workspace>--padel-ai-referee-web.modal.run
 ```
 
 (Paste your own link from step 2.) It checks the live app from this Mac: the home page (with its YouTube box) and two
 samples, a 61 s upload refused, another site's link refused, then the 22.8 s cut of dev 80 uploaded through the page and followed to its results (up to 30
 minutes; it prints each stage as it goes: the first run also waits for the GPU container to start). It prints each
 stage's time beside this Mac's, the cost of the run, and an estimate for a 60 s clip. Only if every check passes
-does it put the link on the demo page (demo/app.js and the README), export dist/site/ again (the old one is kept
+does it put the link on the demo page (src/demo/app.js and the README), export dist/site/ again (the old one is kept
 beside it), check that page, and commit. Its last lines say whether YouTube answers the hosted app ("YouTube from the
 hosted app: works" or "YouTube refused the hosted app: <reason>"; this never stops it: uploads work either way) and
 then `Live: <link>` or `Not live yet: <what failed>`; the details are in docs/go_live_report.md.
@@ -86,7 +86,7 @@ Then, once the deck is exported as a PDF, put the page's link and the deck in th
 commits, and never pushes; add `--dry-run` to see what it would do first):
 
 ```
-~/.venvs/padel-cv/bin/python scripts/final_links.py --page https://<your-project>.pages.dev --deck <the deck.pdf>
+~/.venvs/padel-cv/bin/python src/scripts/final_links.py --page https://<your-project>.pages.dev --deck <the deck.pdf>
 ```
 
 ## 5. After a change to the app

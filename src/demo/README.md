@@ -27,15 +27,15 @@ results and `docs/results/eval.md`; the page's footer links to them.
 Sample matches (session Q): `matches/index.json` names each, and
 `matches/<id>/` holds an app run's files copied unchanged (`data/clips.json`,
 `data/<clip>/*.json`, `event_log.json` with every rally the run logged, and
-`media/<clip>.mp4`, gitignored); `scripts/export_site.py` copies them.
+`media/<clip>.mp4`, gitignored); `src/scripts/export_site.py` copies them.
 
 ## Build and run it locally
 
 From the repo root (the data folder defaults to this repo's `data/`):
 
 ```
-~/.venvs/padel-cv/bin/python scripts/build_demo.py              # C2's outputs only
-~/.venvs/padel-cv/bin/python scripts/build_demo.py --with-c3    # plus C3's 3D flights
+~/.venvs/padel-cv/bin/python src/scripts/build_demo.py              # C2's outputs only
+~/.venvs/padel-cv/bin/python src/scripts/build_demo.py --with-c3    # plus C3's 3D flights
 cd demo && ~/.venvs/padel-cv/bin/python -m http.server 8000
 ```
 
@@ -43,7 +43,7 @@ Then open http://localhost:8000 in Chrome. Opening `index.html` as a file
 does not work: browsers block `fetch` from `file://`.
 
 `build_demo.py` chooses the clips by a fixed rule (`src/padel/viz/clips.py`),
-cuts them to `demo/media/` (720p H.264, gitignored: video is never
+cuts them to `src/demo/media/` (720p H.264, gitignored: video is never
 committed) and checks each cut, then writes the JSON files below.
 
 ## Data
@@ -54,7 +54,7 @@ the input files and their modification times) and `clips`:
 | Field | Meaning |
 | --- | --- |
 | `id` | folder under `data/` with this clip's three JSON files (`shot_032`) |
-| `video` | path under `demo/` (`media/` is gitignored) |
+| `video` | path under `src/demo/` (`media/` is gitignored) |
 | `fps`, `fps_fraction` | the clip's frame rate (30000/1001) |
 | `width`, `height` | pixel size the overlay coordinates are in (source: 1920 x 1080) |
 | `video_width`, `video_height` | the clip's own size (1280 x 720) |
@@ -81,13 +81,13 @@ pixels (1920 x 1080); the canvas is drawn at that size and scaled by CSS.
     `no_foot_point`, or `third_on_half` (a half held more than 2 players, so
     the ones whose slot belongs to the other half were hidden).
     `minimap_counts` says how often each happened in the clip.
-  - `side_view_v2` (session K3, written by `scripts/v2_page_block.py`; display only, not scored): session I's
+  - `side_view_v2` (session K3, written by `src/scripts/v2_page_block.py`; display only, not scored): session I's
     whole-rally fit for the side view and the 3D view's "Flights" switch. `flights` (`{first, last, points_m,
     failed, rms_px, drawn}`: drawn when `failed` is empty, an RMS over `rms_bound_px` failing "off the
     detections"), `turns` (`{frame, source, point_m, drawn}`: knots the fit found itself), `fill` (checked
     flights and inferred arcs cut to the frames the fit has no flight, `dashed` for an arc), `finished`,
     `source` (the fit file) and `counts` (the QA numbers, `checked` and `v2`, the page's caption reads).
-  - `rebuild` (session L, written by `scripts/v2_rebuild_block.py` from `scripts/v2_rebuild.py`'s runs; display
+  - `rebuild` (session L, written by `src/scripts/v2_rebuild_block.py` from `src/scripts/v2_rebuild.py`'s runs; display
     only, not scored): the whole rally rebuilt, for the third choice of the "Flights" switch and the "Ball path on
     the video" switch. From clip frame `first`, one entry per frame: `points_m` (`[x, y, z]` or null), `px` (its
     projection, source pixels, or null) and `solid` (1 where detections support the path, 0 where physics and the
@@ -109,7 +109,7 @@ pixels (1920 x 1080); the canvas is drawn at that size and scaled by CSS.
   or floor bounce: `frame`, `hits` per team `A`, `B`, `?`, and `bounces`
   `near` and `far` so far). Built before session E1 added it, an
   events.json has no `rally_stats`, and the page then draws no stats line.
-  - Session L (display only, not scored; `padel.viz.before_log`, written by `scripts/refresh_display.py`): the
+  - Session L (display only, not scored; `padel.viz.before_log`, written by `src/scripts/refresh_display.py`): the
     logged serve's `serve_block` gets a last line from the serve check on its own bounce
     (`padel.viz.serve_bounce`); K2's `server_bounce` row reads "Bounce (came over the net, not the server's
     own)" where the ball came over the net; rows with `event` `found_serve` (kind `serve`, with their own
@@ -145,9 +145,9 @@ that frame k has the timestamp k / fps exactly (`src/padel/viz/media.py`).
 
 ## Tests
 
-`tests/test_demo_page.py`: every file the page fetches exists and parses,
+`src/tests/test_demo_page.py`: every file the page fetches exists and parses,
 sizes fit a free static host (25 MB per file, 100 MB in total), and
-`app.js` runs on the real data in node with a fake DOM (`tests/js/demo_page.js`).
+`app.js` runs on the real data in node with a fake DOM (`src/tests/js/demo_page.js`).
 Nothing checks the page's looks in a real browser: do that by hand.
 
 ## Hosting
