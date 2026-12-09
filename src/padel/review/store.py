@@ -3,8 +3,8 @@
 ReviewStore holds the plan, the proposals and the answers. Every answer is
 written to data/review/answers.json at once (atomically), then the label
 files are rebuilt from all answers and saved through padel.io.labels, which
-validates them: labels/shots_rotterdam.json, labels/{dev,eval}/rallies.json
-and labels/eval/ball_review.json. It never reads a label file.
+validates them: docs/labels/shots_rotterdam.json, docs/labels/{dev,eval}/rallies.json
+and docs/labels/eval/ball_review.json. It never reads a label file.
 """
 
 from __future__ import annotations
@@ -77,7 +77,7 @@ class ReviewStore:
         return []
 
     def save_ball_review(self, entries: list[dict]) -> list[str]:
-        """labels/eval/ball_review.json (format in labels/SCHEMA.md); written only from the page."""
+        """docs/labels/eval/ball_review.json (format in docs/labels/SCHEMA.md); written only from the page."""
         bad = [e["frame"] for e in entries if e["answer"] not in BALL_ANSWERS]
         if bad:
             return [f"ball review: unknown answers at frames {bad}"]
@@ -87,7 +87,7 @@ class ReviewStore:
 
 
 def plan_and_proposals_exist(review_dir: Path) -> bool:
-    """Has scripts/build_review.py been run?"""
+    """Has src/scripts/build_review.py been run?"""
     return (Path(review_dir) / "plan.json").exists() and (Path(review_dir) / "proposals.json").exists()
 
 

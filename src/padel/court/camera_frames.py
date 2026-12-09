@@ -1,6 +1,6 @@
 """A camera for every frame of a shot, interpolated between the 10-frame camera samples.
 
-scripts/build_cameras.py stores one pinhole camera per court sample (every
+src/scripts/build_cameras.py stores one pinhole camera per court sample (every
 10 frames) and flags the samples it does not trust (padel.io.derived.load_cameras
 returns only the trusted ones). A flight fit needs a camera at every frame,
 so here:

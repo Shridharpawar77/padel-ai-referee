@@ -1,6 +1,6 @@
-"""Turn the review page's answers into label files in labels/SCHEMA.md format.
+"""Turn the review page's answers into label files in docs/labels/SCHEMA.md format.
 
-Answers (data/review/answers.json, written by scripts/review_server.py):
+Answers (data/review/answers.json, written by src/scripts/review_server.py):
 - "shot:<id>":  {class, missed_cuts, false_cut}
 - "rally:<id>": {status ("open", "done", "skipped"), contacts {<candidate id>:
   {verdict ("yes", a contact type, or "not_contact"), in_out}}, added [{frame,

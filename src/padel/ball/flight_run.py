@@ -1,4 +1,4 @@
-"""Run the flight stage on one shot and turn the result into the output files (scripts/fit_flights.py).
+"""Run the flight stage on one shot and turn the result into the output files (src/scripts/fit_flights.py).
 
 Reads C2's ball track and the raw top-3 candidates, the per-shot cameras,
 court samples and players. Writes

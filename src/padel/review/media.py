@@ -46,7 +46,7 @@ def frame_times(path: Path) -> list[float]:
 
 
 def time_to_frame(media_time_s: float, clip_start_frame: int, fps: Fraction = Fraction(30000, 1001)) -> int:
-    """The page's mapping (review/review.js): source frame shown at a clip's media time."""
+    """The page's mapping (src/review/review.js): source frame shown at a clip's media time."""
     return round(media_time_s * fps) + clip_start_frame
 
 

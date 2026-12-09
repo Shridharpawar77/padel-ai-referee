@@ -2,7 +2,7 @@
 
 Teams are 0 and 1, not near and far: teams change ends during a match.
 
-Deuce rules (configs/events.yaml, score.deuce_rule):
+Deuce rules (src/configs/events.yaml, score.deuce_rule):
 - advantage:    win by two points from deuce, however long it takes.
 - golden_point: at the first deuce, the next point wins the game.
 - star_point:   advantage is played at the first two deuces; at the third
@@ -25,7 +25,7 @@ DECIDING_DEUCE = {"advantage": None, "golden_point": 1, "star_point": 3}
 
 @dataclass(frozen=True)
 class ScoreRules:
-    """Match format, from configs/events.yaml."""
+    """Match format, from src/configs/events.yaml."""
 
     deuce_rule: str = "star_point"
     games_to_win_set: int = 6

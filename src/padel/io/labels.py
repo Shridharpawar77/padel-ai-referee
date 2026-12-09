@@ -1,12 +1,12 @@
-"""Load, validate and save every hand-label file (formats in labels/SCHEMA.md).
+"""Load, validate and save every hand-label file (formats in docs/labels/SCHEMA.md).
 
 Each label file has a `validate_*` function that returns a list of problems
 (empty when the file is fine), and `load_*` / `save_*` functions that refuse
 an invalid file. Saves are atomic: the JSON goes to a temporary file that is
 then renamed over the target, so a crash mid-save never leaves half a file.
 
-The split of every frame is recomputed from configs/splits.yaml and must
-match the folder the file lives in (labels/dev/ or labels/eval/).
+The split of every frame is recomputed from src/configs/splits.yaml and must
+match the folder the file lives in (docs/labels/dev/ or docs/labels/eval/).
 """
 
 from __future__ import annotations
@@ -60,10 +60,10 @@ def save_json_atomic(path: Path, data: dict) -> None:
 
 
 def split_of_label_path(path: Path) -> str:
-    """The split a label file belongs to, from its folder: labels/dev/x.json -> "dev"."""
+    """The split a label file belongs to, from its folder: docs/labels/dev/x.json -> "dev"."""
     split = Path(path).parent.name
     if split not in SPLITS:
-        raise ValueError(f"{path}: label files must sit in labels/dev, labels/eval or labels/straddle")
+        raise ValueError(f"{path}: label files must sit in docs/labels/dev, docs/labels/eval or docs/labels/straddle")
     return split
 
 
@@ -117,7 +117,7 @@ def span_problems(where: str, start, end) -> list[str]:
 # ------------------------------------------------------------------ shots
 
 def validate_shot_labels(data: dict) -> list[str]:
-    """Problems in labels/shots_rotterdam.json (see labels/SCHEMA.md)."""
+    """Problems in docs/labels/shots_rotterdam.json (see docs/labels/SCHEMA.md)."""
     problems = [] if isinstance(data.get("meta"), dict) else ["meta: missing"]
     seen = set()
     for i, shot in enumerate(data.get("shots", [])):
@@ -309,7 +309,7 @@ def raise_if_problems(path: Path, problems: list[str]) -> None:
 
 
 def load_shot_labels(path: Path) -> dict:
-    """Read and validate labels/shots_rotterdam.json."""
+    """Read and validate docs/labels/shots_rotterdam.json."""
     data = load_json(path)
     raise_if_problems(path, validate_shot_labels(data))
     return data

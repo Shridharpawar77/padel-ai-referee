@@ -29,7 +29,7 @@ tqdm==4.70.1
 # fetch them from GitHub at run time. A JavaScript runtime (node) is also needed.
 yt-dlp-ejs==0.8.0
 
-# Downloads the pretrained weights from Google Drive (scripts/download_weights.sh).
+# Downloads the pretrained weights from Google Drive (src/scripts/download_weights.sh).
 gdown==6.5.2
 
 # Imported by TrackNetV3's predict.py (via its test.py and dataset.py).
@@ -52,13 +52,13 @@ ffmpeg-python==0.2.0
 scenedetect==0.7.3
 av==17.1.0
 
-# Reads the YAML files in configs/ (already pulled in by rfdetr; pinned here
+# Reads the YAML files in src/configs/ (already pulled in by rfdetr; pinned here
 # because our own code imports it).
 pyyaml==6.0.4
 
-# Runs tests/.
+# Runs src/tests/.
 pytest==9.2.0
 
-# Installs src/padel in editable mode so scripts/ and tests/ can `import padel`
+# Installs src/padel in editable mode so src/scripts/ and src/tests/ can `import padel`
 # (see pyproject.toml).
 -e .

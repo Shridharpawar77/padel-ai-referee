@@ -90,7 +90,7 @@ def server_behind_line_call(frame: int, foot_m: tuple[float, float] | None, serv
     """The server's front foot behind the service line at the hit.
 
     The foot point is the ankle midpoint, so the front foot is taken as
-    foot_forward_margin_m closer to the net (an assumption in configs/events.yaml).
+    foot_forward_margin_m closer to the net (an assumption in src/configs/events.yaml).
     """
     if foot_m is None:
         return not_seen_call("server_behind_line", frame, "server's foot point not on the court")

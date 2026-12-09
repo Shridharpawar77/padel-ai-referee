@@ -18,7 +18,7 @@ Version 1.1 changes the calls only (span, events and their probabilities stay as
 - No evidence, no leaning: a point with no rule firing after the last hit, a serve check nobody saw and a
   call logged at confidence 0.00 become "no call" (abstain, confidence 0, p 0.5 for a two-answer call, no
   winner), with the reason. The page shows them as "no call", never as a leaning.
-CALLS_VERSION = "1.0" gives the frozen logs back unchanged (padel.events.write_rallies, scripts/refresh_display.py).
+CALLS_VERSION = "1.0" gives the frozen logs back unchanged (padel.events.write_rallies, src/scripts/refresh_display.py).
 """
 
 from __future__ import annotations

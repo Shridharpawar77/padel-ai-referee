@@ -1,4 +1,4 @@
-# Makes src/padel importable as `padel` from scripts/ and tests/ through an
+# Makes src/padel importable as `padel` from src/scripts/ and src/tests/ through an
 # editable install (the `-e .` line in requirements.txt). Dependencies stay
 # pinned in requirements.txt, not here.
 
@@ -13,9 +13,12 @@ requires-python = ">=3.10"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+# Only padel: src/ also holds the scripts, tests, configs, pages and submodules (session W), which are not
+# packages to install.
+include = ["padel*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["src/tests"]
 # Import padel from this checkout's src/, not from wherever the editable
 # install points. Each git worktree then tests its own code.
 pythonpath = ["src"]

@@ -51,7 +51,7 @@ FONT = cv2.FONT_HERSHEY_SIMPLEX
 # OpenCV's Hershey fonts have no middle dot; the page's "Bounce · IN" is drawn "Bounce | IN".
 TEXT_REPLACEMENTS = {"·": "|", "–": "-", "×": "x", "≥": ">="}
 
-# BGR colours, matching demo/app.js.
+# BGR colours, matching src/demo/app.js.
 WHITE, BLACK = (255, 255, 255), (0, 0, 0)
 BALL = (0, 230, 255)
 TEAM = {"team_A": (3, 183, 255), "team_B": (230, 202, 142)}
@@ -437,7 +437,7 @@ class VideoWriter:
 
     Lossless (-qp 0): the rendered frames are kept exactly, so the final
     file can be encoded once at the lowest CRF that fits the size limit
-    (scripts/render_demo_video.py), without drawing everything again per try.
+    (src/scripts/render_demo_video.py), without drawing everything again per try.
     """
 
     def __init__(self, path: Path, size: tuple[int, int], fps: Fraction):

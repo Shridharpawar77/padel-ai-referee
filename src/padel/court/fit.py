@@ -264,7 +264,7 @@ def refine_starts(frame: np.ndarray, guesses: list[np.ndarray],
 
 
 def fit_from_points(points_px: dict[str, list[float]]) -> np.ndarray:
-    """H (image px -> court m) from clicked landmarks {name: [x, y]} (names from configs/court.yaml).
+    """H (image px -> court m) from clicked landmarks {name: [x, y]} (names from src/configs/court.yaml).
 
     RANSAC with a CLICK_RANSAC_PX reprojection threshold, so one bad click
     is ignored. The fit is court -> image, so the threshold is in pixels,

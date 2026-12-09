@@ -1,6 +1,6 @@
 """Choose the 4 players and their slots across one shot, from tracked people and court samples.
 
-Pure logic (no video, no files), used by scripts/run_players_assign.py.
+Pure logic (no video, no files), used by src/scripts/run_players_assign.py.
 Rows are the raw tracker output: [{frame, people: [{track_id, box, score}]}].
 Court samples are the frames and homographies (image px -> court m) of the
 shot's good court fits.

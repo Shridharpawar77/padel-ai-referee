@@ -14,8 +14,8 @@ rally builder; everything after it (the rally structure, calls version 1.1) runs
 - Physics on its own: a racket hit at floor height with no wrist within REACH_BOX is a floor bounce, pair or not.
 
 PIPELINE_VERSION "1.1" (the default) leaves the contacts as the type stage wrote them, so the builder gives
-results_v1_1/rallies/ (scripts/calls_versions.py --check, tests/test_hits_v1_2.py). Version 1.2 failed its dev
-check (docs/hits_check_dev.md): it is not scored and not on the page.
+docs/outputs/v1_1/rallies/ (src/scripts/calls_versions.py --check, src/tests/test_hits_v1_2.py). Version 1.2 failed
+its dev check (docs/hits_check_dev.md): it is not scored and not on the page.
 
 ASSUMPTION (LIMITATIONS.md): the lifted height assumes the ball is level with the hitter's feet along the court
 (one camera); a ball 0.5 m in front of or behind them moves it by 0.1 to 0.2 m.

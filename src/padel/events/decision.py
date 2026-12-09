@@ -1,20 +1,20 @@
-"""Turn a probability into a call or an abstention, using the costs in configs/events.yaml."""
+"""Turn a probability into a call or an abstention, using the costs in src/configs/events.yaml."""
 
 from __future__ import annotations
 
 from functools import lru_cache
-from pathlib import Path
 
 import yaml
 
+from padel import paths
 from padel.io.event_log import ABSTAIN, Call
 
-EVENTS_CONFIG = Path(__file__).resolve().parents[3] / "configs" / "events.yaml"
+EVENTS_CONFIG = paths.CONFIGS / "events.yaml"
 
 
 @lru_cache(maxsize=1)
 def load_events_config() -> dict:
-    """configs/events.yaml as a dict (read once)."""
+    """src/configs/events.yaml as a dict (read once)."""
     return yaml.safe_load(EVENTS_CONFIG.read_text())
 
 
@@ -29,7 +29,7 @@ def abstain_threshold(wrong_call_cost: float, abstain_cost: float) -> float:
 
 
 def default_threshold() -> float:
-    """The abstain threshold from configs/events.yaml."""
+    """The abstain threshold from src/configs/events.yaml."""
     costs = load_events_config()["costs"]
     return abstain_threshold(costs["wrong_call"], costs["abstain"])
 

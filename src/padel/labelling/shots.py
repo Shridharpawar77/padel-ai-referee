@@ -1,4 +1,4 @@
-"""State of the shot-labelling tool (scripts/label_shots.py), with no window code.
+"""State of the shot-labelling tool (src/scripts/label_shots.py), with no window code.
 
 One class per shot of data/derived/shots.json, plus cut-error flags: `x`
 adds a missed cut inside the shot, `m` marks the cut at the shot's start as
@@ -138,5 +138,5 @@ class ShotLabelSession:
         self.message = "undone"
 
     def save(self) -> None:
-        """Validate and write labels/shots_rotterdam.json atomically."""
+        """Validate and write docs/labels/shots_rotterdam.json atomically."""
         save_shot_labels(self.labels_path, self.labels)

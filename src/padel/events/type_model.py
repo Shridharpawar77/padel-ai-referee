@@ -173,7 +173,7 @@ def apply_type_model(model: dict | None, contacts: list[dict]) -> int:
     if not model or not model.get("used"):
         return 0
     if model["features"] != feature_names():
-        raise ValueError("configs/calibration.yaml's type model was trained on other features; retrain it")
+        raise ValueError("src/configs/calibration.yaml's type model was trained on other features; retrain it")
     changed = 0
     for c in contacts:
         if not learnable(c, model["classes"]):

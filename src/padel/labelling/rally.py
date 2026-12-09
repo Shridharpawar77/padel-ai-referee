@@ -1,8 +1,8 @@
-"""State of the rally-labelling tool (scripts/label_rally.py), with no window code.
+"""State of the rally-labelling tool (src/scripts/label_rally.py), with no window code.
 
 The session steps frame by frame through the live shots and records rallies:
 start and end, every ball contact, the serve with its four checks, and how
-the point ended. Formats: labels/SCHEMA.md; rules: labels/GUIDE.md.
+the point ended. Formats: docs/labels/SCHEMA.md; rules: docs/labels/GUIDE.md.
 
 Multi-key actions use a *mode*: a contact key may wait for in/out or a
 player slot, the serve waits for the server's slot and four answers, the end
@@ -323,7 +323,7 @@ class RallyLabelSession:
         self.mode, self.pending = "normal", {}
         message = f"rally {rally['rally_id']} ended: {rally['point_won_by']} won, {reason}"
         if rally_split(rally) == "straddle":
-            message += ". WARNING: it straddles a dev/eval block edge, so it goes to labels/straddle/ and is used for nothing"
+            message += ". WARNING: it straddles a dev/eval block edge, so it goes to docs/labels/straddle/ and is used for nothing"
         self.save(message)
 
     def begin_contact(self, kind: str) -> None:

@@ -1,6 +1,6 @@
 """The ball's flight in 3D: physics, projection through the camera, and a robust fit to one stretch of track.
 
-State: position (m) and velocity (m/s) in court axes (configs/court.yaml):
+State: position (m) and velocity (m/s) in court axes (src/configs/court.yaml):
 x across (0 to 10), y along (0 to 20), z up; the floor is z = 0.
 
 Motion between two contacts is gravity plus quadratic air drag,

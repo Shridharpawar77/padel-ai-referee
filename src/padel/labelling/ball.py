@@ -1,4 +1,4 @@
-"""State of the ball-labelling tool (scripts/label_ball.py), with no window code.
+"""State of the ball-labelling tool (src/scripts/label_ball.py), with no window code.
 
 The tool labels the `label_frames` of the bake-off stretches in
 data/derived/bakeoff_stretches.json: the main stretches first, and a backup
@@ -29,7 +29,7 @@ HELP = ("click=ball centre  n=not visible  u=unsure  a/d or arrows=prev/next  ,/
         "r=reject stretch  backspace=undo  q=quit")
 RULES = ("Visible = some part of the ball can be seen. Click the ball centre, or the centre of its blur "
          "streak; with comb stripes, the centre of the brightest striped body. Unsure if you cannot decide. "
-         "See labels/GUIDE.md.")
+         "See docs/labels/GUIDE.md.")
 
 
 def stretch_entry(stretch: dict) -> dict:

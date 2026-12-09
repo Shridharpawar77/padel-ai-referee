@@ -1,4 +1,4 @@
-"""Fit the calibration from reviewed DEV rallies only (used by scripts/after_review.py).
+"""Fit the calibration from reviewed DEV rallies only (used by src/scripts/after_review.py).
 
 Three fits, each refused when the dev labels cannot support it:
 - the contact model (padel.events.contact_model): which candidates are real
@@ -11,7 +11,7 @@ Three fits, each refused when the dev labels cannot support it:
   floor contacts matched to labelled floor contacts marked in or out.
 A candidate matched to a contact labelled "other" (the reviewer could not
 tell what it was) is left out of the contact and type fits.
-Nothing here opens labels/eval/: callers pass the dev rallies in.
+Nothing here opens docs/labels/eval/: callers pass the dev rallies in.
 """
 
 from __future__ import annotations

@@ -15,15 +15,15 @@ multiplier absorbs part of that.
 from __future__ import annotations
 
 import math
-from pathlib import Path
 
 import numpy as np
 import yaml
 
+from padel import paths
 from padel.events.decision import binary_call
 from padel.io.event_log import Call
 
-COURT = yaml.safe_load((Path(__file__).resolve().parents[3] / "configs" / "court.yaml").read_text())
+COURT = yaml.safe_load((paths.CONFIGS / "court.yaml").read_text())
 COURT_WIDTH_M, COURT_LENGTH_M, NET_Y_M = COURT["width_m"], COURT["length_m"], COURT["net_y_m"]
 SERVICE_LINE_FROM_NET_M = COURT["service_line_from_net_m"]
 CENTRE_X_M = COURT_WIDTH_M / 2

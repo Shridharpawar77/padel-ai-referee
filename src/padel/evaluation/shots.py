@@ -1,6 +1,6 @@
 """Shot scoring: cut-detection precision and recall from the labelling flags, and class metrics.
 
-Cuts, from labels/shots_rotterdam.json (only labelled shots count):
+Cuts, from docs/labels/shots_rotterdam.json (only labelled shots count):
 - every labelled shot that does not start at frame 0 begins with a detected
   cut; `false_cut` says that cut is not real;
 - `missed_cuts` counts real cuts inside the shot that the detector missed.

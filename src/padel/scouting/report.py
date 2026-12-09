@@ -8,11 +8,11 @@ package does not contain. Both are left out on purpose.
 from __future__ import annotations
 
 from collections import Counter
-from pathlib import Path
 
 import numpy as np
 import yaml
 
+from padel import paths
 from padel.events.in_out import NET_Y_M
 from padel.scouting.movement import movement_metrics
 from padel.scouting.outcomes import PlayerOf, points_by_side, winners_and_errors
@@ -23,11 +23,11 @@ from padel.scouting.trust import coverage_flag, far_side_flag, grade, jitter_fla
 ACCELERATION_NOTE = ("indicative", "acceleration is a second difference of a smoothed broadcast foot point")
 HIGHLIGHTS_NOTE = ("indicative", "highlights show a selection of points, not the match")
 IDENTITY_NOTE = ("indicative", "player = court slot; the same slot can be another person after a change of ends")
-SCOUTING_CONFIG = Path(__file__).resolve().parents[3] / "configs" / "scouting.yaml"
+SCOUTING_CONFIG = paths.CONFIGS / "scouting.yaml"
 
 
 def load_scouting_config() -> dict:
-    """configs/scouting.yaml as a dict."""
+    """src/configs/scouting.yaml as a dict."""
     return yaml.safe_load(SCOUTING_CONFIG.read_text())
 
 

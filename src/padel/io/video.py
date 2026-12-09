@@ -2,7 +2,7 @@
 
 Frame i is the i-th frame of a plain sequential decode. read_frame seeks with
 OpenCV; on the Rotterdam clip (H.264 with B-frames) that seek was checked to
-return exactly the same pixels as a sequential read (tests/test_video.py), so
+return exactly the same pixels as a sequential read (src/tests/test_video.py), so
 OpenCV is used throughout. PyAV is not imported here: loading both PyAV and
 OpenCV in one process loads two copies of FFmpeg's libavdevice.
 
@@ -83,8 +83,8 @@ def read_frame(path: Path, index: int) -> np.ndarray:
     raise IndexError(f"frame {index} is past the end of {path}")
 
 
-# --- Helpers for the lossless bake-off clips (scripts/bakeoff_make_clips.py,
-# scripts/label_ball.py). Written in an earlier session, restored here after
+# --- Helpers for the lossless bake-off clips (src/scripts/bakeoff_make_clips.py,
+# src/scripts/label_ball.py). Written in an earlier session, restored here after
 # the rewrite above dropped them by mistake.
 
 
@@ -119,7 +119,7 @@ def read_frames(video: Path, indices: list[int]) -> dict[int, np.ndarray]:
     """Read the given 0-based frames (BGR) by decoding the video from the start.
 
     Sequential decoding, independent of seeking. (OpenCV seeking was later
-    checked to be exact on the Rotterdam source, tests/test_video.py.)
+    checked to be exact on the Rotterdam source, src/tests/test_video.py.)
     Meant for short clips: it decodes up to the last index.
     """
     wanted = set(indices)

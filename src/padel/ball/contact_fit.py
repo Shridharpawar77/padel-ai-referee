@@ -32,7 +32,7 @@ from padel.court import walls
 
 NET_Y_M, NET_TOP_MARGIN_M = 10.0, 0.10
 NET_TOP_M = 0.92                 # FIP: 0.92 m at the posts, the highest point of the net
-# (fixed axis, value) of each contact plane; walls from configs/court.yaml via padel.court.walls.
+# (fixed axis, value) of each contact plane; walls from src/configs/court.yaml via padel.court.walls.
 PLANES = {"floor": (2, 0.0), "net": (1, NET_Y_M),
           **{wall: (axis, value) for wall, (axis, value, _) in walls.WALL_PLANES.items()}}
 # Inward normals: a ball arrives at a surface moving against its normal and leaves along it.

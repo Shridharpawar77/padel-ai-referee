@@ -1,4 +1,4 @@
-"""Score predicted rally logs against hand-labelled rallies (labels/{split}/rallies.json).
+"""Score predicted rally logs against hand-labelled rallies (docs/labels/{split}/rallies.json).
 
 - Rallies are paired by frame overlap; start and end errors are measured on
   pairs (a start that is not a serve, or an end cut off by the edit, is not).
@@ -34,7 +34,7 @@ NO_MATCH_COST = 1e6
 # this camera (session E's brief). Such a label is unsure: it, and the
 # prediction matched to it, are left out of every score.
 UNSURE_TYPE = "other"
-ADDED_SOURCE = "added"        # a contact the reviewer added by hand (labels/SCHEMA.md)
+ADDED_SOURCE = "added"        # a contact the reviewer added by hand (docs/labels/SCHEMA.md)
 
 
 # ------------------------------------------------------------------ rallies

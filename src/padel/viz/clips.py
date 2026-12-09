@@ -2,7 +2,7 @@
 
 The rule never looks at the ball track, the contacts or the calls, so the
 demo cannot be picked to flatter the pipeline:
-1. shots of one split (configs/splits.yaml: dev, or eval after the freeze),
+1. shots of one split (src/configs/splits.yaml: dev, or eval after the freeze),
    not straddling a block edge;
 2. candidate live shots (session A's rule: pre-label live, or p_live at
    least padel.io.derived.LIVE_MIN_P);
@@ -14,7 +14,7 @@ demo cannot be picked to flatter the pipeline:
    A demo clip must show a point; this reads the review, never the pipeline;
 then the MAIN_CLIPS longest are the demo clips and the next SPARE_CLIPS are spares.
 
-For another video (scripts/run_video.py) every shot is unseen footage, so
+For another video (src/scripts/run_video.py) every shot is unseen footage, so
 rule 1 is dropped, and nobody has looked at its court fits, so rule 3 uses
 the fit's own check instead (self_check_verdicts).
 """
@@ -72,7 +72,7 @@ def is_good_court_fit(verdict: str | None) -> bool:
 
 def not_a_point(answers: dict, shot_labels: list[dict]) -> set[int]:
     """Shots the reviewer marked as not a live point: the rally answer is "skipped", or the shot label is not
-    "live". answers: data/review/answers.json's "answers"; shot_labels: labels/shots_rotterdam.json's "shots".
+    "live". answers: data/review/answers.json's "answers"; shot_labels: docs/labels/shots_rotterdam.json's "shots".
     An unanswered shot is not left out."""
     skipped = {int(key.split(":")[1]) for key, answer in answers.items()
                if key.startswith("rally:") and answer.get("status") == SKIPPED}

@@ -1,6 +1,6 @@
 """The whole rally rebuilt (session L, item 3; version 2 preview, display only, not scored): the page's block.
 
-From one clip's rebuild (scripts/v2_rebuild.py: chains solved on the detections, bridges solved on the anchors):
+From one clip's rebuild (src/scripts/v2_rebuild.py: chains solved on the detections, bridges solved on the anchors):
 - one ball position per clip frame from the rally's first event to its last: a chain's flight where there is one,
   else a bridge's; frames neither covers stay empty (counted);
 - each frame solid where a detection within SOLID_WINDOW_FRAMES sits within SOLID_BOUND_PX of the path's

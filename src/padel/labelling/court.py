@@ -1,6 +1,6 @@
-"""State of the court-landmark tool (scripts/label_court.py) and its homography check, with no window code.
+"""State of the court-landmark tool (src/scripts/label_court.py) and its homography check, with no window code.
 
-The tool asks for each landmark of configs/court.yaml in turn on one or more
+The tool asks for each landmark of src/configs/court.yaml in turn on one or more
 frames. From 4 clicked points it fits the homography and reports how far each
 click is from where the fitted court puts that landmark (reprojection error).
 

@@ -4,8 +4,8 @@ Display only. The flights, the inferred arcs and the contacts the 3D view draws
 are the side view's (overlay.json's "flights" and "side_view", events.json's
 rows), with the same rules; this block adds what the side view did not need:
 - the court's floor lines, the net and every glass and mesh panel in 3D
-  (configs/court.yaml through padel.court.model and padel.court.walls);
-- the clip's ok camera samples (scripts/build_cameras.py: square pixels, zero
+  (src/configs/court.yaml through padel.court.model and padel.court.walls);
+- the clip's ok camera samples (src/scripts/build_cameras.py: square pixels, zero
   skew, principal point at the image centre), so the "broadcast camera" view
   projects through the camera fitted nearest the current frame and the court
   lines up with the video.
@@ -38,7 +38,7 @@ def floor_lines() -> list[list[list[float]]]:
 
 def net_line() -> list[list[float]]:
     """The net's top, post to post through the centre: [[x, y, z], ...] (m); 0.92 m at the posts, 0.88 m at the
-    centre (FIP rules, configs/court.yaml)."""
+    centre (FIP rules, src/configs/court.yaml)."""
     court = load_court()
     y, net = court["net_y_m"], court["net"]
     return [[0.0, y, net["post_height_m"]], [court["width_m"] / 2, y, net["centre_height_m"]],

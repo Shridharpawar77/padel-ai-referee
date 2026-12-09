@@ -1,8 +1,8 @@
-"""Keep rallies in the label file of their split: labels/dev, labels/eval or labels/straddle.
+"""Keep rallies in the label file of their split: docs/labels/dev, docs/labels/eval or docs/labels/straddle.
 
 The labelling tool holds every rally in one list; on each save the list is
 split by each rally's own frames (padel.io.labels.rally_split), so a rally
-that grows across a block edge moves to labels/straddle/ by itself.
+that grows across a block edge moves to docs/labels/straddle/ by itself.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ class RallyStore:
         self.labels_dir, self.video = Path(labels_dir), video
 
     def path(self, split: str) -> Path:
-        """labels/<split>/rallies.json."""
+        """docs/labels/<split>/rallies.json."""
         return self.labels_dir / split / RALLIES_FILE
 
     def load(self) -> list[dict]:

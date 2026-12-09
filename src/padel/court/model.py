@@ -1,4 +1,4 @@
-"""The 2D court model from configs/court.yaml and homography helpers.
+"""The 2D court model from src/configs/court.yaml and homography helpers.
 
 Court coordinates are metres in the CLAUDE.md frame: x across the width
 (0 to 10), y along the length (0 to 20), origin at the near-left corner as
@@ -10,17 +10,18 @@ court into the image.
 from __future__ import annotations
 
 from functools import lru_cache
-from pathlib import Path
 
 import numpy as np
 import yaml
 
-COURT_CONFIG = Path(__file__).resolve().parents[3] / "configs" / "court.yaml"
+from padel import paths
+
+COURT_CONFIG = paths.CONFIGS / "court.yaml"
 
 
 @lru_cache(maxsize=1)
 def load_court() -> dict:
-    """Read configs/court.yaml once."""
+    """Read src/configs/court.yaml once."""
     return yaml.safe_load(COURT_CONFIG.read_text())
 
 

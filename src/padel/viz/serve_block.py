@@ -10,7 +10,7 @@ Each check gives its p (the probability of the line's statement if the event is 
 from the call's logged confidence against the abstain threshold; a check nobody saw says "not seen".
 Nothing here calls anything new or changes a rally log, and nothing is scored.
 
-Before the first tag, the page shows one line from what the clip's sheet (demo/qa/k2/before_first_tag_<clip>.jpg)
+Before the first tag, the page shows one line from what the clip's sheet (src/demo/qa/k2/before_first_tag_<clip>.jpg)
 shows there, so the panel is not empty for the seconds before the serve.
 """
 

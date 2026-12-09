@@ -53,7 +53,7 @@ FUNNEL_FRAMES = 1
 FUNNEL_PX = WITHIN_PX_1080P[1]
 CHAIN = ("wasb_peak", "in_track", "candidate", "type_right", "asserted")
 STAGES = ("wasb_peak", "tracknet_peak", "in_track", "candidate", "type_right", "asserted")
-ADDED = "added"            # labels/SCHEMA.md: a contact the reviewer added by hand
+ADDED = "added"            # docs/labels/SCHEMA.md: a contact the reviewer added by hand
 
 
 def near_peak(peaks: dict[int, list], frame: int, pixel: tuple[float, float]) -> bool:

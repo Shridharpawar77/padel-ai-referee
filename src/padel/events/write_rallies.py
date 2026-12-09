@@ -1,8 +1,8 @@
 """Write one validated rally log per live shot to data/derived/events/rallies/shot_NNN.json.
 
-Inputs per shot: the contacts file (scripts/detect_contacts.py), the ball
-track, players, court and camera samples. Settings: configs/events.yaml,
-plus configs/calibration.yaml once the review has been fitted (sigma
+Inputs per shot: the contacts file (src/scripts/detect_contacts.py), the ball
+track, players, court and camera samples. Settings: src/configs/events.yaml,
+plus src/configs/calibration.yaml once the review has been fitted (sigma
 multiplier). Every log's meta names the code commit, the models and their
 weight hashes, the calibration state and the split.
 """

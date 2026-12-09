@@ -1,6 +1,6 @@
 """Minimal TrackNetV3 inference (TrackNet only, no InpaintNet) giving ball candidates per frame.
 
-Follows upstream predict.py at the pinned commit (third_party/TrackNetV3):
+Follows upstream predict.py at the pinned commit (src/third_party/TrackNetV3):
   - the checkpoint's own seq_len (8) and bg_mode ("concat"): the input is
     the background median image followed by 8 RGB frames, 27 channels;
   - frames are RGB, resized to 512x288 with PIL (bicubic), divided by 255;
@@ -30,11 +30,12 @@ import numpy as np
 import torch
 from PIL import Image
 
+from padel import paths
 from padel.ball.peaks import heatmap_peaks
 from padel.io.video import iter_frames
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-TRACKNETV3_MODEL_FILE = REPO_ROOT / "third_party" / "TrackNetV3" / "model.py"
+REPO_ROOT = paths.ROOT
+TRACKNETV3_MODEL_FILE = paths.THIRD_PARTY / "TrackNetV3" / "model.py"
 INPUT_WH = (512, 288)          # upstream utils/general.py WIDTH, HEIGHT
 MEDIAN_MAX_FRAMES = 200        # frames sampled per shot for the background median
 

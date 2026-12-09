@@ -1,5 +1,5 @@
 """The web app's rules, apart from its server (session M): the two modes and their limits, the upload checks, the
-YouTube download's arguments, the queue, the rate limit, the daily cap and the clean-up. scripts/app.py serves them.
+YouTube download's arguments, the queue, the rate limit, the daily cap and the clean-up. src/scripts/app.py serves them.
 Session O: YouTube links in both modes, the link's details (title, length, frame rate) before any download, and empty
 times meaning the video's start and end.
 

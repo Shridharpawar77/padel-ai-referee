@@ -1,5 +1,5 @@
-# Data and weights live outside git. See scripts/download_data.py and
-# scripts/download_weights.sh for how to fetch them.
+# Data and weights live outside git. See src/scripts/download_data.py and
+# src/scripts/download_weights.sh for how to fetch them.
 data/
 weights/
 # Logs of long background jobs (scripts write to logs/<name>.log).

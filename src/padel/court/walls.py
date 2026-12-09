@@ -1,4 +1,4 @@
-"""The court's walls and net in 3D (configs/court.yaml, "3D structure"), in court metres.
+"""The court's walls and net in 3D (src/configs/court.yaml, "3D structure"), in court metres.
 
 Four walls, each a vertical plane: near_back (y = 0), far_back (y = 20),
 left (x = 0) and right (x = 10). A point on a wall is given by `along`

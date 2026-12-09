@@ -11,7 +11,7 @@ at the image centre, and no lens distortion. Only the focal length f is
 unknown, and the two rotation constraints (r1 . r2 = 0, |r1| = |r2|) each
 give a linear equation in 1 / f^2, solved together by least squares.
 
-Court frame (configs/court.yaml): x across (0 to 10 m), y along (0 to 20 m),
+Court frame (src/configs/court.yaml): x across (0 to 10 m), y along (0 to 20 m),
 z up, origin at the near-left corner. Camera frame: x right, y down, z along
 the optical axis. Pixels are 1920x1080 source pixels.
 """

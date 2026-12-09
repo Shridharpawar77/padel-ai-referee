@@ -3,7 +3,7 @@
 The rule (also written into bakeoff_stretches.json):
   - candidate shots last at least 6 s;
   - a stretch is 120 frames (about 4 s), starting 1 s after its shot starts;
-  - the whole stretch lies in one dev block (configs/splits.yaml);
+  - the whole stretch lies in one dev block (src/configs/splits.yaml);
   - candidates are ranked by the zero-shot p_live, highest first, one stretch per shot;
   - to spread over as many dev blocks as possible, the best candidate of each
     not-yet-used block is taken first, then the rest by rank;

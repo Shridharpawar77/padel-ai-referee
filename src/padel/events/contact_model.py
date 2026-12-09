@@ -6,7 +6,7 @@ the regression did not fit. Before it is trained, every candidate gets
 UNTRAINED_P: we have no basis for any other number.
 
 The model is stored as plain numbers (scaler, weights, Platt a and b) in
-configs/calibration.yaml, so applying it needs no pickle and no sklearn.
+src/configs/calibration.yaml, so applying it needs no pickle and no sklearn.
 """
 
 from __future__ import annotations
@@ -95,7 +95,7 @@ def contact_probability(model: dict | None, candidate: dict) -> float:
     if model is None:
         return UNTRAINED_P
     if tuple(model["features"]) != FEATURE_NAMES:
-        raise ValueError("configs/calibration.yaml's contact model was trained on other features; retrain it")
+        raise ValueError("src/configs/calibration.yaml's contact model was trained on other features; retrain it")
     x = (feature_vector(candidate) - np.array(model["mean"])) / np.array(model["scale"])
     score = float(x @ np.array(model["weights"]) + model["intercept"])
     return platt_probability(score, model["platt_a"], model["platt_b"])

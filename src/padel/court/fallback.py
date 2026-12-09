@@ -1,7 +1,7 @@
 """The web app's second try at the court fit (session N), used only where the frozen fit found no court.
 
 Since session P its line check (lines_on_paint, item 4 below) also runs on every frozen sample of every shot in the
-app's runs (scripts/fit_court.py's recheck): a frozen fit that passes the pooled bound with one painted line off
+app's runs (src/scripts/fit_court.py's recheck): a frozen fit that passes the pooled bound with one painted line off
 paint counts as not ok, and a shot that drops under 90% that way comes here like a shot with no court.
 
 Why it exists (docs/final_report_N.md, item 1): the frozen fit (padel.court.fit) starts each cold fit from a floor
@@ -29,7 +29,7 @@ own (fit.refine_starts); check 4 only refuses more.
 Why check 4: the pooled median can pass a wrong court. On Madrid the frozen fit's own "0.3 px" fits draw a court
 too short: the centre line lies on the real centre line and the far service line on the net's white tape, which
 is more than half the points, while the near service line lies 30 px from any paint
-(demo/qa/n/court/madrid_f450_frozen_fit_full.jpg). On right fits (Rotterdam, WPT, Madrid) every line is within
+(src/demo/qa/n/court/madrid_f450_frozen_fit_full.jpg). On right fits (Rotterdam, WPT, Madrid) every line is within
 about 1.6 px.
 
 Tried and dropped: the closed mask read as the near half with the frozen value bound (the closing joined the two

@@ -1,6 +1,6 @@
 """Outcomes: winners and errors per player, and points won by court side, from rallies.
 
-Rallies are in the labels/SCHEMA.md rally format (hand labels, or predicted
+Rallies are in the docs/labels/SCHEMA.md rally format (hand labels, or predicted
 logs converted by rally_from_log). Who gets the credit:
 - double_bounce, mesh_dead, out_of_court: a winner for the last hitter;
 - wall_first, net: an error by the last hitter;

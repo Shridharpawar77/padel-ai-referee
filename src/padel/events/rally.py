@@ -11,7 +11,7 @@ Rules, applied contact by contact after each racket hit:
   double bounce: the hitter wins. Glass between the bounces does not reset it.
 - After a legal bounce, glass keeps the ball live; the metal mesh makes it
   dead and the hitter wins (the brief; FIP lets play go on, see
-  MESH_AFTER_BOUNCE_ENDS_POINT in configs/events.yaml).
+  MESH_AFTER_BOUNCE_ENDS_POINT in src/configs/events.yaml).
 - The ball landing back on the hitter's own floor before crossing loses the
   point for the hitter ("net" if it touched the net).
 - A ball that hits a player's body loses the point for that player's side.

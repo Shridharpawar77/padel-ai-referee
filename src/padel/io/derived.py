@@ -21,11 +21,12 @@ from pathlib import Path
 import numpy as np
 import yaml
 
+from padel import paths
 from padel.court.camera import Camera
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = paths.ROOT
 # The folder every stage reads from and writes to. Tests and
-# scripts/after_review.py's test point it at a temporary folder.
+# src/scripts/after_review.py's test point it at a temporary folder.
 _derived_dir = REPO_ROOT / "data" / "derived"
 # Session A's rule for candidate live shots until reviewed shot labels exist:
 # pre-label live, or p_live at least 0.3 (a low bar, so few live shots are lost).
@@ -52,7 +53,7 @@ def set_derived_dir(path: Path) -> None:
 
 
 # The data folder of one video's run: its derived/ outputs and qa/ images.
-# The default is the repo's data/ (the Rotterdam run); scripts/run_video.py
+# The default is the repo's data/ (the Rotterdam run); src/scripts/run_video.py
 # points every stage at another one with --data.
 DEFAULT_DATA_DIR = REPO_ROOT / "data"
 _qa_dir = DEFAULT_DATA_DIR / "qa"
@@ -82,8 +83,8 @@ def shot_name(shot_id: int, suffix: str) -> str:
 
 
 def ball_model_name() -> str:
-    """The ball model chosen in configs/ball.yaml (its candidates feed every events stage)."""
-    return yaml.safe_load((REPO_ROOT / "configs" / "ball.yaml").read_text())["model"]
+    """The ball model chosen in src/configs/ball.yaml (its candidates feed every events stage)."""
+    return yaml.safe_load((paths.CONFIGS / "ball.yaml").read_text())["model"]
 
 
 def shots_file() -> dict:
@@ -121,7 +122,7 @@ def load_court_samples(shot_id: int) -> tuple[np.ndarray, list[np.ndarray]]:
 
 
 def load_cameras(shot_id: int) -> tuple[np.ndarray, list[Camera]]:
-    """Frames and cameras of a shot's ok camera samples (scripts/build_cameras.py); empty if none."""
+    """Frames and cameras of a shot's ok camera samples (src/scripts/build_cameras.py); empty if none."""
     path = events_dir() / "camera" / shot_name(shot_id, ".json")
     samples = json.loads(path.read_text())["samples"] if path.exists() else []
     good = [s for s in samples if s["ok"]]

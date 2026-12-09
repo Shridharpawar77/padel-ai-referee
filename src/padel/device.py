@@ -1,6 +1,6 @@
 """Which accelerator the pipeline's two GPU stages may use (session M): a CUDA GPU, else Apple's MPS, else none.
 
-Only the ball detector (scripts/run_ball.py) and the player detector (scripts/run_players_detect.py) run on an
+Only the ball detector (src/scripts/run_ball.py) and the player detector (src/scripts/run_players_detect.py) run on an
 accelerator, and each still checks it against the CPU on a few frames before trusting it. Shot boundaries,
 the shot pre-labels and pose run on the CPU in every case (their own modules say so).
 

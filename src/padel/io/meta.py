@@ -13,10 +13,12 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+from padel import paths
+
+REPO_ROOT = paths.ROOT
 HASH_CHUNK_BYTES = 1 << 20
 # A server built from the web app's Docker image has neither git nor .git (session M): there the commit comes from
-# this environment variable, which deploy/modal_app.py sets from the deploying repo's git ("unknown" on a host
+# this environment variable, which src/deploy/modal_app.py sets from the deploying repo's git ("unknown" on a host
 # that does not set it). Where git answers (this Mac), nothing changes.
 CODE_COMMIT_ENV = "PADEL_CODE_COMMIT"
 
@@ -36,8 +38,8 @@ def sha256_file(path: Path) -> str:
 
 
 def code_version() -> dict:
-    """Current git commit and whether code under src/, scripts/ or configs/ is uncommitted. Without git (a server
-    built from the app's image): the commit the image was built from, and "dirty" unknown (None)."""
+    """Current git commit and whether code under src/padel/, src/scripts/ or src/configs/ is uncommitted. Without git
+    (a server built from the app's image): the commit the image was built from, and "dirty" unknown (None)."""
     if not git_available():
         return {"commit": os.environ.get(CODE_COMMIT_ENV, "unknown"), "dirty": None}
 
@@ -45,7 +47,7 @@ def code_version() -> dict:
         return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout
     return {
         "commit": git("rev-parse", "HEAD").strip(),
-        "dirty": bool(git("status", "--porcelain", "src", "scripts", "configs").strip()),
+        "dirty": bool(git("status", "--porcelain", "src/padel", "src/scripts", "src/configs").strip()),
     }
 
 

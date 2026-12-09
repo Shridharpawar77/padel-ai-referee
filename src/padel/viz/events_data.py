@@ -1,4 +1,4 @@
-"""The per-clip event data the demo page and video show: demo/data/<clip>/events.json.
+"""The per-clip event data the demo page and video show: src/demo/data/<clip>/events.json.
 
 Built from C2's rally logs (padel.io.event_log format, validated here). The
 logs themselves are kept as they are (source frames), for the page's "JSON

@@ -1,6 +1,6 @@
 """The whole-rally fit (version 2 preview) on the page's side view and 3D view (session K2). Display only, not scored.
 
-Reads one clip's fit (data/demo_v2/<clip>.json, written by scripts/v2_demo_fit.py with session I's solver,
+Reads one clip's fit (data/demo_v2/<clip>.json, written by src/scripts/v2_demo_fit.py with session I's solver,
 unchanged) and keeps, per flight, its path (m, one point per clip frame), the side view's failed physics checks
 (padel.viz.side_view, stored with the fit), its reprojection RMS (px) and whether the page draws it: every check
 passed and the RMS within RMS_BOUND_PX. A flight over the bound fails the check "off the detections". The knots the

@@ -1,4 +1,4 @@
-"""The per-clip overlay data the demo page and the demo video draw: demo/data/<clip>/overlay.json.
+"""The per-clip overlay data the demo page and the demo video draw: src/demo/data/<clip>/overlay.json.
 
 Every frame number in the output counts from the clip's first frame (clip
 frame k is source frame source_start_frame + k). Every pixel is in source
@@ -8,7 +8,7 @@ video, and the renderer scales by 2/3 for 720p.
 Inputs (all read only):
 - court lines: the shot's court samples (image px -> court m homographies,
   every 10 frames, `ok` ones only), inverted to put the floor lines of
-  configs/court.yaml into the image;
+  src/configs/court.yaml into the image;
 - ball: C2's (or C3's flight-filled) track CSV, else WASB's raw rank-1 peaks;
 - players: session A's players file, named by C2's identities when present,
   each with its minimap status (shown, or why it is hidden);
@@ -55,7 +55,7 @@ def round_list(values, digits: int) -> list[float]:
 
 
 def court_lines_px(image_to_court: np.ndarray) -> list[list[float]]:
-    """Each floor line of configs/court.yaml in image pixels, as [x1, y1, x2, y2].
+    """Each floor line of src/configs/court.yaml in image pixels, as [x1, y1, x2, y2].
 
     The sample's homography maps image -> court, so its inverse maps court ->
     image. A homography keeps straight lines straight, so the two projected

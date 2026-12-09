@@ -3,7 +3,7 @@
 Glue between the ball track (padel.io.ball_tracks), the court and camera
 samples, the players, the candidate finder (padel.events.contacts), the type
 rules (padel.events.contact_type) and the learned step (padel.events.contact_model).
-Writes data/derived/events/contacts/shot_NNN.json (scripts/detect_contacts.py).
+Writes data/derived/events/contacts/shot_NNN.json (src/scripts/detect_contacts.py).
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from pathlib import Path
 
 import yaml
 
+from padel import paths
 from padel.events import contact_type, contacts, far_bounces, physical_rules, rally_structure
 from padel.events.contact_model import contact_probability
 from padel.events.contacts import find_candidates
@@ -26,15 +27,15 @@ from padel.events.physical_rules import apply_physical_rules
 from padel.events.rally_structure import far_windows, floor_y_of_track
 from padel.events.type_model import apply_type_model
 from padel.io.ball_tracks import read_track
-from padel.io.derived import (REPO_ROOT, events_dir, load_cameras, load_court_samples, load_players, nearest_sample,
+from padel.io.derived import (events_dir, load_cameras, load_court_samples, load_players, nearest_sample,
                               shot_name, video_fps)
 from padel.io.meta import make_meta
 
-CALIBRATION = REPO_ROOT / "configs" / "calibration.yaml"
+CALIBRATION = paths.CONFIGS / "calibration.yaml"
 
 
 def load_calibration(path: Path = CALIBRATION) -> dict:
-    """configs/calibration.yaml (written by scripts/after_review.py), or {} before the review."""
+    """src/configs/calibration.yaml (written by src/scripts/after_review.py), or {} before the review."""
     if not Path(path).exists():
         return {}
     return yaml.safe_load(Path(path).read_text()) or {}
@@ -124,8 +125,8 @@ def detect_all(shot_ids: list[int], ball_model: str, contact_model: dict | None,
                sigma_multiplier: float = 1.0, type_model: dict | None = None) -> dict:
     """Write every tracked shot's contacts file and contacts/run.json; returns the run summary (with speed).
 
-    sigma_multiplier: the dev-fitted scale of the bounce pixel error (configs/calibration.yaml; 1.0 before).
-    type_model: the learned type step (configs/calibration.yaml); it changes types only if its "used" is true.
+    sigma_multiplier: the dev-fitted scale of the bounce pixel error (src/configs/calibration.yaml; 1.0 before).
+    type_model: the learned type step (src/configs/calibration.yaml); it changes types only if its "used" is true.
     """
     out_dir = events_dir() / "contacts"
     out_dir.mkdir(parents=True, exist_ok=True)

@@ -36,7 +36,7 @@ The model choices and the reasons for them are in `docs/` ("Padel CV: model pick
 
 - Do not use Ultralytics or any YOLO model. This is a project decision.
 - Before using any model, dataset, video or substantial block of code, add it to SOURCES.md with its link and licence. Commercial sports-analytics APIs are not allowed.
-- The held-out eval rallies in `labels/eval/` are never used for training, fine-tuning, threshold tuning or confidence calibration. Use `labels/dev/` for those.
+- The held-out eval rallies in `docs/labels/eval/` are never used for training, fine-tuning, threshold tuning or confidence calibration. Use `docs/labels/dev/` for those.
 - Never commit raw video, extracted frames or weights. Keep them under `data/` and `weights/` (both gitignored) and provide a download script.
 - Commit small and often, with clear messages. Commit history is part of the grade.
 - Any output that depends on an assumption, such as ball height from a single view, must say so in a code comment and in LIMITATIONS.md.
@@ -54,7 +54,7 @@ Reviewers will pick any line and ask why, so readability beats cleverness.
 - Give every public function a short docstring: what it does, plus inputs and outputs with units (pixels, metres, seconds, frames).
 - Comment the why, not the what. That matters most for thresholds and padel rules: name the rule a check implements.
 - Don't add try/except unless there is a specific error to recover from. Let other errors surface.
-- Every threshold is a named constant, in `configs/` or at the top of its module. No magic numbers in the logic.
+- Every threshold is a named constant, in `src/configs/` or at the top of its module. No magic numbers in the logic.
 - Don't add a dependency for something a few lines of NumPy or OpenCV can do.
 - Keep each change small: one module or feature at a time. Explain the plan in plain words before writing code.
 
@@ -93,7 +93,7 @@ The client who set the assignment supplied the Rotterdam clip, so it may be show
 
 ## Dev/eval split
 
-`configs/splits.yaml` cuts source time into 2-minute blocks that alternate between dev and eval, starting with dev at 0 s. So 0–120 s is dev, 120–240 s is eval, and so on. Every label of every kind follows this split. Shots and rallies that straddle a block edge are used for neither split.
+`src/configs/splits.yaml` cuts source time into 2-minute blocks that alternate between dev and eval, starting with dev at 0 s. So 0–120 s is dev, 120–240 s is eval, and so on. Every label of every kind follows this split. Shots and rallies that straddle a block edge are used for neither split.
 
 ## Git authorship
 
@@ -101,30 +101,39 @@ The client who set the assignment supplied the Rotterdam clip, so it may be show
 
 ## Layout
 
+Two folders at the root since session W: `src/` holds everything that runs, `docs/` everything to read or check.
+`src/padel/paths.py` names every folder below; use it instead of building paths from a file's own place.
+
 ```
-CLAUDE.md  README.md  SOURCES.md  LIMITATIONS.md
-docs/             research notes and a decisions log for the deck
-configs/          YAML configs per pipeline stage
-labels/dev/       labelled rallies for tuning and calibration (committed)
-labels/eval/      held-out labelled rallies (committed, never trained on)
-src/padel/
-  shots/          shot boundaries and the live-play classifier
-  court/          court model, keypoints, homography
-  players/        detection, tracking, court constraint, pose
-  ball/           TrackNetV3 wrapper, trajectory clean-up, bounce candidates
-  events/         rules: in/out, double bounce, serve, score
-  scouting/       per-player metrics
-  io/             video reading and the JSON event-log schema
-scripts/          CLI entry points: download, run pipeline, score eval
-third_party/      git submodules pinned to a commit (TrackNetV3, WASB-SBDT)
-tests/            tests for pure logic: rules, homography maths, scoring
-demo/             the static live page
-data/  weights/   gitignored
+CLAUDE.md  README.md  SOURCES.md  LIMITATIONS.md  (and the tool configs: pyproject.toml, requirements*, Dockerfile)
+src/
+  padel/          the pipeline package
+    shots/        shot boundaries and the live-play classifier
+    court/        court model, keypoints, homography
+    players/      detection, tracking, court constraint, pose
+    ball/         TrackNetV3 wrapper, trajectory clean-up, bounce candidates
+    events/       rules: in/out, double bounce, serve, score
+    scouting/     per-player metrics
+    io/           video reading and the JSON event-log schema
+    paths.py      the repo's folders
+  scripts/        CLI entry points: download, run pipeline, score eval
+  configs/        YAML configs per pipeline stage
+  demo/           the static live page
+  upload/         the web app's own pages
+  review/         the labelling review page
+  deploy/         the app on Modal
+  tests/          tests for pure logic: rules, homography maths, scoring
+  third_party/    git submodules pinned to a commit (TrackNetV3, WASB-SBDT)
+docs/             research notes, a decisions log for the deck, session reports, results
+  labels/dev/     labelled rallies for tuning and calibration (committed)
+  labels/eval/    held-out labelled rallies (committed, never trained on)
+  outputs/        frozen rally logs: v1_0/ (the frozen pipeline), v1_1/, v1_3/, v1_4/
+data/  weights/  dist/  logs/   gitignored, made on each computer
 ```
 
 ## Conventions
 
-- Python 3.10 and PyTorch. Use type hints. Keep modules small, and give each stage a CLI entry point in `scripts/`.
+- Python 3.10 and PyTorch. Use type hints. Keep modules small, and give each stage a CLI entry point in `src/scripts/`.
 - Frame indices are 0-based at the source video's native fps. Store timestamps in seconds as well.
 - Pixel coordinates are always in the original video resolution, never the model's input size.
 - Fix random seeds. Record model names, versions and weight hashes in every output JSON.

@@ -26,7 +26,7 @@ import numpy as np
 from padel.ball import reflections as rf
 from padel.ball import track as tr
 
-# "1.1": the default (no fill). "1.4": fill WASB's gaps from TrackNetV3. scripts/fit_flights.py's
+# "1.1": the default (no fill). "1.4": fill WASB's gaps from TrackNetV3. src/scripts/fit_flights.py's
 # --pipeline-version sets it per run; the default run never fills.
 DEFAULT_PIPELINE_VERSION = "1.1"
 FILL_VERSION = "1.4"

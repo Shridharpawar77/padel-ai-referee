@@ -47,7 +47,7 @@ MIN_INLIERS = 30             # fewer agreeing corners: the image motion is unkno
 
 
 def landmark_pixels(image_to_court: np.ndarray) -> np.ndarray:
-    """The court's named landmarks (configs/court.yaml) drawn in the image by a homography, (N, 2) px."""
+    """The court's named landmarks (src/configs/court.yaml) drawn in the image by a homography, (N, 2) px."""
     points = np.stack(list(landmarks().values()))
     return apply_homography(np.linalg.inv(image_to_court), points)
 

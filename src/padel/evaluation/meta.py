@@ -7,10 +7,11 @@ import os
 import subprocess
 from pathlib import Path
 
+from padel import paths
 from padel.io.labels import utc_now
 from padel.io.meta import CODE_COMMIT_ENV, git_available
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = paths.ROOT
 
 
 def code_commit() -> str:

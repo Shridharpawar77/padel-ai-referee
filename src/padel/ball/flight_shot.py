@@ -1,6 +1,6 @@
 """One shot's ball in 3D: flights between contacts, reflections removed, joint fits at contacts, gaps filled.
 
-Two passes over the shot (scripts/fit_flights.py):
+Two passes over the shot (src/scripts/fit_flights.py):
 1. On C2's ball track: cut it at C2's contact candidates (padel.events.contacts),
    fit a flight to each segment (padel.ball.flight) and a joint fit at each
    contact (padel.ball.contact_fit). Mirror every good flight in the glass

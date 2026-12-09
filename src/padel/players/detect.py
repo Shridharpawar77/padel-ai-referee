@@ -16,9 +16,10 @@ import supervision as sv
 from rfdetr import RFDETRSmall
 from trackers import ByteTrackTracker
 
+from padel import paths
 from padel.io.video import iter_frames
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = paths.ROOT
 WEIGHTS = REPO_ROOT / "weights" / "rfdetr" / "rf-detr-small.pth"
 PERSON_CLASS_ID = 1            # COCO id of "person" (rfdetr.assets.coco_classes)
 DETECTION_THRESHOLD = 0.3      # plan: RF-DETR score threshold for a person

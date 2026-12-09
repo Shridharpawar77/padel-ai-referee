@@ -1,7 +1,7 @@
 """Put the flight evidence beside C2's contact candidates, and choose which answer each candidate uses.
 
 C2's candidates and rule types stay the baseline: every candidate keeps
-`rule_type`, its C2 frame and pixel. Where the flight stage (scripts/fit_flights.py)
+`rule_type`, its C2 frame and pixel. Where the flight stage (src/scripts/fit_flights.py)
 has a good joint fit at the candidate (padel.ball.flight_shot: the frames are
 well explained and the type is clear) and it names the same surface family
 as C2's rules (or the rules said "other"), the candidate uses the flight's

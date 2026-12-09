@@ -1,22 +1,23 @@
 """Dev/eval split of the source video by time (CLAUDE.md, "Dev/eval split").
 
-The rule lives in configs/splits.yaml: fixed-length blocks of source time that
+The rule lives in src/configs/splits.yaml: fixed-length blocks of source time that
 alternate dev, eval, dev, ... starting with dev at 0 s.
 """
 
 from __future__ import annotations
 
 from functools import lru_cache
-from pathlib import Path
 
 import yaml
 
-SPLITS_CONFIG = Path(__file__).resolve().parents[2] / "configs" / "splits.yaml"
+from padel import paths
+
+SPLITS_CONFIG = paths.CONFIGS / "splits.yaml"
 
 
 @lru_cache(maxsize=1)
 def load_split_config() -> dict:
-    """Read configs/splits.yaml once and return it as a dict."""
+    """Read src/configs/splits.yaml once and return it as a dict."""
     with SPLITS_CONFIG.open() as f:
         return yaml.safe_load(f)
 

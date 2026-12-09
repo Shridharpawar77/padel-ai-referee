@@ -7,12 +7,13 @@ and rtmlib does not convert colour itself, so frames are given as RGB.
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import numpy as np
 from rtmlib import RTMPose
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+from padel import paths
+
+REPO_ROOT = paths.ROOT
 RTMPOSE_DIR = (REPO_ROOT / "weights" / "rtmpose" / "20230831" / "rtmpose_onnx"
                / "rtmpose-m_simcc-body7_pt-body7_420e-256x192-e48f03d0_20230504")
 RTMPOSE_ONNX = RTMPOSE_DIR / "end2end.onnx"

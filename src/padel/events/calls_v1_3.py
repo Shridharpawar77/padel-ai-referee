@@ -13,7 +13,7 @@ hits the ball (T is the other team):
 2. After its first bounce on T's side, T must hit it before it touches T's floor again: a second floor contact on
    T's side with no hit between loses the point for T, 13(b). Glass and fence between are allowed: the ball stays in
    play when, after its bounce, it hits the walls or the metal fence, rule 12. (Version 1.0 and 1.1 ended the point
-   at the fence after a bounce, the brief's simplification in configs/events.yaml; padel's rule 12 does not.)
+   at the fence after a bounce, the brief's simplification in src/configs/events.yaml; padel's rule 12 does not.)
    A floor contact on S's side after that bounce means T returned the ball with a hit the log does not have
    ("the ball will be hit alternately by each pair", rule 12): the rules read on with T as the hitters.
 3. The first rule that fires after the rally's last real racket hit decides the point (as in version 1.1).

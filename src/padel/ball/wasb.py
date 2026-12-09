@@ -1,6 +1,6 @@
 """Minimal inference wrapper for WASB-SBDT (HRNet) with its tennis weights.
 
-Follows WASB's own evaluation path (third_party/WASB-SBDT/src), step by step:
+Follows WASB's own evaluation path (src/third_party/WASB-SBDT/src), step by step:
   1. Each frame is read as RGB and warped to 512x288 with WASB's affine
      transform (centre and scale from the frame size, as in
      dataloaders/dataset_loader.py get_transform; for 16:9 video this is a
@@ -34,8 +34,10 @@ import numpy as np
 import torch
 import yaml
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-WASB_SRC = REPO_ROOT / "third_party" / "WASB-SBDT" / "src"
+from padel import paths
+
+REPO_ROOT = paths.ROOT
+WASB_SRC = paths.THIRD_PARTY / "WASB-SBDT" / "src"
 sys.path.insert(0, str(WASB_SRC))  # WASB's modules import each other as top-level packages
 
 from models.hrnet import HRNet  # noqa: E402
